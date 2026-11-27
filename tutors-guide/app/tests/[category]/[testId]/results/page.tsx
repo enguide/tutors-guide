@@ -200,15 +200,12 @@ async function ResultsDataContent({
         testId,
         profileId: targetProfileId,
       },
-      orderBy: [
-        { sectionOrder: "asc" },
-        { responseOrder: "asc" },
-      ],
+      orderBy: [{ sectionOrder: "asc" }, { responseOrder: "asc" }],
     }),
     Promise.all(
       metadata.sections.map((s) =>
-        getSectionById(rawCategory.toLowerCase(), testId, s.id)
-      )
+        getSectionById(rawCategory.toLowerCase(), testId, s.id),
+      ),
     ),
     prisma.frqSubmission.findMany({
       where: {
@@ -235,13 +232,18 @@ async function ResultsDataContent({
     }
     const firstSectionId = metadata.sections[0]?.id;
     if (firstSectionId) {
-      redirect(`/tests/${rawCategory.toLowerCase()}/${testId}/${firstSectionId}`);
+      redirect(
+        `/tests/${rawCategory.toLowerCase()}/${testId}/${firstSectionId}`,
+      );
     }
     notFound();
   }
 
   // Index questions and passage stimuli
-  const questionMap = new Map<string, { question: QuestionFrontmatter; passageText?: string }>();
+  const questionMap = new Map<
+    string,
+    { question: QuestionFrontmatter; passageText?: string }
+  >();
   for (const secData of sectionFiles) {
     if (secData?.frontmatter?.questions) {
       const sectionPassage = secData.content || "";
@@ -254,60 +256,72 @@ async function ResultsDataContent({
     }
   }
 
-  // Enrich database responses with parsed frontmatter (including visual modality flags)
-  const enrichedResponses: EnrichedResponseItem[] = userResponseRecords.map((r) => {
-    const entry = questionMap.get(r.questionId);
-    const qMeta = entry?.question;
-    return {
-      id: r.id,
-      questionId: r.questionId,
-      responseOrder: r.responseOrder,
-      sectionOrder: r.sectionOrder,
-      sectionId: r.sectionId,
-      responseType: r.responseType as QuestionType,
-      selectedOptionId: r.selectedOptionId,
-      frqUserAnswer: r.frqUserAnswer,
-      correctAnswerKey: r.correctAnswerKey,
-      isCorrect: r.isCorrect,
-      timeSpentOnResponse: r.timeSpentOnResponse ?? 0,
-      usedCalculator: r.usedCalculator,
-      changedAnswer: r.changedAnswer,
-      prompt: qMeta?.prompt ?? "",
-      passageText: entry?.passageText || null,
-      options: qMeta?.options ?? [],
-      domain: qMeta?.domain ?? "General",
-      skill: qMeta?.skill ?? "General",
-      difficulty: qMeta?.difficulty ?? "Medium",
-      explanation: qMeta?.explanation ?? "",
-      containsGraph: Boolean(qMeta?.containsGraph),
-      containsChart: Boolean(qMeta?.containsChart),
-      containsDiagram: Boolean(qMeta?.containsDiagram),
-    };
-  });
-
-  const formattedSectionResults: SectionResultData[] = sectionResultRecords.map((sr) => ({
-    id: sr.id,
-    sectionId: sr.sectionId,
-    testTitle: sr.testTitle,
-    numCorrect: sr.numCorrect,
-    totalQuestions: sr.totalQuestions,
-    rawScore: sr.rawScore,
-    scaledScore: sr.scaledScore,
-    timeRemainingSeconds: sr.timeRemainingSeconds,
-    navigationHistory: Array.isArray(sr.navigationHistory)
-      ? (sr.navigationHistory as { time: number; qIdx: number }[])
-      : null,
-    section: {
-      id: sr.section.id,
-      title: sr.section.title,
-      sectionOrder: sr.section.sectionOrder,
-      timeLimit: sr.section.timeLimit,
+  // Enrich database responses with parsed frontmatter (including visual modality & study micro-metadata)
+  const enrichedResponses: EnrichedResponseItem[] = userResponseRecords.map(
+    (r) => {
+      const entry = questionMap.get(r.questionId);
+      const qMeta = entry?.question;
+      return {
+        id: r.id,
+        questionId: r.questionId,
+        responseOrder: r.responseOrder,
+        sectionOrder: r.sectionOrder,
+        sectionId: r.sectionId,
+        responseType: r.responseType as QuestionType,
+        selectedOptionId: r.selectedOptionId,
+        frqUserAnswer: r.frqUserAnswer,
+        correctAnswerKey: r.correctAnswerKey,
+        isCorrect: r.isCorrect,
+        timeSpentOnResponse: r.timeSpentOnResponse ?? 0,
+        usedCalculator: r.usedCalculator,
+        changedAnswer: r.changedAnswer,
+        prompt: qMeta?.prompt ?? "",
+        passageText: entry?.passageText || null,
+        options: qMeta?.options ?? [],
+        domain: qMeta?.domain ?? "General",
+        skill: qMeta?.skill ?? "General",
+        difficulty: qMeta?.difficulty ?? "Medium",
+        explanation: qMeta?.explanation ?? "",
+        keyFormulas: Array.isArray(qMeta?.keyFormulas)
+          ? qMeta.keyFormulas
+          : undefined,
+        heuristic: qMeta?.heuristic,
+        actionStep: qMeta?.actionStep,
+        containsGraph: Boolean(qMeta?.containsGraph),
+        containsChart: Boolean(qMeta?.containsChart),
+        containsDiagram: Boolean(qMeta?.containsDiagram),
+      };
     },
-    accommodations:
-      sr.accommodations && typeof sr.accommodations === "object"
-        ? (sr.accommodations as { timeMultiplier?: number; extendedTime?: boolean })
+  );
+
+  const formattedSectionResults: SectionResultData[] = sectionResultRecords.map(
+    (sr) => ({
+      id: sr.id,
+      sectionId: sr.sectionId,
+      testTitle: sr.testTitle,
+      numCorrect: sr.numCorrect,
+      totalQuestions: sr.totalQuestions,
+      rawScore: sr.rawScore,
+      scaledScore: sr.scaledScore,
+      timeRemainingSeconds: sr.timeRemainingSeconds,
+      navigationHistory: Array.isArray(sr.navigationHistory)
+        ? (sr.navigationHistory as { time: number; qIdx: number }[])
         : null,
-  }));
+      section: {
+        id: sr.section.id,
+        title: sr.section.title,
+        sectionOrder: sr.section.sectionOrder,
+        timeLimit: sr.section.timeLimit,
+      },
+      accommodations:
+        sr.accommodations && typeof sr.accommodations === "object"
+          ? (sr.accommodations as {
+              timeMultiplier?: number;
+              extendedTime?: boolean;
+            })
+          : null,
+    }),
+  );
 
   const formattedTestSummary: TestSummaryData | null = testSummaryRecord
     ? {
@@ -323,7 +337,10 @@ async function ResultsDataContent({
 
   let adaptiveTrajectory: AdaptiveTrajectoryData | null = null;
   if (metadata.isAdaptive) {
-    const resultsMap = new Map<string, { numCorrect: number; totalQuestions: number }>();
+    const resultsMap = new Map<
+      string,
+      { numCorrect: number; totalQuestions: number }
+    >();
     sectionResultRecords.forEach((sr) => {
       resultsMap.set(sr.sectionId, {
         numCorrect: sr.numCorrect,
@@ -349,7 +366,7 @@ async function ResultsDataContent({
     adaptiveTrajectory = synthesizeAdaptiveTestScores(
       metadata,
       resultsMap,
-      itemRecordsBySection
+      itemRecordsBySection,
     );
   }
 
@@ -361,10 +378,10 @@ async function ResultsDataContent({
             sub.status === "UPLOADED" ||
             sub.status === "CROPPED" ||
             sub.status === "PENDING_AUDIT" ||
-            sub.crops.length > 0
+            sub.crops.length > 0,
         )
-        .map((sub) => sub.sectionId)
-    )
+        .map((sub) => sub.sectionId),
+    ),
   );
 
   return (
@@ -380,7 +397,10 @@ async function ResultsDataContent({
   );
 }
 
-export default async function ResultsPage({ params, searchParams }: ResultsPageProps) {
+export default async function ResultsPage({
+  params,
+  searchParams,
+}: ResultsPageProps) {
   const [{ category: rawCategory, testId }, { studentId }] = await Promise.all([
     params,
     searchParams,
@@ -403,7 +423,8 @@ export default async function ResultsPage({ params, searchParams }: ResultsPageP
   // 2. Resolve target student and verify tenancy
   let targetProfileId = session.user.id;
   let isStaffInspection = false;
-  let inspectedStudentInfo: { id: string; name: string; email: string } | null = null;
+  let inspectedStudentInfo: { id: string; name: string; email: string } | null =
+    null;
 
   if (studentId && studentId !== session.user.id) {
     const userRole = session.user.role as Role;
@@ -415,7 +436,13 @@ export default async function ResultsPage({ params, searchParams }: ResultsPageP
 
     const studentProfile = await prisma.profile.findUnique({
       where: { id: studentId },
-      select: { id: true, firstName: true, lastName: true, email: true, orgId: true },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        orgId: true,
+      },
     });
 
     if (!studentProfile) {
@@ -446,7 +473,9 @@ export default async function ResultsPage({ params, searchParams }: ResultsPageP
     isStaffInspection = true;
     inspectedStudentInfo = {
       id: studentProfile.id,
-      name: `${studentProfile.firstName} ${studentProfile.lastName}`.trim() || studentProfile.email,
+      name:
+        `${studentProfile.firstName} ${studentProfile.lastName}`.trim() ||
+        studentProfile.email,
       email: studentProfile.email,
     };
   }
@@ -474,7 +503,11 @@ export default async function ResultsPage({ params, searchParams }: ResultsPageP
 
       {/* Analytics Content wrapped in the matching height skeleton */}
       <div className="flex-1">
-        <Suspense fallback={<AnalyticsLoadingSkeleton stickyTopClass={stickyTopClass} />}>
+        <Suspense
+          fallback={
+            <AnalyticsLoadingSkeleton stickyTopClass={stickyTopClass} />
+          }
+        >
           <ResultsDataContent
             rawCategory={rawCategory}
             testId={testId}

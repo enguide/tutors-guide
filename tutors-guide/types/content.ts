@@ -21,7 +21,7 @@ export interface QuestionFrontmatter {
   correctAnswer: string;
   prompt: string;
   stimulus?: string; // Discrete per-question stimulus / passage
-  passage?: string;  // Alias for backward compatibility
+  passage?: string; // Alias for backward compatibility
   layout?: QuestionLayoutMode;
   options?: QuestionOption[];
   /** Optional atomic FRQ part metadata linking back to the parent physical sheet */
@@ -34,6 +34,10 @@ export interface QuestionFrontmatter {
   skill?: string;
   difficulty?: QuestionDifficulty | string;
   explanation?: string;
+  /** Optional concise micro-metadata for the post-test Missed Concepts Study Checklist */
+  keyFormulas?: string[];
+  heuristic?: string;
+  actionStep?: string;
   containsGraph?: boolean;
   containsChart?: boolean;
   containsDiagram?: boolean;
@@ -146,9 +150,9 @@ export interface ExamScoringConfig {
   // For AP exams: custom section multipliers and composite grade boundaries
   apWeights?: {
     mcSectionIds: string[];
-    mcMultiplier: number;     // e.g. 1.2
+    mcMultiplier: number; // e.g. 1.2
     frqSectionIds: string[];
-    frqMultiplier: number;    // e.g. 1.0
+    frqMultiplier: number; // e.g. 1.0
     gradeCutoffs: APGradeCutoffs;
   };
   // For GRE: section-specific scaling tables

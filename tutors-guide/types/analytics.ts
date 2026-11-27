@@ -22,6 +22,9 @@ export interface EnrichedResponseItem {
   skill: string;
   difficulty: string;
   explanation: string;
+  keyFormulas?: string[];
+  heuristic?: string;
+  actionStep?: string;
   containsGraph?: boolean;
   containsChart?: boolean;
   containsDiagram?: boolean;
@@ -78,7 +81,7 @@ export interface AdaptiveTrajectoryData {
 export const CATEGORY_PACING_TARGETS: Record<string, Record<string, number>> = {
   SAT: {
     reading_writing: 71, // 32 min / 27 questions ≈ 71s
-    math: 95,            // 35 min / 22 questions ≈ 95s
+    math: 95, // 35 min / 22 questions ≈ 95s
     default: 80,
   },
   ACT: {

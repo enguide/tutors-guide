@@ -16,6 +16,10 @@ questions:
     domain: "Limits and Continuity"
     skill: "Removing Discontinuities"
     difficulty: "Easy"
+    keyFormulas:
+      - "$\\lim_{x \\to c} f(x) \\text{ exists and is finite} \\iff \\text{removable discontinuity at } x = c$"
+    heuristic: "Factor numerator and denominator first; canceled factors create removable holes, whereas uncanceled denominator zeros create vertical asymptotes."
+    actionStep: "Practice factoring rational functions completely to separate canceled common factors (holes) from uncanceled denominator zeros (asymptotes)."
     prompt: |
       Let $f$ be the function given by $f(x) = \dfrac{3x^2 - 3x - 18}{x^2 - 5x + 6}$. For what values of $x$ does $f$ have a removable discontinuity?
     options:
@@ -87,6 +91,11 @@ questions:
     domain: "Differentiation: Definition and Fundamental Properties"
     skill: "Applying the Power Rule and Basic Derivative Rules"
     difficulty: "Easy"
+    keyFormulas:
+      - "$\\dfrac{d}{dx}[x^n] = n x^{n-1}$"
+      - "$\\dfrac{c}{x^n} = c x^{-n}$"
+    heuristic: "Rewrite constant-over-power fractions as negative exponents before differentiating so you can apply the Power Rule directly."
+    actionStep: "Drill rewriting rational terms with negative exponents before applying the Power Rule, paying close attention to negative signs when bringing down exponents."
     prompt: "If $f$ is the function given by $f(x) = \\dfrac{9}{x^2} + 4x + 3$, then $f'(3) =$"
     options:
       - id: "A"
@@ -153,6 +162,10 @@ questions:
     domain: "Limits and Continuity"
     skill: "Determining Limits from Graphs"
     difficulty: "Easy"
+    keyFormulas:
+      - "$\\lim_{x \\to c} g(x) = L \\iff \\lim_{x \\to c^-} g(x) = \\lim_{x \\to c^+} g(x) = L$"
+    heuristic: "Ignore the solid dot at x = c when finding a limit; trace the left and right branches separately to check if they meet at the same y-value."
+    actionStep: "Practice reading graphical limits at jump and removable discontinuities by writing down both one-sided limits before deciding if the two-sided limit exists."
     prompt: |
       ![](./assets/APCalcAB-T1-S1A-Q3.svg)
 
@@ -217,6 +230,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Antiderivatives and Indefinite Integrals"
     difficulty: "Easy"
+    keyFormulas:
+      - "$\\int e^{kx} \\, dx = \\dfrac{1}{k}e^{kx} + C$"
+    heuristic: "When integrating a composite function with a linear inner expression kx, divide by k rather than multiplying by k."
+    actionStep: "Drill basic exponential and trigonometric antiderivatives with linear inner arguments ($e^{kx}$, $\\sin(kx)$, $\\cos(kx)$) and verify each result by differentiating."
     prompt: "$\\displaystyle\\int 8e^{4x} \\, dx =$"
     options:
       - id: "A"
@@ -282,6 +299,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Riemann Sums and Definite Integral Approximations"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\int_{a}^{b} W(t)\\,dt \\approx \\sum_{i=1}^{n} W(t_i)\\,\\Delta t_i$"
+    heuristic: "Always calculate each subinterval width Δt_i = t_i - t_{i-1} individually—table data on AP exams rarely has uniform spacing."
+    actionStep: "Practice computing left, right, and midpoint Riemann sums from tables with unequal subinterval widths."
     stimulus: |
       | $t \textrm{ (minutes)}$ | $0$ | $4$ | $10$ | $16$ |
       | :--- | :---: | :---: | :---: | :---: |
@@ -347,6 +368,10 @@ questions:
     domain: "Differentiation: Composite, Implicit, and Inverse Functions"
     skill: "Applying the Product Rule"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d}{dx}[u \\cdot v] = u'v + uv'$"
+    heuristic: "Whenever two variable expressions are multiplied, write out u, v, u', and v' explicitly so you never multiply derivatives directly."
+    actionStep: "Drill Product Rule derivatives combining polynomial, exponential, and trigonometric factors, expanding and simplifying completely."
     prompt: |
       If $y = x^3(e^x + 2)$, then $\dfrac{dy}{dx} =$
     options:
@@ -413,6 +438,10 @@ questions:
     domain: "Differential Equations"
     skill: "Finding Particular Solutions Using Initial Conditions"
     difficulty: "Medium"
+    keyFormulas:
+      - "$f(b) = f(a) + \\int_{a}^{b} f'(x)\\,dx$"
+    heuristic: "Always include + C when integrating f'(x) and plug in the given initial point (x_0, y_0) immediately before evaluating at the target x."
+    actionStep: "Practice solving initial-value problems both by solving for +C and by setting up f(target) = f(known) + ∫ f'(x) dx."
     prompt: |
       If $f'(x) = 3x^2 - 4x$ and $f(3) = 5$, then $f(1) =$
     options:
@@ -505,6 +534,10 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Applying the Mean Value Theorem"
     difficulty: "Easy"
+    keyFormulas:
+      - "$h'(c) = \\dfrac{h(b) - h(a)}{b - a} \\text{ for some } c \\in (a, b)$"
+    heuristic: "When a differentiable function is given only at two endpoints, compute the secant slope (h(b) - h(a))/(b - a) to find the guaranteed value of h'(t)."
+    actionStep: "Review Mean Value Theorem hypotheses (continuous on [a, b], differentiable on (a, b)) and distinguish MVT conclusions from IVT and Rolle's Theorem."
     prompt: |
       Let $h$ be a twice-differentiable, increasing function of $t$. If $h(0) = 15$ and $h(8) = 175$, which of the following must be true on the interval $0 < t < 8$ ?
     options:
@@ -565,6 +598,11 @@ questions:
     domain: "Differentiation: Definition and Fundamental Properties"
     skill: "Defining the Derivative of a Function and Using Derivative Notation"
     difficulty: "Medium"
+    keyFormulas:
+      - "$f'(x) = \\lim_{h \\to 0} \\dfrac{f(x + h) - f(x)}{h}$"
+      - "$\\dfrac{d}{dx}[\\ln x] = \\dfrac{1}{x}$"
+    heuristic: "When you see a limit as h → 0 of [f(x + h) - f(x)] / h, identify f(x) and differentiate it rather than trying to simplify the fraction algebraically."
+    actionStep: "Drill recognizing limit definitions of derivatives (both h → 0 and x → c forms) for trig, exponential, logarithmic, and power functions."
     prompt: |
       When $x = 5e$, $\lim\limits_{h \to 0} \dfrac{\ln(x+h) - \ln(x)}{h}$ is
     options:
@@ -624,6 +662,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "The Fundamental Theorem of Calculus and Accumulation Functions"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d}{dx} \\int_{a}^{u(x)} f(t)\\,dt = f(u(x)) \\cdot u'(x)$"
+    heuristic: "Replace the dummy variable t with the upper limit u(x) and multiply by u'(x)—never skip the Chain Rule factor when the upper limit isn't just x."
+    actionStep: "Practice differentiating accumulation functions with nonlinear upper limits (such as x², x³, sin x, and e^x) using FTC Part 1 + Chain Rule."
     prompt: |
       $\dfrac{d}{dx} \displaystyle\int_{1}^{x^4} \mkern-9mu \sqrt{t^2 + 5} \, dt =$
     options:
@@ -688,6 +730,11 @@ questions:
     domain: "Differentiation: Composite, Implicit, and Inverse Functions"
     skill: "Differentiating Implicit Relations"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d}{dx}[\\cot y] = -\\csc^2 y \\cdot \\dfrac{dy}{dx}$"
+      - "$\\dfrac{1}{\\csc^2 y} = \\sin^2 y$"
+    heuristic: "Attach dy/dx every time you differentiate a y-term with respect to x, and remember that all 'co-' trig derivatives carry a negative sign."
+    actionStep: "Review all six trigonometric derivative rules (especially cofunctions) and practice implicit differentiation problems requiring reciprocal identity simplification."
     prompt: |
       Given that $5x + \cot y = 7$, what is $\dfrac{dy}{dx}$ in terms of $y$?
     options:
@@ -750,6 +797,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Properties of Definite Integrals"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\int_{a}^{b} g(x)\\,dx = \\int_{a}^{c} g(x)\\,dx + \\int_{c}^{b} g(x)\\,dx$"
+    heuristic: "Split definite integrals of piecewise functions at each boundary point; a single isolated point value (like g(0) = 4) has zero width and contributes 0 to the area."
+    actionStep: "Practice splitting definite integrals of piecewise-defined functions across domain boundaries and evaluating each piece independently."
     stimulus: |
       Let $g$ be the function defined by
       $$g(x) = \begin{cases} 3x^2 & \text{for } x < 0 \\ 4 & \text{for } x = 0 \\ 2x & \text{for } x > 0 \end{cases}$$
@@ -816,6 +867,11 @@ questions:
     domain: "Differentiation: Composite, Implicit, and Inverse Functions"
     skill: "Approximating Values Using Local Linearity and Tangent Lines"
     difficulty: "Medium"
+    keyFormulas:
+      - "$L(x) = f(a) + f'(a)(x - a)$"
+      - "$\\dfrac{d}{dx}[\\sqrt{x}] = \\dfrac{1}{2\\sqrt{x}}$"
+    heuristic: "Build the tangent line L(x) = f(a) + f'(a)(x - a) at the clean anchor point a, then multiply the slope by (x - a)—not just adding the slope alone."
+    actionStep: "Practice tangent-line approximations for roots and trigonometric values, checking whether the approximation is an over- or underestimate via concavity."
     prompt: |
       Let $f$ be the function defined by $f(x) = \sqrt{x}$. What is the approximation for $f(28)$ found by using the line tangent to the graph of $f$ at the point $(25, 5)$ ?
     options:
@@ -881,6 +937,11 @@ questions:
     domain: "Differential Equations"
     skill: "Sketching and Identifying Slope Fields"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{dy}{dx} = 0 \\implies \\text{horizontal slope segments}$"
+      - "$\\dfrac{dy}{dx} \\text{ undefined} \\implies \\text{vertical slope segments}$"
+    heuristic: "Eliminate slope field choices in seconds by checking where segments are horizontal (numerator = 0), vertical (denominator = 0), and positive/negative in Quadrant I."
+    actionStep: "Drill matching slope fields to differential equations using axis zeros, vertical tangents, and Quadrant I/II sign tests."
     prompt: |
       ![](./assets/APCalcAB-T1-S1A-Q22.svg)
 
@@ -948,6 +1009,11 @@ questions:
     domain: "Differentiation: Composite, Implicit, and Inverse Functions"
     skill: "Applying the Chain Rule"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d}{dx}\\bigl[f\\bigl(g(h(x))\\bigr)\\bigr] = f'\\bigl(g(h(x))\\bigr) \\cdot g'(h(x)) \\cdot h'(x)$"
+      - "$\\dfrac{d}{du}[\\cos u] = -\\sin u$"
+    heuristic: "Peel nested composite functions from the outside in, leaving each inner expression intact as you multiply by its derivative layer by layer."
+    actionStep: "Drill three-layer Chain Rule derivatives mixing trigonometric, symbolic f/g, and polynomial functions, verifying that every nested layer contributes a multiplicative factor."
     prompt: |
       If $g$ is a differentiable function and $y = \cos\left(g(x^3)\right)$, what is $\dfrac{dy}{dx}$ when $x = 2$ ?
     options:
@@ -1026,6 +1092,11 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Calculating Definite Integrals Using Geometric Formulas"
     difficulty: "Medium"
+    keyFormulas:
+      - "$f(b) = f(a) + \\int_{a}^{b} f'(x)\\,dx$"
+      - "$A_{\\text{quarter-circle}} = \\dfrac{1}{4}\\pi r^2, \\quad A_{\\text{triangle}} = \\dfrac{1}{2}bh$"
+    heuristic: "Always start with f(target) = f(initial) + ∫ f'(x) dx so you never forget to add the initial condition after computing geometric areas."
+    actionStep: "Practice evaluating definite integrals from piecewise-linear and circular graphs, double-checking integration bounds and initial conditions."
     prompt: |
       ![](./assets/APCalcAB-T1-S1A-Q15.svg)
 
@@ -1100,6 +1171,10 @@ questions:
     domain: "Differentiation: Definition and Fundamental Properties"
     skill: "Calculating Higher-Order Derivatives"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d^3y}{dx^3} = \\dfrac{d^2}{dx^2}\\left(\\dfrac{dy}{dx}\\right)$"
+    heuristic: "Check whether the prompt gives y or dy/dx before differentiating so you take the exact number of derivatives needed to reach the target order."
+    actionStep: "Practice higher-order polynomial and trigonometric derivatives where the starting equation is f'(x) rather than f(x)."
     prompt: |
       If $\dfrac{dy}{dx} = 2x^4 - 3x^3 + x - 5$, then $\dfrac{d^3y}{dx^3}$ evaluated at $x = 2$ is
     options:
@@ -1166,6 +1241,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Integrating Using Substitution"
     difficulty: "Medium"
+    keyFormulas:
+      - "$u = x - a \\implies x = u + a, \\; du = dx$"
+    heuristic: "When an extra x remains after substituting u and du, solve the substitution equation explicitly for x in terms of u before simplifying."
+    actionStep: "Drill change-of-variables u-substitution integrals that require back-solving for x in the numerator (such as x√(x ± a) or x / √(x ± a))."
     prompt: |
       Using the substitution $u = x - 2$, $\displaystyle\int \mkern-6mu\dfrac{x}{\sqrt{x - 2}} \, dx$ is equivalent to
     options:
@@ -1231,6 +1310,10 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Determining Absolute Extrema on a Closed Interval"
     difficulty: "Medium"
+    keyFormulas:
+      - "$f'(c) = 0 \\text{ or } f'(c) \\text{ DNE} \\implies \\text{interior critical point } c$"
+    heuristic: "Run the Candidates Test by plugging both endpoints and all interior critical points into f(x), then report the y-value—not the x-coordinate."
+    actionStep: "Practice Candidates Test problems on closed intervals, filtering out critical points outside [a, b] and comparing output y-values."
     prompt: |
       Let $f$ be the function given by $f(x) = x^3 - 3x^2 - 24x$. What is the maximum value of $f$ on the interval $[0, 5]$ ?
     options:
@@ -1296,6 +1379,10 @@ questions:
     domain: "Limits and Continuity"
     skill: "Determining Limits at Infinity"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\lim_{x \\to -\\infty} b^x = 0 \\quad (b > 1)$"
+    heuristic: "Always check whether x approaches +∞ or -∞; for b > 1, b^x explodes as x → +∞ but vanishes to 0 as x → -∞."
+    actionStep: "Drill limits at +∞ and -∞ involving exponential terms ($e^x$, $b^x$) and horizontal asymptotes of rational-exponential functions."
     prompt: |
       $\lim\limits_{x \to -\infty} \dfrac{5 + 3^x}{2 - 7^x}$ is
     options:
@@ -1353,6 +1440,11 @@ questions:
     domain: "Differential Equations"
     skill: "Solving Motion Problems with Antiderivatives"
     difficulty: "Medium"
+    keyFormulas:
+      - "$v(t) = \\int a(t)\\,dt, \\quad x(t) = \\int v(t)\\,dt$"
+      - "$\\int \\cos(kt)\\,dt = \\dfrac{1}{k}\\sin(kt) + C, \\quad \\int \\sin(kt)\\,dt = -\\dfrac{1}{k}\\cos(kt) + C$"
+    heuristic: "Never assume C equals the initial value when trigonometric or exponential terms appear—always plug in t = 0 since cos(0) = 1 and e^0 = 1."
+    actionStep: "Practice two-step rectilinear motion initial-value problems ($a(t) \\to v(t) \\to x(t)$) involving sine and cosine functions."
     prompt: |
       A particle moves along the $x$-axis so that at any time $t \ge 0$, its acceleration is given by $a(t) = -6 \cos(3t)$. If the velocity of the particle at $t = 0$ is $v(0) = 4$ and its position at $t = 0$ is $x(0) = 1$, then its position at time $t$ is $x(t) =$
     options:
@@ -1431,6 +1523,11 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Using L'Hôpital's Rule for Finding Limits of Indeterminate Forms"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\lim_{x \\to c} \\dfrac{f(x)}{g(x)} = \\lim_{x \\to c} \\dfrac{f'(x)}{g'(x)} \\quad \\left(\\text{for } \\dfrac{0}{0} \\text{ or } \\dfrac{\\infty}{\\infty}\\right)$"
+      - "$\\dfrac{d}{dx}[e^{kx}] = k e^{kx}$"
+    heuristic: "Re-verify 0/0 after each application of L'Hôpital's Rule; if both top and bottom still evaluate to 0, differentiate numerator and denominator separately a second time."
+    actionStep: "Drill multi-step L'Hôpital's Rule limits involving e^(kx) and trigonometric functions, checking top and bottom limits separately at each stage."
     prompt: |
       $\lim\limits_{x \to 0} \dfrac{3x^2}{e^{3x} - 3x - 1}$ is
     options:
@@ -1499,6 +1596,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Integrating Using Inverse Trigonometric Functions and Completing the Square"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\int \\dfrac{1}{u^2 + a^2}\\,du = \\dfrac{1}{a}\\arctan\\left(\\dfrac{u}{a}\\right) + C$"
+    heuristic: "When an unfactorable quadratic appears in the denominator without a matching numerator derivative, complete the square to reach arctan(u) + C."
+    actionStep: "Practice completing the square on quadratic denominators to distinguish arctan integrals from ln|u| and arcsin integrals."
     prompt: |
       $\displaystyle\int \mkern-6mu \dfrac{1}{x^2 - 6x + 10} \, dx =$
     options:
@@ -1564,6 +1665,10 @@ questions:
     domain: "Differentiation: Composite, Implicit, and Inverse Functions"
     skill: "Solving Related Rates Problems"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\dfrac{d}{dt}[f(x)] = f'(x)\\dfrac{dx}{dt}$"
+    heuristic: "Differentiate the entire equation with respect to t BEFORE plugging in instantaneous values, and attach dx/dt or dy/dt to every changing variable."
+    actionStep: "Drill related-rates equations involving powers and Chain Rule factors like (c - x)^n, solving for missing instantaneous values from the original equation first."
     prompt: |
       The positive variables $x$ and $y$ change with respect to time $t$. The relationship between $x$ and $y$ is given by the equation $y^2 = (16 - x)^3$. At the instant when $\dfrac{dy}{dt} = 18$ and $x = 12$, what is the value of $\dfrac{dx}{dt}$ ?
     options:
@@ -1632,6 +1737,11 @@ questions:
     domain: "Differential Equations"
     skill: "Verifying Solutions for Differential Equations"
     difficulty: "Easy"
+    keyFormulas:
+      - "$\\dfrac{d^2}{dx^2}[e^{kx}] = k^2 e^{kx}$"
+      - "$\\dfrac{d^2}{dx^2}[\\sin(kx)] = -k^2 \\sin(kx)$"
+    heuristic: "Notice the sign in y'' - k²y = 0: exponential functions reproduce +k²y after two derivatives, whereas sine and cosine introduce a minus sign (-k²y)."
+    actionStep: "Practice verifying candidate solutions to first- and second-order differential equations by computing y' and y'' explicitly."
     prompt: |
       Which of the following is a solution to the differential equation $y'' - 9y = 0$ ?
     options:
@@ -1689,6 +1799,10 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Applying the Mean Value Theorem"
     difficulty: "Medium"
+    keyFormulas:
+      - "$x'(t) = \\dfrac{x(b) - x(a)}{b - a}$"
+    heuristic: "Set instantaneous velocity x'(t) equal to average velocity (x(b) - x(a))/(b - a) and solve for t—never just take the midpoint (a + b)/2 unless the function is quadratic."
+    actionStep: "Practice solving for the exact Mean Value Theorem point c in (a, b) for radical, rational, and polynomial functions."
     prompt: |
       For time $t \ge 1$, the position of a particle moving along the $x$-axis is given by $x(t) = \sqrt{t} + 3$. At what time $t$ in the interval $4 \le t \le 25$ is the instantaneous velocity of the particle equal to the average velocity of the particle over the interval $4 \le t \le 25$?
     options:
@@ -1757,6 +1871,10 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Connecting the Graphs of f, f', and f''"
     difficulty: "Hard"
+    keyFormulas:
+      - "$g''(x) > 0 \\implies g \\text{ concave up}; \\quad g''(x) < 0 \\implies g \\text{ concave down}$"
+    heuristic: "When given the graph of g'', ignore whether g'' is rising or falling—only its sign (above vs. below the x-axis) tells you whether g is concave up or down."
+    actionStep: "Practice mapping sign charts of g''(x) to concavity intervals and inflection points of g(x)."
     stimulus: |
       ![](./assets/APCalcAB-T1-S1A-Q8.svg)
 
@@ -1827,6 +1945,10 @@ questions:
     domain: "Integration and Accumulation of Change"
     skill: "Finding the Area Between Curves That Intersect at More than Two Points"
     difficulty: "Medium"
+    keyFormulas:
+      - "$\\text{Area} = \\int_{a}^{b} |f(x) - g(x)|\\,dx$"
+    heuristic: "Keep absolute value bars INSIDE the integral for total area; putting them outside cancels positive and negative signed areas instead of adding them."
+    actionStep: "Practice setting up multi-region area integrals by splitting at interior intersection points and verifying equivalence with ∫ |f(x) - g(x)| dx."
     stimulus: |
       ![](./assets/APCalcAB-T1-S1A-Q29.svg)
 
@@ -1908,6 +2030,10 @@ questions:
     domain: "Differentiation: Analytical Applications of Differentiation"
     skill: "Using the Extreme Value Theorem and Locating Critical Points"
     difficulty: "Hard"
+    keyFormulas:
+      - "$c \\in (a, b) \\text{ critical point} \\iff g'(c) = 0 \\text{ or } g'(c) \\text{ DNE}$"
+    heuristic: "When a table dips below both endpoints on [a, c] and rises above both endpoints on [c, b], EVT forces one interior critical point in each subinterval—leaving none at x = c."
+    actionStep: "Practice combining Extreme Value Theorem table arguments with exact critical-point counts to deduce derivative behavior at boundary points."
     stimulus: |
       | $x$ | $1$ | $2$ | $3$ | $4$ | $5$ |
       | :--- | :---: | :---: | :---: | :---: | :---: |
