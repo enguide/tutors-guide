@@ -566,7 +566,7 @@ export const MissedConceptsChecklist: React.FC<
                           </div>
                         </div>
 
-                        {/* Deduplicated Key Formulas / Rules (Display Mode) */}
+                        {/* Deduplicated Key Formulas / Rules (Display Mode, Balanced Scale & Even Padding) */}
                         {skillGroup.keyFormulas.length > 0 && (
                           <div className="space-y-1.5 pl-6 pt-0.5">
                             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">
@@ -580,14 +580,14 @@ export const MissedConceptsChecklist: React.FC<
                               {skillGroup.keyFormulas.map((formula, idx) => (
                                 <div
                                   key={idx}
-                                  className="px-3.5 py-2 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground overflow-x-auto"
+                                  className="px-3.5 py-2.5 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground flex items-center overflow-x-auto"
                                 >
                                   <MarkdownQuestionRenderer
                                     content={toDisplayMath(formula)}
                                     category={category}
                                     testId={testId}
                                     disableFigureViewer
-                                    className="prose-p:mb-0 [&_.katex-display]:my-0"
+                                    className="[&_p]:my-0 [&_.katex-display]:my-0 [&_.katex]:text-[0.95em]"
                                   />
                                 </div>
                               ))}
@@ -595,7 +595,7 @@ export const MissedConceptsChecklist: React.FC<
                           </div>
                         )}
 
-                        {/* Unified Deduplicated Rules of Thumb Callout (1 tier smaller: text-[11px]) */}
+                        {/* Unified Deduplicated Rules of Thumb Callout (Aligned Bullets & Smaller Type) */}
                         {skillGroup.heuristics.length > 0 && (
                           <div className="ml-6 bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-foreground/90 flex items-start gap-2">
                             <Lightbulb
@@ -614,25 +614,27 @@ export const MissedConceptsChecklist: React.FC<
                                   category={category}
                                   testId={testId}
                                   disableFigureViewer
-                                  className="text-[11px] prose-p:mb-0 prose-p:leading-relaxed"
+                                  className="text-[11px] leading-relaxed [&_p]:m-0"
                                 />
                               ) : (
                                 <ul className="space-y-1">
                                   {skillGroup.heuristics.map((h, idx) => (
                                     <li
                                       key={idx}
-                                      className="flex items-start gap-1.5 leading-relaxed"
+                                      className="text-[11px] flex items-start gap-2 leading-relaxed"
                                     >
-                                      <span className="text-amber-700 dark:text-amber-300 font-bold">
+                                      <span className="text-amber-700 dark:text-amber-300 font-bold select-none">
                                         •
                                       </span>
-                                      <MarkdownQuestionRenderer
-                                        content={h}
-                                        category={category}
-                                        testId={testId}
-                                        disableFigureViewer
-                                        className="text-[11px] prose-p:mb-0 prose-p:inline"
-                                      />
+                                      <div className="min-w-0 flex-1">
+                                        <MarkdownQuestionRenderer
+                                          content={h}
+                                          category={category}
+                                          testId={testId}
+                                          disableFigureViewer
+                                          className="text-[11px] leading-relaxed [&_p]:m-0 [&_p]:inline"
+                                        />
+                                      </div>
                                     </li>
                                   ))}
                                 </ul>
