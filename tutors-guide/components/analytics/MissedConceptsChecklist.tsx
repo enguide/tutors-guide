@@ -641,52 +641,6 @@ export const MissedConceptsChecklist: React.FC<
                           </div>
                         )}
 
-                        {/* Unified Deduplicated Rules of Thumb Callout */}
-                        {skillGroup.heuristics.length > 0 && (
-                          <div className="ml-6 bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-xs text-foreground/90 flex items-start gap-2">
-                            <Lightbulb
-                              size={13}
-                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
-                            />
-                            <div className="min-w-0 space-y-1 flex-1">
-                              <span className="font-bold text-amber-800 dark:text-amber-300 block text-[11px] uppercase tracking-wider">
-                                {skillGroup.heuristics.length === 1
-                                  ? "Rule of Thumb"
-                                  : "Rules of Thumb"}
-                              </span>
-                              {skillGroup.heuristics.length === 1 ? (
-                                <MarkdownQuestionRenderer
-                                  content={skillGroup.heuristics[0]}
-                                  category={category}
-                                  testId={testId}
-                                  disableFigureViewer
-                                  className="prose-p:mb-0 prose-p:leading-relaxed"
-                                />
-                              ) : (
-                                <ul className="space-y-1">
-                                  {skillGroup.heuristics.map((h, idx) => (
-                                    <li
-                                      key={idx}
-                                      className="flex items-start gap-1.5 leading-relaxed"
-                                    >
-                                      <span className="text-amber-700 dark:text-amber-300 font-bold">
-                                        •
-                                      </span>
-                                      <MarkdownQuestionRenderer
-                                        content={h}
-                                        category={category}
-                                        testId={testId}
-                                        disableFigureViewer
-                                        className="prose-p:mb-0 prose-p:inline"
-                                      />
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                          </div>
-                        )}
-
                         {/* Concise Action Steps */}
                         {skillGroup.actionSteps.length > 0 ? (
                           <ul className="space-y-1 pl-6">
