@@ -50,6 +50,17 @@ function readStoredChecklist(storageKey: string): Record<string, boolean> {
   }
 }
 
+function toDisplayMath(formula: string): string {
+  const trimmed = formula.trim();
+  if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) {
+    return trimmed;
+  }
+  if (trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length >= 2) {
+    return `$$\n${trimmed.slice(1, -1).trim()}\n$$`;
+  }
+  return `$$\n${trimmed}\n$$`;
+}
+
 export const MissedConceptsChecklist: React.FC<
   MissedConceptsChecklistProps
 > = ({ responses, category = "SAT", testId, onInspectQuestions }) => {
@@ -555,9 +566,9 @@ export const MissedConceptsChecklist: React.FC<
                           </div>
                         </div>
 
-                        {/* Deduplicated Key Formulas / Rules */}
+                        {/* Deduplicated Key Formulas / Rules (Display Mode) */}
                         {skillGroup.keyFormulas.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 pl-6 pt-0.5">
+                          <div className="space-y-1.5 pl-6 pt-0.5">
                             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">
                               <FunctionSquare
                                 size={12}
@@ -565,20 +576,68 @@ export const MissedConceptsChecklist: React.FC<
                               />
                               Key Rules:
                             </span>
-                            {skillGroup.keyFormulas.map((formula, idx) => (
-                              <div
-                                key={idx}
-                                className="px-2.5 py-1 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground"
-                              >
+                            <div className="flex flex-wrap items-stretch gap-2">
+                              {skillGroup.keyFormulas.map((formula, idx) => (
+                                <div
+                                  key={idx}
+                                  className="px-3.5 py-2 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground overflow-x-auto"
+                                >
+                                  <MarkdownQuestionRenderer
+                                    content={toDisplayMath(formula)}
+                                    category={category}
+                                    testId={testId}
+                                    disableFigureViewer
+                                    className="prose-p:mb-0 [&_.katex-display]:my-0"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Unified Deduplicated Rules of Thumb Callout (1 tier smaller: text-[11px]) */}
+                        {skillGroup.heuristics.length > 0 && (
+                          <div className="ml-6 bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-foreground/90 flex items-start gap-2">
+                            <Lightbulb
+                              size={13}
+                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                            />
+                            <div className="min-w-0 space-y-1 flex-1">
+                              <span className="font-bold text-amber-800 dark:text-amber-300 block text-[10px] uppercase tracking-wider">
+                                {skillGroup.heuristics.length === 1
+                                  ? "Rule of Thumb"
+                                  : "Rules of Thumb"}
+                              </span>
+                              {skillGroup.heuristics.length === 1 ? (
                                 <MarkdownQuestionRenderer
-                                  content={formula}
+                                  content={skillGroup.heuristics[0]}
                                   category={category}
                                   testId={testId}
                                   disableFigureViewer
-                                  className="text-xs prose-p:mb-0 prose-p:leading-snug [&_.katex]:text-[0.95em]"
+                                  className="text-[11px] prose-p:mb-0 prose-p:leading-relaxed"
                                 />
-                              </div>
-                            ))}
+                              ) : (
+                                <ul className="space-y-1">
+                                  {skillGroup.heuristics.map((h, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-1.5 leading-relaxed"
+                                    >
+                                      <span className="text-amber-700 dark:text-amber-300 font-bold">
+                                        •
+                                      </span>
+                                      <MarkdownQuestionRenderer
+                                        content={h}
+                                        category={category}
+                                        testId={testId}
+                                        disableFigureViewer
+                                        className="text-[11px] prose-p:mb-0 prose-p:inline"
+                                      />
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
                           </div>
                         )}
 
