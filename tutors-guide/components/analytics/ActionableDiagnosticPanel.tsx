@@ -113,7 +113,7 @@ export const ActionableDiagnosticsPanel: React.FC<
     <div className="space-y-6">
       {/* Scope Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-4 rounded-none">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mr-1 shrink-0">
             Reviewing:
           </span>
@@ -160,25 +160,30 @@ export const ActionableDiagnosticsPanel: React.FC<
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-muted-foreground shrink-0">
+        <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground shrink-0">
           {report.hasExtendedTime && (
             <span className="px-2 py-0.5 bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-400 font-semibold">
               {report.maxTimeMultiplier}× Extended Time Applied
             </span>
           )}
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck
-              size={14}
-              className="text-emerald-600 dark:text-emerald-400 shrink-0"
-            />
-            <span>
-              Pattern guard active
-              {report.suppressedLowSampleCount > 0
+          <span
+            title={`Pattern guard active${
+              report.suppressedLowSampleCount > 0
                 ? ` (${report.suppressedLowSampleCount} isolated miss${
                     report.suppressedLowSampleCount === 1 ? "" : "es"
                   } excluded)`
-                : ""}
-            </span>
+                : ""
+            }`}
+            aria-label={`Pattern guard active${
+              report.suppressedLowSampleCount > 0
+                ? ` (${report.suppressedLowSampleCount} isolated miss${
+                    report.suppressedLowSampleCount === 1 ? "" : "es"
+                  } excluded)`
+                : ""
+            }`}
+            className="w-8 h-8 inline-flex items-center justify-center bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 cursor-help"
+          >
+            <ShieldCheck size={15} />
           </span>
         </div>
       </div>
