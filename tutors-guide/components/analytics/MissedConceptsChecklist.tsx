@@ -11,6 +11,8 @@ import {
   Lightbulb,
   FunctionSquare,
   CheckCircle2,
+  Check,
+  ChevronsUpDown,
 } from "lucide-react";
 
 interface MissedConceptsChecklistProps {
@@ -21,6 +23,7 @@ interface MissedConceptsChecklistProps {
 }
 
 interface SkillChecklistGroup {
+  skillKey: string;
   skillName: string;
   missedItems: EnrichedResponseItem[];
   keyFormulas: string[];
@@ -31,15 +34,72 @@ interface SkillChecklistGroup {
 interface DomainChecklistGroup {
   domainName: string;
   totalMissed: number;
+  sharePercent: number;
   skills: SkillChecklistGroup[];
+}
+
+function readStoredChecklist(storageKey: string): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (!saved) return {};
+    const parsed = JSON.parse(saved);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
 }
 
 export const MissedConceptsChecklist: React.FC<
   MissedConceptsChecklistProps
 > = ({ responses, category = "SAT", testId, onInspectQuestions }) => {
-  const [collapsedDomains, setCollapsedDomains] = useState<
+  const storageKey = `tg_study_checklist_${testId || "default"}`;
+
+  // All topics start collapsed by default so students get an immediate bird's-eye view
+  const [expandedDomains, setExpandedDomains] = useState<
     Record<string, boolean>
   >({});
+  // Lazy initializer reads localStorage synchronously on client mount without a cascading effect
+  const [reviewedSkills, setReviewedSkills] = useState<Record<string, boolean>>(
+    () => readStoredChecklist(storageKey),
+  );
+
+  const persistReviewedSkills = (next: Record<string, boolean>) => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage write errors in restricted contexts
+    }
+  };
+
+  const toggleSkillReviewed = (skillKey: string) => {
+    setReviewedSkills((prev) => {
+      const next = { ...prev, [skillKey]: !prev[skillKey] };
+      if (!next[skillKey]) {
+        delete next[skillKey];
+      }
+      persistReviewedSkills(next);
+      return next;
+    });
+  };
+
+  const toggleDomainAllReviewed = (domainGroup: DomainChecklistGroup) => {
+    const allReviewed = domainGroup.skills.every((s) =>
+      Boolean(reviewedSkills[s.skillKey]),
+    );
+    setReviewedSkills((prev) => {
+      const next = { ...prev };
+      for (const s of domainGroup.skills) {
+        if (allReviewed) {
+          delete next[s.skillKey];
+        } else {
+          next[s.skillKey] = true;
+        }
+      }
+      persistReviewedSkills(next);
+      return next;
+    });
+  };
 
   const missedResponses = useMemo(
     () =>
@@ -54,6 +114,7 @@ export const MissedConceptsChecklist: React.FC<
   );
 
   const groupedChecklist: DomainChecklistGroup[] = useMemo(() => {
+    const totalMissedAll = missedResponses.length;
     const domainMap = new Map<
       string,
       {
@@ -103,6 +164,7 @@ export const MissedConceptsChecklist: React.FC<
             }
 
             return {
+              skillKey: `${domainName}|||${skillName}`,
               skillName,
               missedItems: items,
               keyFormulas: Array.from(formulaSet),
@@ -119,6 +181,10 @@ export const MissedConceptsChecklist: React.FC<
         return {
           domainName,
           totalMissed: dData.totalMissed,
+          sharePercent:
+            totalMissedAll > 0
+              ? Math.round((dData.totalMissed / totalMissedAll) * 100)
+              : 0,
           skills,
         };
       })
@@ -129,11 +195,43 @@ export const MissedConceptsChecklist: React.FC<
       );
   }, [missedResponses]);
 
+  const totalSkillsCount = useMemo(
+    () => groupedChecklist.reduce((sum, d) => sum + d.skills.length, 0),
+    [groupedChecklist],
+  );
+
+  const reviewedSkillsCount = useMemo(
+    () =>
+      groupedChecklist.reduce(
+        (sum, d) =>
+          sum +
+          d.skills.filter((s) => Boolean(reviewedSkills[s.skillKey])).length,
+        0,
+      ),
+    [groupedChecklist, reviewedSkills],
+  );
+
+  const areAllExpanded =
+    groupedChecklist.length > 0 &&
+    groupedChecklist.every((d) => Boolean(expandedDomains[d.domainName]));
+
   const toggleDomain = (domainName: string) => {
-    setCollapsedDomains((prev) => ({
+    setExpandedDomains((prev) => ({
       ...prev,
       [domainName]: !prev[domainName],
     }));
+  };
+
+  const toggleExpandAll = () => {
+    if (areAllExpanded) {
+      setExpandedDomains({});
+    } else {
+      const allOpen: Record<string, boolean> = {};
+      for (const d of groupedChecklist) {
+        allOpen[d.domainName] = true;
+      }
+      setExpandedDomains(allOpen);
+    }
   };
 
   if (missedResponses.length === 0) {
@@ -157,36 +255,85 @@ export const MissedConceptsChecklist: React.FC<
 
   return (
     <section className="space-y-3 pt-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-          <BookMarked size={15} className="text-primary" />
-          <span>Missed Concepts, Rules & Study Checklist</span>
-        </h2>
-        <span className="text-[11px] font-mono text-muted-foreground">
-          {missedResponses.length} missed question
-          {missedResponses.length === 1 ? "" : "s"} across{" "}
-          {groupedChecklist.length} topic
-          {groupedChecklist.length === 1 ? "" : "s"}
-        </span>
+      {/* Section Header + Progress Tracker + Expand/Collapse All */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-card border border-border px-4 py-3 rounded-none">
+        <div className="space-y-0.5">
+          <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
+            <BookMarked size={15} className="text-primary shrink-0" />
+            <span>Missed Concepts, Rules & Study Checklist</span>
+          </h2>
+          <p className="text-[11px] text-muted-foreground">
+            Sorted by highest error volume. Click any topic to inspect formulas,
+            rules of thumb, and missed questions.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <span className="text-[11px] font-mono text-muted-foreground">
+            <strong className="text-foreground">
+              {missedResponses.length}
+            </strong>{" "}
+            missed •{" "}
+            <strong className="text-foreground">
+              {groupedChecklist.length}
+            </strong>{" "}
+            topics
+          </span>
+
+          <span className="text-[11px] font-mono px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-semibold">
+            {reviewedSkillsCount}/{totalSkillsCount} skills reviewed
+          </span>
+
+          <button
+            type="button"
+            onClick={toggleExpandAll}
+            className="min-h-7 px-2.5 py-1 bg-background border border-border hover:border-primary/50 text-[11px] font-bold text-foreground hover:text-primary inline-flex items-center gap-1.5 transition-colors"
+          >
+            <ChevronsUpDown size={12} />
+            <span>{areAllExpanded ? "Collapse All" : "Expand All"}</span>
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-4">
+      {/* Topic Accordion List (Collapsed by Default) */}
+      <div className="space-y-2">
         {groupedChecklist.map((domainGroup) => {
-          const isCollapsed = Boolean(collapsedDomains[domainGroup.domainName]);
-          const allDomainQuestionIds = domainGroup.skills.flatMap((s) =>
-            s.missedItems.map((m) => String(m.questionId)),
+          const isExpanded = Boolean(expandedDomains[domainGroup.domainName]);
+          const reviewedInDomain = domainGroup.skills.filter((s) =>
+            Boolean(reviewedSkills[s.skillKey]),
+          ).length;
+          const isDomainComplete =
+            domainGroup.skills.length > 0 &&
+            reviewedInDomain === domainGroup.skills.length;
+
+          const allDomainItems = domainGroup.skills.flatMap(
+            (s) => s.missedItems,
           );
+          const allDomainQuestionIds = allDomainItems.map((m) =>
+            String(m.questionId),
+          );
+          const previewQuestions = allDomainItems
+            .slice(0, 5)
+            .map((m) => `Q${m.responseOrder}`)
+            .join(", ");
+          const remainingPreviewCount = Math.max(0, allDomainItems.length - 5);
 
           return (
             <div
               key={domainGroup.domainName}
-              className="bg-card border border-border rounded-none shadow-xs overflow-hidden"
+              className={`bg-card border border-l-[3px] rounded-none shadow-xs overflow-hidden transition-colors ${
+                isDomainComplete
+                  ? "border-border border-l-emerald-600/80"
+                  : isExpanded
+                    ? "border-primary/45 border-l-rose-500"
+                    : "border-border border-l-rose-500/80 hover:border-primary/40"
+              }`}
             >
-              {/* Topic Header */}
+              {/* Compact Collapsed / Expandable Topic Header */}
               <div
                 role="button"
                 tabIndex={0}
-                aria-expanded={!isCollapsed}
+                aria-expanded={isExpanded}
                 onClick={() => toggleDomain(domainGroup.domainName)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -194,18 +341,102 @@ export const MissedConceptsChecklist: React.FC<
                     toggleDomain(domainGroup.domainName);
                   }
                 }}
-                className="px-4 sm:px-5 py-3 bg-muted/35 border-b border-border flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:bg-muted/55 transition-colors select-none"
+                className={`px-3.5 sm:px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer transition-colors select-none ${
+                  isExpanded
+                    ? "bg-muted/45 border-b border-border"
+                    : "hover:bg-muted/35"
+                }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-xs font-mono font-bold px-2 py-0.5 bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 shrink-0">
+                {/* Left: Topic Checkbox + Miss Badge + Topic Name + Compact Sub-Metadata */}
+                <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                  <button
+                    type="button"
+                    aria-label={`Mark all skills in ${domainGroup.domainName} as ${
+                      isDomainComplete ? "unreviewed" : "reviewed"
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleDomainAllReviewed(domainGroup);
+                    }}
+                    className={`w-4 h-4 mt-1 sm:mt-0 rounded-none border flex items-center justify-center shrink-0 transition-colors ${
+                      isDomainComplete
+                        ? "bg-emerald-600 border-emerald-600 text-white"
+                        : reviewedInDomain > 0
+                          ? "bg-emerald-600/20 border-emerald-600 text-emerald-700 dark:text-emerald-300"
+                          : "bg-background border-border hover:border-primary"
+                    }`}
+                  >
+                    {isDomainComplete ? (
+                      <Check size={11} strokeWidth={3} />
+                    ) : reviewedInDomain > 0 ? (
+                      <span className="w-1.5 h-1.5 bg-emerald-600" />
+                    ) : null}
+                  </button>
+
+                  <span
+                    className={`text-xs font-mono font-bold px-2 py-0.5 border shrink-0 ${
+                      isDomainComplete
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                        : "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30"
+                    }`}
+                  >
                     {domainGroup.totalMissed} missed
                   </span>
-                  <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
-                    {domainGroup.domainName}
-                  </h3>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3
+                        className={`text-sm sm:text-base font-bold leading-snug truncate ${
+                          isDomainComplete
+                            ? "text-muted-foreground line-through decoration-emerald-600/50"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {domainGroup.domainName}
+                      </h3>
+                      <span className="text-[11px] font-mono text-muted-foreground shrink-0">
+                        ({domainGroup.skills.length} skill
+                        {domainGroup.skills.length === 1 ? "" : "s"}
+                        {reviewedInDomain > 0
+                          ? ` • ${reviewedInDomain}/${domainGroup.skills.length} done`
+                          : ""}
+                        )
+                      </span>
+                    </div>
+
+                    {!isExpanded && (
+                      <p className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">
+                        Missed: {previewQuestions}
+                        {remainingPreviewCount > 0
+                          ? ` +${remainingPreviewCount} more`
+                          : ""}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                {/* Right: Proportional Error Share Bar + Review Topic + Chevron */}
+                <div className="flex items-center justify-between md:justify-end gap-3 pl-7 md:pl-0 shrink-0">
+                  {/* Visual share of total errors */}
+                  <div
+                    className="hidden sm:flex items-center gap-2 w-28"
+                    title={`${domainGroup.sharePercent}% of all missed questions`}
+                  >
+                    <div className="flex-1 h-1.5 bg-muted overflow-hidden">
+                      <div
+                        className={`h-full transition-all ${
+                          isDomainComplete ? "bg-emerald-500" : "bg-rose-500"
+                        }`}
+                        style={{
+                          width: `${Math.max(8, domainGroup.sharePercent)}%`,
+                        }}
+                      />
+                    </div>
+                    <span className="text-[10px] font-mono font-semibold text-muted-foreground w-8 text-right">
+                      {domainGroup.sharePercent}%
+                    </span>
+                  </div>
+
                   <button
                     type="button"
                     onClick={(e) => {
@@ -224,38 +455,71 @@ export const MissedConceptsChecklist: React.FC<
                   <ChevronDown
                     size={16}
                     className={`text-muted-foreground transition-transform duration-150 ${
-                      isCollapsed ? "-rotate-90" : ""
+                      isExpanded ? "rotate-180 text-primary" : ""
                     }`}
                   />
                 </div>
               </div>
 
-              {/* Skill Rows within Topic */}
-              {!isCollapsed && (
-                <div className="divide-y divide-border">
+              {/* Expanded Skill Rows within Topic */}
+              {isExpanded && (
+                <div className="divide-y divide-border animate-in fade-in duration-150">
                   {domainGroup.skills.map((skillGroup) => {
+                    const isSkillReviewed = Boolean(
+                      reviewedSkills[skillGroup.skillKey],
+                    );
                     const skillQuestionIds = skillGroup.missedItems.map((m) =>
                       String(m.questionId),
                     );
 
                     return (
                       <div
-                        key={skillGroup.skillName}
-                        className="p-4 sm:px-5 space-y-2.5 hover:bg-muted/10 transition-colors"
+                        key={skillGroup.skillKey}
+                        className={`p-4 sm:px-5 space-y-2.5 transition-colors ${
+                          isSkillReviewed
+                            ? "bg-emerald-500/[0.03] opacity-80"
+                            : "hover:bg-muted/15"
+                        }`}
                       >
-                        {/* Skill Title + Missed Question Pills */}
+                        {/* Skill Header Row: Checkbox + Skill Name + Missed Question Pills */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs sm:text-sm font-bold text-foreground">
+                          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+                            <button
+                              type="button"
+                              aria-label={`Mark ${skillGroup.skillName} as ${
+                                isSkillReviewed ? "unreviewed" : "reviewed"
+                              }`}
+                              onClick={() =>
+                                toggleSkillReviewed(skillGroup.skillKey)
+                              }
+                              className={`w-4 h-4 mt-0.5 sm:mt-0 rounded-none border flex items-center justify-center shrink-0 transition-colors ${
+                                isSkillReviewed
+                                  ? "bg-emerald-600 border-emerald-600 text-white"
+                                  : "bg-background border-border hover:border-primary"
+                              }`}
+                            >
+                              {isSkillReviewed && (
+                                <Check size={11} strokeWidth={3} />
+                              )}
+                            </button>
+
+                            <span
+                              className={`text-xs sm:text-sm font-bold ${
+                                isSkillReviewed
+                                  ? "line-through text-muted-foreground"
+                                  : "text-foreground"
+                              }`}
+                            >
                               {skillGroup.skillName}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground">
+
+                            <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                               ({skillGroup.missedItems.length} item
                               {skillGroup.missedItems.length === 1 ? "" : "s"})
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 pl-6 sm:pl-0">
                             {skillGroup.missedItems.map((item) => (
                               <button
                                 key={item.id}
@@ -291,9 +555,9 @@ export const MissedConceptsChecklist: React.FC<
                           </div>
                         </div>
 
-                        {/* Deduplicated Key Formulas / Rules (when present) */}
+                        {/* Deduplicated Key Formulas / Rules */}
                         {skillGroup.keyFormulas.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-2 pl-6 pt-0.5">
                             <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground inline-flex items-center gap-1">
                               <FunctionSquare
                                 size={12}
@@ -311,45 +575,62 @@ export const MissedConceptsChecklist: React.FC<
                                   category={category}
                                   testId={testId}
                                   disableFigureViewer
-                                  className="prose-p:mb-0 prose-p:leading-snug"
+                                  className="text-xs prose-p:mb-0 prose-p:leading-snug [&_.katex]:text-[0.95em]"
                                 />
                               </div>
                             ))}
                           </div>
                         )}
 
-                        {/* Deduplicated Heuristics */}
+                        {/* Unified Deduplicated Rules of Thumb Callout */}
                         {skillGroup.heuristics.length > 0 && (
-                          <div className="space-y-1">
-                            {skillGroup.heuristics.map((h, idx) => (
-                              <div
-                                key={idx}
-                                className="text-xs text-foreground/90 flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 px-3 py-2"
-                              >
-                                <Lightbulb
-                                  size={13}
-                                  className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                          <div className="ml-6 bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-xs text-foreground/90 flex items-start gap-2">
+                            <Lightbulb
+                              size={13}
+                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                            />
+                            <div className="min-w-0 space-y-1 flex-1">
+                              <span className="font-bold text-amber-800 dark:text-amber-300 block text-[11px] uppercase tracking-wider">
+                                {skillGroup.heuristics.length === 1
+                                  ? "Rule of Thumb"
+                                  : "Rules of Thumb"}
+                              </span>
+                              {skillGroup.heuristics.length === 1 ? (
+                                <MarkdownQuestionRenderer
+                                  content={skillGroup.heuristics[0]}
+                                  category={category}
+                                  testId={testId}
+                                  disableFigureViewer
+                                  className="prose-p:mb-0 prose-p:leading-relaxed"
                                 />
-                                <div className="min-w-0">
-                                  <span className="font-bold text-amber-800 dark:text-amber-300 mr-1">
-                                    Rule of Thumb:
-                                  </span>
-                                  <MarkdownQuestionRenderer
-                                    content={h}
-                                    category={category}
-                                    testId={testId}
-                                    disableFigureViewer
-                                    className="inline prose-p:inline prose-p:mb-0"
-                                  />
-                                </div>
-                              </div>
-                            ))}
+                              ) : (
+                                <ul className="space-y-1">
+                                  {skillGroup.heuristics.map((h, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-1.5 leading-relaxed"
+                                    >
+                                      <span className="text-amber-700 dark:text-amber-300 font-bold">
+                                        •
+                                      </span>
+                                      <MarkdownQuestionRenderer
+                                        content={h}
+                                        category={category}
+                                        testId={testId}
+                                        disableFigureViewer
+                                        className="prose-p:mb-0 prose-p:inline"
+                                      />
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </div>
                           </div>
                         )}
 
                         {/* Concise Action Steps */}
                         {skillGroup.actionSteps.length > 0 ? (
-                          <ul className="space-y-1 pl-1">
+                          <ul className="space-y-1 pl-6">
                             {skillGroup.actionSteps.map((step, idx) => (
                               <li
                                 key={idx}
@@ -365,7 +646,7 @@ export const MissedConceptsChecklist: React.FC<
                         ) : (
                           skillGroup.heuristics.length === 0 &&
                           skillGroup.keyFormulas.length === 0 && (
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground pl-6">
                               Review the worked solution steps for{" "}
                               {skillGroup.missedItems
                                 .map((m) => `Q${m.responseOrder}`)
