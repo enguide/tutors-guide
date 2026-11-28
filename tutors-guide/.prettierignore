@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+dist
+
+# Generated Prisma client
+prisma/generated
+
+# Exam content Markdown files (prevents Prettier from flattening YAML frontmatter & LaTeX)
+content/**/*.md
+**/*.md
