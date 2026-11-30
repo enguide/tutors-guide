@@ -27,7 +27,7 @@ async function AuthAwareNavActions() {
           href="/dashboard"
           className="flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-1.5 text-xs font-bold tracking-wide transition-colors"
         >
-          <span>Student Portal</span>
+          <span>Dashboard</span>
           <ArrowRight size={14} />
         </Link>
       ) : (

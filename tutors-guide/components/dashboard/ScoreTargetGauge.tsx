@@ -213,14 +213,14 @@ export function ScoreTargetGauge({
           </div>
         </div>
       ) : !hasTarget ? (
-        <div className="py-4 border border-dashed border-border text-center space-y-1 my-auto">
+        <div className="py-4 px-3 border border-dashed border-border text-center space-y-1 my-auto">
           <h3 className="text-sm font-bold text-foreground">No Target Score Configured</h3>
           <p className="text-xs text-muted-foreground">
             Set your target score to calculate the remaining point gap from your baseline.
           </p>
         </div>
       ) : !hasBaseline ? (
-        <div className="py-4 border border-dashed border-border text-center space-y-1 my-auto">
+        <div className="py-4 px-3 border border-dashed border-border text-center space-y-1 my-auto">
           <h3 className="text-sm font-bold text-foreground">Baseline Required</h3>
           <p className="text-xs text-muted-foreground">
             Complete your first diagnostic test to benchmark your distance to {targetScoreNum}.
