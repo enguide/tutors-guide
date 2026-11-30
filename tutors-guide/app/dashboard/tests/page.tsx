@@ -356,14 +356,7 @@ async function TestsLibraryContent() {
                               </span>
 
                               <div className="flex items-center gap-3">
-                                <Link
-                                  href={`/tests/${category.toLowerCase()}/${test.testId}/${test.firstSectionId}`}
-                                  title="Retake Diagnostic"
-                                  className="min-h-9 px-2 text-[11px] font-mono text-muted-foreground hover:text-foreground inline-flex items-center gap-1 transition-colors"
-                                >
-                                  <RotateCcw size={11} />
-                                  <span className="hidden sm:inline">Retake</span>
-                                </Link>
+                            
 
                                 <Link
                                   href={`/tests/${category.toLowerCase()}/${test.testId}/results`}
