@@ -14,6 +14,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$C = mx + b$"
+    heuristic: "Pair the 'per [unit]' rate with the variable as the slope $m$, and treat any one-time flat fee as the constant $y$-intercept $b$."
+    actionStep: "Practice translating real-world rate-and-fee word problems into slope-intercept linear models without swapping $m$ and $b$."
     prompt: |
       A moving company charges a flat service fee of &dollar;$150$ for any move, plus an additional rate of &dollar;$45$ per hour of labor. Which equation represents this situation, where $C$ is the total cost of the move in dollars and $h$ is the number of hours of labor required?
     explanation: |
@@ -55,8 +59,8 @@ questions:
       == tab: Applying DESMOS
       While this is primarily a conceptual translation problem, Desmos can be used to verify rate of change and $y$-intercept behavior by testing boundary values (e.g., $h = 0$ hours and $h = 1$ hour).
 
-      * At $h = 0$ hours, cost must equal the initial flat fee: $150$.
-      * At $h = 1$ hour, cost must equal $150 + 45 = 195$.
+      - At $h = 0$ hours, cost must equal the initial flat fee: $150$.
+      - At $h = 1$ hour, cost must equal $150 + 45 = 195$.
 
       Input the candidate equations using $x$ for $h$ and $y$ for $C$, then use table generation or direct coordinate evaluation to verify $(0, 150)$ and $(1, 195)$.
 
@@ -101,6 +105,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$A_{\\text{rect}} = l \\times w$"
+      - "$A_{\\text{new}} = (k_l \\cdot k_w) A_{\\text{orig}}$"
+    heuristic: "Multiply the length scale factor by the width scale factor directly—if they are reciprocals like $2$ and $\\frac{1}{2}$, the area stays unchanged."
+    actionStep: "Drill dimensional scaling problems for rectangles, triangles, and circles where side lengths change by distinct scale factors."
     prompt: |
       Rectangle $A$ has an area of $48$ square inches. The length of Rectangle $B$ is $2$ times the length of Rectangle $A$, and the width of Rectangle $B$ is $\dfrac{1}{2}$ the width of Rectangle $A$. What is the area, in square inches, of Rectangle $B$?
     explanation: |
@@ -200,6 +209,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$A = \\dfrac{1}{2}h(b_1 + b_2) \\iff h = \\dfrac{2A}{b_1 + b_2}$"
+    heuristic: "Clear fractions first by multiplying both sides by the denominator, then divide by the entire grouped factor attached to your target variable."
+    actionStep: "Drill literal equation rearrangements (isolating a variable in terms of others) from geometry and physics formulas."
     prompt: |
       The equation $A = \dfrac{1}{2}h(b_1 + b_2)$ gives the area $A$ of a trapezoid in terms of the height $h$ and the bases $b_1$ and $b_2$. Which of the following correctly expresses the value of $h$ in terms of $A$, $b_1$, and $b_2$?
     explanation: |
@@ -290,6 +303,11 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$y > mx + b \\implies \\text{dashed line, shaded above}$"
+      - "$y \\le mx + b \\implies \\text{solid line, shaded below}$"
+    heuristic: "Check two visual cues in order: dashed line means strict ($<$ or $>$) while solid means inclusive ($\\le$ or $\\ge$), and once solved for $y$, $>$ shades above while $<$ shades below."
+    actionStep: "Practice matching shaded half-plane graphs to linear inequalities and verifying with a quick $(0, 0)$ test point."
     stimulus: |
       ![](./assets/dSAT-T1-M1-Q4.svg)
 
@@ -383,6 +401,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\dfrac{\\text{Part}_1}{\\text{Part}_2} = \\dfrac{a}{b} \\implies \\text{Total} = (a + b)x$"
+    heuristic: "Find the single-part multiplier $x$ first, then multiply by the sum of the ratio parts $(a + b)$ rather than stopping at the other part."
+    actionStep: "Drill part-to-part vs. part-to-whole ratio word problems, circling whether the prompt asks for one part or the combined total."
     prompt: |
       A bag contains only red and blue marbles. The number of red marbles, $R$, to the number of blue marbles, $B$, in the bag is $11$ to $4$. If there are $88$ red marbles, what is the total number of marbles in the bag?
     explanation: |
@@ -464,6 +486,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$k = (1 + r_1)(1 - r_2)$"
+    heuristic: "Never add or subtract raw percentages across consecutive periods—convert each step into a decimal multiplier and multiply them together."
+    actionStep: "Practice sequential percentage increase/decrease problems by writing out decimal multipliers $(1 \\pm r)$ for each stage."
     prompt: |
       A researcher found that the number of active users on a platform increased by $20\%$ from Year $1$ to Year $2$, and then decreased by $15\%$ from Year $2$ to Year $3$. If the number of users in Year $3$ was $k$ times the number of users in Year $1$, what is the value of $k$?
     explanation: |
@@ -555,6 +581,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Target Units} = \\text{Given Units} \\times \\dfrac{\\text{Target}}{\\text{Given}}$"
+    heuristic: "Set up a conversion fraction with the unwanted unit in the denominator so the units visibly cancel before you multiply or divide."
+    actionStep: "Drill single-step and multi-step dimensional analysis conversions, writing out unit labels to prevent multiplying vs. dividing errors."
     prompt: |
       An astronomer measures the distance to a nearby star to be $8$ parsecs. Which of the following is closest to the distance to the star in light-years? ($1\text{ parsec} \approx 3.26\text{ light-years}$)
     explanation: |
@@ -630,6 +660,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$x + y = N_{\\text{total}}$"
+      - "$p_1 x + p_2 y = R_{\\text{total}}$"
+    heuristic: "Graph both linear equations in Desmos to read the intersection $(x, y)$ in seconds, then double-check whether the prompt asks for $x$, $y$, or their difference $y - x$."
+    actionStep: "Practice two-variable systems word problems using Desmos intersection solving and verifying final target expressions like $y - x$."
     prompt: |
       A school cafeteria sells apples for &dollar;$0.75$ each and bananas for &dollar;$0.40$ each. On Tuesday morning, the cafeteria collected a total of &dollar;$116.00$ from the sale of $220$ total pieces of fruit (apples and bananas combined). How many more bananas than apples were sold?
     explanation: |
@@ -641,8 +676,8 @@ questions:
       When all coefficients and constants are fully known, graphing the system in Desmos is the fastest, lowest-risk execution method on the dSAT. 
       Let $x = \text{apples}$ and $y = \text{bananas}$. Type both equations into Desmos:
       
-      * $x + y = 220$
-      * $0.75x + 0.40y = 116$
+      - $x + y = 220$
+      - $0.75x + 0.40y = 116$
       
       Click the intersection point to inspect the coordinates: $(80, 140)$.
       In line 3, immediately enter: $140 - 80$, which outputs **$60$**.
@@ -731,6 +766,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$(px - q)(x - r) = 0 \\implies x = \\dfrac{q}{p} \\text{ or } x = r$"
+    heuristic: "Define $f(x)$ directly in Desmos to read the valid $x$-intercept $a$ and evaluate $f(a + 2)$ in one clean step without manual arithmetic slips."
+    actionStep: "Practice multi-step quadratic function evaluation problems where a root constraint ($a > 0$) feeds into a shifted input $f(a + k)$."
     prompt: |
       The function $f$ is defined by $f(x) = (2x - 3)(x + 5)$. If $f(a) = 0$ and $a > 0$, what is the value of $f(a + 2)$?
     explanation: |
@@ -818,6 +857,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{ad + bc}{bd}$"
+    heuristic: "Never add numerators and denominators straight across—build a common denominator first (or verify equivalence in Desmos by replacing the variable with $x$)."
+    actionStep: "Drill adding and subtracting rational expressions with algebraic denominators, and verify equivalence via Desmos graph overlap."
     prompt: |
       Which expression is equivalent to $\dfrac{3}{c} + \dfrac{c}{6}$, where $c > 0$?
     explanation: |
@@ -865,8 +908,8 @@ questions:
       2. In line 2, enter option A: `y = (18 + x^2) / (6x)`.
       3. Observe that both graphs overlap completely for all $x > 0$.
       4. Alternatively, assign a test value like `c = 2`:
-        * Target expression: `3/2 + 2/6 = 1.5 + 0.333... = 1.833...`
-        * Option A: `(18 + 2^2) / (6 * 2) = 22 / 12 = 1.833...`
+        - Target expression: `3/2 + 2/6 = 1.5 + 0.333... = 1.833...`
+        - Option A: `(18 + 2^2) / (6 * 2) = 22 / 12 = 1.833...`
 
       :::desmos
       {
@@ -908,6 +951,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$m = \\dfrac{y_2 - y_1}{x_2 - x_1}$"
+      - "$\\dfrac{y - y_1}{x - x_1} = m$"
+    heuristic: "Set the slope between $(x_1, y_1)$ and $(x, y_{\\text{target}})$ equal to the slope from two known points—or graph the line and $y = y_{\\text{target}}$ in Desmos and read the intersection's $x$-coordinate."
+    actionStep: "Drill finding missing coordinates on a line given two points, both via constant-slope algebra and Desmos horizontal-line intersections."
     prompt: |
       The line $L$ passes through the points $(4, 5)$ and $(15, 12)$. If the point $(x, 10)$ lies on line $L$, what is the value of $x$?
     explanation: |
@@ -1002,6 +1050,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Target expression: solve for } 10b \\text{ directly or scale } 5b \\text{ by } 2$"
+    heuristic: "Always circle the final expression asked for (like $10b$, not just $b$) before reading a Desmos intersection or finishing algebraic substitution."
+    actionStep: "Practice two-variable linear systems that ask for a scaled variable or combined expression ($ax + by$ or $kb$) rather than a single coordinate."
     prompt: |
       $$
       \begin{aligned}
@@ -1100,6 +1152,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$y = mx + b \\implies x = \\dfrac{y - b}{m}$"
+    heuristic: "Check which quantity is given before plugging in: replace the output variable ($L = 10$) and solve for the input variable ($x$), not the other way around."
+    actionStep: "Drill solving linear equations backward for the input $x$ given a target output $y$, verifying with a quick Desmos intersection."
     prompt: |
       The equation $L = 0.6x + 5.2$ models the length $L$, in feet, of a spring when a mass of $x$ kilograms is attached to it. What mass, in kilograms, must be attached to the spring for its length to be $10$ feet?
     explanation: |
@@ -1175,6 +1231,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$f(x) = a \\cdot b^{kx} \\implies f(0) = a \\cdot b^0 = a$"
+    heuristic: "In an exponential model $a \\cdot b^{kx}$, setting the input to $0$ makes the exponent $0$ ($b^0 = 1$), leaving the initial value $a$ immediately."
+    actionStep: "Practice identifying initial values, growth/decay factors, and rate parameters from exponential models in applied contexts."
     prompt: |
       $$
       P(m) = 101(2.718)^{-0.125m}
@@ -1264,6 +1324,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\sqrt{A} = B \\implies A = B^2 \\text{ with } B \\ge 0$"
+    heuristic: "Graph both sides of a radical equation in Desmos to spot valid intersections immediately, or check every algebraic root back in the original equation to reject extraneous solutions."
+    actionStep: "Drill solving radical equations and testing candidate roots against non-negativity constraints to catch extraneous roots."
     prompt: |
       If $\sqrt{2x + 15} = x + 6$, what is the set of all real solutions to the equation?
     explanation: |
@@ -1370,6 +1434,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\Delta = b^2 - 4ac = 0 \\iff \\text{one real intersection (tangency)}$"
+    heuristic: "Set the combined quadratic's discriminant $b^2 - 4ac = 0$ for a single intersection, and re-check sign constraints (such as $m > 0$) before entering your final answer."
+    actionStep: "Drill linear-quadratic tangency problems using the discriminant $\\Delta = b^2 - 4ac = 0$ and verify with Desmos sliders."
     prompt: |
       A system of equations consists of $y = 2x^2 - 12x + 20$ and $y = mx - 12$. If the system has exactly one real solution $(x, y)$, and $m > 0$, what is the value of $m$?
     explanation: |
@@ -1417,8 +1485,8 @@ questions:
       \end{aligned}
       $$
       Evaluating both branches:
-      * $12 + m = 16 \implies m = 16 - 12 = \mathbf{4}$
-      * $12 + m = -16 \implies m = -16 - 12 = -28$
+      - $12 + m = 16 \implies m = 16 - 12 = \mathbf{4}$
+      - $12 + m = -16 \implies m = -16 - 12 = -28$
 
       Since the problem specifies that $m > 0$, we conclude $m = \mathbf{4}$.
       :::
@@ -1466,10 +1534,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
-    stimulus: |
-      ![](./assets/dSAT-T1-M1-Q17.svg)
-
-      A scientist is studying the melting rate of four identical ice blocks in a room held at a constant temperature. Each data point on the scatterplot represents the weight of one specific block of ice, $y$ (in ounces), measured after it had been melting for a specific number of hours, $x$. A line of best fit for the data is given by $y = -1.2x + 14.5$.
+    keyFormulas:
+      - "$x\\text{-intercept: set } y = 0; \\quad y\\text{-intercept: set } x = 0$"
+    heuristic: "For the $x$-intercept of a linear model, set $y = 0$ to find the input when the output hits zero, and describe it as a *predicted* value from the line of best fit."
+    actionStep: "Practice distinguishing slope, $y$-intercept, and $x$-intercept interpretations in linear regression contexts."
     prompt: |
       Which of the following is the best interpretation of the $x$-intercept of this line?
     explanation: |
@@ -1484,8 +1552,8 @@ questions:
       :::derivation
       == step: Define the Meaning of the Variables
       -- why: Ground each axis in the given problem scenario before interpreting intercepts.
-      * $x$ represents the **time elapsed** (in hours).
-      * $y$ represents the **predicted weight** of the ice block (in ounces).
+      - $x$ represents the **time elapsed** (in hours).
+      - $y$ represents the **predicted weight** of the ice block (in ounces).
 
       == step: Calculate the $x$-Intercept
       -- why: The $x$-intercept is the point on the line where the dependent variable $y$ equals $0$.
@@ -1556,6 +1624,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\dfrac{A_1}{A_2} = \\dfrac{B_1}{B_2} \\neq \\dfrac{C_1}{C_2} \\iff \\text{no solution (parallel lines)}$"
+      - "$\\dfrac{A_1}{A_2} = \\dfrac{B_1}{B_2} = \\dfrac{C_1}{C_2} \\iff \\text{infinitely many solutions}$"
+    heuristic: "Compare the $x$- and $y$-coefficient ratios first: if $\\frac{A_1}{A_2} = \\frac{B_1}{B_2}$, the lines have the same slope—check whether the constant ratio $\\frac{C_1}{C_2}$ differs (no solution) or matches (infinitely many)."
+    actionStep: "Drill classifying linear systems into one solution, no solution, and infinitely many solutions using standard-form coefficient ratios."
     prompt: |
       Which of the following systems of equations has no solution?
     explanation: |
@@ -1649,6 +1722,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$P_{\\text{triangle}} = s_1 + s_2 + s_3, \\quad P_{\\text{square}} = 4s$"
+      - "$\\dfrac{S}{4} + \\dfrac{P}{9} = \\dfrac{9S + 4P}{36}$"
+    heuristic: "Isolate each side-length variable in terms of its perimeter first, then build a common denominator before adding—or plug in clean test values like $a = 1, s = 1$ to verify."
+    actionStep: "Practice expressing geometric dimensions in terms of perimeter/area and combining rational terms with distinct denominators."
     prompt: |
       A scalene triangle has sides of length $2a$, $3a$, and $4a$, where $a > 0$. A square has side length $s$. If the perimeter of the triangle is $P$ and the perimeter of the square is $S$, what is $s + a$ in terms of $S$ and $P$?
     explanation: |
@@ -1709,8 +1787,8 @@ questions:
 
       1. Choose convenient side lengths: let $a = 1$ and $s = 1$.
       2. Enter the corresponding perimeters:
-        * Triangle perimeter: `P = 2(1) + 3(1) + 4(1) = 9`
-        * Square perimeter: `S = 4(1) = 4`
+        - Triangle perimeter: `P = 2(1) + 3(1) + 4(1) = 9`
+        - Square perimeter: `S = 4(1) = 4`
       3. The target value is $s + a = 1 + 1 = \mathbf{2}$.
       4. Type each answer choice into Desmos using your defined `S` and `P` values to see which produces $2$.
 
@@ -1757,6 +1835,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Time} = \\dfrac{\\text{Work}}{\\text{Rate}}$"
+      - "$r_2 = r_1(1 - p)$"
+    heuristic: "Split multi-stage work problems into separate phases ($t_{\\text{total}} = \\frac{W_1}{r_1} + \\frac{W_2}{r_2}$), and convert minutes to hours before dividing."
+    actionStep: "Drill two-stage work-rate problems where speed changes midway through a job and requires unit conversion."
     prompt: |
       A printer initially produces pages at a rate of $120$ pages every $3$ minutes. After printing the first $2{,}400$ pages, the printer's rate decreases by $25\%$ due to a power-save mode. To the nearest tenth of an hour, how many total hours will it take for the printer to complete a $7{,}200$-page document?
     explanation: |
@@ -1866,6 +1949,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$(x - x_0)^2 + (y - y_0)^2 = r^2$"
+      - "$x^2 + bx + \\left(\\dfrac{b}{2}\\right)^2 = \\left(x + \\dfrac{b}{2}\\right)^2$"
+    heuristic: "Complete the square on both $x$ and $y$ by adding $(\\frac{b}{2})^2$ to both sides, then take the square root of the right-hand side—and never split $\\sqrt{A + B}$ into $\\sqrt{A} + \\sqrt{B}$."
+    actionStep: "Drill converting general-form circle equations with symbolic coefficients into standard form to extract center coordinates and radius."
     prompt: |
       A circle in the $xy$-plane has the equation $x^2 + y^2 - 6hx + 2ky = 0$, where $h$ and $k$ are constants. Which of the following correctly gives its radius in terms of $h$ and $k$?
     explanation: |
@@ -1925,8 +2013,8 @@ questions:
       3. Click the circle to locate its center at $(3, -2)$ and its extreme right edge at $(x \approx 6.606, -2)$.
       4. Compute the radius directly: distance from center to edge is $6.606 - 3 = \mathbf{3.606}$.
       5. Test each formula option using $h = 1$ and $k = 2$:
-        * $\sqrt{9(1)^2 + (2)^2} = \sqrt{13} \approx \mathbf{3.606}$ (matches Option B).
-        * $3(1) + 2 = 5$ (Option A fails).
+        - $\sqrt{9(1)^2 + (2)^2} = \sqrt{13} \approx \mathbf{3.606}$ (matches Option B).
+        - $3(1) + 2 = 5$ (Option A fails).
 
       :::desmos
       {
@@ -1970,6 +2058,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$"
+      - "$(x - h)^2 = d \\implies x = h \\pm \\sqrt{d}$"
+    heuristic: "Divide by the leading coefficient $a$ before completing the square (or match the smaller $x$-intercept of $y = ax^2 + bx + c$ in Desmos against the radical template)."
+    actionStep: "Practice solving non-monic quadratic equations via completing the square and matching irrational roots to symbolic templates."
     prompt: |
       The equation $2x^2 - 8x - 7 = 0$ has two solutions. One of the solutions can be written as $k - \sqrt{\dfrac{15}{k}}$, where $k$ is a constant. What is the value of $k$?
     explanation: |
@@ -2016,8 +2109,8 @@ questions:
       $$
 
       The two solutions are:
-      * Larger solution: $2 + \sqrt{\dfrac{15}{2}}$
-      * Smaller solution: $2 - \sqrt{\dfrac{15}{2}}$
+      - Larger solution: $2 + \sqrt{\dfrac{15}{2}}$
+      - Smaller solution: $2 - \sqrt{\dfrac{15}{2}}$
 
       Align the smaller solution with the given form:
       $$

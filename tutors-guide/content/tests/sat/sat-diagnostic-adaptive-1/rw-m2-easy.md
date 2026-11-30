@@ -14,6 +14,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Evidence Clause (\"as demonstrated by...\")} \\implies \\text{blank matches the proven outcome}$"
+    heuristic: "When a phrase like 'as demonstrated by' follows a blank, use the concrete outcome right after it to predict a matching word before checking the choices."
+    actionStep: "Drill Words in Context items where a following clause provides direct proof or examples of the target word."
     stimulus: |
       To survive the arid climate of the Sonoran Desert, ancestral indigenous communities engineered elaborate networks of canals to channel water from nearby rivers directly to their fields. This irrigation strategy proved exceptionally ______, as demonstrated by the abundant harvests of maize, beans, and squash that sustained large regional settlements for generations.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -56,6 +60,7 @@ questions:
         text: "rigid"
       - id: "D"
         text: "monotonous"
+
   - id: "sat-t1-rw2e-q2"
     questionNumber: 2
     questionType: "MC"
@@ -66,6 +71,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Figurative Meaning} = \\text{textual role attached to the image (\"serve me all my life\")}$"
+    heuristic: "Interpret figurative comparisons using the exact role and duration stated in the sentence rather than outside stereotypes or temporary/negative twists."
+    actionStep: "Drill interpreting metaphors and figurative comparisons in autobiographical and literary passages."
     stimulus: |
       The following text is adapted from Maya Angelou's 1969 autobiography *I Know Why the Caged Bird Sings*. The author recalls the enduring influence of a neighborhood mentor, Mrs. Bertha Flowers.
 
@@ -118,6 +127,7 @@ questions:
         text: "Books offered a temporary escape that faded quickly once childhood ended."
       - id: "D"
         text: "Books required careful supervision to prevent their misuse."
+
   - id: "sat-t1-rw2e-q3"
     questionNumber: 3
     questionType: "MC"
@@ -128,6 +138,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Context Clues (\"help... appreciate\" + \"helped viewers see... meaningful\")} \\implies \\text{understanding of}$"
+    heuristic: "Use the goal before the blank and the outcome after it to predict a word about how viewers interpret or comprehend the work."
+    actionStep: "Drill Words in Context items by checking both preceding intent and following outcome clues."
     stimulus: |
       During the emergence of abstract art in the early twentieth century, gallery owners sought ways to help skeptical viewers appreciate nonrepresentational paintings. Art historians note that curators often used detailed exhibition pamphlets to shape visitors' ______ the new aesthetic. By comparing modern abstract works to the harmonious arrangements of musical compositions, these guides helped viewers see the style as deliberate and meaningful rather than random.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -170,6 +184,7 @@ questions:
         text: "preservation of"
       - id: "D"
         text: "duplication of"
+
   - id: "sat-t1-rw2e-q4"
     questionNumber: 4
     questionType: "MC"
@@ -180,6 +195,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Colon (\"...\")} \\approx \\text{direct proof of necessity (\"required for authentic conservation\")}$"
+    heuristic: "When a colon introduces techniques 'required for authentic conservation,' predict a word meaning indispensable or vital rather than minor, harmful, or temporary."
+    actionStep: "Drill Words in Context questions where the clause after a colon proves the importance or necessity of a trait."
     stimulus: |
       Master weaver Clara Sherman worked alongside textile preservationists to document and restore historical weavings held in regional collections. Sherman’s expertise proved ______ to the initiative: she not only identified the traditional natural dye sources used in the original nineteenth-century textiles but also demonstrated the precise hand-spinning techniques required for authentic conservation.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -222,6 +241,7 @@ questions:
         text: "essential"
       - id: "D"
         text: "provisional"
+
   - id: "sat-t1-rw2e-q5"
     questionNumber: 5
     questionType: "MC"
@@ -232,6 +252,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Em-Dash Appositive After Technical Term} \\implies \\text{defines the meaning of that term}$"
+    heuristic: "When an underlined phrase sits between em-dashes right after a specialized term ('bathymetry'), identify its function as defining what that term means."
+    actionStep: "Drill function questions on em-dash and comma appositives that define technical or specialized vocabulary."
     stimulus: |
       Before the advent of modern navigational tools, sailors exploring uncharted coastal waters relied heavily on bathymetry—<u>the measurement of the depth of water in oceans, seas, or lakes</u>—to avoid grounding their ships on hidden reefs. Navigators would repeatedly drop weighted ropes overboard to chart safe channels, a slow and labor-intensive process. Today, satellite-based radar systems allow marine cartographers to map ocean depth across thousands of square miles in seconds.
     prompt: "Which choice best describes the function of the underlined portion in the text as a whole?"
@@ -274,6 +298,7 @@ questions:
         text: "It provides historical background on early mapmakers."
       - id: "D"
         text: "It explains the meaning of a word."
+
   - id: "sat-t1-rw2e-q6"
     questionNumber: 6
     questionType: "MC"
@@ -284,6 +309,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Overall Structure} = \\text{scientific findings/lab results} \\to \\text{potential practical application}$"
+    heuristic: "Summarize the passage's high-level arc from beginning to end—here scientific findings followed by a hoped-for practical use—without inventing debates or conservation plans."
+    actionStep: "Drill overall-structure questions by mapping the opening focus and closing shift across the full passage."
     stimulus: |
       Biologists discovered that tardigrades produce specialized proteins that turn cellular fluids into a protective, glass-like gel during severe dehydration, safeguarding delicate internal structures from damage. Laboratory tests demonstrated that introducing these proteins into human cell cultures successfully protected vital cellular components from desiccation, and the researchers are hopeful that this discovery could inform new methods for storing temperature-sensitive vaccines without refrigeration.
     prompt: "Which choice best describes the overall structure of the text?"
@@ -326,6 +355,7 @@ questions:
         text: "It describes unique physical characteristics of tardigrades and then speculates on how those traits first evolved."
       - id: "D"
         text: "It introduces a debate regarding tardigrade biology and then presents experimental evidence that resolves the dispute."
+
   - id: "sat-t1-rw2e-q7"
     questionNumber: 7
     questionType: "MC"
@@ -336,6 +366,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Uncertain Detail} = \\text{what researchers now \"question\" after new evidence (\"sole original creator\")}$"
+    heuristic: "Follow the 'However' shift to what researchers now 'question,' and reject choices that state unchallenged facts or unmentioned details."
+    actionStep: "Drill literal Central Ideas and Details questions by distinguishing established facts from questions raised by new evidence."
     stimulus: |
       For decades, the classic western song "Home on the Range" was commonly attributed to pioneer Dr. Brewster Higley, who penned a poem titled "My Western Home" in Kansas during the 1870s. However, when the song gained nationwide popularity in the 1930s, musicologists and archivists uncovered several earlier variants sung by trail drivers and regional choirs across the American West years before Higley's publication. These findings led researchers to question whether Higley was truly the song's sole original creator or simply an arranger of an existing folk tune.
     prompt: "Based on the text, what piece of information about \"Home on the Range\" has become uncertain?"
@@ -378,6 +412,7 @@ questions:
         text: "The instruments that were traditionally used to accompany the song"
       - id: "D"
         text: "Why the song became widely popular during the 1930s"
+
   - id: "sat-t1-rw2e-q8"
     questionNumber: 8
     questionType: "MC"
@@ -388,6 +423,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Main Idea} = \\text{initial skepticism over Galician language} + \\text{eventual widespread acclaim}$"
+    heuristic: "Combine the obstacle/warning with the contrasting outcome to capture the full main idea, and reject choices that flip historical facts or invent unstated claims."
+    actionStep: "Drill Main Idea questions by uniting the 'before/warning' and 'after/outcome' halves of a passage."
     stimulus: |
       When Galician writer Rosalía de Castro, who had begun her literary career by composing poetry in Spanish, published her 1863 collection *Cantares Gallegos* in her native Galician language, contemporaries warned that doing so would severely limit her readership. Many literary figures maintained that Castilian Spanish was essential for any author seeking nationwide recognition. Disregarding their advice, Castro continued writing prominent works in Galician that ultimately achieved widespread critical acclaim and were later translated into dozens of languages across Europe.
     prompt: "Which choice best states the main idea of the text?"
@@ -430,6 +469,7 @@ questions:
         text: "Because Castro insisted on publishing all of her early poetry in Castilian Spanish, critics refused to review her later Galician works."
       - id: "D"
         text: "Castro believed that regional dialects were superior to Spanish for poetic expression, which inspired many other authors to follow her lead."
+
   - id: "sat-t1-rw2e-q9"
     questionNumber: 9
     questionType: "MC"
@@ -440,6 +480,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Behavioral Clue} = \\text{nonverbal gestures + transparent pretext} \\implies \\text{conveys reaction without stating it directly}$"
+    heuristic: "In literary passages, read a character's physical gestures and obvious pretext as nonverbal signals of feeling—and reject literal readings of a fake excuse."
+    actionStep: "Drill literary Central Ideas and Details questions focusing on subtext, nonverbal reactions, and character behavior."
     stimulus: |
       The following text is adapted from a contemporary novel. The narrator and Julian are both classical pianists.
 
@@ -502,6 +546,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Claim} = \\text{cavefish enter open surface streams} + \\text{to obtain essential food}$"
+    heuristic: "Require evidence that addresses both parts of the claim—visiting surface waters and obtaining food there—rather than breeding rates, underground sightings, or metabolism."
+    actionStep: "Drill Command of Evidence items by checking that a finding proves both the location/action and the stated purpose of a claim."
     stimulus: |
       Blind cavefish are small, pale fish that live inside completely dark subterranean aquifers. Biologists traditionally assumed that these fish spend their entire lifespans confined to underground pools. However, recent ecological studies propose that <u>blind cavefish periodically venture into open surface streams to obtain essential food</u>.
     prompt: "Which finding, if true, would most strongly support the underlined claim?"
@@ -544,6 +592,7 @@ questions:
         text: "Researchers discover that freshwater insects unique to sunlit surface waters make up a significant portion of the cavefish's diet."
       - id: "D"
         text: "Researchers observe that blind cavefish possess distinct metabolic rates compared to related surface species."
+
   - id: "sat-t1-rw2e-q11"
     questionNumber: 11
     questionType: "MC"
@@ -554,6 +603,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Highest Value on Bar Graph} = \\text{category with tallest vertical bar}$"
+    heuristic: "Lock onto the exact metric requested ('highest tensile strength'), read the tallest bar on the graph (~3,600 MPa = Kevlar), and eliminate lower bars."
+    actionStep: "Drill quantitative Command of Evidence items by identifying the exact axis and extreme/comparison requested before inspecting choices."
     stimulus: |
       ![](./assets/dSAT-T1-RW2E-Q11.svg)
 
@@ -606,6 +659,7 @@ questions:
         text: "cotton."
       - id: "D"
         text: "nylon."
+
   - id: "sat-t1-rw2e-q12"
     questionNumber: 12
     questionType: "MC"
@@ -616,6 +670,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Line Graph Trend} = \\text{overall slope/direction across labeled years + exact legend series}$"
+    heuristic: "Trace the overall trend across the labeled years and check the legend before accepting claims about which series is higher or whether a value exceeds 50%."
+    actionStep: "Drill multi-series line graph questions by checking legend markers, year intervals, and exact y-axis values."
     stimulus: |
       ![](./assets/dSAT-T1-RW2E-Q12.svg)
 
@@ -668,6 +726,7 @@ questions:
         text: "the percentage of those members decreased substantially in both chambers of state legislatures from 1970 to 2010."
       - id: "D"
         text: "the percentage of those members remained fairly consistent, regardless of chamber, from 1990 to 2020."
+
   - id: "sat-t1-rw2e-q13"
     questionNumber: 13
     questionType: "MC"
@@ -678,6 +737,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Claim} = \\text{Te Kōhanga Reo} \\implies \\text{number of fluent young people has risen significantly}$"
+    heuristic: "Match all three elements of the claim—the specific program, the young age group, and a significant rise in fluency—rather than general population shares, related languages, or adult beginners."
+    actionStep: "Drill Command of Evidence items by verifying that the supporting fact matches the exact population, skill level, and trend in the claim."
     stimulus: |
       Throughout the mid-twentieth century, an increasing number of Māori families in New Zealand spoke English instead of their ancestral tongue, te reo Māori. In an effort to revitalize the language, Māori community leaders launched the Te Kōhanga Reo ("language nest") preschool movement in 1982. Educators conducted all daily routines and lessons exclusively in Māori, immersing young children in the language from infancy. The initiative proved remarkably popular and soon expanded to primary and secondary immersion centers across the country. <u>Due to the efforts of Te Kōhanga Reo, the number of young people fluent in the language has risen significantly.</u>
     prompt: "Which statement, if true, would most directly support the underlined claim?"
@@ -720,6 +783,7 @@ questions:
         text: "Te reo Māori shares grammatical structures and vocabulary with other Polynesian languages, including Hawaiian and Tahitian."
       - id: "D"
         text: "In addition to native Māori children, thousands of adult learners across New Zealand have enrolled in introductory language seminars."
+
   - id: "sat-t1-rw2e-q14"
     questionNumber: 14
     questionType: "MC"
@@ -730,6 +794,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Bells toward rear} \\implies \\text{blended tone}; \\quad \\text{Bells toward hall/audience} \\implies \\text{sharp, direct projection}$"
+    heuristic: "When a 'However' contrast shifts from a blended tone to a sharp, direct fanfare, infer the opposite physical bell orientation—pointing outward/upward toward the hall rather than toward the back wall."
+    actionStep: "Drill cause-and-effect inference completions where a contrast pivot reverses the desired acoustic or physical outcome."
     stimulus: |
       In a standard symphony orchestra, the French horn section is seated near the center of the brass section with the flared openings of their instruments, called bells, facing toward the rear of the stage rather than toward the audience. This positioning causes the sound to reflect off the back wall of the concert hall, creating a rich, blended tone. However, in certain musical passages where the composer calls for a sharp, prominent horn fanfare to cut directly through the rest of the orchestra, the horn players will typically ______
     prompt: "Which choice most logically completes the text?"
@@ -772,6 +840,7 @@ questions:
         text: "raise the bells of their horns upward and outward toward the hall."
       - id: "D"
         text: "consult the conductor's score before playing the passage."
+
   - id: "sat-t1-rw2e-q15"
     questionNumber: 15
     questionType: "MC"
@@ -782,6 +851,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Past Date (\"August 12, 1995\")} + \\text{Singular Subject (\"sprinter\")} \\implies \\text{simple past (\"concluded\")}$"
+    heuristic: "Match the verb to the singular subject ('sprinter') and lock onto the completed past date ('August 12, 1995')—avoiding ongoing present-perfect or future tenses for a finished 1995 event."
+    actionStep: "Drill verb tense and subject-verb agreement with explicit historical dates and completed past actions."
     stimulus: |
       On August 12, 1995, after twelve years with the national track team, Evelyn Ashford stepped away from competition. The Olympic sprinter ______ her athletic career with five Olympic medals and two world records.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -824,6 +897,7 @@ questions:
         text: "concluded"
       - id: "D"
         text: "will be concluding"
+
   - id: "sat-t1-rw2e-q16"
     questionNumber: 16
     questionType: "MC"
@@ -834,6 +908,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Declarative Statement} \\implies \\text{period (.) + normal subject-verb order (\"you should select.\")}$"
+    heuristic: "For a declarative sentence ending with an embedded indirect question ('before deciding which title...'), use normal subject-verb word order and close with a period—not a question mark or inverted 'should you.'"
+    actionStep: "Drill distinguishing direct questions from embedded indirect questions and checking end punctuation."
     stimulus: |
       When browsing an online bookstore, many readers purchase the first recommendation shown on the homepage. Selective browsing is the practice of reading multiple book summaries and comparing reader reviews before deciding which title ______
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -879,6 +957,7 @@ questions:
         text: "should you select?"
       - id: "D"
         text: "you should select."
+
   - id: "sat-t1-rw2e-q17"
     questionNumber: 17
     questionType: "MC"
@@ -889,6 +968,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Past Benchmark (\"By 2020\")} + \\text{prior completed achievements} \\implies \\text{past perfect (\"had become\")}$"
+    heuristic: "When a past time marker ('By 2020') anchors an achievement already completed by that point in the past, use past perfect ('had become') rather than present or future tenses."
+    actionStep: "Drill past perfect ('had' + past participle) vs. simple past and future tenses around past time anchors."
     stimulus: |
       Following the release of his breakthrough film in 1998, South Korean director Bong Joon-ho rapidly gained international attention. By 2020, he ______ one of the most celebrated figures in global cinema, having directed seven feature films and won four Academy Awards in a single evening—more than any other international filmmaker in history.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -934,6 +1017,7 @@ questions:
         text: "will have become"
       - id: "D"
         text: "had become"
+
   - id: "sat-t1-rw2e-q18"
     questionNumber: 18
     questionType: "MC"
@@ -944,6 +1028,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Singular Subject (\"Hamilton\")} + \\text{comma appositive} \\implies \\text{singular verb (\"encourages\")}$"
+    heuristic: "Cross out the comma-set-off appositive ('an ambitious synthesis... with modern hip-hop rhythms') so nearby plural nouns like 'rhythms' don't pull you away from the singular subject."
+    actionStep: "Drill subject-verb agreement when a singular subject is followed by a long appositive containing plural nouns."
     stimulus: |
       Lin-Manuel Miranda's *Hamilton*, an ambitious synthesis of eighteenth-century American political history with modern hip-hop rhythms, ______ theatergoers to reconsider the foundational debates of the early United States through contemporary musical forms.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -989,6 +1077,7 @@ questions:
         text: "are encouraging"
       - id: "D"
         text: "have encouraged"
+
   - id: "sat-t1-rw2e-q19"
     questionNumber: 19
     questionType: "MC"
@@ -999,6 +1088,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Direct Question (followed by \"to find out\")} \\implies \\text{inverted word order (\"do students...\")} + \\text{question mark (?)}$"
+    heuristic: "When the following sentence says researchers surveyed schools 'to find out,' format the blank as a direct question with inverted word order ('do students...') and a question mark."
+    actionStep: "Drill direct-question boundaries, checking both auxiliary inversion and question-mark end punctuation."
     stimulus: |
       Many school districts have eliminated traditional letter grades in recent years, but ______ Educational policy researchers conducted an extensive survey across public high schools to find out.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -1044,6 +1137,7 @@ questions:
         text: "do students actually benefit from this newer policy."
       - id: "D"
         text: "students actually do benefit from this newer policy?"
+
   - id: "sat-t1-rw2e-q20"
     questionNumber: 20
     questionType: "MC"
@@ -1054,6 +1148,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Verb Pattern} = \\text{allow} + [\\text{object}] + \\text{to} + [\\text{base verb}]$"
+    heuristic: "When 'allows' is followed by a direct object ('sound designers and audio producers'), complete the complement with a 'to'-infinitive ('to produce') rather than a finite verb or bare '-ing' form."
+    actionStep: "Drill standard verb-complement patterns ('allow/enable/encourage + object + to-infinitive')."
     stimulus: |
       A widely used open-source audio workstation, Audacity allows sound designers and audio producers ______ intricate soundscapes by layering multiple vocal tracks and ambient field recordings.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -1076,11 +1174,11 @@ questions:
 
       == step: Step 3 — Apply the "Allow + Object + To-Infinitive" Complement Pattern
       -- why: Compare the two surviving nonfinite forms—**(B)** (`to produce`) and **(C)** (`producing`)—right after "allows sound designers and audio producers." In Standard English, when "allow" is followed by a person or group receiving permission, it takes a `to`-infinitive (`allow someone to do something`), eliminating **(C)**.
-      > [[fade]]A widely used open-source audio workstation,[[/fade]] **[[hl]]Audacity allows sound designers and audio producers[[/hl]]** [[blank]] intricate soundscapes [[fade]]by layering multiple vocal tracks and ambient field recordings[[/fade]].
+      > [[fade]]A widely used open-source audio workstation,[[/fade]] **[[hl]]Audacity allows[[/hl]]** sound designers and audio producers [[blank]] intricate soundscapes [[fade]]by layering multiple vocal tracks and ambient field recordings[[/fade]].
 
       == step: Step 4 — Lock In the Infinitive Complement
       -- why: Insert **(B)** (`to produce`) to complete the standard idiom "allows sound designers and audio producers to produce."
-      > [[fade]]A widely used open-source audio workstation,[[/fade]] **[[hl]]Audacity allows sound designers and audio producers[[/hl]]** [[ans]]to produce[[/ans]] intricate soundscapes [[fade]]by layering multiple vocal tracks and ambient field recordings[[/fade]].
+      > [[fade]]A widely used open-source audio workstation,[[/fade]] **[[hl]]Audacity allows[[/hl]]** sound designers and audio producers [[ans]]to produce[[/ans]] intricate soundscapes [[fade]]by layering multiple vocal tracks and ambient field recordings[[/fade]].
       :::
 
       ---
@@ -1099,6 +1197,7 @@ questions:
         text: "producing"
       - id: "D"
         text: "produced"
+
   - id: "sat-t1-rw2e-q21"
     questionNumber: 21
     questionType: "MC"
@@ -1109,6 +1208,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Introductory Prepositional Phrase} + \\text{comma (,)} + \\text{Independent Clause}$"
+    heuristic: "Periods, colons, and semicolons require a complete independent clause before them—so when 'In an image file...' is only an introductory phrase, use a comma to attach the main clause and frame ', for example,'."
+    actionStep: "Drill boundary punctuation when an introductory phrase precedes a parenthetical transition like 'for example.'"
     stimulus: |
       Metadata tags are an essential component of digital image files, providing structured details about how a photograph was captured. Tags identify specific technical parameters, while values store the recorded settings. In an image file storing data about camera ______ example, you might find a tag labeled "exposure" with the recorded setting of "1/500 second."
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -1164,6 +1267,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Action (enzymes expand pores)} \\xrightarrow{\\text{Cause/Effect (\"Consequently,\")}} \\text{Result (openings trap microplastics)}$"
+    heuristic: "When Sentence 2 describes a physical action or treatment and Sentence 3 states its direct outcome, pick a cause-and-effect transition like 'Consequently' rather than an example, time shift, or contrast."
+    actionStep: "Drill cause-and-effect Transitions questions in scientific process passages by pairing the action with its physical result."
     stimulus: |
       Lightweight filters used to purify contaminated water may soon be manufactured from silk fibers. Researchers in Sweden have developed a technique that uses enzymes to expand the microscopic pores in natural silkworm threads. ______ these openings become spacious enough to trap harmful microplastics while allowing clean water molecules to pass through smoothly.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1206,6 +1313,7 @@ questions:
         text: "In contrast,"
       - id: "D"
         text: "Consequently,"
+
   - id: "sat-t1-rw2e-q23"
     questionNumber: 23
     questionType: "MC"
@@ -1216,6 +1324,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Sequence Chain} = \\text{First,} \\to \\text{Next,} \\to \\text{Finally,}$"
+    heuristic: "Scan for explicit step markers like 'First,' and 'Next,'—when the blank introduces the concluding step of a workflow, select a closing sequence transition like 'Finally.'"
+    actionStep: "Drill chronological sequence Transitions items by tracking step-by-step markers across multi-stage processes."
     stimulus: |
       The traditional process of Japanese woodblock printing (ukiyo-e) typically follows a multi-step sequence: First, the artist creates an original master drawing using black ink. Next, a carver pastes this drawing onto a smooth block of cherry wood and carves away the negative space. ______ the printer applies water-based inks across the carved relief and presses a sheet of handmade paper firmly against the block to transfer the image.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1258,6 +1370,7 @@ questions:
         text: "Nevertheless,"
       - id: "D"
         text: "Finally,"
+
   - id: "sat-t1-rw2e-q24"
     questionNumber: 24
     questionType: "MC"
@@ -1268,6 +1381,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Suspected Hypothesis (aggression)} \\xrightarrow{\\text{Replacement Contrast (\"Instead,\")}} \\text{Observed Reality (avoided conflict)}$"
+    heuristic: "When researchers' actual observations overturn and replace what they initially wondered or suspected, use a replacement-contrast transition like 'Instead.'"
+    actionStep: "Drill Transitions questions where empirical observations disprove an initial hypothesis."
     stimulus: |
       While observing Asian giant hornets in the Pacific Northwest, entomologists wondered whether the insects' ability to colonize new woodland environments stemmed from an intense territorial aggression toward local bees. ______ they observed that the hornets avoided direct confrontations whenever possible, preferring to forage in neglected forest canopies away from native colonies.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1310,6 +1427,7 @@ questions:
         text: "For instance,"
       - id: "D"
         text: "In other words,"
+
   - id: "sat-t1-rw2e-q25"
     questionNumber: 25
     questionType: "MC"
@@ -1320,6 +1438,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Stated Goal (protect Everglades)} \\xrightarrow{\\text{Purpose (\"To that end,\")}} \\text{Action Taken (founded organization)}$"
+    heuristic: "When Sentence 1 states an intention or goal ('sought to protect...') and Sentence 2 describes a concrete action taken to achieve it, choose a purpose transition like 'To that end.'"
+    actionStep: "Drill goal-to-action Transitions items by distinguishing purpose bridges ('To that end') from restatement ('In other words') and contrast ('Conversely')."
     stimulus: |
       A dedicated advocate for environmental conservation, Marjory Stoneman Douglas sought to protect the Florida Everglades from encroaching urban development and drainage projects. ______ in 1969, she founded Friends of the Everglades, an advocacy organization that actively campaigned to halt the construction of a massive commercial jetport in the wetlands.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1362,6 +1484,7 @@ questions:
         text: "To that end,"
       - id: "D"
         text: "Alternatively,"
+
   - id: "sat-t1-rw2e-q26"
     questionNumber: 26
     questionType: "MC"
@@ -1372,6 +1495,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (historical overview of expedition)} \\implies \\text{1845 launch} \\to \\text{1846 entrapment} \\to \\text{1848 fatal trek}$"
+    heuristic: "Filter out bullets about later books or modern discoveries when asked for an overview of the expedition itself, and choose the option that summarizes the core 1845–1848 arc."
+    actionStep: "Drill Rhetorical Synthesis overview questions by isolating primary event bullets from later legacy or discovery bullets."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 
@@ -1449,6 +1576,7 @@ questions:
         text: "Franklin's expedition has inspired an 1859 book by Francis McClintock and the archaeological discovery of two lost ships in 2014 and 2016."
       - id: "D"
         text: "Francis McClintock documented the tragic fate of Franklin's 1845–1848 Arctic voyage in an 1859 account, decades before researchers discovered the ships' remains."
+
   - id: "sat-t1-rw2e-q27"
     questionNumber: 27
     questionType: "MC"
@@ -1459,6 +1587,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (similarity in age)} \\implies \\text{Kapellbrücke (1333) and Pont de Rohan (1336) both date to the 1330s}$"
+    heuristic: "When asked for a similarity on a specific trait ('their ages'), eliminate choices that contrast differences or focus on location/design, and combine both construction years (1333 and 1336)."
+    actionStep: "Drill Rhetorical Synthesis similarity questions by matching both subjects on the exact requested attribute."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 

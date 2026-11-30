@@ -14,6 +14,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Contrast Clue (\"Despite...\")} \\implies \\text{blank opposes \"remained... high\"}$"
+    heuristic: "Follow contrast pivots like 'Despite' to flip the real-world outcome into a prediction for the blank, and reject words that describe the actual outcome rather than the predicted fear."
+    actionStep: "Drill Words in Context contrast-pivot items by predicting the opposite of the contrasting clause before checking answer choices."
     stimulus: |
       During the early 20th century, the advent of new communication technologies, like radio, led many social critics to fear that face-to-face interaction would become ______. Despite this concern, studies of urban life have shown that while the medium of communication has changed, the frequency of personal contact has remained remarkably high.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -67,6 +71,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Colon (\"...\") } \\approx \\text{ direct restatement or definition of preceding blank}$"
+    heuristic: "Treat a colon right after a blank as an equals sign—use the concrete behavior following the colon to predict the exact word before checking choices."
+    actionStep: "Practice Words in Context items where a colon, dash, or following clause directly defines the target word."
     stimulus: |
       The meteorologist noted that predicting the storm's path proved exceptionally difficult because its movement was highly ______: the swirling system changed direction and speed multiple times in a single day, defying the patterns of typical hurricane models.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -120,6 +128,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Contrast Clause (\"whereas...\")} \\implies \\text{opposing values across the semicolon}$"
+    heuristic: "Use the contrasting 'whereas' clause to identify what the movement opposed—if it championed handcrafted variety over industrial uniformity, it deliberately rejected that uniformity."
+    actionStep: "Drill Words in Context items using semicolons and contrast conjunctions ('whereas', 'while', 'rather than')."
     stimulus: |
       Some architectural historians argue that the Gothic Revival movement was characterized not by a mere preference for medieval aesthetics, but by a deliberate ______ of the industrial uniformity of the nineteenth century; whereas factory-made materials prioritized efficiency and repetition, Gothic Revivalists championed handcrafted intricacy and regional distinctiveness.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -173,6 +185,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Cause (sensitivity to noise)} \\implies \\text{buffer zones are essential for \"necessary silence\"}$"
+    heuristic: "When a semicolon introduces the functional benefit ('provide the necessary silence'), predict a word meaning essential or required rather than optional, random, or unusual."
+    actionStep: "Drill Words in Context items where a following clause explains why a policy or measure is needed."
     stimulus: |
       Because the unique vocalizations of the endangered blue-throated macaw are highly sensitive to ambient noise, researchers have argued that the establishment of acoustic "buffer zones" around nesting sites is ______; such measures provide the necessary silence for the birds to coordinate social behaviors and effectively avoid predators.
     prompt: "Which choice completes the text with the most logical and precise word or phrase?"
@@ -226,6 +242,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Main Purpose} = \\text{overall rhetorical action + full-passage scope (avoiding single-detail traps)}$"
+    heuristic: "Match the infinitive verb ('describe' vs. 'argue' vs. 'analyze') to what the whole passage actually does, and reject choices that zoom in on one minor detail or invent an unstated argument."
+    actionStep: "Practice Text Structure and Purpose questions by checking full-passage scope and rejecting single-sentence traps."
     stimulus: |
       The following text is adapted from Charles Dickens's 1854 novel *Hard Times*. The passage describes the town of Coketown.
 
@@ -281,6 +301,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Old Model} \\xrightarrow{\\text{However}} \\text{New Data} \\implies \\text{complicating/challenging established theory}$"
+    heuristic: "Follow the 'However' pivot to see how new empirical data affects the traditional theory, and reject choices that confuse a research tool with a new method or exaggerate claims."
+    actionStep: "Practice identifying 'old consensus vs. new evidence' structures in Craft and Structure passages."
     stimulus: |
       Traditional models of language acquisition suggest that infants learn by associating heard words with objects present in their immediate visual field. However, recent eye-tracking studies have found that infants as young as six months often begin to fixate on objects not currently being named by the accompanying speech. This suggests that the brain is rapidly and continuously tracking all potential semantic candidates, even those outside the immediate focus of attention, significantly complicating the established concept of word-object pairing.
     prompt: "Which choice best states the main purpose of the text?"
@@ -323,6 +347,7 @@ questions:
         text: "To detail the steps infants take when acquiring new vocabulary."
       - id: "D"
         text: "To argue that eye-tracking technology is the superior method for research."
+
   - id: "sat-t1-rw1-q7"
     questionNumber: 7
     questionType: "MC"
@@ -333,6 +358,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Literal Detail} = \\text{explicitly stated function (not background myth or later effect)}$"
+    heuristic: "Locate the exact subject in the text and match it to its stated purpose ('specifically designed and built to...'), rejecting choices that repeat myths or blend unrelated clauses."
+    actionStep: "Drill literal detail retrieval questions by verifying each option word-for-word against the text without bringing in outside facts."
     stimulus: |
       While the steam engine revolutionized power generation during the Industrial Revolution, its earliest applications were not in factories, as is commonly assumed. Instead, the first commercially successful steam engines were the Newcomen engines, which were introduced in the early 1700s. These machines were specifically designed and built to pump water out of deep coal mines, which allowed miners to access deeper seams and significantly increased the output of fuel for the burgeoning factory economy.
     prompt: "According to the text, what was the primary purpose of the first commercially successful steam engines?"
@@ -386,6 +415,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Main Idea} = \\text{old system flaw + new system mechanism + accuracy benefit}$"
+    heuristic: "Synthesize the full comparison—what the old system obscures, what the new method uses instead, and why it is more accurate—without inventing compromises or flipping cause and effect."
+    actionStep: "Drill synthesis-style Main Idea passages comparing competing scientific classifications or models."
     stimulus: |
       The Linnaean taxonomic system organizes the biological world into static, hierarchical ranks based on shared physical traits—a structure that frequently masks the complexities of common descent. Modern cladistics bypasses these rigid tiers in favor of identifying evolutionary groups through synapomorphies, or shared derived characteristics. By prioritizing these specific markers over general morphological similarities, cladistics provides a schema that more accurately reflects the actual topology of evolution.
     prompt: "Which choice best states the main idea of the text?"
@@ -428,6 +461,7 @@ questions:
         text: "Cladistics offers a more precise map of evolutionary lineages by replacing the rigid categories of traditional taxonomy with a focus on shared ancestral traits."
       - id: "D"
         text: "The shift toward cladistics was necessitated by the discovery that hierarchical ranks are unable to account for morphological similarities between species."
+
   - id: "sat-t1-rw1-q9"
     questionNumber: 9
     questionType: "MC"
@@ -438,6 +472,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Common Narrative (\"While true...\")} \\implies \\text{author elevates overlooked factor (commercial/economic)}$"
+    heuristic: "When a passage concedes a popular view ('While true') and pivots to what it 'overshadows,' select the purpose that brings attention to that overlooked factor without exaggerating it as the sole motive."
+    actionStep: "Drill Text Structure and Purpose passages that qualify a standard historical or scientific emphasis."
     stimulus: |
       Historians frequently emphasize the role of religious freedom in the founding of the Plymouth Colony in 1620. While true, this focus often overshadows the crucial commercial aspect. The colonists' journey and settlement were financially supported by a group of London merchants who expected a return on their investment in the form of trade goods, like timber and furs. This economic foundation ensured that the colony's ultimate goal was not only spiritual sustenance but also commercial viability, which required aggressive resource exploitation.
     prompt: "Which choice best states the main purpose of the text?"
@@ -491,6 +529,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Claim Link} = \\text{quiet, reflective nature} \\implies \\text{accurate judge of character}$"
+    heuristic: "Require a quotation that connects both halves of the claim—her calm/reflective composure and her clear-eyed perception of reality—rather than proving only manners, past growth, or others' respect."
+    actionStep: "Drill textual Command of Evidence questions by checking that the chosen quote proves both the cause and the effect in the claim."
     stimulus: |
       Anne Elliot is the protagonist of *Persuasion*, an 1817 novel by Jane Austen. In the course of the story, the narrator observes that Anne's quiet, reflective nature makes her an excellent judge of character.
     prompt: "Which quotation from *Persuasion* most effectively illustrates this claim?"
@@ -533,6 +575,7 @@ questions:
         text: "\"She had an innate good sense and sweetness of temper that must always secure her the respect of those who knew her well.\""
       - id: "D"
         text: "\"Her power of staying at home and composure of mind, her total exemption from restlessness, gave her the advantage of seeing things as they really were.\""
+
   - id: "sat-t1-rw1-q11"
     questionNumber: 11
     questionType: "MC"
@@ -543,6 +586,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Hypothesis Test} = \\text{high-value vs. neutral object} \\times \\text{specific measured outcome (color recall)}$"
+    heuristic: "Match the exact variable in the hypothesis—here color recall rather than shape, gaze duration, or spatial awareness—when selecting supporting evidence."
+    actionStep: "Drill scientific Command of Evidence items by checking that the evidence tests the exact outcome predicted by the hypothesis."
     stimulus: |
       Researchers studying Value-Directed Remembering (VDR) have developed a theory suggesting that the brain processes color information differently for objects of high personal value. They hypothesize that when a person looks at an item they highly desire, the neural pathways associated with visual perception and memory are more strongly activated by the item's hue, leading to longer-lasting and more vivid color recall compared to neutral objects.
     prompt: "Which finding, if true, would most directly support the researchers' explanation?"
@@ -585,6 +632,7 @@ questions:
         text: "Eye-tracking data showed that participants' gaze lingered on the high-value objects for two seconds longer than on the low-value objects."
       - id: "D"
         text: "Functional MRI scans showed that the areas of the brain related to spatial awareness were more active when participants looked at high-value objects."
+
   - id: "sat-t1-rw1-q12"
     questionNumber: 12
     questionType: "MC"
@@ -595,6 +643,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Premise (intended purpose $\\neq$ realism)} \\xrightarrow{\\text{Thus}} \\text{judging by realism misinterprets purpose}$"
+    heuristic: "When a passage contrasts a criticism based on one standard with the creators' actual purpose, conclude that applying the wrong standard misreads the work—without making unstated value judgments."
+    actionStep: "Drill inference completion items that connect a contrast between modern criticism and historical intent."
     stimulus: |
       A common criticism of Renaissance portraiture is that the subjects often appear stiff and unnatural, especially compared to later Baroque works. However, Renaissance patrons and artists typically viewed the purpose of a portrait not as capturing a fleeting moment of realism, but as conveying the subject's enduring social status, moral virtue, and spiritual depth. Thus, ______
     prompt: "Which choice most logically completes the text?"
@@ -637,6 +689,7 @@ questions:
         text: "all surviving Renaissance portraits should be analyzed alongside biographical accounts of the subjects."
       - id: "D"
         text: "the Renaissance period placed a greater value on social hierarchy than subsequent periods of art history did."
+
   - id: "sat-t1-rw1-q13"
     questionNumber: 13
     questionType: "MC"
@@ -647,6 +700,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Although (social/historical factors drive vocabulary)} \\implies \\text{main clause restores physiological sound constraints}$"
+    heuristic: "After 'Thus, although [Factor A]...', complete the sentence with the passage's core premise—that the other factor (here physical speech physiology) also shapes sound evolution."
+    actionStep: "Drill 'Thus, although...' inference completions by matching the contrast structure to the text's central cause-and-effect claim."
     stimulus: |
       In the field of linguistics, researchers have shown that the physical structures used to produce speech, such as the tongue and larynx, influence which sounds are easy or difficult to articulate. These physical constraints on pronunciation often lead to predictable patterns of sound change in a language over centuries. Thus, although social, historical, and migratory pressures drive language contact and vocabulary development, ______
     prompt: "Which choice most logically completes the text?"
@@ -689,6 +746,7 @@ questions:
         text: "the speed at which a language changes is largely determined by the number of speakers it has."
       - id: "D"
         text: "the internal physiology of speakers also plays an important and often overlooked role in the evolution of sound systems."
+
   - id: "sat-t1-rw1-q14"
     questionNumber: 14
     questionType: "MC"
@@ -699,6 +757,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Singular Subject (\"function\")} \\implies \\text{singular present verb (\"is...\")}$"
+    heuristic: "Strip prepositional phrases like 'of the flash patterns' to find the true head noun ('function'), match verb number to that singular subject, and never insert a duplicate subject pronoun."
+    actionStep: "Drill subject-verb agreement across intervening prepositional phrases and subordinate clauses."
     stimulus: |
       Researchers studying bioluminescence in fireflies have identified a chemical called luciferin, which emits light when it reacts with the enzyme luciferase in the presence of oxygen. While the chemistry of light production is well understood, the biological function of the flash patterns ______
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -741,6 +803,7 @@ questions:
         text: "they are still being investigated."
       - id: "D"
         text: "were still being investigated."
+
   - id: "sat-t1-rw1-q15"
     questionNumber: 15
     questionType: "MC"
@@ -751,12 +814,16 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Nonessential Appositive} = \\text{comma before side-note} + \\text{comma after side-note}$"
+    heuristic: "When a nonessential appositive interrupts between subject and verb and ends before an existing comma, place a single opening comma at its start and never split a restrictive 'that' clause with commas."
+    actionStep: "Drill nonessential appositive boundary questions, verifying that removing the bracketed phrase leaves a complete main clause."
     stimulus: |
       The use of geothermal energy, which harnesses heat from the Earth's core, presents a compelling alternative to fossil fuels. Unlike solar or wind power, geothermal plants can generate electricity consistently, regardless of weather conditions. However, the initial drilling costs for these ______ can run into the hundreds of millions of dollars, often pose a significant barrier to their widespread adoption.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
     explanation: |
       ### Strategic Rule: Match Both Ends of a Removable Side-Note
-      When a sentence drops extra descriptive information right between the **subject** and its **main verb**, that entire side-note must be wrapped in a matching pair of commas—one at the start and one at the end—so you can lift it out without breaking the main sentence. Spot the main subject and verb first, check whether one of the commas is already printed in the passage, predict where the matching comma belongs before looking at the choices, and eliminate any option that cuts the side-note in half.
+      When a sentence drops extra descriptive information right between the **subject** and its **main verb**, that entire side-note must be wrapped in a matching pair of commas—one at the start and one at the end—so you can lift it out without breaking the main sentence. Spot the main subject and verb first, check whether one of the commas is already printed in the passage, predict where the matching comma belongs before looking at the options, and eliminate any option that cuts the side-note in half.
 
       :::derivation
       == step: Step 1 — Read Past Background Sentences and the Opening Transition to Expose the Core Sentence
@@ -793,6 +860,7 @@ questions:
         text: "facilities a substantial investment that"
       - id: "D"
         text: "facilities a substantial investment, that"
+
   - id: "sat-t1-rw1-q16"
     questionNumber: 16
     questionType: "MC"
@@ -803,6 +871,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Semicolon (\"...\")} \\implies \\text{complete independent clause on BOTH sides}$"
+    heuristic: "Never place a semicolon after a dependent 'While...' clause or before a non-finite noun phrase—use commas to close introductory clauses and attach trailing appositives."
+    actionStep: "Drill boundary questions distinguishing independent clauses from dependent clauses and appositive noun phrases."
     stimulus: |
       While newly developed AI language models show remarkable promise in generating natural-sounding ______ now commonly referred to as "hallucination."
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -845,6 +917,7 @@ questions:
         text: "text, critics point out that they often fabricate facts; a phenomenon"
       - id: "D"
         text: "text critics point out that they often fabricate facts: a phenomenon"
+
   - id: "sat-t1-rw1-q17"
     questionNumber: 17
     questionType: "MC"
@@ -855,6 +928,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Intro Participial Phrase (\"Seeking...\")} \\implies \\text{subject immediately after comma must be the doer}$"
+    heuristic: "When a sentence opens with an '-ing' phrase lacking its own subject, make the very first noun after the comma the person or group performing that action—not an inanimate object."
+    actionStep: "Drill modifier placement questions so introductory '-ing' and '-ed' phrases always pair with the right grammatical subject."
     stimulus: |
       Seeking to preserve the historic lighthouse, ______ calling on the town's coastal preservation committee to ensure its restoration and future public access.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -897,6 +974,7 @@ questions:
         text: "a dedicated group of locals signed an open letter"
       - id: "D"
         text: "flyers were distributed to local businesses"
+
   - id: "sat-t1-rw1-q18"
     questionNumber: 18
     questionType: "MC"
@@ -907,6 +985,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Independent Clause} + \\text{comma} + \\text{non-finite '-ing' phrase (no comma splice)}$"
+    heuristic: "Attach a trailing '-ing' phrase to a complete clause with a single comma—never use a semicolon before an incomplete phrase and never add a new subject pronoun after a comma."
+    actionStep: "Drill boundary questions joining complete clauses to participial phrases while avoiding comma splices and semicolons before fragments."
     stimulus: |
       Leonardo da Vinci is perhaps best known for painting masterpieces such as *The Last Supper* (1498), but he also devoted much of his life to the study of ______ detailed drawings of the human body and recording his observations in notebooks.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -959,6 +1041,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Restrictive Title After Category Noun} \\implies \\text{zero commas (e.g., \"the novel Dune\")}$"
+    heuristic: "Follow the parallel pattern of the first clause ('Her novel The Fifth Season') and keep an identifying title directly attached to its category noun with no commas."
+    actionStep: "Drill appositive punctuation questions distinguishing restrictive identifying titles from nonessential side-notes."
     stimulus: |
       In her acclaimed speculative fiction, American author N. K. Jemisin explores themes of power, identity, and transformation through richly imagined worlds. Her novel *The Fifth Season*, for example, explores the destructive potential of power and the struggle for survival in a fractured world, while her ______ examines humanity's resilience in the face of social and environmental collapse.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -1001,6 +1087,7 @@ questions:
         text: "collection, *How Long 'til Black Future Month*"
       - id: "D"
         text: "collection, *How Long 'til Black Future Month*,"
+
   - id: "sat-t1-rw1-q20"
     questionNumber: 20
     questionType: "MC"
@@ -1011,6 +1098,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Possessive Noun} \\iff \\text{rewritable as \"[noun] of [possessor]\" (singular } \\text{'s} \\text{ vs. plural } \\text{s'} \\text{)}$"
+    heuristic: "Test each noun with 'of the'—here 'authors of the movement' requires 'movement's' and 'work of the authors' requires 'authors'' right before 'work'."
+    actionStep: "Drill singular vs. plural possessive apostrophes in chained noun phrases."
     stimulus: |
       The success of the 1920s Harlem Renaissance depended in no small part on the patronage and support of influential literary figures, which allowed ______ work to reach a wider audience. Wealthy sponsors, like Charlotte Osgood Mason, provided financial backing, while editors and critics championed their new, innovative styles of prose and poetry.
     prompt: "Which choice completes the text so that it conforms to the conventions of Standard English?"
@@ -1053,6 +1144,7 @@ questions:
         text: "the movement's leading authors'"
       - id: "D"
         text: "the movements leading authors"
+
   - id: "sat-t1-rw1-q21"
     questionNumber: 21
     questionType: "MC"
@@ -1063,6 +1155,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Claim (pure rationality)} \\xrightarrow{\\text{Contrast (\"Nonetheless,\")}} \\text{Counter-evidence (emotional impulses)}$"
+    heuristic: "Identify the logical relationship between the two sentences first—when the second sentence pushes back against an assumption in the first, pick a contrast transition like 'Nonetheless.'"
+    actionStep: "Drill transition selection by labeling sentences as 'same direction,' 'contrast,' 'cause/effect,' or 'example' before looking at choices."
     stimulus: |
       The prevailing neoclassical economic models often posit that individuals make decisions based on perfect information and pure rationality, allowing for precise predictive modeling of market behavior. ______ insights from behavioral psychology, particularly the demonstration of cognitive biases like anchoring and availability heuristics, reveal that human financial choices are frequently swayed by emotional impulses and informational shortcuts.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1105,6 +1201,7 @@ questions:
         text: "Nonetheless,"
       - id: "D"
         text: "Specifically,"
+
   - id: "sat-t1-rw1-q22"
     questionNumber: 22
     questionType: "MC"
@@ -1115,6 +1212,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Advantage (preserved sound)} \\xrightarrow{\\text{Contrast (\"However,\")}} \\text{Drawbacks (poor fidelity, rapid wear)}$"
+    heuristic: "When a second sentence introduces drawbacks or limitations against an initial capability, use a contrast transition like 'However' rather than an example, result, or restatement."
+    actionStep: "Practice spotting positive-to-negative and capability-to-limitation pivots in Transitions questions."
     stimulus: |
       The earliest forms of recorded music, such as wax cylinders and early phonograph records, offered a novel way to preserve sound. ______ their fidelity was often poor, and the recordings degraded rapidly with repeated playbacks, limiting their widespread adoption and enjoyment.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1157,6 +1258,7 @@ questions:
         text: "In other words,"
       - id: "D"
         text: "However,"
+
   - id: "sat-t1-rw1-q23"
     questionNumber: 23
     questionType: "MC"
@@ -1167,6 +1269,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Claim (aesthetic of honesty/function)} \\xrightarrow{\\text{Reinforcement (\"Indeed,\")}} \\text{Proponents' view (material honesty reflects ideals)}$"
+    heuristic: "When Sentence 2 echoes and deepens the exact idea of Sentence 1 rather than contrasting or following it in time, use a reinforcement transition like 'Indeed.'"
+    actionStep: "Drill distinguishing reinforcement/emphasis transitions ('Indeed') from sequence ('Subsequently') and consequence ('Thus')."
     stimulus: |
       The architectural movement known as Brutalism, popular in the mid-20th century, championed the use of raw, exposed concrete and monumental, unadorned structural forms to achieve a powerful aesthetic of honesty and function. ______ its proponents believed this stark honesty in materials directly reflected the democratic and utilitarian ideals of modern public projects, such as government buildings and universities.
     prompt: "Which choice completes the text with the most logical transition?"
@@ -1209,6 +1315,7 @@ questions:
         text: "Conversely,"
       - id: "D"
         text: "Thus,"
+
   - id: "sat-t1-rw1-q24"
     questionNumber: 24
     questionType: "MC"
@@ -1219,6 +1326,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (contrast fiscal costs)} \\implies \\text{compare subway vs. light rail costs accurately per notes}$"
+    heuristic: "Filter choices by the prompt's exact focus ('relative fiscal costs') first, then verify against the notes that subways require high upfront capital while light rail has lower construction costs."
+    actionStep: "Drill Rhetorical Synthesis questions by reading the prompt first, cutting off-topic choices, and checking fact reversals in the notes."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 
@@ -1277,6 +1388,7 @@ questions:
         text: "Light rail systems require less tunneling and heavy elevated structures than subway systems, making them seem less intimidating to users."
       - id: "D"
         text: "Subway system construction requires significant upfront capital, while Light Rail systems have relatively lower construction costs."
+
   - id: "sat-t1-rw1-q25"
     questionNumber: 25
     questionType: "MC"
@@ -1287,6 +1399,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (link personal experience to characteristic style)} \\implies \\text{childhood hallucinations} \\leftrightarrow \\text{polka dots/installations}$"
+    heuristic: "Select the option that explicitly links a personal experience to her characteristic style and matches the notes—avoiding options that omit personal experience, link to career timing, or invent false causes."
+    actionStep: "Drill Rhetorical Synthesis items testing causal or thematic links between biographical details and artistic style."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 
@@ -1345,6 +1461,7 @@ questions:
         text: "The polka dots and vast installations that characterize Kusama's art are often connected to the visual hallucinations she first experienced as a child."
       - id: "D"
         text: "Because of her childhood visual hallucinations, Kusama first gained recognition in the 1960s New York pop-art and minimalist movements."
+
   - id: "sat-t1-rw1-q26"
     questionNumber: 26
     questionType: "MC"
@@ -1355,6 +1472,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (initial confusion during detection)} \\implies \\text{Penzias \& Wilson initially suspected faulty equipment/environment}$"
+    heuristic: "Match the exact moment and emotion in the prompt—initial confusion when first detecting CMB—rather than raw temperature readings, later explanations, or misattributed teams."
+    actionStep: "Drill Rhetorical Synthesis items requiring exact alignment with a specific stage (initial reaction vs. final discovery) in a timeline."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 
@@ -1413,6 +1534,7 @@ questions:
         text: "A meeting with Princeton physicists revealed that the \"excess noise\" Penzias and Wilson had struggled to eliminate was actually Cosmic Microwave Background (CMB) radiation."
       - id: "D"
         text: "When Penzias and Wilson first detected the isotropic, unvarying signal that would later be identified as Cosmic Microwave Background (CMB) radiation, they suspected their equipment or environment was flawed."
+
   - id: "sat-t1-rw1-q27"
     questionNumber: 27
     questionType: "MC"
@@ -1423,6 +1545,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (contrast propulsion/maneuverability)} \\implies \\text{Bathysphere (unpowered, tethered) vs. Bathyscaphe (untethered, self-propelled)}$"
+    heuristic: "Eliminate choices focused on hull shape or depth records first, then verify that tethering and self-propulsion are assigned to the right submersible."
+    actionStep: "Drill Rhetorical Synthesis contrast questions by checking both feature relevance and accurate entity-to-trait pairing."
     stimulus: |
       While researching a topic, a student has taken the following notes:
 

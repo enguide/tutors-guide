@@ -14,6 +14,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Infinitely many solutions} \\iff m_1 = m_2 \\text{ and } b_1 = b_2$"
+    heuristic: "Expand and group $x$-terms and constants on both sides, set the $x$-coefficients equal and the constants equal, and watch negative signs when computing $a + b$."
+    actionStep: "Drill finding unknown constants in linear identities with infinitely many solutions or no solution."
     prompt: |
       In the equation below, $a$ and $b$ are constants:
       $$a(3x - 4) + 2(x + 5) = 17x + b$$
@@ -117,6 +121,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$m = \\dfrac{f(x_2) - f(x_1)}{x_2 - x_1}$"
+      - "$f(x_2) = f(x_1) + m(x_2 - x_1)$"
+    heuristic: "Divide the change in output by the input step ($\\Delta x$) to find slope $m$, then step from the known point $(5, 19)$ using $f(x_1) + m(x_2 - x_1)$."
+    actionStep: "Practice using constant slope over equal or scaled input intervals for linear functions without finding the $y$-intercept."
     prompt: |
       For a linear function $f$, it is given that $f(8) - f(2) = 36$. If $f(5) = 19$, what is the value of $f(11)$?
     explanation: |
@@ -200,6 +209,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$V_{\\text{cylinder}} = \\pi r^2 h$"
+      - "$p = 100\\left(1 - \\dfrac{1}{k_r^2}\\right)$"
+    heuristic: "Square the radius multiplier first ($1.6^2 = 2.56$) before solving for the height multiplier $\\frac{1}{2.56}$, and subtract from $100\\%$ to get the percentage decrease $p$ (not the remaining fraction)."
+    actionStep: "Drill proportional volume and area scaling problems where changing a squared dimension requires compensating in a linear dimension."
     prompt: |
       Right circular cylinder X has radius $r$ and height $h$. Right circular cylinder Y is formed by increasing the radius of cylinder X by $60\%$ and decreasing its height by $p\%$. If cylinder X and cylinder Y have the exact same volume, which of the following is closest to the value of $p$?
     explanation: |
@@ -317,6 +331,7 @@ questions:
         text: "$61$"
       - id: "D"
         text: "$75$"
+
   - id: "sat-t1-m2h-q4"
     questionNumber: 4
     questionType: "MC"
@@ -327,6 +342,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$d = r \\cdot t$"
+      - "$d_{\\text{remaining}} = d_{\\text{total}} - d_{\\text{traveled}}$"
+    heuristic: "Convert minutes to hours first ($15\\text{ min} = 0.25\\text{ hr}$), solve for the meeting distance from the start, and subtract from the total course length when asked for distance from the end."
+    actionStep: "Drill relative-speed and head-start linear motion problems, checking unit alignment and start-vs.-finish distance phrasing."
     prompt: |
       Two runners, Elena and Marcus, run along the same $24$-kilometer trail. Marcus starts the run $15$ minutes before Elena. Marcus runs at a constant speed of $8$ kilometers per hour, while Elena runs at a constant speed of $12$ kilometers per hour. When Elena overtakes Marcus, how many kilometers are both runners from the end of the trail?
     explanation: |
@@ -421,6 +441,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$m_1 x + b_1 = m_2 x + b_2$"
+    heuristic: "For two upper-bound inequalities ($y \\le \\dots$) with opposite slopes, find the intersection of the two boundary lines to get the highest $y$-value, and check that you report $y$ ($q$), not $x$ ($p$)."
+    actionStep: "Drill finding maximum or minimum coordinates in feasible regions bounded by linear inequalities."
     prompt: |
       In the $xy$-plane, the point $(p, q)$ lies in the solution set to the system of inequalities below:
       $$
@@ -511,6 +535,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$f(x) = a(x - h)^2 + k$"
+      - "$h = \\dfrac{x_1 + x_2}{2} \\quad (\\text{when } f(x_1) = f(x_2))$"
+    heuristic: "Average the $x$-coordinates of two symmetric points with the same $y$-value to find $h$, take the extremum value for $k$, and evaluate $f(x)$ at the requested input."
+    actionStep: "Practice reconstructing vertex form $a(x - h)^2 + k$ from symmetry points and max/min values."
     prompt: |
       The quadratic function $f$ is defined by $f(x) = -2(x - h)^2 + k$, where $h$ and $k$ are positive constants. The graph of $y = f(x)$ passes through the points $(0, -14)$ and $(8, -14)$. If the maximum value of $f(x)$ is $18$, what is the value of $f(5)$?
     explanation: |
@@ -592,6 +621,7 @@ questions:
         text: "$14$"
       - id: "D"
         text: "$16$"
+
   - id: "sat-t1-m2h-q7"
     questionNumber: 7
     questionType: "MC"
@@ -602,6 +632,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$P(t) = N_0 b^{t/p} = N_0 \\left(b^{k}\\right)^{t/(kp)}$"
+      - "$1 + r = \\text{growth factor over } 12\text{ hours}$"
+    heuristic: "Raise the growth factor to the number of cycles in the new period ($3^3 = 27$), then subtract $1$ from $(1 + r)$ to isolate $r$."
+    actionStep: "Drill rewriting exponential growth/decay equations across different time-interval denominators."
     prompt: |
       The population of a certain bacteria culture triples every $4$ hours. If the initial population of the culture is $N_0$, the population $P(t)$ after $t$ hours can be modeled by the equation $P(t) = N_0 (1 + r)^{\dfrac{t}{12}}$, where $r$ is a constant. What is the value of $r$?
     explanation: |
@@ -693,6 +728,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$m_{\\perp} = -\\dfrac{1}{m}$"
+    heuristic: "Write both lines in terms of the unknown parameter $c$ using opposite-reciprocal slopes, equate their $y$-values at the intersection $x = 4$, and apply any domain restriction ($c > 1$)."
+    actionStep: "Drill perpendicular-line intersection problems involving symbolic parameters and domain constraints."
     prompt: |
       In the $xy$-plane, line $k$ passes through the points $(0, 2)$ and $(c, 0)$, where $c > 1$. Line $\ell$ is perpendicular to line $k$ and passes through the point $(0, -15)$. If lines $k$ and $\ell$ intersect at the point $(4, p)$, what is the value of $c$?
     explanation: |
@@ -796,6 +835,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$(ax + 4)(bx - 3) = abx^2 + (4b - 3a)x - 12$"
+    heuristic: "Match the leading product $ab$ to the given $x^2$-coefficient, use sum/inequality conditions to assign $a$ and $b$, and compute the linear coefficient carefully (or plug in a test value like $x = 1$)."
+    actionStep: "Drill polynomial identity coefficient-matching problems involving factor pairs and inequality constraints."
     prompt: |
       For constants $a$ and $b$, the equation
       $$(ax + 4)(bx - 3) = 15x^2 + kx - 12$$
@@ -882,6 +925,7 @@ questions:
         text: "$-3$"
       - id: "D"
         text: "$11$"
+
   - id: "sat-t1-m2h-q10"
     questionNumber: 10
     questionType: "MC"
@@ -892,12 +936,17 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Range} = \\max - \\min$"
+      - "$\\text{Mean} = \\dfrac{\\sum x_i}{n}$"
+    heuristic: "Removing the single min and single max from an odd number of distinct values keeps the exact middle element (median) and strictly shrinks the range, while the mean only stays fixed if the two extremes average to the mean."
+    actionStep: "Drill 'must be true' data-set questions testing median, range, and mean under endpoint removal or value shifts."
     prompt: |
       Data set A consists of $27$ distinct integers with a mean of $m_A$, a median of $M_A$, and a range of $R_A$. Data set B is formed by removing the minimum value and the maximum value from data set A. Which of the following statements must be true?
       
-      - I. The median of data set B is equal to $M_A$.
-      - II. The range of data set B is strictly less than $R_A$.
-      - III. The mean of data set B is equal to $m_A$.
+      * I. The median of data set B is equal to $M_A$.
+      * II. The range of data set B is strictly less than $R_A$.
+      * III. The mean of data set B is equal to $m_A$.
     explanation: |
       ### Takeoff: What were you asked to find?
       Determine which of the three statements about **median, range, and mean** *must* hold true when the single minimum and single maximum values are removed from a set of $27$ **distinct** integers. Remember: in "must be true" questions, a statement only holds if it works for *every* possible valid data set—even heavily skewed ones.
@@ -986,6 +1035,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: true
+    keyFormulas:
+      - "$\\text{Area}_{\\text{annulus}} = \\pi(R^2 - r^2)$"
+      - "$r^2 + \\left(\\dfrac{c}{2}\\right)^2 = R^2$"
+    heuristic: "A radius to a tangent point is perpendicular to the chord and bisects it—so $R^2 - r^2$ equals half the chord squared ($12^2 = 144$), giving $\\text{Area} = 144\\pi$ without needing individual radii."
+    actionStep: "Drill concentric-circle tangent-chord problems using right triangles and the Pythagorean theorem to find $R^2 - r^2$."
     stimulus: |
       Two concentric circles in the $xy$-plane share the same center. A chord of the larger circle has length $24$ and is tangent to the smaller circle.
     prompt: |
@@ -1080,6 +1134,10 @@ questions:
     containsGraph: false
     containsChart: true
     containsDiagram: false
+    keyFormulas:
+      - "$P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)} = \\dfrac{\\text{count in both } A \\text{ and } B}{\\text{total in given condition } B}$"
+    heuristic: "The phrase right after 'given' sets the denominator—write both conditional fractions carefully, equate them per the problem statement, and solve in Desmos or by factoring."
+    actionStep: "Drill two-way table conditional probability problems where denominators switch between row totals, column totals, and unknown expressions."
     stimulus: |
       The table below summarizes the distribution of $120$ clinical research participants categorized by treatment group and outcome status.
 
@@ -1124,9 +1182,9 @@ questions:
       == step: Write Both Conditional Probabilities in Terms of k
       -- why: Whatever follows **"given"** defines the row or column total used in the denominator.
       * **Given Treatment B** (row total $= 72$):
-      $$P(\text{Positive} \mid \text{Treatment B}) = \mathbf{\color{#2563eb}{\dfrac{k}{72}}}$$
+        $$P(\text{Positive} \mid \text{Treatment B}) = \mathbf{\color{#2563eb}{\dfrac{k}{72}}}$$
       * **Given Positive Outcome** (column total $= 24 + k$):
-      $$P(\text{Treatment A} \mid \text{Positive}) = \mathbf{\color{#d97706}{\dfrac{24}{24 + k}}}$$
+        $$P(\text{Treatment A} \mid \text{Positive}) = \mathbf{\color{#d97706}{\dfrac{24}{24 + k}}}$$
 
       == step: Set Up the Ratio Equation and Simplify
       -- why: Multiply $P(\text{Treatment A} \mid \text{Positive})$ by $2$ and set it equal to $P(\text{Positive} \mid \text{Treatment B})$.
@@ -1170,6 +1228,7 @@ questions:
         text: "$40$"
       - id: "D"
         text: "$48$"
+
   - id: "sat-t1-m2h-q13"
     questionNumber: 13
     questionType: "MC"
@@ -1180,6 +1239,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$d_{\\text{space}} = \\sqrt{l^2 + w^2 + h^2}$"
+      - "$\\text{SA}_{\\text{prism}} = 2(lw + lh + wh)$"
+    heuristic: "Square the space diagonal ($l^2 + w^2 + h^2 = d^2$) to solve for the missing dimension first, then multiply the sum of the three distinct face areas by $2$ for total surface area."
+    actionStep: "Drill 3D rectangular prism space-diagonal and surface-area problems, checking that you multiply by $2$ for all six faces."
     prompt: |
       A right rectangular prism has a length of $x$ centimeters, a width of $(x - 3)$ centimeters, and a height of $4$ centimeters. The length of the longest interior diagonal of the prism (connecting two opposite vertices) is $\sqrt{133}$ centimeters. What is the total surface area of the prism, in square centimeters?
     explanation: |
@@ -1286,6 +1350,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\dfrac{(x - c)Q(x)}{(x - c)(x - r)} = \\dfrac{Q(x)}{x - r} \\quad (x \\neq c)$"
+    heuristic: "Factor the denominator to spot the cancelled factor $(x - c)$, multiply $(x - c)$ by the remaining numerator to rebuild the full numerator, and match coefficients (or plug in a valid $x$-value)."
+    actionStep: "Drill rational-expression equivalence problems involving removable factors and unknown numerator coefficients."
     prompt: |
       The rational function $f$ is defined by:
       $$f(x) = \dfrac{2x^2 + kx - 12}{x^2 - 5x + 6}$$
@@ -1378,6 +1446,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\dfrac{1}{t_A} + \\dfrac{1}{t_B} = \\dfrac{1}{t_{\\text{together}}}$"
+    heuristic: "Add individual work rates ($\\frac{1}{h} + \\frac{1}{kh} = \\frac{1}{6}$), solve for $h = 6 + \\frac{6}{k}$, and test positive integer factors of $6$ with $k > 1$."
+    actionStep: "Drill combined work-rate equations and integer-divisibility constraints on dSAT hard questions."
     prompt: |
       Paving machine A working alone can pave a stretch of road in $h$ hours, where $h > 0$. Paving machine B working alone takes $k$ times as long as machine A to pave the same stretch of road, where $k$ is a constant. When both machines operate simultaneously at their respective constant rates, they complete the job in $6$ hours. If $h$ and $k$ are positive integers and $k > 1$, which of the following is a possible value of $h$?
     explanation: |
@@ -1455,6 +1527,7 @@ questions:
         text: "$8$"
       - id: "D"
         text: "$12$"
+
   - id: "sat-t1-m2h-q16"
     questionNumber: 16
     questionType: "MC"
@@ -1465,6 +1538,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$ax + by = k(a + b) \\implies \\dfrac{a}{b} = \\dfrac{k - y}{x - k}$"
+    heuristic: "Set total output $ax + by = k(a + b)$, group $a$ and $b$ terms on opposite sides, and check ratio direction ($\\frac{a}{b} > 1$ when $a > b$)."
+    actionStep: "Drill weighted-average ratio expressions and verify algebraic solutions with test numbers in Desmos."
     prompt: |
       A dairy cooperative collects milk from two farms, Farm A and Farm B. During a certain week, Farm A had $a$ dairy cows and Farm B had $b$ dairy cows, where $a > b > 0$. The average daily milk production per cow was $x$ gallons at Farm A and $y$ gallons at Farm B. Across all cows from both farms, the overall average daily milk production per cow was $k$ gallons. If $x$ does not equal $y$, which of the following expressions represents the ratio of the number of cows at Farm A to the number of cows at Farm B, $\dfrac{a}{b}$?
     explanation: |
@@ -1553,6 +1630,10 @@ questions:
     containsGraph: false
     containsChart: true
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Mean} = \\dfrac{\\sum (\\text{Score} \\cdot \\text{Frequency})}{\\sum \\text{Frequency}}$"
+    heuristic: "Bound the mean first to see what value the median must exceed, then use cumulative counts to find the largest frequency $n$ before the median drops to or below the mean."
+    actionStep: "Drill frequency-table problems comparing mean and median with an unknown frequency parameter $n$."
     stimulus: |
       The frequency table below summarizes the score distribution of a group of participants on an assessment, where $n$ is a positive integer.
 
@@ -1600,9 +1681,9 @@ questions:
       == step: Verify the Boundary Cases n = 10 and n = 11
       -- why: Confirm whether the even-total split at $n = 10$ still keeps $\text{Median} > \text{Mean}$.
       * **At ${\color{#2563eb}{n = 10}}$:** Total participants $N = 60$. The $30\text{th}$ ordered score is $6$ and the $31\text{st}$ ordered score is $8$, giving:
-      $$\text{Median} = \dfrac{6 + 8}{2} = {\color{#d97706}{7}} > \text{Mean} \left(6 + \dfrac{16}{60} \approx 6.27\right) \quad \checkmark$$
+        $$\text{Median} = \dfrac{6 + 8}{2} = {\color{#d97706}{7}} > \text{Mean} \left(6 + \dfrac{16}{60} \approx 6.27\right) \quad \checkmark$$
       * **At ${\color{#2563eb}{n = 11}}$:** Total participants $N = 61$. The $31\text{st}$ ordered score is $6$, giving:
-      $$\text{Median} = 6 < \text{Mean} \left(6 + \dfrac{16}{61} \approx 6.26\right) \quad \times$$
+        $$\text{Median} = 6 < \text{Mean} \left(6 + \dfrac{16}{61} \approx 6.26\right) \quad \times$$
 
       Therefore, the greatest possible value of $n$ is $10$.
       :::
@@ -1658,6 +1739,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$f(x) = a g(x - h) + k$"
+    heuristic: "Substitute $x = 2$ inside $g(x + 1)$ first to find the inner input $3$, read $g(3)$ from the graph, and then apply the outer multiplier and shift ($2g(3) + 5$)."
+    actionStep: "Drill evaluating transformed functions $a g(x - h) + k$ from graphs by working inside-out on the argument first."
     stimulus: |
       ![](./assets/dSAT-T1-M2H-Q18.svg)
 
@@ -1732,6 +1817,7 @@ questions:
       * **Evaluating $g(2)$ instead of $g(3)$ ($11$):** Forgetting the $+ 1$ inside $g(x + 1)$ and plugging in $g(2) = 3$ yields $2(3) + 5 = 11$.
       * **Horizontal Shift Direction Trap ($5$):** Subtracting $1$ instead of adding $1$ inside the parentheses evaluates $g(2 - 1) = g(1) = 0$, giving $2(0) + 5 = 5$.
       * **Using the $x$-Coordinate Instead of the $y$-Coordinate ($11$):** Plugging the input $3$ directly into $2(3) + 5 = 11$ instead of reading the output $g(3) = 6$ from the vertical axis.
+
   - id: "sat-t1-m2h-q19"
     questionNumber: 19
     questionType: "FR"
@@ -1742,6 +1828,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$p(x) = a(x - r_1)(x - r_2)^2$"
+    heuristic: "Use multiplicity $1$ where a polynomial crosses the $x$-axis and multiplicity $2$ (a squared factor) where it is tangent to the $x$-axis, then solve for $a$ from a third point before evaluating."
+    actionStep: "Drill constructing polynomial equations from $x$-intercept crossing vs. tangency behavior and a point on the curve."
     prompt: |
       The polynomial function $p$ is defined by $p(x) = ax^3 + bx^2 + cx + d$, where $a$, $b$, $c$, and $d$ are constants. In the $xy$-plane, the graph of $y = p(x)$ crosses the $x$-axis at $(-3, 0)$, is tangent to the $x$-axis at $(1, 0)$, and passes through the point $(2, 25)$. What is the value of $p(-1)$?
     explanation: |
@@ -1814,6 +1904,7 @@ questions:
       * **Squaring the Wrong Factor ($-10$):** Writing $p(x) = a(x + 3)^2(x - 1)$ instead of squaring the tangent root $(x - 1)^2$ gives $25 = a(25)(1) \implies a = 1$ and $p(-1) = 1(4)(-2) = -8$ (or $-10$ with sign errors).
       * **Sign Error When Squaring $(-2)$ ($-40$):** Evaluating $(-2)^2$ as $-4$ instead of $+4$ yields $5(2)(-4) = -40$.
       * **Omitting the Leading Coefficient $a$ ($8$):** Evaluating $(x + 3)(x - 1)^2$ at $x = -1$ to get $(2)(4) = 8$ and forgetting to scale by $a = 5$.
+
   - id: "sat-t1-m2h-q20"
     questionNumber: 20
     questionType: "FR"
@@ -1824,6 +1915,10 @@ questions:
     containsGraph: false
     containsChart: true
     containsDiagram: false
+    keyFormulas:
+      - "$P(\\text{Square} \\mid \\text{Blue}) = \\dfrac{k}{42 + k}$"
+    heuristic: "Restrict the denominator strictly to the 'given' row or column total ($42 + k$), and cross-check your solved cell count against the table's grand total."
+    actionStep: "Drill two-way table conditional probability equations and total-row/total-column consistency checks."
     stimulus: |
       The table below summarizes the distribution of $200$ game pieces categorized by color and shape, where $k$ is a positive integer.
 
@@ -1899,6 +1994,7 @@ questions:
       * **Reporting Total Blue Pieces ($60$):** Solving $42 + k = 60$ and entering the entire Blue row total ($60$) instead of the individual cell value $k = 18$.
       * **Using the Grand Total as Denominator ($60$):** Setting $\dfrac{k}{200} = \dfrac{3}{10}$ ignores the conditional restriction *"given that the piece is blue"* and gives $k = 60$, which violates the table's total of $200$.
       * **Using the Square Column Total Instead of the Blue Row Total:** Notice both the Blue row total and Square column total happen to equal $42 + k$, so both give $\dfrac{k}{42 + k}$—just be sure not to accidentally use the Red ($68$) or Green ($72$) row totals.
+
   - id: "sat-t1-m2h-q21"
     questionNumber: 21
     questionType: "FR"
@@ -1909,6 +2005,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$(x - h)^2 + (y - k)^2 = r^2$"
+      - "$\\text{Distance from } (h, k) \\text{ to horizontal line } y = y_0 \\text{ is } |k - y_0| = r$"
+    heuristic: "A line intersecting a circle at one point is tangent, so the perpendicular distance from the center to each tangent line equals $r$; use positive constraints ($h > 0$) to pick the right coordinate."
+    actionStep: "Drill finding circle centers and radii from horizontal/vertical tangency lines and single-intersection conditions."
     prompt: |
       In the $xy$-plane, circle $C$ has center $(h, 3)$ and radius $r$, where $h$ and $r$ are positive constants. Circle $C$ is tangent to the horizontal line $y = -5$ and intersects the vertical line $x = 2$ at exactly one point. What is the value of $h + r$?
     explanation: |
@@ -1985,6 +2086,7 @@ questions:
       * **Subtracting Instead of Adding Signed Coordinates ($2$ or $6$):** Computing $|3 - 5| = 2$ instead of $|3 - (-5)| = 8$ for the radius yields $r = 2$ and $h = 4$, giving $h + r = 6$.
       * **Reporting Only $h$ ($10$) or Only $r$ ($8$):** Stopping after finding $r = 8$ or $h = 10$ instead of computing their sum $h + r = 18$.
       * **Choosing the Negative Case ($2$):** Using $h = -6$ (from $h - 2 = -8$) gives $-6 + 8 = 2$, which violates the explicit condition that $h$ is a **positive** constant.
+
   - id: "sat-t1-m2h-q22"
     questionNumber: 22
     questionType: "FR"
@@ -1995,6 +2097,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: true
+    keyFormulas:
+      - "$\\text{Area}_{\\text{sector}} = \\dfrac{1}{2}r^2\\theta \\quad (\\theta \\text{ in radians})$"
+      - "$\\text{Area}_{\\text{segment}} = \\text{Area}_{\\text{sector}} - \\text{Area}_{\\triangle}$"
+    heuristic: "Subtract the semicircle arc $\\frac{\\pi}{3}$ from $\\pi$ to get the shaded central angle $\\frac{2\\pi}{3}$, compute sector minus triangle area, and add the coefficients $a + b$ (not subtract)."
+    actionStep: "Drill circular segment areas in radians by combining $\\frac{1}{2}r^2\\theta$ with $30^\\circ$-$60^\\circ$-$90^\\circ$ or equilateral triangle area formulas."
     stimulus: |
       ![](./assets/dSAT-T1-M2H-Q22.svg)
 

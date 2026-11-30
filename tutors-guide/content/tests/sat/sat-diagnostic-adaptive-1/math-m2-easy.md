@@ -14,6 +14,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$f(x) = a|x - h| + k \\implies \\text{vertex } (h, k), \\; \\min/\\max \\text{ value} = k$"
+    heuristic: "When asked for the 'minimum value of $f(x)$' or 'value of $y$', report the $y$-coordinate of the lowest point, not the $x$-coordinate where it occurs."
+    actionStep: "Practice reading minimum and maximum function values ($y$-coordinates) vs. input locations ($x$-coordinates) from graphs."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q1.svg)
     prompt: |
@@ -82,6 +86,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "\\text{Total Weight} \\le \\text{Max Capacity}"
+      - "(\\text{Number of Items})(\\text{Unit Weight}) + w \\le \\text{Limit}"
+    heuristic: "Multiply item count by unit weight first to get the existing load, then set total weight $\\le$ capacity limit so additional weight cannot exceed remaining space."
+    actionStep: "Drill translating capacity, budget, and time-limit word problems into linear inequalities with $\\le$ or $\\ge$."
     prompt: |
       A delivery van has a maximum safe cargo capacity of $3{,}200$ pounds. The driver loads $18$ identical large crates, each weighing $115$ pounds, into the cargo area. If $w$ represents the combined weight, in pounds, of any additional items loaded into the van, which inequality represents all possible values of $w$ that keep the total cargo weight within the safe limit?
     explanation: |
@@ -165,6 +174,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "\\text{Mode} = \\text{data value with greatest frequency (tallest stack)}"
+    heuristic: "On a dot plot, find the tallest vertical stack for frequency, then read the value directly below it on the horizontal axis—never report the dot count itself."
+    actionStep: "Practice reading mode, median, and range from dot plots while checking horizontal-axis units vs. vertical dot counts."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q3.svg)
     prompt: |
@@ -227,6 +240,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "C(n) = mn + b \\implies n = \\dfrac{C(n) - b}{m}"
+    heuristic: "Subtract the fixed flat fee from the total bill first to isolate the variable charges, then divide by the per-unit rate."
+    actionStep: "Drill solving linear function word problems backward for the input $n$ given a total output cost."
     prompt: |
       A digital music service charges a flat monthly platform access fee plus a fixed cost per album download. The total monthly cost, in dollars, is modeled by the function $C(n) = 1.25n + 7.50$, where $n$ is the number of albums downloaded in a month. If a customer was billed a total of &dollar;$22.50$ for one month, how many albums did the customer download that month?
     explanation: |
@@ -292,6 +309,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "\\dfrac{a}{b}m + c = d \\implies m = (d - c) \\cdot \\dfrac{b}{a}"
+    heuristic: "Subtract the constant term first, then multiply by the reciprocal $\\frac{b}{a}$ (or convert a fraction like $\\frac{2}{5}$ to $0.4$) to isolate the variable cleanly."
+    actionStep: "Drill solving one-variable linear equations with fractional or decimal coefficients on paper and via Desmos."
     prompt: |
       $$
       \dfrac{2}{5}m + 4 = 11.2
@@ -339,6 +360,7 @@ questions:
       * **Multiplying by $\dfrac{2}{5}$ Instead of $\dfrac{5}{2}$ ($2.88$):** Multiplying $7.2 \times \dfrac{2}{5} = 2.88$ instead of multiplying by the reciprocal $\dfrac{5}{2}$.
       * **Forgetting to Subtract $4$ First ($28$ or $24$):** Dividing $11.2$ by $\dfrac{2}{5}$ before subtracting $4$ gives $28$, or forgetting to multiply $4$ by $\dfrac{5}{2}$ when clearing fractions gives $28 - 4 = 24$.
       * **Adding $4$ Instead of Subtracting $4$ ($38$):** Computing $11.2 + 4 = 15.2$ instead of $11.2 - 4 = 7.2$, yielding $15.2 \times \dfrac{5}{2} = 38$.
+
   - id: "sat-t1-m2e-q6"
     questionNumber: 6
     questionType: "FR"
@@ -349,6 +371,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "\\text{Part} = \\left(\\dfrac{p}{100}\\right) \\cdot \\text{Whole}"
+    heuristic: "Convert percentages to decimals ($15\\% = 0.15$) before multiplying, and re-read whether the prompt asks for the part found/distributed or the remaining amount."
+    actionStep: "Practice finding percentages of whole quantities and checking whether the final question asks for the part or the remainder."
     prompt: |
       A community theater printed $840$ promotional flyers for an upcoming musical. Student volunteers distributed $15\%$ of these flyers on the first day of advertising. How many of the flyers did the volunteers distribute on the first day?
     explanation: |
@@ -388,6 +414,7 @@ questions:
       * **Reporting the Remaining Flyers Instead of Distributed Flyers ($714$):** Subtracting $840 - 126 = 714$ answers *"how many flyers were left over?"* rather than *"how many flyers did the volunteers distribute?"*
       * **Decimal Place Error ($12.6$ or $1260$):** Multiplying by $0.015$ ($12.6$) or $1.5$ ($1{,}260$) instead of $0.15$.
       * **Dividing by $15$ Instead of Multiplying by $0.15$ ($56$):** Computing $\dfrac{840}{15} = 56$.
+
   - id: "sat-t1-m2e-q7"
     questionNumber: 7
     questionType: "MC"
@@ -398,6 +425,10 @@ questions:
     containsGraph: false
     containsChart: true
     containsDiagram: false
+    keyFormulas:
+      - "g(x) = mx + b, \\quad m = \\dfrac{y_2 - y_1}{x_2 - x_1}"
+    heuristic: "Read $b$ from the $x = 0$ row of the table, compute $m = \\frac{\\Delta y}{\\Delta x}$ between two rows, and verify against a third row in seconds."
+    actionStep: "Drill writing linear equations from tables of values and verifying with Desmos linear regression."
     stimulus: |
       The table below displays selected values of $x$ and their corresponding values of $g(x)$ for a linear function $g$.
 
@@ -479,6 +510,7 @@ questions:
         text: "$g(x) = 9x + 4$"
       - id: "D"
         text: "$g(x) = 2x + 9$"
+
   - id: "sat-t1-m2e-q8"
     questionNumber: 8
     questionType: "MC"
@@ -489,6 +521,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "ax^2 - c = d \\implies x^2 = \\dfrac{d + c}{a} \\implies x = \\pm\\sqrt{\\dfrac{d + c}{a}}"
+    heuristic: "When no linear $x$-term is present, isolate $x^2$ directly by inverse operations, take the square root, and apply context constraints (like positive side length)."
+    actionStep: "Drill solving pure quadratic equations $as^2 + b = c$ and checking positive-quantity constraints in geometry word problems."
     prompt: |
       The area of a square garden patio is given by the equation $5s^2 - 45 = 135$, where $s$ is the side length of the patio in meters. What is the value of $s$?
     explanation: |
@@ -544,6 +580,7 @@ questions:
         text: "$36$"
       - id: "D"
         text: "$180$"
+
   - id: "sat-t1-m2e-q9"
     questionNumber: 9
     questionType: "MC"
@@ -554,6 +591,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: true
+    keyFormulas:
+      - "\\text{Corresponding angles (parallel lines)} \\implies \\text{equal}"
+      - "\\text{Linear pair} \\implies \\alpha + \\beta = 180^\\circ"
+    heuristic: "When a transversal crosses parallel lines, all acute angles match and all obtuse angles match—any acute-obtuse pair sums to $180^\\circ$, so use visual size to avoid $90^\\circ$ or equal-angle traps."
+    actionStep: "Drill parallel-lines-and-transversal angle relationships, distinguishing congruent pairs from $180^\\circ$ supplementary pairs."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q9.svg)
 
@@ -619,6 +661,10 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$P(E) = \\dfrac{\\text{Number of favorable outcomes}}{\\text{Total number of outcomes}}$"
+    heuristic: "Divide the target category count by the total sample size (not the remaining non-target count), and double-check that the denominator matches the full surveyed group."
+    actionStep: "Drill reading category counts from bar graphs and computing part-to-whole probability vs. part-to-part ratios."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q10.svg)
     prompt: |
@@ -673,6 +719,7 @@ questions:
         text: "$\\dfrac{1}{4}$"
       - id: "D"
         text: "$\\dfrac{11}{39}$"
+
   - id: "sat-t1-m2e-q11"
     questionNumber: 11
     questionType: "MC"
@@ -683,6 +730,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$ax = c \\implies x = \\dfrac{c}{a}$"
+      - "$y = mx + b$"
+    heuristic: "Solve the single-variable equation for $x$ first (or graph both equations in Desmos and read the intersection), then plug $x$ into the second equation to get $y$."
+    actionStep: "Practice two-equation systems where one equation isolates a single variable, checking which variable ($x$ or $y$) the question asks for."
     prompt: |
       A catering service charges for events using the pricing model:
 
@@ -761,6 +813,7 @@ questions:
         text: "$38$"
       - id: "D"
         text: "$60$"
+
   - id: "sat-t1-m2e-q12"
     questionNumber: 12
     questionType: "MC"
@@ -771,6 +824,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$Ax + By = C$"
+    heuristic: "Match each per-unit credit value to its specific variable ($1$ per bag $c$, $4$ per bundle $b$), multiply rather than divide, and verify with a quick test case."
+    actionStep: "Practice translating two-category total-value word problems into standard-form linear equations $Ax + By = C$."
     prompt: |
       An environmental club earns fundraising credits by collecting recyclable materials. The club receives $1$ credit for each bag of aluminum cans turned in and $4$ credits for each bundle of cardboard turned in. At the end of the semester, the club earned a total of $78$ credits. Which equation models this relationship, where $c$ is the number of bags of cans and $b$ is the number of bundles of cardboard collected?
     explanation: |
@@ -817,6 +874,7 @@ questions:
         text: "$c + \\dfrac{b}{4} = 78$"
       - id: "D"
         text: "$\\dfrac{c}{4} + b = 78$"
+
   - id: "sat-t1-m2e-q13"
     questionNumber: 13
     questionType: "MC"
@@ -827,6 +885,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$\\text{Estimated Population Count} = N_{\\text{pop}} \\times \\left(\\dfrac{k_{\\text{sample}}}{n_{\\text{sample}}}\\right)$"
+    heuristic: "Subtract any 'do not' count from the sample size first to get the target count, then multiply by the population-to-sample scale factor $\\frac{N_{\\text{pop}}}{n_{\\text{sample}}}$."
+    actionStep: "Practice scaling random-sample proportions to full populations while checking complementary ('do not' vs. 'do') counts."
     prompt: |
       A public university wanted to estimate how many of its $24{,}000$ enrolled undergraduate students plan to enroll in a summer internship program. The university selected a random sample of $400$ undergraduate students and asked each whether they intend to enroll in an internship. Of the surveyed students, $385$ responded that they do not plan to enroll, and the remaining students responded that they do plan to enroll. Based on this sample, which of the following is the best estimate of the total number of enrolled undergraduate students who plan to enroll in a summer internship?
     explanation: |
@@ -882,6 +944,7 @@ questions:
         text: "$900$"
       - id: "D"
         text: "$9{,}000$"
+
   - id: "sat-t1-m2e-q14"
     questionNumber: 14
     questionType: "FR"
@@ -892,6 +955,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$P(t) = a(1 + r)^t \\implies P(0) = a$"
+    heuristic: "Substitute the given $(t, P)$ point into $P = a(1 + r)^t$ and divide by $(1 + r)^t$ (not just $1 + r$) to step all the way back to the initial value $a$ at $t = 0$."
+    actionStep: "Drill solving for the initial value $a$ in exponential models given a future point $(t, P)$ with $t > 1$."
     prompt: |
       An environmental agency models the estimated fish population, $P$, in a newly restored wetland reserve using the equation $P = a(1.25)^t$, where $a$ is a positive constant and $t$ represents the time, in years, since the restoration began. According to the model, the estimated fish population was $7{,}500$ exactly $2$ years after the restoration began. What was the estimated fish population in the wetland at the start of the restoration ($t = 0$)?
     explanation: |
@@ -955,6 +1022,7 @@ questions:
       * **Dividing by $1.25$ Only Once ($6000$):** Computing $\dfrac{7{,}500}{1.25} = 6{,}000$ gives the population after $1$ year ($t = 1$) instead of dividing by $(1.25)^2$ to step back $2$ full years to $t = 0$.
       * **Multiplying Instead of Dividing ($11718.75$):** Computing $7{,}500(1.25)^2 = 11{,}718.75$ projects the population $2$ years *forward* ($t = 4$) instead of solving backward for the starting population at $t = 0$.
       * **Using Linear Decay Instead of Exponential Growth ($3750$):** Subtracting $2 \times 25\% = 50\%$ of $7{,}500$ ($7{,}500 \times 0.50 = 3{,}750$) instead of dividing by $(1.25)^2$.
+
   - id: "sat-t1-m2e-q15"
     questionNumber: 15
     questionType: "MC"
@@ -965,6 +1033,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: true
+    keyFormulas:
+      - "$\\overline{DE} \\parallel \\overline{AC} \\implies \\triangle BDE \\sim \\triangle BAC \\implies \\dfrac{DE}{AC} = \\dfrac{BD}{BA}$"
+    heuristic: "When a line is parallel to a triangle's base, pair whole-side-to-whole-side ($\\frac{BD}{BA}$, not $\\frac{BD}{DA}$) and ignore extra side lengths on the other leg when solving for the base."
+    actionStep: "Drill similar-triangle proportions formed by parallel segments inside triangles, checking whole-side vs. sub-segment ratios."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q15.svg)
 
@@ -1034,6 +1106,7 @@ questions:
         text: "$24$"
       - id: "D"
         text: "$30$"
+
   - id: "sat-t1-m2e-q16"
     questionNumber: 16
     questionType: "MC"
@@ -1044,6 +1117,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$x^m \\cdot x^n = x^{m + n}$"
+      - "$\\dfrac{x^m}{x^n} = x^{m - n}$"
+    heuristic: "Combine identical variable terms first, then factor out the lowest power of each variable present across all terms and check exponents by multiplying back."
+    actionStep: "Drill combining like polynomial/monomial terms and factoring common monomials with multi-variable exponents."
     prompt: |
       Which expression is equivalent to $(45a^3 b^2 - 12a^2 b^4) - 18a^2 b^4$?
     explanation: |
@@ -1100,6 +1178,7 @@ questions:
         text: "$5a^2 b(9ab - 6b^2)$"
       - id: "D"
         text: "$5a^2 b^2(9a - 6b^2)$"
+
   - id: "sat-t1-m2e-q17"
     questionNumber: 17
     questionType: "FR"
@@ -1110,6 +1189,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: true
+    keyFormulas:
+      - "$\\text{Exterior angle of triangle} = \\text{sum of two non-adjacent interior angles}$"
+      - "$\\text{Sum of interior angles in a triangle} = 180^\\circ$"
+    heuristic: "Use the Exterior Angle Theorem ($b = 90 + a$) instead of setting $a + b = 180$, substitute the given relation, and check whether you are solving for $a$ or $b$."
+    actionStep: "Practice right-triangle and exterior-angle relationships on non-scale geometry diagrams."
     stimulus: |
       ![](./assets/dSAT-T1-M2E-Q17.svg)
 
@@ -1174,6 +1258,11 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$C = 2\\pi r$"
+      - "$A = \\pi r^2$"
+    heuristic: "Divide circumference by $2\\pi$ (not $\\pi$) to recover the radius $r$ before applying any radius shift and squaring in $A = \\pi r^2$."
+    actionStep: "Drill multi-step circle problems connecting circumference $C = 2\\pi r$ to area $A = \\pi r^2$, watching for radius-vs.-diameter traps."
     prompt: |
       A landscape designer is installing two circular stone fire pits in a courtyard. Fire Pit $A$ has a circumference of $10\pi$ meters. Fire Pit $B$ has a radius that is $1$ meter greater than the radius of Fire Pit $A$. What is the combined total area of the bases of both fire pits, in $\text{m}^2$?
     explanation: |
@@ -1232,6 +1321,7 @@ questions:
         text: "$136\\pi$"
       - id: "D"
         text: "$421\\pi$"
+
   - id: "sat-t1-m2e-q19"
     questionNumber: 19
     questionType: "MC"
@@ -1242,6 +1332,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$ax + b = c \\implies x = \\dfrac{c - b}{a}, \\quad y = f(x)$"
+    heuristic: "Isolate $x$ from the single-variable linear equation first, then substitute into the quadratic equation following order of operations (square $x$ before multiplying by the leading coefficient)."
+    actionStep: "Practice solving linear-quadratic systems where one equation is a vertical line $ax + b = c$."
     prompt: |
       The graphs of the equations in the given system intersect at a single point $(x, y)$ in the $xy$-plane.
 
@@ -1322,6 +1416,7 @@ questions:
         text: "$(11, 348)$"
       - id: "D"
         text: "$(14, 573)$"
+
   - id: "sat-t1-m2e-q20"
     questionNumber: 20
     questionType: "MC"
@@ -1332,6 +1427,10 @@ questions:
     containsGraph: false
     containsChart: true
     containsDiagram: false
+    keyFormulas:
+      - "$h(c) = 0 \\iff (x - c) \\text{ is a factor of } h(x)$"
+    heuristic: "Find the row where $h(x) = 0$ (not $x = 0$), take that $x$-value $c$, and flip its sign to write the factor $(x - c)$."
+    actionStep: "Drill applying the Factor Theorem from polynomial tables and graphs, distinguishing $x$-intercepts $(c, 0)$ from $y$-intercepts $(0, b)$."
     stimulus: |
       The table below shows selected values for the polynomial function $h(x)$.
 
@@ -1385,6 +1484,7 @@ questions:
         text: "$x + 3$"
       - id: "D"
         text: "$x - 3$"
+
   - id: "sat-t1-m2e-q21"
     questionNumber: 21
     questionType: "MC"
@@ -1395,6 +1495,11 @@ questions:
     containsGraph: true
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$x + y = N_{\\text{total}}$"
+      - "$p_1 x + p_2 y = B_{\\text{total}}$"
+    heuristic: "Set $y = 0$ to find both $x$-intercepts ($\\frac{N_{\\text{total}}}{1}$ and $\\frac{B_{\\text{total}}}{p_1}$) and $x = 0$ to find both $y$-intercepts, then match those four axis crossings to the graphs."
+    actionStep: "Practice modeling two-constraint linear systems from word problems and matching them to graphs via $x$- and $y$-intercepts."
     stimulus: |
       A specialty boutique prepares corporate gift baskets containing bags of artisan coffee, $x$, and tins of loose-leaf tea, $y$. Each bag of coffee costs &dollar;$12$, and each tin of tea costs &dollar;$8$. For a large order, the boutique must include a combined total of $40$ items with a total budget of &dollar;$360$.
     prompt: |
@@ -1477,6 +1582,7 @@ questions:
       - id: "D"
         text: |
           ![](./assets/dSAT-T1-M2E-Q21-D.svg)
+
   - id: "sat-t1-m2e-q22"
     questionNumber: 22
     questionType: "MC"
@@ -1487,6 +1593,10 @@ questions:
     containsGraph: false
     containsChart: false
     containsDiagram: false
+    keyFormulas:
+      - "$R - E = (a_1 x + b_1 y + c_1) - (a_2 x + b_2 y + c_2) = (a_1 - a_2)x + (b_1 - b_2)y + (c_1 - c_2)$"
+    heuristic: "Wrap the entire subtracted expression $E$ in parentheses so the minus sign flips every term inside $E$, and verify quickly by plugging in $(x, y) = (0, 0)$ and $(0, 1)$."
+    actionStep: "Drill subtracting multi-term linear/polynomial expressions with negative signs and verifying equivalence via test values."
     prompt: |
       A manufacturing company models its projected quarterly revenue, in hundreds of dollars, by the expression $R = 3(3x - y) - 4x + 6y$, where $x$ and $y$ represent the number of standard and premium units sold, respectively. The company's quarterly operating expense is modeled by the expression $E = 2(4x - 5y + 7) + y$. Which expression represents the company's projected net operating margin, defined as $R - E$?
     explanation: |
