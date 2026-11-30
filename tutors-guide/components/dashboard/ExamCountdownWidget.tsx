@@ -18,14 +18,17 @@ interface ExamCountdownWidgetProps {
 
 const PRESET_DATES: Record<string, { label: string; date: string }[]> = {
   SAT: [
-    { label: "Nov 2026", date: "2026-11-07" },
     { label: "Dec 2026", date: "2026-12-05" },
-    { label: "Mar 2027", date: "2027-03-14" },
+    { label: "Mar 2027", date: "2027-03-06" },
+    { label: "May 2027", date: "2027-05-01" },
+    { label: "Jun 2027", date: "2027-06-05" },
   ],
   ACT: [
     { label: "Dec 2026", date: "2026-12-12" },
-    { label: "Feb 2027", date: "2027-02-07" },
+    { label: "Feb 2027", date: "2027-02-27" },
     { label: "Apr 2027", date: "2027-04-10" },
+    { label: "Jun 2027", date: "2027-06-12" },
+    { label: "Jul 2027", date: "2027-07-10" },
   ],
   GRE: [
     { label: "Dec 2026", date: "2026-12-15" },
@@ -63,58 +66,79 @@ export function ExamCountdownWidget({
   const isHydrated = useSyncExternalStore(
     subscribeToStorage,
     () => true,
-    () => false
+    () => false,
   );
 
   const storedDate = useSyncExternalStore(
     subscribeToStorage,
     () => getStoredValue(`target_exam_date_${activeProgram}`, defaultDate),
-    () => defaultDate
+    () => defaultDate,
   );
 
   const storedScore = useSyncExternalStore(
     subscribeToStorage,
     () => getStoredValue(`target_exam_score_${activeProgram}`, ""),
-    () => ""
+    () => "",
   );
 
   const [isEditing, setIsEditing] = useState(false);
   const [formDate, setFormDate] = useState(storedDate);
 
-  const { daysRemaining, weeksRemaining, isPast, formattedTargetDate } = React.useMemo(() => {
-    if (!storedDate) {
-      return { daysRemaining: 0, weeksRemaining: 0, isPast: false, formattedTargetDate: "" };
-    }
+  const { daysRemaining, weeksRemaining, isPast, formattedTargetDate } =
+    React.useMemo(() => {
+      if (!storedDate) {
+        return {
+          daysRemaining: 0,
+          weeksRemaining: 0,
+          isPast: false,
+          formattedTargetDate: "",
+        };
+      }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
 
-    const [year, month, day] = storedDate.split("-").map(Number);
-    const target = new Date(year, month - 1, day);
-    target.setHours(0, 0, 0, 0);
+      const [year, month, day] = storedDate.split("-").map(Number);
+      const target = new Date(year, month - 1, day);
+      target.setHours(0, 0, 0, 0);
 
-    const diffTime = target.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffTime = target.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    const dateDisplay = target.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+      const dateDisplay = target.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
 
-    return {
-      daysRemaining: Math.max(0, diffDays),
-      weeksRemaining: Math.max(0, Math.ceil(diffDays / 7)),
-      isPast: diffDays <= 0,
-      formattedTargetDate: dateDisplay,
-    };
-  }, [storedDate]);
+      return {
+        daysRemaining: Math.max(0, diffDays),
+        weeksRemaining: Math.max(0, Math.ceil(diffDays / 7)),
+        isPast: diffDays <= 0,
+        formattedTargetDate: dateDisplay,
+      };
+    }, [storedDate]);
 
   const getPhaseNarrative = (weeks: number) => {
-    if (weeks <= 1) return { phase: "Final Taper", desc: "Consolidate stamina and test-day mechanics." };
-    if (weeks <= 3) return { phase: "Peak Simulation", desc: "Weekly full diagnostics under strict time conditions." };
-    if (weeks <= 6) return { phase: "Skill Mastery", desc: "Target lowest-accuracy subdomains from triage logs." };
-    return { phase: "Foundations", desc: "Establish pacing rhythms and question recognition." };
+    if (weeks <= 1)
+      return {
+        phase: "Final Taper",
+        desc: "Consolidate stamina and test-day mechanics.",
+      };
+    if (weeks <= 3)
+      return {
+        phase: "Peak Simulation",
+        desc: "Weekly full diagnostics under strict time conditions.",
+      };
+    if (weeks <= 6)
+      return {
+        phase: "Skill Mastery",
+        desc: "Target lowest-accuracy subdomains from triage logs.",
+      };
+    return {
+      phase: "Foundations",
+      desc: "Establish pacing rhythms and question recognition.",
+    };
   };
 
   const phase = getPhaseNarrative(weeksRemaining);
@@ -133,7 +157,9 @@ export function ExamCountdownWidget({
   const presets = PRESET_DATES[activeProgram] || [];
 
   if (!isHydrated) {
-    return <div className="w-full bg-card border border-border rounded-none h-52 animate-pulse" />;
+    return (
+      <div className="w-full bg-card border border-border rounded-none h-52 animate-pulse" />
+    );
   }
 
   return (
@@ -203,9 +229,12 @@ export function ExamCountdownWidget({
         </div>
       ) : isPast ? (
         <div className="py-5 px-3 border border-dashed border-border text-center space-y-1 my-auto">
-          <h3 className="text-sm font-bold text-foreground">Target Exam Date Reached</h3>
+          <h3 className="text-sm font-bold text-foreground">
+            Target Exam Date Reached
+          </h3>
           <p className="text-xs text-muted-foreground">
-            Configure your next official sitting above to recalibrate your prep horizon.
+            Configure your next official sitting above to recalibrate your prep
+            horizon.
           </p>
         </div>
       ) : (
@@ -214,7 +243,9 @@ export function ExamCountdownWidget({
             <div className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">
               T-{weeksRemaining} Week{weeksRemaining === 1 ? "" : "s"} to go
             </div>
-            <div className="text-sm font-bold text-foreground">{phase.phase}</div>
+            <div className="text-sm font-bold text-foreground">
+              {phase.phase}
+            </div>
             <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
               {phase.desc}
             </p>
