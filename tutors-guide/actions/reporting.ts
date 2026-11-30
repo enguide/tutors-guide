@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // actions/reporting.ts
-'use server';
+"use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireStaffSession } from "@/lib/guards";
+import { requireInstructorSession } from "@/lib/guards";
 import { LinkStatus, Role } from "@prisma/client";
 
 export interface CohortAnalyticsSummary {
@@ -14,32 +14,41 @@ export interface CohortAnalyticsSummary {
 }
 
 export async function getCohortAnalytics(categoryFilter?: string): Promise<CohortAnalyticsSummary> {
-  const staff = await requireStaffSession();
+  // Strictly restricts score/pacing telemetry to TUTOR and ADMIN (excludes ORG_ADMIN)
+  const staff = await requireInstructorSession();
 
   let profileIds: string[] = [];
 
-  if (staff.orgId) {
-    const orgProfiles = await prisma.profile.findMany({
-      where: { orgId: staff.orgId },
-      select: { id: true },
-    });
-    profileIds = orgProfiles.map((p) => p.id);
-  } else if (staff.role === Role.ADMIN) {
+  if (staff.role === Role.ADMIN) {
     const allProfiles = await prisma.profile.findMany({
       where: { role: Role.STUDENT },
       select: { id: true },
     });
     profileIds = allProfiles.map((p) => p.id);
   } else {
-    // Independent Tutor: fetch student IDs from active direct mentorship links
-    const directLinks = await prisma.tutorStudentLink.findMany({
-      where: {
-        tutorId: staff.id,
-        status: LinkStatus.ACTIVE,
-      },
-      select: { studentId: true },
-    });
-    profileIds = directLinks.map((l) => l.studentId);
+    // Tutor: union of org students (if org-affiliated) + active direct mentorship students
+    const [orgProfiles, directLinks] = await Promise.all([
+      staff.orgId
+        ? prisma.profile.findMany({
+            where: { orgId: staff.orgId, role: Role.STUDENT },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+      prisma.tutorStudentLink.findMany({
+        where: {
+          tutorId: staff.id,
+          status: LinkStatus.ACTIVE,
+        },
+        select: { studentId: true },
+      }),
+    ]);
+
+    profileIds = Array.from(
+      new Set([
+        ...orgProfiles.map((p) => p.id),
+        ...directLinks.map((l) => l.studentId),
+      ])
+    );
   }
 
   if (profileIds.length === 0) {

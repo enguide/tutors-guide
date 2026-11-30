@@ -1,218 +1,171 @@
 // prisma/seed.ts
 import bcrypt from "bcryptjs";
-import { Role, ClassYear, Category, EnrollmentStatus } from "@prisma/client";
+import { Role, ClassYear, EnrollmentStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 
 async function main() {
-  console.log("Starting database seed...");
+  console.log("Starting idempotent beta database seed...");
 
-  // 1. Clean existing records in reverse dependency order
-  await prisma.passwordResetToken.deleteMany();
-  await prisma.testSummary.deleteMany();
-  await prisma.enrollment.deleteMany();
-  await prisma.licensePool.deleteMany();
-  await prisma.result.deleteMany();
-  await prisma.response.deleteMany();
-  await prisma.section.deleteMany();
-  await prisma.test.deleteMany();
-  await prisma.profile.deleteMany();
-  await prisma.organization.deleteMany();
-  await prisma.school.deleteMany();
-
-  console.log("Existing records cleared.");
-
-  // 2. Organization & School
-  const testOrg = await prisma.organization.create({
-    data: {
-      id: "org-apex-prep",
-      name: "Apex Prep Academy",
+  // 1. Organization: High Mountain Prep[cite: 7, 30]
+  const org = await prisma.organization.upsert({
+    where: { id: "org-high-mountain-prep" },
+    update: { name: "High Mountain Prep" },
+    create: {
+      id: "org-high-mountain-prep",
+      name: "High Mountain Prep",
     },
   });
 
-  const testSchool = await prisma.school.create({
-    data: {
-      id: "school-lincoln-high",
-      name: "Lincoln High School",
-    },
-  });
-
-  // 3. Password hash for "1234"
+  // 2. Temporary initial password hash (change immediately after first login)[cite: 30]
   const passwordHash = await bcrypt.hash("1234", 10);
 
-  // All available exam categories to grant complete test content access
-  const allTestCategories = [
-    Category.SAT,
-    Category.ACT,
-    Category.AP_CALC,
-    Category.GRE,
-    Category.ACADEMIC,
-  ];
-
-  // 4. Create Org Admin, Tutor, and Student (all tied to Apex Prep Academy)
-  const orgAdmin = await prisma.profile.create({
-    data: {
-      id: "prof-org-admin",
-      firstName: "Sarah",
-      lastName: "Connor",
-      email: "admin@apexprep.com",
+  // 3. Create Org Admin and Org Tutor tied to High Mountain Prep[cite: 7, 30]
+  const orgAdmin = await prisma.profile.upsert({
+    where: { email: "cbullwinkle@gmail.com" },
+    update: {
+      firstName: "Christopher",
+      lastName: "Bullwinkle",
+      role: Role.ORG_ADMIN,
+      orgId: org.id,
+    },
+    create: {
+      id: "prof-hmp-org-admin",
+      firstName: "Christopher",
+      lastName: "Bullwinkle",
+      email: "cbullwinkle@gmail.com",
       password: passwordHash,
       classYear: ClassYear.OTHER,
       role: Role.ORG_ADMIN,
-      orgId: testOrg.id,
-      schoolId: testSchool.id,
+      orgId: org.id,
     },
   });
 
-  const tutor = await prisma.profile.create({
-    data: {
-      id: "prof-tutor",
-      firstName: "Marcus",
-      lastName: "Wright",
-      email: "tutor@apexprep.com",
+  const orgTutor = await prisma.profile.upsert({
+    where: { email: "cbullwinkle@highmountainprep.com" },
+    update: {
+      firstName: "Christopher",
+      lastName: "Bullwinkle",
+      role: Role.TUTOR,
+      orgId: org.id,
+    },
+    create: {
+      id: "prof-hmp-tutor",
+      firstName: "Christopher",
+      lastName: "Bullwinkle",
+      email: "cbullwinkle@highmountainprep.com",
       password: passwordHash,
       classYear: ClassYear.OTHER,
       role: Role.TUTOR,
-      orgId: testOrg.id,
-      schoolId: testSchool.id,
+      orgId: org.id,
     },
   });
 
-  const student = await prisma.profile.create({
-    data: {
-      id: "prof-student",
-      firstName: "Jane",
-      lastName: "Doe",
-      email: "student@apexprep.com",
-      password: passwordHash,
-      classYear: ClassYear.JUNIOR,
-      role: Role.STUDENT,
-      orgId: testOrg.id,
-      schoolId: testSchool.id,
-    },
-  });
+  // 4. Separate Category-Specific License Pools with Dedicated Invite Codes[cite: 7, 30]
+  const oneYearFromNow = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
-  // 5. Create an Organization License Pool containing all categories
-  const orgLicensePool = await prisma.licensePool.create({
-    data: {
-      id: "pool-apex-all-access",
-      name: "Apex Prep Academy - All Access Cohort",
+  const betaPoolConfigs = [
+    {
+      id: "pool-hmp-sat",
+      name: "High Mountain Prep — Digital SAT Beta",
+      categories: ["SAT"],
+      inviteCode: "HMP-SAT26",
       seatLimit: 50,
-      categories: allTestCategories,
-      inviteCode: "ORG-APEX26",
-      startsAt: new Date(),
-      expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
-      orgId: testOrg.id,
-      purchaserId: orgAdmin.id,
     },
-  });
+    {
+      id: "pool-hmp-act",
+      name: "High Mountain Prep — ACT Beta",
+      categories: ["ACT"],
+      inviteCode: "HMP-ACT26",
+      seatLimit: 50,
+    },
+    {
+      id: "pool-hmp-ap-calc",
+      name: "High Mountain Prep — AP Calculus Beta",
+      categories: ["AP_CALC"],
+      inviteCode: "HMP-AP26",
+      seatLimit: 50,
+    },
+    {
+      id: "pool-hmp-gre",
+      name: "High Mountain Prep — GRE Beta",
+      categories: ["GRE"],
+      inviteCode: "HMP-GRE26",
+      seatLimit: 50,
+    },
+    {
+      id: "pool-hmp-academic",
+      name: "High Mountain Prep — Academic Mastery Beta",
+      categories: ["ACADEMIC"],
+      inviteCode: "HMP-ACAD26",
+      seatLimit: 50,
+    },
+  ];
 
-  // 6. Enroll users into the pool so they inherit all categories during auth()
-  await prisma.enrollment.createMany({
-    data: [
-      {
-        profileId: student.id,
-        licensePoolId: orgLicensePool.id,
-        status: EnrollmentStatus.ACTIVE,
+  const createdPools = [];
+  for (const cfg of betaPoolConfigs) {
+    const pool = await prisma.licensePool.upsert({
+      where: { id: cfg.id },
+      update: {
+        name: cfg.name,
+        categories: cfg.categories,
+        inviteCode: cfg.inviteCode,
+        seatLimit: cfg.seatLimit,
+        orgId: org.id,
+        purchaserId: orgAdmin.id,
+        expiresAt: oneYearFromNow,
       },
-      {
-        profileId: tutor.id,
-        licensePoolId: orgLicensePool.id,
-        status: EnrollmentStatus.ACTIVE,
+      create: {
+        id: cfg.id,
+        name: cfg.name,
+        seatLimit: cfg.seatLimit,
+        categories: cfg.categories,
+        inviteCode: cfg.inviteCode,
+        startsAt: new Date(),
+        expiresAt: oneYearFromNow,
+        orgId: org.id,
+        purchaserId: orgAdmin.id,
       },
-      {
-        profileId: orgAdmin.id,
-        licensePoolId: orgLicensePool.id,
-        status: EnrollmentStatus.ACTIVE,
-      },
-    ],
-  });
+    });
+    createdPools.push(pool);
+  }
 
-  // 7. Seed sample Test, Section, and Result so tgadmin analytics and inspection work immediately
-  const sampleTest = await prisma.test.create({
-    data: {
-      id: "sat-practice-1",
-      title: "Digital SAT Practice Test 1",
-      category: Category.SAT,
-      sections: {
-        create: [
-          {
-            id: "sat-practice-1-s1",
-            title: "Reading and Writing - Module 1",
-            sectionOrder: 1,
-            timeLimit: 1920,
+  // 5. Enroll Org Admin and Org Tutor into all 5 beta pools[cite: 7, 30]
+  for (const pool of createdPools) {
+    for (const profileId of [orgAdmin.id, orgTutor.id]) {
+      await prisma.enrollment.upsert({
+        where: {
+          profileId_licensePoolId: {
+            profileId,
+            licensePoolId: pool.id,
           },
-          {
-            id: "sat-practice-1-s2",
-            title: "Math - Module 1",
-            sectionOrder: 2,
-            timeLimit: 2100,
-          },
-        ],
-      },
-    },
-  });
+        },
+        update: { status: EnrollmentStatus.ACTIVE },
+        create: {
+          profileId,
+          licensePoolId: pool.id,
+          status: EnrollmentStatus.ACTIVE,
+        },
+      });
+    }
+  }
 
-  // Sample completed exam result for Jane Doe
-  await prisma.result.createMany({
-    data: [
-      {
-        testId: sampleTest.id,
-        profileId: student.id,
-        sectionId: "sat-practice-1-s1",
-        numCorrect: 23,
-        totalQuestions: 27,
-        rawScore: 23,
-        scaledScore: 680,
-        timeRemainingSeconds: 240,
-        testTitle: "Digital SAT Practice Test 1",
-        navigationHistory: [
-          { time: 0, qIdx: 0 },
-          { time: 60, qIdx: 1 },
-          { time: 130, qIdx: 2 },
-        ],
-      },
-      {
-        testId: sampleTest.id,
-        profileId: student.id,
-        sectionId: "sat-practice-1-s2",
-        numCorrect: 20,
-        totalQuestions: 22,
-        rawScore: 20,
-        scaledScore: 700,
-        timeRemainingSeconds: 180,
-        testTitle: "Digital SAT Practice Test 1",
-        navigationHistory: [
-          { time: 0, qIdx: 0 },
-          { time: 75, qIdx: 1 },
-          { time: 150, qIdx: 2 },
-        ],
-      },
-    ],
-  });
-
-  await prisma.testSummary.create({
-    data: {
-      testId: sampleTest.id,
-      profileId: student.id,
-      testTitle: "Digital SAT Practice Test 1",
-      category: Category.SAT,
-      compositeScore: 1380,
-      percentile: "92nd",
-    },
-  });
-
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   console.log(`
-Database seeded successfully!
+Beta Database Seeded Successfully!
 ==================================================
-Organization: Apex Prep Academy (org-apex-prep)
-Join Code:    ORG-APEX26
-Categories:   SAT, ACT, AP_CALC, GRE, ACADEMIC
-Password:     1234 (for all accounts)
+Organization: ${org.name} (${org.id})
+Temp Password: 1234 (update after initial sign-in)
 
-Accounts Created:
-1. ORG_ADMIN: admin@apexprep.com
-2. TUTOR:     tutor@apexprep.com
-3. STUDENT:   student@apexprep.com
+Staff Accounts:
+1. ORG_ADMIN: cbullwinkle@gmail.com
+2. TUTOR:     cbullwinkle@highmountainprep.com
+
+Student Beta Invite Links:
+- SAT:      ${baseUrl}/join?code=HMP-SAT26
+- ACT:      ${baseUrl}/join?code=HMP-ACT26
+- AP Calc:  ${baseUrl}/join?code=HMP-AP26
+- GRE:      ${baseUrl}/join?code=HMP-GRE26
+- Academic: ${baseUrl}/join?code=HMP-ACAD26
 ==================================================
   `);
 }

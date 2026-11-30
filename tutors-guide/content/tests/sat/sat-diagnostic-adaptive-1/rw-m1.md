@@ -1473,7 +1473,7 @@ questions:
     containsChart: false
     containsDiagram: false
     keyFormulas:
-      - "$\\text{Goal (initial confusion during detection)} \\implies \\text{Penzias \& Wilson initially suspected faulty equipment/environment}$"
+      - "$\\text{Goal (initial confusion during detection)} \\implies \\text{Penzias & Wilson initially suspected faulty equipment/environment}$"
     heuristic: "Match the exact moment and emotion in the prompt—initial confusion when first detecting CMB—rather than raw temperature readings, later explanations, or misattributed teams."
     actionStep: "Drill Rhetorical Synthesis items requiring exact alignment with a specific stage (initial reaction vs. final discovery) in a timeline."
     stimulus: |

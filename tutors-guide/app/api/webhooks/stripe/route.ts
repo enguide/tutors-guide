@@ -34,8 +34,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const metadata = session.metadata || {};
-    const isB2B = metadata.isB2B === "true";
-    const seatLimit = Math.max(1, parseInt(metadata.seatLimit || "1", 10));
+    const buyerId = (metadata.buyerId || "").trim();
 
     // Support both granular string entitlements and legacy category arrays
     const rawEntitlements = metadata.entitlements || metadata.categories;
@@ -43,16 +42,17 @@ export const POST = async (req: NextRequest) => {
       ? JSON.parse(rawEntitlements)
       : ["SAT"];
 
-    const orgName = metadata.orgName || "Purchased Organization";
     const buyerEmail = (
       session.customer_details?.email ||
       session.customer_email ||
       ""
-    ).toLowerCase().trim();
+    )
+      .toLowerCase()
+      .trim();
 
-    if (!buyerEmail) {
-      console.error("No customer email found in Stripe Checkout session:", session.id);
-      return NextResponse.json({ error: "Missing customer email" }, { status: 400 });
+    if (!buyerId && !buyerEmail) {
+      console.error("No customer identity found in Stripe Checkout session:", session.id);
+      return NextResponse.json({ error: "Missing customer identity" }, { status: 400 });
     }
 
     // Idempotency: Check if this session was already provisioned
@@ -65,19 +65,21 @@ export const POST = async (req: NextRequest) => {
 
     try {
       await prisma.$transaction(async (tx) => {
-        // 1. Resolve or Create Purchaser Profile
-        let profile = await tx.profile.findUnique({
-          where: { email: buyerEmail },
-        });
+        // 1. Resolve existing profile (by logged-in buyerId first, then email) or create new student profile
+        let profile = buyerId
+          ? await tx.profile.findUnique({ where: { id: buyerId } })
+          : null;
 
-        // Resolve names: metadata input > Stripe customer_details > fallbacks
-        const customerName = session.customer_details?.name || "";
-        const [parsedFirst, ...parsedRest] = customerName.split(" ");
-        const firstName = metadata.firstName || parsedFirst || "Student";
-        const lastName = metadata.lastName || parsedRest.join(" ") || "Account";
+        if (!profile && buyerEmail) {
+          profile = await tx.profile.findUnique({ where: { email: buyerEmail } });
+        }
 
         if (!profile) {
-          // Use chosen pre-hashed password if present; otherwise generate a random secure hash
+          const customerName = session.customer_details?.name || "";
+          const [parsedFirst, ...parsedRest] = customerName.split(" ");
+          const firstName = metadata.firstName || parsedFirst || "Student";
+          const lastName = metadata.lastName || parsedRest.join(" ") || "Account";
+
           const hashedPassword =
             metadata.hashedPassword && metadata.hashedPassword.length > 0
               ? metadata.hashedPassword
@@ -90,7 +92,7 @@ export const POST = async (req: NextRequest) => {
               lastName,
               password: hashedPassword,
               classYear: ClassYear.OTHER,
-              role: isB2B ? Role.ORG_ADMIN : Role.STUDENT,
+              role: Role.STUDENT,
             },
           });
         }
@@ -98,62 +100,29 @@ export const POST = async (req: NextRequest) => {
         const oneYearExpiry = new Date();
         oneYearExpiry.setFullYear(oneYearExpiry.getFullYear() + 1);
 
-        if (isB2B) {
-          // 2A. B2B Flow: Create Org, LicensePool with join code, and invite code
-          const inviteCode = `ORG-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+        // 2. B2C Individual Fulfillment: 1-seat LicensePool + Active Enrollment on the student's profile
+        const pool = await tx.licensePool.create({
+          data: {
+            name: `Individual ${entitlements.join(" + ")} Access`,
+            stripeSessionId: session.id,
+            seatLimit: 1,
+            categories: entitlements as any,
+            startsAt: new Date(),
+            expiresAt: oneYearExpiry,
+            purchaserId: profile.id,
+          },
+        });
 
-          const org = await tx.organization.create({
-            data: {
-              name: orgName,
-              stripeCustomerId:
-                typeof session.customer === "string" ? session.customer : undefined,
-              members: { connect: { id: profile.id } },
-            },
-          });
-
-          await tx.profile.update({
-            where: { id: profile.id },
-            data: { role: Role.ORG_ADMIN, orgId: org.id },
-          });
-
-          await tx.licensePool.create({
-            data: {
-              name: `${orgName} ${entitlements.join("/")} Pool`,
-              stripeSessionId: session.id,
-              seatLimit,
-              categories: entitlements as any, // Casts cleanly to string[] (or Prisma enum during transition)
-              startsAt: new Date(),
-              expiresAt: oneYearExpiry,
-              purchaserId: profile.id,
-              orgId: org.id,
-              inviteCode,
-            },
-          });
-        } else {
-          // 2B. B2C Individual Flow: Pool (1 seat) + Direct Active Enrollment
-          const pool = await tx.licensePool.create({
-            data: {
-              name: `Individual ${entitlements.join("/")} Access`,
-              stripeSessionId: session.id,
-              seatLimit: 1,
-              categories: entitlements as any, // Casts cleanly to string[] (or Prisma enum during transition)
-              startsAt: new Date(),
-              expiresAt: oneYearExpiry,
-              purchaserId: profile.id,
-            },
-          });
-
-          await tx.enrollment.create({
-            data: {
-              profileId: profile.id,
-              licensePoolId: pool.id,
-              status: EnrollmentStatus.ACTIVE,
-            },
-          });
-        }
+        await tx.enrollment.create({
+          data: {
+            profileId: profile.id,
+            licensePoolId: pool.id,
+            status: EnrollmentStatus.ACTIVE,
+          },
+        });
       });
 
-      console.log(`Successfully provisioned checkout ${session.id} for ${buyerEmail}`);
+      console.log(`Successfully provisioned B2C checkout ${session.id} for ${buyerEmail || buyerId}`);
     } catch (err: any) {
       console.error("Fulfillment Transaction Error:", err);
       return NextResponse.json({ error: "Fulfillment failed" }, { status: 500 });

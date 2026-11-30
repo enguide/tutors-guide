@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStudentExamsForStaff } from "@/actions/observability";
-import { requireStaffSession } from "@/lib/guards";
+
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Clock, ChevronRight } from "lucide-react";
+import { requireInstructorSession } from "@/lib/guards";
 
 export const instant = false;
 
@@ -15,7 +16,7 @@ interface StudentInspectionPageProps {
 
 async function StudentInspectionContent({ paramsPromise }: { paramsPromise: Promise<{ studentId: string }> }) {
   await connection();
-  await requireStaffSession();
+  await requireInstructorSession();
 
   const { studentId } = await paramsPromise;
 

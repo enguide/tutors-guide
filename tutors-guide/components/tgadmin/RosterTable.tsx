@@ -3,7 +3,13 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import { StudentRosterItem, SeatMetrics, refreshPoolInviteCode, revokeStudentSeat } from "@/actions/institutional";
+import {
+  StudentRosterItem,
+  OrgStaffItem,
+  SeatMetrics,
+  refreshPoolInviteCode,
+  revokeStudentSeat,
+} from "@/actions/institutional";
 import {
   Search,
   Copy,
@@ -16,47 +22,74 @@ import {
   AlertCircle,
   UserCheck,
   Building2,
+  ShieldCheck,
 } from "lucide-react";
 
 interface RosterTableProps {
   initialRoster: StudentRosterItem[];
+  orgStaff?: OrgStaffItem[];
   metrics: SeatMetrics;
   userRole: string;
 }
 
-export function RosterTable({ initialRoster, metrics, userRole }: RosterTableProps) {
+export function RosterTable({
+  initialRoster,
+  orgStaff = [],
+  metrics,
+  userRole,
+}: RosterTableProps) {
   const [roster, setRoster] = useState<StudentRosterItem[]>(initialRoster);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const [selectedSource, setSelectedSource] = useState<"ALL" | "INSTITUTIONAL" | "DIRECT_MENTORSHIP">("ALL");
+  const [selectedSource, setSelectedSource] = useState<
+    "ALL" | "INSTITUTIONAL" | "DIRECT_MENTORSHIP"
+  >("ALL");
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  const isOrgAdmin = userRole === "ORG_ADMIN" || userRole === "ADMIN";
+  const isOrgAdmin = userRole === "ORG_ADMIN";
+  const canManageOrg = userRole === "ORG_ADMIN" || userRole === "ADMIN";
+  const canInspectScores = userRole === "TUTOR" || userRole === "ADMIN";
 
-  // Filter roster
+  const availableCategories = Array.from(
+    new Set(
+      roster.flatMap((s) =>
+        s.categories.map((c) => c.toUpperCase()).filter((c) => c !== "SELF-ENROLLED")
+      )
+    )
+  ).sort();
+
   const filteredRoster = roster.filter((student) => {
     const matchesSearch =
       student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       student.email.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory =
       selectedCategory === "ALL" ||
-      student.categories.map((c) => c.toUpperCase()).includes(selectedCategory.toUpperCase());
+      student.categories
+        .map((c) => c.toUpperCase())
+        .includes(selectedCategory.toUpperCase());
     const matchesSource =
       selectedSource === "ALL" || student.sourceType === selectedSource;
 
     return matchesSearch && matchesCategory && matchesSource;
   });
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopyInviteLink = (code: string) => {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "";
+    const inviteUrl = `${origin}/join?code=${encodeURIComponent(code)}`;
+    navigator.clipboard.writeText(inviteUrl);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
   const handleRefreshCode = (poolId: string) => {
-    if (!confirm("Are you sure you want to refresh this join code? The previous code will become invalid immediately.")) {
+    if (
+      !confirm(
+        "Are you sure you want to refresh this join code? The previous code will become invalid immediately."
+      )
+    ) {
       return;
     }
     startTransition(async () => {
@@ -69,14 +102,22 @@ export function RosterTable({ initialRoster, metrics, userRole }: RosterTablePro
   };
 
   const handleRevoke = (enrollmentId: string, studentName: string) => {
-    if (!confirm(`Are you sure you want to revoke the active seat for ${studentName}? They will lose access to testing modules.`)) {
+    if (
+      !confirm(
+        `Are you sure you want to revoke the active seat for ${studentName}? They will lose access to testing modules.`
+      )
+    ) {
       return;
     }
     startTransition(async () => {
       try {
         await revokeStudentSeat(enrollmentId);
         setRoster((prev) =>
-          prev.map((s) => (s.enrollmentId === enrollmentId ? { ...s, status: "REVOKED" as const } : s))
+          prev.map((s) =>
+            s.enrollmentId === enrollmentId
+              ? { ...s, status: "REVOKED" as const }
+              : s
+          )
         );
       } catch (err: any) {
         alert(err.message || "Failed to revoke student seat.");
@@ -98,7 +139,9 @@ export function RosterTable({ initialRoster, metrics, userRole }: RosterTablePro
       const downloadUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `cohort_diagnostic_roster_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `cohort_diagnostic_roster_${new Date()
+        .toISOString()
+        .slice(0, 10)}.csv`;
 
       document.body.appendChild(link);
       link.click();
@@ -113,221 +156,344 @@ export function RosterTable({ initialRoster, metrics, userRole }: RosterTablePro
   };
 
   return (
-    <div className="space-y-6">
-      {/* License Pool Summary & Join Codes (Shown only when pools exist) */}
-      {metrics.licensePools.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {metrics.licensePools.map((pool) => (
-            <div
-              key={pool.id}
-              className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-5 shadow-xs space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate max-w-[200px]">
-                  {pool.name}
-                </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 border border-border bg-muted/40 font-semibold">
-                  {pool.categories.join(", ") || "General"}
-                </span>
-              </div>
-
-              <div className="flex items-baseline justify-between">
-                <div className="text-2xl font-black">
-                  {pool.usedSeats}{" "}
-                  <span className="text-xs font-normal text-muted-foreground">/ {pool.seatLimit} Seats</span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  Expires: {new Date(pool.expiresAt).toLocaleDateString()}
-                </span>
-              </div>
-
-              {/* Invite Code Bar */}
-              <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-mono text-xs font-bold bg-muted px-2.5 py-1.5 border border-input">
-                  <span>{pool.inviteCode || "No Active Code"}</span>
-                  {pool.inviteCode && (
-                    <button
-                      onClick={() => handleCopyCode(pool.inviteCode!)}
-                      className="ml-1 text-muted-foreground hover:text-foreground"
-                      title="Copy Join Code"
-                    >
-                      {copiedCode === pool.inviteCode ? (
-                        <Check size={13} className="text-green-600" />
-                      ) : (
-                        <Copy size={13} />
-                      )}
-                    </button>
-                  )}
+    <div className="space-y-8">
+      {/* License Pool Summary & Join Links (ORG_ADMIN & ADMIN) */}
+      {canManageOrg && metrics.licensePools.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Organization License Pools &amp; Student Invite Links
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {metrics.licensePools.map((pool) => (
+              <div
+                key={pool.id}
+                className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-5 shadow-xs space-y-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground truncate">
+                    {pool.name}
+                  </span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 border border-border bg-muted/40 font-semibold shrink-0">
+                    {pool.categories.join(", ") || "General"}
+                  </span>
                 </div>
 
-                {isOrgAdmin && (
+                <div className="flex items-baseline justify-between">
+                  <div className="text-2xl font-black">
+                    {pool.usedSeats}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      / {pool.seatLimit} Seats
+                    </span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    Expires: {new Date(pool.expiresAt).toLocaleDateString()}
+                  </span>
+                </div>
+
+                {/* Invite Code & Share Link Bar */}
+                <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold bg-muted px-2.5 py-1.5 border border-input min-w-0">
+                    <span className="truncate">
+                      {pool.inviteCode || "No Active Code"}
+                    </span>
+                    {pool.inviteCode && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyInviteLink(pool.inviteCode!)}
+                        className="ml-1 text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[10px] shrink-0"
+                        title="Copy Student Invite Link"
+                      >
+                        {copiedCode === pool.inviteCode ? (
+                          <>
+                            <Check size={13} className="text-green-600" />
+                            <span className="text-green-600">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={13} />
+                            <span>Copy Link</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+
                   <button
+                    type="button"
                     disabled={isPending}
                     onClick={() => handleRefreshCode(pool.id)}
-                    className="p-1.5 text-xs text-muted-foreground hover:text-foreground border border-input hover:bg-muted transition-colors disabled:opacity-50"
+                    className="p-1.5 text-xs text-muted-foreground hover:text-foreground border border-input hover:bg-muted transition-colors disabled:opacity-50 shrink-0"
                     title="Rotate Join Code"
                   >
-                    <RefreshCw size={13} className={isPending ? "animate-spin" : ""} />
+                    <RefreshCw
+                      size={13}
+                      className={isPending ? "animate-spin" : ""}
+                    />
                   </button>
-                )}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Roster Controls & Search Header */}
-      <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xs">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative min-w-[240px] flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={15} />
-            <input
-              type="text"
-              placeholder="Search by student name or email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs font-medium border border-input bg-background rounded-none focus:outline-hidden focus:ring-1 focus:ring-slate-400"
-            />
+      {/* Organization Tutors & Staff Roster (Shown to ORG_ADMIN) */}
+      {isOrgAdmin && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Organization Tutors &amp; Staff ({orgStaff.length})
+            </h3>
           </div>
 
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
-          >
-            <option value="ALL">All Categories</option>
-            <option value="SAT">SAT</option>
-            <option value="ACT">ACT</option>
-            <option value="GRE">GRE</option>
-          </select>
-
-          <select
-            value={selectedSource}
-            onChange={(e) => setSelectedSource(e.target.value as any)}
-            className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
-          >
-            <option value="ALL">All Sources</option>
-            <option value="INSTITUTIONAL">Institutional Pool</option>
-            <option value="DIRECT_MENTORSHIP">Direct Mentorship</option>
-          </select>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleExportCsv}
-            disabled={isExporting}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-muted transition-colors rounded-none disabled:opacity-50"
-          >
-            <Download size={14} className={isExporting ? "animate-bounce" : ""} />
-            {isExporting ? "Exporting..." : "Export CSV"}
-          </button>
-        </div>
-      </div>
-
-      {/* Roster Table */}
-      <div className="border border-slate-200 dark:border-slate-800 bg-card rounded-none overflow-x-auto shadow-xs">
-        <table className="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr className="border-b border-border bg-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
-              <th className="py-3.5 px-4">Student</th>
-              <th className="py-3.5 px-4">Class Year</th>
-              <th className="py-3.5 px-4">Attribution / Pool</th>
-              <th className="py-3.5 px-4">Status</th>
-              <th className="py-3.5 px-4 text-center">Exams Completed</th>
-              <th className="py-3.5 px-4">Enrolled Date</th>
-              <th className="py-3.5 px-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {filteredRoster.length > 0 ? (
-              filteredRoster.map((student) => {
-                const isActive = student.status === "ACTIVE";
-                const isDirect = student.sourceType === "DIRECT_MENTORSHIP";
-
-                return (
-                  <tr key={student.enrollmentId} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-foreground">{student.name}</div>
-                      <div className="text-[11px] text-muted-foreground font-mono">{student.email}</div>
-                    </td>
-                    <td className="py-3.5 px-4 font-medium text-muted-foreground">
-                      {student.classYear || "—"}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {isDirect ? (
-                        <div className="flex flex-col gap-0.5">
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 w-fit">
-                            <UserCheck size={11} /> Direct Mentorship
-                          </span>
-                          <span className="text-[10px] text-muted-foreground font-mono">
-                            {student.categories.join(", ")}
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col gap-0.5">
-                          <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                            <Building2 size={11} className="text-muted-foreground" />
-                            {student.licensePoolName}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground font-mono">
-                            {student.categories.join(", ")}
-                          </span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      {isActive ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-500/10 border border-green-500/20 px-2 py-0.5">
-                          <CheckCircle2 size={11} /> ACTIVE
+          <div className="border border-slate-200 dark:border-slate-800 bg-card rounded-none overflow-x-auto shadow-xs">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
+                  <th className="py-3 px-4">Instructor / Staff</th>
+                  <th className="py-3 px-4">Email</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Added</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {orgStaff.length > 0 ? (
+                  orgStaff.map((member) => (
+                    <tr
+                      key={member.profileId}
+                      className="hover:bg-muted/30 transition-colors"
+                    >
+                      <td className="py-3 px-4 font-bold text-foreground">
+                        {member.name}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
+                        {member.email}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary">
+                          <ShieldCheck size={11} />
+                          {member.role === "ORG_ADMIN"
+                            ? "ORG ADMIN"
+                            : "ORG TUTOR"}
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5">
-                          <AlertCircle size={11} /> REVOKED
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-4 text-center font-bold">
-                      {student.completedExamCount}
-                    </td>
-                    <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
-                      {new Date(student.enrolledAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <a
-                          href={`/tgadmin/student/${student.profileId}`}
-                          className="p-1.5 border border-input text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1 font-semibold text-[11px]"
-                          title="Inspect Student Attempt History"
-                        >
-                          <ExternalLink size={13} />
-                          <span>Inspect</span>
-                        </a>
-
-                        {/* Revocation is strictly restricted to Institutional Pools */}
-                        {isOrgAdmin && !isDirect && isActive && (
-                          <button
-                            onClick={() => handleRevoke(student.enrollmentId, student.name)}
-                            disabled={isPending}
-                            className="p-1.5 border border-input text-destructive hover:bg-destructive/10 inline-flex items-center gap-1 font-semibold text-[11px] disabled:opacity-50"
-                            title="Revoke Seat Access"
-                          >
-                            <UserX size={13} />
-                          </button>
-                        )}
-                      </div>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
+                        {new Date(member.createdAt).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-8 text-center text-muted-foreground"
+                    >
+                      No instructors assigned to this organization yet.
                     </td>
                   </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={7} className="py-12 text-center text-muted-foreground">
-                  No students found matching your criteria.
-                </td>
-              </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Student Roster Controls & Search Header */}
+      <div className="space-y-3">
+        {isOrgAdmin && (
+          <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Enrolled Organization Students ({roster.length})
+          </h3>
+        )}
+
+        <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xs">
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            <div className="relative min-w-[240px] flex-1 max-w-md">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                size={15}
+              />
+              <input
+                type="text"
+                placeholder="Search by student name or email..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 text-xs font-medium border border-input bg-background rounded-none focus:outline-hidden focus:ring-1 focus:ring-slate-400"
+              />
+            </div>
+
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
+            >
+              <option value="ALL">All Programs</option>
+              {availableCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
+            {canInspectScores && (
+              <select
+                value={selectedSource}
+                onChange={(e) => setSelectedSource(e.target.value as any)}
+                className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
+              >
+                <option value="ALL">All Sources</option>
+                <option value="INSTITUTIONAL">Institutional Pool</option>
+                <option value="DIRECT_MENTORSHIP">Direct Mentorship</option>
+              </select>
             )}
-          </tbody>
-        </table>
+          </div>
+
+          {canInspectScores && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={isExporting}
+                className="flex items-center gap-2 px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-muted transition-colors rounded-none disabled:opacity-50"
+              >
+                <Download
+                  size={14}
+                  className={isExporting ? "animate-bounce" : ""}
+                />
+                {isExporting ? "Exporting..." : "Export CSV"}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Student Roster Table */}
+        <div className="border border-slate-200 dark:border-slate-800 bg-card rounded-none overflow-x-auto shadow-xs">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-border bg-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
+                <th className="py-3.5 px-4">Student</th>
+                <th className="py-3.5 px-4">Class Year</th>
+                <th className="py-3.5 px-4">Attribution / Pool</th>
+                <th className="py-3.5 px-4">Status</th>
+                {canInspectScores && (
+                  <th className="py-3.5 px-4 text-center">Exams Completed</th>
+                )}
+                <th className="py-3.5 px-4">Enrolled Date</th>
+                <th className="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {filteredRoster.length > 0 ? (
+                filteredRoster.map((student) => {
+                  const isActive = student.status === "ACTIVE";
+                  const isDirect = student.sourceType === "DIRECT_MENTORSHIP";
+
+                  return (
+                    <tr
+                      key={student.enrollmentId}
+                      className="hover:bg-muted/30 transition-colors"
+                    >
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-foreground">
+                          {student.name}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground font-mono">
+                          {student.email}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 font-medium text-muted-foreground">
+                        {student.classYear || "—"}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {isDirect ? (
+                          <div className="flex flex-col gap-0.5">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 w-fit">
+                              <UserCheck size={11} /> Direct Mentorship
+                            </span>
+                            <span className="text-[10px] text-muted-foreground font-mono">
+                              {student.categories.join(", ")}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col gap-0.5">
+                            <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                              <Building2
+                                size={11}
+                                className="text-muted-foreground"
+                              />
+                              {student.licensePoolName}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground font-mono">
+                              {student.categories.join(", ")}
+                            </span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {isActive ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-500/10 border border-green-500/20 px-2 py-0.5">
+                            <CheckCircle2 size={11} /> ACTIVE
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-destructive bg-destructive/10 border border-destructive/20 px-2 py-0.5">
+                            <AlertCircle size={11} /> REVOKED
+                          </span>
+                        )}
+                      </td>
+                      {canInspectScores && (
+                        <td className="py-3.5 px-4 text-center font-bold">
+                          {student.completedExamCount}
+                        </td>
+                      )}
+                      <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
+                        {new Date(student.enrolledAt).toLocaleDateString()}
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {canInspectScores && (
+                            <a
+                              href={`/tgadmin/student/${student.profileId}`}
+                              className="p-1.5 border border-input text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1 font-semibold text-[11px]"
+                              title="Inspect Student Attempt History"
+                            >
+                              <ExternalLink size={13} />
+                              <span>Inspect</span>
+                            </a>
+                          )}
+
+                          {/* Seat revocation is strictly restricted to Institutional Pools for ORG_ADMIN / ADMIN */}
+                          {canManageOrg && !isDirect && isActive && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleRevoke(student.enrollmentId, student.name)
+                              }
+                              disabled={isPending}
+                              className="p-1.5 border border-input text-destructive hover:bg-destructive/10 inline-flex items-center gap-1 font-semibold text-[11px] disabled:opacity-50"
+                              title="Revoke Seat Access"
+                            >
+                              <UserX size={13} />
+                              {isOrgAdmin && <span>Revoke Seat</span>}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td
+                    colSpan={canInspectScores ? 7 : 6}
+                    className="py-12 text-center text-muted-foreground"
+                  >
+                    No students found matching your criteria.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

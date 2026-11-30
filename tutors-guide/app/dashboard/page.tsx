@@ -4,15 +4,25 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getAllAvailableTests, getTestMetadata } from "@/lib/contentLoader";
+import {
+  getAllAvailableTests,
+  getSectionById,
+  getTestMetadata,
+} from "@/lib/contentLoader";
 import { prisma } from "@/lib/prisma";
 import { Category } from "@prisma/client";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { ScoreTargetGauge } from "@/components/dashboard/ScoreTargetGauge";
 import { DiagnosticCadenceCard } from "@/components/dashboard/DiagnosticCadenceCard";
 import { StudyInvestmentWidget } from "@/components/dashboard/StudyInvestmentWidget";
-import { NextRecommendedHeroCard, NextTestTarget } from "@/components/dashboard/NextRecommendedHeroCard";
-import { RecentPerformanceCard } from "@/components/dashboard/RecentPerformanceCard";
+import {
+  NextRecommendedHeroCard,
+  NextTestTarget,
+} from "@/components/dashboard/NextRecommendedHeroCard";
+import {
+  RecentPerformanceCard,
+  ChecklistProgressSummary,
+} from "@/components/dashboard/RecentPerformanceCard";
 import { QuickNavTiles } from "@/components/dashboard/QuickNavTiles";
 import { ProgramTabSwitcher } from "@/components/dashboard/ProgramTabSwitcher";
 
@@ -209,7 +219,8 @@ async function DashboardOverviewContent({
     }
 
     const testSections = userSectionResults.filter(
-      (r) => r.testId === recentSummary.testId && !pendingSections!.has(r.sectionId)
+      (r) =>
+        r.testId === recentSummary.testId && !pendingSections!.has(r.sectionId)
     );
     const mcCorrect = testSections.reduce((sum, s) => sum + s.numCorrect, 0);
     const mcTotal = testSections.reduce((sum, s) => sum + s.totalQuestions, 0);
@@ -245,6 +256,95 @@ async function DashboardOverviewContent({
     return null;
   })();
 
+  // Compute DB-backed Study Action Plan checklist progress for the most recent exam
+  const recentChecklistProgress =
+    await (async (): Promise<ChecklistProgressSummary | null> => {
+      if (!recentSummary || !session?.user?.id) return null;
+
+      const pendingSections =
+        pendingAuditSectionsByTest.get(recentSummary.testId) ??
+        new Set<string>();
+
+      const [incorrectResponses, reviewedRows] = await Promise.all([
+        prisma.response.findMany({
+          where: {
+            profileId: session.user.id,
+            testId: recentSummary.testId,
+            isCorrect: false,
+          },
+          select: {
+            sectionId: true,
+            questionId: true,
+          },
+        }),
+        prisma.skillReviewProgress.findMany({
+          where: {
+            profileId: session.user.id,
+            testId: recentSummary.testId,
+            isReviewed: true,
+          },
+          select: {
+            skillKey: true,
+            lastCompletedAt: true,
+          },
+        }),
+      ]);
+
+      const gradedMisses = incorrectResponses.filter(
+        (r) => !pendingSections.has(r.sectionId)
+      );
+      if (gradedMisses.length === 0) return null;
+
+      const uniqueSectionIds = Array.from(
+        new Set(gradedMisses.map((r) => r.sectionId))
+      );
+      const catSlug = recentSummary.category.toLowerCase();
+
+      const sectionDocs = await Promise.all(
+        uniqueSectionIds.map((secId) =>
+          getSectionById(catSlug, recentSummary.testId, secId)
+        )
+      );
+
+      const questionSkillMap = new Map<string, string>();
+      for (const doc of sectionDocs) {
+        for (const q of doc?.frontmatter?.questions ?? []) {
+          const domain = q.domain || "General";
+          const skill = q.skill || "General";
+          questionSkillMap.set(q.id, `${domain}|||${skill}`);
+        }
+      }
+
+      const missedSkillKeySet = new Set<string>();
+      for (const miss of gradedMisses) {
+        missedSkillKeySet.add(
+          questionSkillMap.get(miss.questionId) ?? "General|||General"
+        );
+      }
+
+      const matchingReviews = reviewedRows.filter((row) =>
+        missedSkillKeySet.has(row.skillKey)
+      );
+
+      const latestReviewDate = matchingReviews.reduce<Date | null>(
+        (latest, row) => {
+          if (!latest || row.lastCompletedAt > latest) {
+            return row.lastCompletedAt;
+          }
+          return latest;
+        },
+        null
+      );
+
+      return {
+        reviewed: matchingReviews.length,
+        total: missedSkillKeySet.size,
+        lastReviewedAt: latestReviewDate
+          ? latestReviewDate.toISOString()
+          : null,
+      };
+    })();
+
   const checkpointByTest = new Map<string, string>();
   for (const cp of userSectionCheckpoints) {
     checkpointByTest.set(cp.testId, cp.sectionId);
@@ -258,7 +358,9 @@ async function DashboardOverviewContent({
     if (userEntitlements.includes(`${activeProgram}:*`)) return true;
 
     return userEntitlements.some((ent) => {
-      const courseSlug = ent.includes(":") ? ent.split(":")[1].toLowerCase() : "";
+      const courseSlug = ent.includes(":")
+        ? ent.split(":")[1].toLowerCase()
+        : "";
       return courseSlug ? t.testId.toLowerCase().includes(courseSlug) : false;
     });
   });
@@ -268,14 +370,19 @@ async function DashboardOverviewContent({
 
   for (const t of activeProgramTests) {
     if (!completedTestIds.has(t.testId)) {
-      const finishedSections = completedSectionsByTest.get(t.testId) || new Set();
+      const finishedSections =
+        completedSectionsByTest.get(t.testId) || new Set();
       const activeDraftSectionId = checkpointByTest.get(t.testId);
 
       if (finishedSections.size > 0 || activeDraftSectionId) {
-        const meta = await getTestMetadata(activeProgram.toLowerCase(), t.testId);
+        const meta = await getTestMetadata(
+          activeProgram.toLowerCase(),
+          t.testId
+        );
         if (meta && meta.sections) {
           const resumeSection =
-            (activeDraftSectionId && meta.sections.find((s) => s.id === activeDraftSectionId)) ||
+            (activeDraftSectionId &&
+              meta.sections.find((s) => s.id === activeDraftSectionId)) ||
             meta.sections.find((s) => !finishedSections.has(s.id));
 
           if (resumeSection) {
@@ -313,7 +420,7 @@ async function DashboardOverviewContent({
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Header & Program Switcher */}
+      {/* Header & Program Switcher[cite: 27] */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
@@ -330,10 +437,10 @@ async function DashboardOverviewContent({
         />
       </div>
 
-      {/* Primary Action Above the Fold */}
+      {/* Primary Action Above the Fold[cite: 27] */}
       <NextRecommendedHeroCard nextTest={nextTest} launchUrl={nextLaunchUrl} />
 
-      {/* Core Readiness KPIs (1 col mobile -> 2 col tablet -> 3 col desktop) */}
+      {/* Core Readiness KPIs (1 col mobile -> 2 col tablet -> 3 col desktop)[cite: 27] */}
       {availableCategoryTabs.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
           <RecentPerformanceCard
@@ -342,6 +449,7 @@ async function DashboardOverviewContent({
             isPendingAudit={recentAuditState.isPendingAudit}
             projectedScore={recentAuditState.projectedScore}
             mcAccuracySummary={recentAuditState.mcAccuracySummary}
+            checklistProgress={recentChecklistProgress}
           />
           <ScoreTargetGauge
             activeProgram={activeProgram}
@@ -356,13 +464,15 @@ async function DashboardOverviewContent({
         </div>
       )}
 
-      {/* Effort & Cadence Telemetry */}
+      {/* Effort & Cadence Telemetry[cite: 27] */}
       {availableCategoryTabs.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
           <div className="lg:col-span-8">
             <StudyInvestmentWidget
               activeProgram={activeProgram}
-              examTimeSpentSeconds={responseAggregates._sum.timeSpentOnResponse ?? 0}
+              examTimeSpentSeconds={
+                responseAggregates._sum.timeSpentOnResponse ?? 0
+              }
             />
           </div>
           <div className="lg:col-span-4">
@@ -378,7 +488,7 @@ async function DashboardOverviewContent({
         </div>
       )}
 
-      {/* Horizontal 3-Up Quick Navigation */}
+      {/* Horizontal 3-Up Quick Navigation[cite: 27] */}
       <QuickNavTiles />
     </main>
   );

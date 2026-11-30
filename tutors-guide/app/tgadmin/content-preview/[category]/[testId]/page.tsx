@@ -1,13 +1,18 @@
 // app/tgadmin/content-preview/[category]/[testId]/page.tsx
-import { auth } from "@/lib/auth";
-import { redirect, notFound } from "next/navigation";
-import { Role } from "@prisma/client";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { requireSiteAdminSession } from "@/lib/guards";
 import {
   getTestMetadata,
   getSectionById,
   resolveTestStatus,
 } from "@/lib/contentLoader";
 import { ContentPreviewViewer } from "@/components/tgadmin/ContentPreviewViewer";
+
+export const instant = false;
 
 interface PageProps {
   params: Promise<{ category: string; testId: string }>;
@@ -31,13 +36,15 @@ const STATUS_BADGE_STYLES: Record<string, { label: string; className: string }> 
   },
 };
 
-export default async function AdminTestPreviewPage({ params }: PageProps) {
-  const { category, testId } = await params;
-  const session = await auth();
+async function TestPreviewBody({
+  paramsPromise,
+}: {
+  paramsPromise: Promise<{ category: string; testId: string }>;
+}) {
+  await connection();
+  await requireSiteAdminSession();
 
-  if (session?.user?.role !== Role.ADMIN) {
-    redirect("/dashboard?notice=admin_required");
-  }
+  const { category, testId } = await paramsPromise;
 
   const metadata = await getTestMetadata(category.toLowerCase(), testId);
   if (!metadata) notFound();
@@ -54,11 +61,19 @@ export default async function AdminTestPreviewPage({ params }: PageProps) {
   );
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="space-y-6">
+      <Link
+        href="/tgadmin/content-preview"
+        className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ArrowLeft size={13} />
+        <span>Back to Content Registry</span>
+      </Link>
+
       {/* Header Bar */}
-      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-xs uppercase tracking-wider font-semibold text-blue-600">
+          <span className="text-xs uppercase tracking-wider font-semibold text-primary">
             {metadata.category} Content Inspection
           </span>
           <span
@@ -67,11 +82,11 @@ export default async function AdminTestPreviewPage({ params }: PageProps) {
             {statusBadge.label}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-black text-foreground mt-1">
           {metadata.title}
         </h1>
         {metadata.description && (
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             {metadata.description}
           </p>
         )}
@@ -80,5 +95,21 @@ export default async function AdminTestPreviewPage({ params }: PageProps) {
       {/* Interactive Content Viewer */}
       <ContentPreviewViewer metadata={metadata} sections={sectionContents} />
     </div>
+  );
+}
+
+export default function AdminTestPreviewPage({ params }: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6 animate-pulse">
+          <div className="h-4 w-40 bg-card border border-border rounded-none" />
+          <div className="h-20 bg-card border border-border rounded-none" />
+          <div className="h-96 bg-card border border-border rounded-none" />
+        </div>
+      }
+    >
+      <TestPreviewBody paramsPromise={params} />
+    </Suspense>
   );
 }

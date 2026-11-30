@@ -129,7 +129,7 @@ questions:
     containsChart: false
     containsDiagram: false
     keyFormulas:
-      - "$\\text{No Early Symptoms} + \\text{Accumulate Over Decades \& Disrupt} \\implies \\text{insidious}$"
+      - "$\\text{No Early Symptoms} + \\text{Accumulate Over Decades & Disrupt} \\implies \\text{insidious}$"
     heuristic: "Read past surface-harmless clues ('rarely causes noticeable symptoms') to the long-term contrast ('accumulate over several decades') to capture hidden, gradual danger rather than mere harmlessness."
     actionStep: "Drill Words in Context items where a 'While...' contrast reveals hidden or delayed consequences."
     stimulus: |
@@ -491,7 +491,7 @@ questions:
     containsChart: false
     containsDiagram: false
     keyFormulas:
-      - "$\\text{Identical Early Growth} + \\text{Higher Chlorophyll \& +28\\% Biomass} \\implies \\text{photosynthetic capacity, not faster early growth}$"
+      - "$\\text{Identical Early Growth} + \\text{Higher Chlorophyll & +28\\% Biomass} \\implies \\text{photosynthetic capacity, not faster early growth}$"
     heuristic: "In two-hypothesis experiments, rule out the mechanism showing no difference from controls and conclude the mechanism showing clear gains drove the outcome."
     actionStep: "Drill experimental inference questions by comparing treated vs. control measurements against competing mechanisms."
     stimulus: |

@@ -11,59 +11,43 @@ export async function GET() {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
-  const allowedRoles: Role[] = [Role.ORG_ADMIN, Role.TUTOR, Role.ADMIN];
+  // Strictly restrict score CSV exports to TUTOR and ADMIN (ORG_ADMIN has no result access)
+  const allowedRoles: Role[] = [Role.TUTOR, Role.ADMIN];
   if (!allowedRoles.includes(session.user.role as Role)) {
-    return new NextResponse("Forbidden: Staff access required", { status: 403 });
+    return new NextResponse("Forbidden: Instructor access required", { status: 403 });
   }
 
   let profileIds: string[] = [];
 
-  if (session.user.orgId) {
-    // 1. Institutional staff: export students belonging to their organization
-    const orgProfiles = await prisma.profile.findMany({
-      where: { orgId: session.user.orgId, role: Role.STUDENT },
+  if (session.user.role === Role.ADMIN) {
+    const allStudents = await prisma.profile.findMany({
+      where: { role: Role.STUDENT },
       select: { id: true },
     });
-    profileIds = orgProfiles.map((p) => p.id);
-  } else if (session.user.role === Role.ADMIN) {
-    // 2. Super admin without explicit org: fallback to first org or all students
-    const firstOrg = await prisma.organization.findFirst({ select: { id: true } });
-    if (firstOrg) {
-      const orgProfiles = await prisma.profile.findMany({
-        where: { orgId: firstOrg.id, role: Role.STUDENT },
-        select: { id: true },
-      });
-      profileIds = orgProfiles.map((p) => p.id);
-    } else {
-      const allStudents = await prisma.profile.findMany({
-        where: { role: Role.STUDENT },
-        select: { id: true },
-      });
-      profileIds = allStudents.map((p) => p.id);
-    }
+    profileIds = allStudents.map((p) => p.id);
   } else {
-    // 3. Independent Tutor: export students connected via active peer-to-peer mentorship links
-    const directLinks = await prisma.tutorStudentLink.findMany({
-      where: {
-        tutorId: session.user.id,
-        status: LinkStatus.ACTIVE,
-      },
-      select: { studentId: true },
-    });
-    profileIds = directLinks.map((l) => l.studentId);
-  }
+    const [orgProfiles, directLinks] = await Promise.all([
+      session.user.orgId
+        ? prisma.profile.findMany({
+            where: { orgId: session.user.orgId, role: Role.STUDENT },
+            select: { id: true },
+          })
+        : Promise.resolve([]),
+      prisma.tutorStudentLink.findMany({
+        where: {
+          tutorId: session.user.id,
+          status: LinkStatus.ACTIVE,
+        },
+        select: { studentId: true },
+      }),
+    ]);
 
-  // Also include any direct peer-linked students for hybrid tutors belonging to an org
-  if (session.user.role === Role.TUTOR && session.user.orgId) {
-    const directLinks = await prisma.tutorStudentLink.findMany({
-      where: {
-        tutorId: session.user.id,
-        status: LinkStatus.ACTIVE,
-      },
-      select: { studentId: true },
-    });
-    const directIds = directLinks.map((l) => l.studentId);
-    profileIds = Array.from(new Set([...profileIds, ...directIds]));
+    profileIds = Array.from(
+      new Set([
+        ...orgProfiles.map((p) => p.id),
+        ...directLinks.map((l) => l.studentId),
+      ])
+    );
   }
 
   if (profileIds.length === 0) {

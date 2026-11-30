@@ -22,8 +22,66 @@ export interface MentorshipLinkItem {
   };
 }
 
+export interface StudentOrgAffiliation {
+  orgId: string;
+  orgName: string;
+}
+
 /**
- * Generates or retrieves a shareable tutor connection code (e.g. TUTOR-A1B2C3)
+ * Helper: Fetches authoritative org affiliation for the logged-in student.
+ * Queries PostgreSQL directly so mid-session org joins are never missed by a cached JWT.
+ */
+export async function getStudentOrgAffiliation(): Promise<StudentOrgAffiliation | null> {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+
+  const profile = await prisma.profile.findUnique({
+    where: { id: session.user.id },
+    select: {
+      orgId: true,
+      org: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+  });
+
+  if (!profile?.orgId || !profile.org) {
+    return null;
+  }
+
+  return {
+    orgId: profile.org.id,
+    orgName: profile.org.name,
+  };
+}
+
+/**
+ * Guard: Throws if the student belongs to an organization.
+ * Org-affiliated students cannot add, approve, or revoke tutor access.
+ */
+async function assertNotOrgManagedStudent(userId: string) {
+  const profile = await prisma.profile.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      orgId: true,
+      org: { select: { name: true } },
+    },
+  });
+
+  if (profile?.role === Role.STUDENT && profile.orgId) {
+    const orgLabel = profile.org?.name ? ` (${profile.org.name})` : "";
+    throw new Error(
+      `Your account is managed by your organization${orgLabel}. Mentor assignments and diagnostic sharing cannot be modified.`
+    );
+  }
+}
+
+/**
+ * Generates or retrieves a shareable tutor connection code (e.g. TUTOR-A1B2C3)[cite: 10]
  */
 export async function getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string; inviteCode: string }> {
   const session = await auth();
@@ -36,7 +94,7 @@ export async function getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string;
     throw new Error("Only tutors can generate student connection links.");
   }
 
-  // Use the profile ID directly or a deterministic hash for tutor invites
+  // Use the profile ID directly or a deterministic hash for tutor invites[cite: 10]
   const inviteCode = `TUTOR-${session.user.id.slice(-6).toUpperCase()}`;
   const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
   const inviteUrl = `${baseUrl}/link-tutor?tutorId=${session.user.id}`;
@@ -45,13 +103,15 @@ export async function getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string;
 }
 
 /**
- * Student initiates a connection to an independent tutor by tutor email
+ * Student initiates a connection to an independent tutor by tutor email[cite: 10]
  */
 export async function requestMentorConnection(tutorEmail: string) {
   const session = await auth();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");
   }
+
+  await assertNotOrgManagedStudent(session.user.id);
 
   const normalizedEmail = tutorEmail.trim().toLowerCase();
 
@@ -81,7 +141,7 @@ export async function requestMentorConnection(tutorEmail: string) {
       status: LinkStatus.PENDING,
     },
     update: {
-      // Re-activate if previously revoked
+      // Re-activate if previously revoked[cite: 10]
       status: LinkStatus.PENDING,
     },
   });
@@ -95,13 +155,15 @@ export async function requestMentorConnection(tutorEmail: string) {
 }
 
 /**
- * Student connects to a tutor via a tutor's invite link
+ * Student connects to a tutor via a tutor's invite link[cite: 10]
  */
 export async function acceptTutorInvite(tutorId: string) {
   const session = await auth();
   if (!session?.user?.id) {
     throw new Error("Unauthorized");
   }
+
+  await assertNotOrgManagedStudent(session.user.id);
 
   if (tutorId === session.user.id) {
     throw new Error("You cannot link yourself as a tutor.");
@@ -143,7 +205,7 @@ export async function acceptTutorInvite(tutorId: string) {
 }
 
 /**
- * Fetch all mentor links for the logged-in student (active & pending)
+ * Fetch all mentor links for the logged-in student (active & pending)[cite: 10]
  */
 export async function getStudentMentorshipLinks(): Promise<MentorshipLinkItem[]> {
   const session = await auth();
@@ -185,7 +247,7 @@ export async function getStudentMentorshipLinks(): Promise<MentorshipLinkItem[]>
 }
 
 /**
- * Responds to a link request or revokes an active link
+ * Responds to a link request or revokes an active link[cite: 10]
  */
 export async function respondToMentorshipRequest(linkId: string, accept: boolean) {
   const session = await auth();
@@ -201,9 +263,13 @@ export async function respondToMentorshipRequest(linkId: string, accept: boolean
     throw new Error("Link not found.");
   }
 
-  // Only the student granting access or the tutor linked can resolve the link
+  // Only the student granting access or the tutor linked can resolve the link[cite: 10]
   if (link.studentId !== session.user.id && link.tutorId !== session.user.id) {
     throw new Error("Unauthorized to modify this mentorship link.");
+  }
+
+  if (link.studentId === session.user.id) {
+    await assertNotOrgManagedStudent(session.user.id);
   }
 
   if (accept) {
@@ -223,7 +289,7 @@ export async function respondToMentorshipRequest(linkId: string, accept: boolean
 }
 
 /**
- * Sovereign revocation by student or tutor
+ * Sovereign revocation by student or tutor[cite: 10]
  */
 export async function revokeMentorshipAccess(linkId: string) {
   const session = await auth();
@@ -241,6 +307,10 @@ export async function revokeMentorshipAccess(linkId: string) {
 
   if (link.studentId !== session.user.id && link.tutorId !== session.user.id) {
     throw new Error("Unauthorized to revoke this mentorship link.");
+  }
+
+  if (link.studentId === session.user.id) {
+    await assertNotOrgManagedStudent(session.user.id);
   }
 
   await prisma.tutorStudentLink.update({

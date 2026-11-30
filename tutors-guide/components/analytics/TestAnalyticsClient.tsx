@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { TestMetadata } from "@/types/content";
 import {
   EnrichedResponseItem,
@@ -9,6 +10,7 @@ import {
   TestSummaryData,
   AdaptiveTrajectoryData,
 } from "@/types/analytics";
+import { SkillReviewRecord } from "@/actions/skillReview";
 import UnifiedAnalyticsDashboard from "@/components/analytics/UnifiedAnalyticsDashboard";
 import { QuestionResultCard } from "@/components/analytics/QuestionResultCard";
 import {
@@ -23,6 +25,15 @@ import {
 } from "lucide-react";
 import { ActionableDiagnosticsPanel } from "./ActionableDiagnosticPanel";
 
+type AnalyticsTab = "analytics" | "action-plan" | "review";
+
+function parseTabParam(raw: string | null | undefined): AnalyticsTab | null {
+  if (raw === "analytics" || raw === "action-plan" || raw === "review") {
+    return raw;
+  }
+  return null;
+}
+
 interface TestAnalyticsClientProps {
   metadata: TestMetadata;
   testSummary: TestSummaryData | null;
@@ -30,7 +41,10 @@ interface TestAnalyticsClientProps {
   responses: EnrichedResponseItem[];
   adaptiveTrajectory?: AdaptiveTrajectoryData | null;
   pendingAuditSectionIds?: string[];
+  initialSkillReviews?: SkillReviewRecord[];
+  readOnlyChecklist?: boolean;
   stickyTopClass?: string;
+  initialTab?: AnalyticsTab;
 }
 
 export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
@@ -40,11 +54,31 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
   responses,
   adaptiveTrajectory,
   pendingAuditSectionIds = [],
+  initialSkillReviews = [],
+  readOnlyChecklist = false,
   stickyTopClass = "top-16",
+  initialTab = "analytics",
 }) => {
-  const [activeTab, setActiveTab] = useState<"analytics" | "action-plan" | "review">(
-    "analytics"
-  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Derive activeTab directly from URL searchParams (single source of truth; no useEffect sync needed)
+  const activeTab: AnalyticsTab =
+    parseTabParam(searchParams.get("tab")) ?? initialTab;
+
+  const handleSelectTab = (nextTab: AnalyticsTab) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === "analytics") {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all");
 
   const pendingAuditSet = useMemo(
@@ -52,14 +86,16 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
     [pendingAuditSectionIds]
   );
 
-  // Filter injected when jumping from Study Action Plan -> Question Review
+  // Filter injected when jumping from Study Action Plan -> Question Review[cite: 17]
   const [flaggedCohort, setFlaggedCohort] = useState<{
     ids: Set<string>;
     label: string;
   } | null>(null);
 
-  // Filters for the question review tab
-  const [statusFilter, setStatusFilter] = useState<"All" | "Correct" | "Incorrect">("All");
+  // Filters for the question review tab[cite: 17]
+  const [statusFilter, setStatusFilter] = useState<
+    "All" | "Correct" | "Incorrect"
+  >("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All");
   const [selectedDomain, setSelectedDomain] = useState<string>("All");
   const [onlyChanged, setOnlyChanged] = useState<boolean>(false);
@@ -85,10 +121,17 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
     return currentSectionResponses.filter((item) => {
       const isPendingAudit = pendingAuditSet.has(String(item.sectionId));
       if (flaggedCohort && !flaggedCohort.ids.has(item.questionId)) return false;
-      if (statusFilter === "Correct" && (isPendingAudit || !item.isCorrect)) return false;
-      if (statusFilter === "Incorrect" && (isPendingAudit || item.isCorrect)) return false;
-      if (selectedDifficulty !== "All" && item.difficulty !== selectedDifficulty) return false;
-      if (selectedDomain !== "All" && item.domain !== selectedDomain) return false;
+      if (statusFilter === "Correct" && (isPendingAudit || !item.isCorrect))
+        return false;
+      if (statusFilter === "Incorrect" && (isPendingAudit || item.isCorrect))
+        return false;
+      if (
+        selectedDifficulty !== "All" &&
+        item.difficulty !== selectedDifficulty
+      )
+        return false;
+      if (selectedDomain !== "All" && item.domain !== selectedDomain)
+        return false;
       if (onlyChanged && !item.changedAnswer) return false;
       if (onlyCalculator && !item.usedCalculator) return false;
       return true;
@@ -119,7 +162,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-foreground pb-20">
-      {/* Top Controller Bar (Docks directly below StudentNavbar or StaffInspectionBar) */}
+      {/* Top Controller Bar (Docks directly below StudentNavbar or StaffInspectionBar)[cite: 17] */}
       <div
         className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
       >
@@ -127,7 +170,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
           <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
             <button
               type="button"
-              onClick={() => setActiveTab("analytics")}
+              onClick={() => handleSelectTab("analytics")}
               className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
                 activeTab === "analytics"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
@@ -135,12 +178,12 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               }`}
             >
               <BarChart3 size={15} className="shrink-0" />
-              <span>Score & Pacing Overview</span>
+              <span>Score &amp; Pacing Overview</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("action-plan")}
+              onClick={() => handleSelectTab("action-plan")}
               className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
                 activeTab === "action-plan"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
@@ -153,7 +196,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
 
             <button
               type="button"
-              onClick={() => setActiveTab("review")}
+              onClick={() => handleSelectTab("review")}
               className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
                 activeTab === "review"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
@@ -171,9 +214,9 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
         </div>
       </div>
 
-      {/* Main Container */}
+      {/* Main Container[cite: 17] */}
       <div className="max-w-337.5 mx-auto px-4 sm:px-8">
-        {/* TAB 1: Score & Pacing Overview */}
+        {/* TAB 1: Score & Pacing Overview[cite: 17] */}
         {activeTab === "analytics" && (
           <div className="animate-in fade-in duration-200">
             <UnifiedAnalyticsDashboard
@@ -187,7 +230,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
           </div>
         )}
 
-        {/* TAB 2: Study Action Plan */}
+        {/* TAB 2: Study Action Plan[cite: 17] */}
         {activeTab === "action-plan" && (
           <div className="animate-in fade-in duration-200">
             <ActionableDiagnosticsPanel
@@ -195,31 +238,38 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               sectionResults={sectionResults}
               responses={responses}
               pendingAuditSectionIds={pendingAuditSectionIds}
+              initialSkillReviews={initialSkillReviews}
+              readOnlyChecklist={readOnlyChecklist}
               onInspectQuestions={(questionIds: string[], label: string) => {
                 setSelectedSectionId("all");
                 handleResetFilters();
                 setFlaggedCohort({ ids: new Set(questionIds), label });
                 setReviewIndex(0);
-                setActiveTab("review");
+                handleSelectTab("review");
+                window.scrollTo({ top: 0, behavior: "smooth" });
               }}
             />
           </div>
         )}
 
-        {/* TAB 3: Question Review */}
+        {/* TAB 3: Question Review[cite: 17] */}
         {activeTab === "review" && (
           <div
             ref={reviewContainerRef}
             className="space-y-6 animate-in fade-in duration-200"
           >
-            {/* Active Action-Plan Focus Banner (shown when deep-linked from Study Action Plan) */}
+            {/* Active Action-Plan Focus Banner (shown when deep-linked from Study Action Plan)[cite: 17] */}
             {flaggedCohort && (
               <div className="bg-primary/10 border border-primary/30 px-4 py-3 rounded-none flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs">
                   <Filter size={14} className="text-primary shrink-0" />
                   <span>
-                    <strong className="font-bold text-primary">Focus Area:</strong>{" "}
-                    <span className="text-foreground font-medium">{flaggedCohort.label}</span>{" "}
+                    <strong className="font-bold text-primary">
+                      Focus Area:
+                    </strong>{" "}
+                    <span className="text-foreground font-medium">
+                      {flaggedCohort.label}
+                    </span>{" "}
                     <span className="text-muted-foreground font-mono">
                       ({filteredReviewItems.length} question
                       {filteredReviewItems.length === 1 ? "" : "s"})
@@ -241,7 +291,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             )}
 
-            {/* Section Selector Chips */}
+            {/* Section Selector Chips[cite: 17] */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
               <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mr-1 shrink-0">
                 Sections:
@@ -307,7 +357,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               })}
             </div>
 
-            {/* Filter Drawer */}
+            {/* Filter Drawer[cite: 17] */}
             <div className="bg-card border border-border rounded-none p-4 shadow-xs space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3 sm:gap-4">
                 <div className="flex flex-col gap-1">
@@ -317,7 +367,9 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                   <select
                     value={statusFilter}
                     onChange={(e) => {
-                      setStatusFilter(e.target.value as "All" | "Correct" | "Incorrect");
+                      setStatusFilter(
+                        e.target.value as "All" | "Correct" | "Incorrect"
+                      );
                       setReviewIndex(0);
                     }}
                     className="w-full min-h-9 text-xs font-semibold p-2 rounded-none border border-input bg-background"
@@ -410,9 +462,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             </div>
 
-            {/* =========================================================================
-                QUESTION INDEX NAVIGATOR
-               ========================================================================= */}
+            {/* QUESTION INDEX NAVIGATOR[cite: 17] */}
             {filteredReviewItems.length > 0 && (
               <div className="bg-card border border-border rounded-none p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/60">
@@ -420,7 +470,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                     Question Navigator ({filteredReviewItems.length} shown)
                   </span>
 
-                  {/* Micro Legend */}
+                  {/* Micro Legend[cite: 17] */}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground select-none">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 border-2 border-slate-700 dark:border-slate-300 inline-block" />
@@ -443,7 +493,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                   </div>
                 </div>
 
-                {/* Question Boxes Grouped by Section */}
+                {/* Question Boxes Grouped by Section[cite: 17] */}
                 <div className="space-y-3 pt-1">
                   {Array.from(
                     new Set(filteredReviewItems.map((item) => item.sectionId))
@@ -451,8 +501,11 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                     const sectionMeta = sectionResults.find(
                       (s) => s.sectionId === sectionId
                     );
-                    const sectionTitle = sectionMeta?.section.title || "Section";
-                    const isSectionPendingAudit = pendingAuditSet.has(String(sectionId));
+                    const sectionTitle =
+                      sectionMeta?.section.title || "Section";
+                    const isSectionPendingAudit = pendingAuditSet.has(
+                      String(sectionId)
+                    );
 
                     const sectionQuestions = filteredReviewItems
                       .map((item, originalIndex) => ({
@@ -516,7 +569,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             )}
 
-            {/* Question Inspector Card Display */}
+            {/* Question Inspector Card Display[cite: 17] */}
             {currentReviewQuestion ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -554,7 +607,9 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                   item={currentReviewQuestion}
                   category={metadata.category}
                   testId={metadata.id}
-                  isPendingAudit={pendingAuditSet.has(String(currentReviewQuestion.sectionId))}
+                  isPendingAudit={pendingAuditSet.has(
+                    String(currentReviewQuestion.sectionId)
+                  )}
                 />
               </div>
             ) : (

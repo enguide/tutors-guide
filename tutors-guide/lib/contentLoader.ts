@@ -1,7 +1,6 @@
 // lib/contentLoader.ts
 import fs from "fs/promises";
 import path from "path";
-import { cache } from "react";
 import matter from "gray-matter";
 import {
   TestMetadata,
@@ -37,21 +36,29 @@ export interface DiscoveredCategory {
   }[];
 }
 
+/**
+ * Fail-closed lifecycle resolver: a test must explicitly declare `"status": "published"`
+ * in metadata.json to be visible to students. Omitted or unrecognized values default to "draft".
+ */
 export function resolveTestStatus(metadata: Pick<TestMetadata, "status">): TestLifecycleStatus {
-  const normalized = String(metadata.status || "published").trim().toLowerCase();
-  if (normalized === "draft" || normalized === "archived") {
-    return normalized;
+  const normalized = String(metadata.status ?? "").trim().toLowerCase();
+  if (normalized === "published") {
+    return "published";
   }
-  return "published";
+  if (normalized === "archived") {
+    return "archived";
+  }
+  return "draft";
 }
 
 /**
- * Loads and caches test metadata JSON
+ * Loads and caches test metadata JSON across requests
  */
-export const getTestMetadata = cache(async function getTestMetadata(
+export async function getTestMetadata(
   category: string,
   testId: string
 ): Promise<TestMetadata | null> {
+  "use cache";
   try {
     const metaPath = path.join(
       CONTENT_DIR,
@@ -65,16 +72,17 @@ export const getTestMetadata = cache(async function getTestMetadata(
     console.error(`Failed to load metadata for ${category}/${testId}:`, error);
     return null;
   }
-});
+}
 
 /**
- * Loads, parses, and caches a section Markdown file with YAML frontmatter
+ * Loads, parses, and caches a section Markdown file with YAML frontmatter across requests
  */
-export const getSectionContent = cache(async function getSectionContent(
+export async function getSectionContent(
   category: string,
   testId: string,
   fileName: string
 ): Promise<ParsedSection | null> {
+  "use cache";
   try {
     const filePath = path.join(
       CONTENT_DIR,
@@ -100,16 +108,17 @@ export const getSectionContent = cache(async function getSectionContent(
     );
     return null;
   }
-});
+}
 
 /**
  * Resolves section by unique sectionId using the test metadata manifest
  */
-export const getSectionById = cache(async function getSectionById(
+export async function getSectionById(
   category: string,
   testId: string,
   sectionId: string
 ): Promise<ParsedSection | null> {
+  "use cache";
   const metadata = await getTestMetadata(category, testId);
   if (!metadata) return null;
 
@@ -117,7 +126,7 @@ export const getSectionById = cache(async function getSectionById(
   if (!sectionEntry) return null;
 
   return getSectionContent(category, testId, sectionEntry.file);
-});
+}
 
 /**
  * Ensures that the Markdown-defined Test and all its Sections exist in PostgreSQL.
@@ -168,9 +177,8 @@ export async function ensureTestInDatabase(metadata: TestMetadata) {
  * Scans the filesystem content directory and discovers ALL valid tests
  * (including drafts/archived) grouped by category for administrative portal inspection.
  */
-export const discoverAllContent = cache(async function discoverAllContent(): Promise<
-  DiscoveredCategory[]
-> {
+export async function discoverAllContent(): Promise<DiscoveredCategory[]> {
+  "use cache";
   const results: DiscoveredCategory[] = [];
 
   try {
@@ -212,15 +220,16 @@ export const discoverAllContent = cache(async function discoverAllContent(): Pro
   }
 
   return results;
-});
+}
 
 /**
  * Scans the filesystem content directory and discovers student-facing tests
  * across all categories. Excludes "draft" and "archived" exams by default.
  */
-export const getAllAvailableTests = cache(async function getAllAvailableTests(
+export async function getAllAvailableTests(
   options: { includeDrafts?: boolean } = {}
 ): Promise<Record<string, DiscoveredTestItem[]>> {
+  "use cache";
   const { includeDrafts = false } = options;
   const result: Record<string, DiscoveredTestItem[]> = {};
 
@@ -275,4 +284,4 @@ export const getAllAvailableTests = cache(async function getAllAvailableTests(
   }
 
   return result;
-});
+}

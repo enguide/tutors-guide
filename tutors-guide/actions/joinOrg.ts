@@ -1,7 +1,8 @@
+// actions/joinOrg.ts
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { EnrollmentStatus, Role, ClassYear } from "@prisma/client";
+import { EnrollmentStatus, LinkStatus, Role, ClassYear } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 export async function redeemInviteCode(formData: {
@@ -47,6 +48,21 @@ export async function redeemInviteCode(formData: {
           role: Role.STUDENT,
           orgId: pool.orgId,
         },
+      });
+    } else if (pool.orgId && student.orgId !== pool.orgId) {
+      // Attach existing independent student account to the organization
+      student = await tx.profile.update({
+        where: { id: student.id },
+        data: { orgId: pool.orgId },
+      });
+
+      // Cancel any pending external tutor requests upon joining an organization
+      await tx.tutorStudentLink.updateMany({
+        where: {
+          studentId: student.id,
+          status: LinkStatus.PENDING,
+        },
+        data: { status: LinkStatus.REVOKED },
       });
     }
 

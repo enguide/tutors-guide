@@ -1,8 +1,8 @@
 // actions/observability.ts
-'use server';
+"use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireStaffSession } from "@/lib/guards";
+import { requireInstructorSession } from "@/lib/guards";
 import { LinkStatus, Role } from "@prisma/client";
 
 export interface StudentCompletedExamItem {
@@ -18,7 +18,8 @@ export async function getStudentExamsForStaff(targetProfileId: string): Promise<
   student: { id: string; name: string; email: string; orgId: string | null };
   exams: StudentCompletedExamItem[];
 }> {
-  const staff = await requireStaffSession();
+  // Strictly restricts exam inspection to TUTOR and ADMIN (excludes ORG_ADMIN)
+  const staff = await requireInstructorSession();
 
   const student = await prisma.profile.findUnique({
     where: { id: targetProfileId },
@@ -38,7 +39,10 @@ export async function getStudentExamsForStaff(targetProfileId: string): Promise<
 
   // Tenancy verification: superadmin, shared organization, or active direct mentorship
   if (staff.role !== Role.ADMIN) {
-    const sharesOrg = staff.orgId && student.orgId && staff.orgId === student.orgId;
+    const sharesOrg =
+      Boolean(staff.orgId) &&
+      Boolean(student.orgId) &&
+      staff.orgId === student.orgId;
     const hasDirectLink = await prisma.tutorStudentLink.findFirst({
       where: {
         tutorId: staff.id,
@@ -48,7 +52,9 @@ export async function getStudentExamsForStaff(targetProfileId: string): Promise<
     });
 
     if (!sharesOrg && !hasDirectLink) {
-      throw new Error("Forbidden: You do not have authorization to view this student's diagnostics.");
+      throw new Error(
+        "Forbidden: You do not have authorization to view this student's diagnostics."
+      );
     }
   }
 

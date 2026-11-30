@@ -35,6 +35,16 @@ async function LinkTutorContent({ searchParamsPromise }: { searchParamsPromise: 
     redirect("/dashboard?notice=cannot_link_self");
   }
 
+  // Block org-affiliated students from pairing with external tutors
+  const currentStudent = await prisma.profile.findUnique({
+    where: { id: session.user.id },
+    select: { role: true, orgId: true },
+  });
+
+  if (currentStudent?.role === Role.STUDENT && currentStudent.orgId) {
+    redirect("/settings/mentors");
+  }
+
   const tutor = await prisma.profile.findUnique({
     where: { id: tutorId },
     select: { id: true, firstName: true, lastName: true, email: true, role: true },

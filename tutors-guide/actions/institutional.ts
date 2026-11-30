@@ -1,8 +1,12 @@
 // actions/institutional.ts
-'use server';
+"use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireStaffSession, requireOrgAdminSession } from "@/lib/guards";
+import {
+  requireStaffSession,
+  requireOrgAdminSession,
+  requireSiteAdminSession,
+} from "@/lib/guards";
 import { EnrollmentStatus, LinkStatus, Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import crypto from "crypto";
@@ -22,9 +26,17 @@ export interface SeatMetrics {
   }[];
 }
 
+export interface OrgStaffItem {
+  profileId: string;
+  name: string;
+  email: string;
+  role: Role;
+  createdAt: Date;
+}
+
 export interface StudentRosterItem {
   profileId: string;
-  enrollmentId: string; // enrollmentId for institutional or linkId for direct students
+  enrollmentId: string;
   name: string;
   email: string;
   classYear: string;
@@ -37,48 +49,94 @@ export interface StudentRosterItem {
   sourceType: "INSTITUTIONAL" | "DIRECT_MENTORSHIP";
 }
 
+export interface SiteAdminOverview {
+  organizations: {
+    id: string;
+    name: string;
+    stripeCustomerId: string | null;
+    memberCount: number;
+    poolCount: number;
+    createdAt: Date;
+  }[];
+  schools: {
+    id: string;
+    name: string;
+    memberCount: number;
+    createdAt: Date;
+  }[];
+  licensePools: {
+    id: string;
+    name: string;
+    orgId: string | null;
+    orgName: string | null;
+    purchaserEmail: string | null;
+    seatLimit: number;
+    usedSeats: number;
+    inviteCode: string | null;
+    categories: string[];
+    expiresAt: Date;
+  }[];
+  profiles: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+    classYear: string;
+    orgId: string | null;
+    orgName: string | null;
+    schoolName: string | null;
+    activeEnrollmentsCount: number;
+    completedExamsCount: number;
+    createdAt: Date;
+  }[];
+}
+
 export async function getInstitutionalOverview(): Promise<{
   orgName: string;
   metrics: SeatMetrics;
   roster: StudentRosterItem[];
+  orgStaff: OrgStaffItem[];
 }> {
   const staff = await requireStaffSession();
 
-  let orgId = staff.orgId;
-  if (staff.role === Role.ADMIN && !orgId) {
-    const firstOrg = await prisma.organization.findFirst({ select: { id: true } });
-    orgId = firstOrg?.id || null;
-  }
+  // Resolve authoritative orgId from DB so mid-session changes are always accurate
+  const dbStaff = await prisma.profile.findUnique({
+    where: { id: staff.id },
+    select: { orgId: true, role: true },
+  });
 
-  // 1. Fetch direct mentorship links for this staff member (tutor/admin)
-  const directLinks = await prisma.tutorStudentLink.findMany({
-    where: {
-      tutorId: staff.id,
-      status: LinkStatus.ACTIVE,
-    },
-    include: {
-      student: {
+  const orgId = dbStaff?.orgId ?? staff.orgId ?? null;
+  const isOrgAdmin = staff.role === Role.ORG_ADMIN;
+
+  // 1. Direct mentorship links apply only to Tutors/Admins (never ORG_ADMIN)
+  const directLinks = !isOrgAdmin
+    ? await prisma.tutorStudentLink.findMany({
+        where: {
+          tutorId: staff.id,
+          status: LinkStatus.ACTIVE,
+        },
         include: {
-          _count: {
-            select: { summaries: true },
-          },
-          enrollments: {
-            where: { status: EnrollmentStatus.ACTIVE },
+          student: {
             include: {
-              licensePool: {
-                select: { categories: true },
+              _count: {
+                select: { summaries: true },
+              },
+              enrollments: {
+                where: { status: EnrollmentStatus.ACTIVE },
+                include: {
+                  licensePool: {
+                    select: { categories: true },
+                  },
+                },
               },
             },
           },
         },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+        orderBy: { createdAt: "desc" },
+      })
+    : [];
 
-  // Map direct mentorship links into unified roster items
   const directRoster: StudentRosterItem[] = directLinks.map((link) => {
-    // Derive categories from student's own active license pool entitlements
     const studentCategories = Array.from(
       new Set(
         link.student.enrollments.flatMap((e) => e.licensePool.categories)
@@ -87,21 +145,24 @@ export async function getInstitutionalOverview(): Promise<{
 
     return {
       profileId: link.student.id,
-      enrollmentId: link.id, // Store linkId for identification
-      name: `${link.student.firstName} ${link.student.lastName}`.trim() || link.student.email,
+      enrollmentId: link.id,
+      name:
+        `${link.student.firstName} ${link.student.lastName}`.trim() ||
+        link.student.email,
       email: link.student.email,
       classYear: link.student.classYear,
       enrolledAt: link.createdAt,
       status: EnrollmentStatus.ACTIVE,
       licensePoolId: null,
       licensePoolName: "Direct Mentorship",
-      categories: studentCategories.length > 0 ? studentCategories : ["Self-Enrolled"],
+      categories:
+        studentCategories.length > 0 ? studentCategories : ["Self-Enrolled"],
       completedExamCount: link.student._count.summaries,
       sourceType: "DIRECT_MENTORSHIP",
     };
   });
 
-  // 2. If user is independent without an organization, return direct roster immediately
+  // 2. Independent Tutor without an organization
   if (!orgId) {
     return {
       orgName: "Independent / Private Practice",
@@ -112,11 +173,12 @@ export async function getInstitutionalOverview(): Promise<{
         licensePools: [],
       },
       roster: directRoster,
+      orgStaff: [],
     };
   }
 
-  // 3. Fetch institutional data (organization, license pools, pool enrollments)
-  const [org, licensePools, enrollments] = await Promise.all([
+  // 3. Institutional data (org, license pools, student enrollments, and org staff for ORG_ADMIN)
+  const [org, licensePools, enrollments, staffMembers] = await Promise.all([
     prisma.organization.findUnique({
       where: { id: orgId },
       select: { name: true },
@@ -127,7 +189,10 @@ export async function getInstitutionalOverview(): Promise<{
         _count: {
           select: {
             enrollments: {
-              where: { status: EnrollmentStatus.ACTIVE },
+              where: {
+                status: EnrollmentStatus.ACTIVE,
+                profile: { role: Role.STUDENT },
+              },
             },
           },
         },
@@ -137,6 +202,7 @@ export async function getInstitutionalOverview(): Promise<{
     prisma.enrollment.findMany({
       where: {
         licensePool: { orgId },
+        profile: { role: Role.STUDENT },
       },
       include: {
         profile: {
@@ -152,11 +218,37 @@ export async function getInstitutionalOverview(): Promise<{
       },
       orderBy: { createdAt: "desc" },
     }),
+    isOrgAdmin
+      ? prisma.profile.findMany({
+          where: {
+            orgId,
+            role: { in: [Role.ORG_ADMIN, Role.TUTOR] },
+          },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+            createdAt: true,
+          },
+          orderBy: [{ role: "asc" }, { firstName: "asc" }],
+        })
+      : Promise.resolve([]),
   ]);
 
-  const totalPurchasedSeats = licensePools.reduce((acc, p) => acc + p.seatLimit, 0);
-  const activeAllocatedSeats = licensePools.reduce((acc, p) => acc + p._count.enrollments, 0);
-  const availableVacancies = Math.max(0, totalPurchasedSeats - activeAllocatedSeats);
+  const totalPurchasedSeats = licensePools.reduce(
+    (acc, p) => acc + p.seatLimit,
+    0
+  );
+  const activeAllocatedSeats = licensePools.reduce(
+    (acc, p) => acc + p._count.enrollments,
+    0
+  );
+  const availableVacancies = Math.max(
+    0,
+    totalPurchasedSeats - activeAllocatedSeats
+  );
 
   const formattedPools = licensePools.map((p) => ({
     id: p.id,
@@ -171,7 +263,8 @@ export async function getInstitutionalOverview(): Promise<{
   const institutionalRoster: StudentRosterItem[] = enrollments.map((e) => ({
     profileId: e.profile.id,
     enrollmentId: e.id,
-    name: `${e.profile.firstName} ${e.profile.lastName}`.trim() || e.profile.email,
+    name:
+      `${e.profile.firstName} ${e.profile.lastName}`.trim() || e.profile.email,
     email: e.profile.email,
     classYear: e.profile.classYear,
     enrolledAt: e.createdAt,
@@ -179,19 +272,30 @@ export async function getInstitutionalOverview(): Promise<{
     licensePoolId: e.licensePool.id,
     licensePoolName: e.licensePool.name,
     categories: e.licensePool.categories,
-    completedExamCount: e.profile._count.summaries,
+    // Strip exam counts for ORG_ADMIN
+    completedExamCount: isOrgAdmin ? 0 : e.profile._count.summaries,
     sourceType: "INSTITUTIONAL",
   }));
 
-  // 4. Combine rosters, deduplicating by profileId (Institutional takes precedence if both exist)
-  const existingProfileIds = new Set(institutionalRoster.map((item) => item.profileId));
+  const existingProfileIds = new Set(
+    institutionalRoster.map((item) => item.profileId)
+  );
   const filteredDirectRoster = directRoster.filter(
     (item) => !existingProfileIds.has(item.profileId)
   );
 
   const combinedRoster = [...institutionalRoster, ...filteredDirectRoster].sort(
-    (a, b) => new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime()
+    (a, b) =>
+      new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime()
   );
+
+  const formattedStaff: OrgStaffItem[] = staffMembers.map((m) => ({
+    profileId: m.id,
+    name: `${m.firstName} ${m.lastName}`.trim() || m.email,
+    email: m.email,
+    role: m.role,
+    createdAt: m.createdAt,
+  }));
 
   return {
     orgName: org?.name || "Organization",
@@ -202,7 +306,145 @@ export async function getInstitutionalOverview(): Promise<{
       licensePools: formattedPools,
     },
     roster: combinedRoster,
+    orgStaff: formattedStaff,
   };
+}
+
+export async function getSiteAdminOverview(): Promise<SiteAdminOverview> {
+  await requireSiteAdminSession();
+
+  const [organizations, schools, licensePools, profiles] = await Promise.all([
+    prisma.organization.findMany({
+      include: {
+        _count: {
+          select: {
+            members: true,
+            licensePools: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.school.findMany({
+      include: {
+        _count: {
+          select: { members: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.licensePool.findMany({
+      include: {
+        org: { select: { name: true } },
+        purchaser: { select: { email: true } },
+        _count: {
+          select: {
+            enrollments: {
+              where: { status: EnrollmentStatus.ACTIVE },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.profile.findMany({
+      include: {
+        org: { select: { name: true } },
+        school: { select: { name: true } },
+        _count: {
+          select: {
+            enrollments: { where: { status: EnrollmentStatus.ACTIVE } },
+            summaries: true,
+          },
+        },
+      },
+      orderBy: [{ role: "asc" }, { createdAt: "desc" }],
+    }),
+  ]);
+
+  return {
+    organizations: organizations.map((o) => ({
+      id: o.id,
+      name: o.name,
+      stripeCustomerId: o.stripeCustomerId,
+      memberCount: o._count.members,
+      poolCount: o._count.licensePools,
+      createdAt: o.createdAt,
+    })),
+    schools: schools.map((s) => ({
+      id: s.id,
+      name: s.name,
+      memberCount: s._count.members,
+      createdAt: s.createdAt,
+    })),
+    licensePools: licensePools.map((p) => ({
+      id: p.id,
+      name: p.name,
+      orgId: p.orgId,
+      orgName: p.org?.name || null,
+      purchaserEmail: p.purchaser?.email || null,
+      seatLimit: p.seatLimit,
+      usedSeats: p._count.enrollments,
+      inviteCode: p.inviteCode,
+      categories: p.categories,
+      expiresAt: p.expiresAt,
+    })),
+    profiles: profiles.map((p) => ({
+      id: p.id,
+      name: `${p.firstName} ${p.lastName}`.trim() || p.email,
+      email: p.email,
+      role: p.role,
+      classYear: p.classYear,
+      orgId: p.orgId,
+      orgName: p.org?.name || null,
+      schoolName: p.school?.name || null,
+      activeEnrollmentsCount: p._count.enrollments,
+      completedExamsCount: p._count.summaries,
+      createdAt: p.createdAt,
+    })),
+  };
+}
+
+export async function deleteUserProfile(targetProfileId: string) {
+  const siteAdmin = await requireSiteAdminSession();
+
+  if (targetProfileId === siteAdmin.id) {
+    throw new Error("You cannot delete your own active Site Admin account.");
+  }
+
+  const target = await prisma.profile.findUnique({
+    where: { id: targetProfileId },
+    select: { id: true, role: true },
+  });
+
+  if (!target) {
+    throw new Error("Profile not found.");
+  }
+
+  if (target.role === Role.ADMIN) {
+    const adminCount = await prisma.profile.count({
+      where: { role: Role.ADMIN },
+    });
+    if (adminCount <= 1) {
+      throw new Error("Cannot delete the last remaining Site Admin profile.");
+    }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // PasswordResetToken has no Prisma foreign-key relation, so delete explicitly
+    await tx.passwordResetToken.deleteMany({
+      where: { profileId: targetProfileId },
+    });
+
+    // All dependent Enrollments, TutorStudentLinks, Responses, Results,
+    // TestSummaries, Checkpoints, FrqSubmissions, and CaptureSessions cascade cleanly
+    await tx.profile.delete({
+      where: { id: targetProfileId },
+    });
+  });
+
+  revalidatePath("/tgadmin");
+  return { success: true };
 }
 
 export async function refreshPoolInviteCode(licensePoolId: string) {
@@ -236,7 +478,10 @@ export async function revokeStudentSeat(enrollmentId: string) {
     include: { licensePool: { select: { orgId: true } } },
   });
 
-  if (!enrollment || (admin.role !== Role.ADMIN && enrollment.licensePool.orgId !== admin.orgId)) {
+  if (
+    !enrollment ||
+    (admin.role !== Role.ADMIN && enrollment.licensePool.orgId !== admin.orgId)
+  ) {
     throw new Error("Unauthorized to revoke this enrollment");
   }
 

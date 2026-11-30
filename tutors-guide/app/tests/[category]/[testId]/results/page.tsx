@@ -13,6 +13,7 @@ import {
 import { TestAnalyticsClient } from "@/components/analytics/TestAnalyticsClient";
 import { StudentNavbar } from "@/components/navigation/StudentNavbar";
 import { StaffInspectionBar } from "@/components/navigation/StaffInspectionBar";
+import { SkillReviewRecord } from "@/actions/skillReview";
 import { Category, LinkStatus, QuestionType, Role } from "@prisma/client";
 import { QuestionFrontmatter } from "@/types/content";
 import {
@@ -31,6 +32,7 @@ interface ResultsPageProps {
   }>;
   searchParams: Promise<{
     studentId?: string;
+    tab?: string;
   }>;
 }
 
@@ -61,7 +63,7 @@ function AnalyticsLoadingSkeleton({
 }) {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 pb-28 animate-pulse min-h-[140vh]">
-      {/* Sticky Tab Bar Skeleton (aligned directly beneath top navigation bar) */}
+      {/* Sticky Tab Bar Skeleton (aligned directly beneath top navigation bar)[cite: 16] */}
       <div
         className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
       >
@@ -81,9 +83,9 @@ function AnalyticsLoadingSkeleton({
         </div>
       </div>
 
-      {/* Main Analytics Canvas Skeleton */}
+      {/* Main Analytics Canvas Skeleton[cite: 16] */}
       <div className="max-w-[1350px] mx-auto px-4 sm:px-8 space-y-6">
-        {/* Top Pacing / Score Card */}
+        {/* Top Pacing / Score Card[cite: 16] */}
         <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 shadow-sm space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
             <div className="space-y-2">
@@ -96,7 +98,7 @@ function AnalyticsLoadingSkeleton({
               <div className="h-10 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
             </div>
           </div>
-          {/* Chart bar placeholders */}
+          {/* Chart bar placeholders[cite: 16] */}
           <div className="h-40 w-full flex items-end gap-2 pt-4">
             {Array.from({ length: 24 }).map((_, i) => (
               <div
@@ -108,7 +110,7 @@ function AnalyticsLoadingSkeleton({
           </div>
         </div>
 
-        {/* Section Navigation Chart Card */}
+        {/* Section Navigation Chart Card[cite: 16] */}
         <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="h-5 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
@@ -119,9 +121,9 @@ function AnalyticsLoadingSkeleton({
           </div>
         </div>
 
-        {/* Accuracy & Breakdown Dual Column */}
+        {/* Accuracy & Breakdown Dual Column[cite: 16] */}
         <div className="flex flex-col lg:flex-row gap-4">
-          {/* Left: Topics and Skills Accordion */}
+          {/* Left: Topics and Skills Accordion[cite: 16] */}
           <div className="w-full lg:w-2/3 bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 space-y-4">
             <div className="h-5 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
             <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
@@ -130,7 +132,7 @@ function AnalyticsLoadingSkeleton({
             <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
           </div>
 
-          {/* Right: Difficulty Bar Chart */}
+          {/* Right: Difficulty Bar Chart[cite: 16] */}
           <div className="w-full lg:w-1/3 bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 space-y-4">
             <div className="h-5 w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
             <div className="h-56 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none flex flex-col justify-around p-4">
@@ -151,12 +153,14 @@ async function ResultsDataContent({
   targetProfileId,
   isStaffInspection,
   stickyTopClass,
+  initialTab,
 }: {
   rawCategory: string;
   testId: string;
   targetProfileId: string;
   isStaffInspection: boolean;
   stickyTopClass: string;
+  initialTab: "analytics" | "action-plan" | "review";
 }) {
   await connection();
 
@@ -165,13 +169,14 @@ async function ResultsDataContent({
     notFound();
   }
 
-  // Fetch student test results, responses, parsed markdown sections, and FRQ audit status
+  // Fetch student test results, responses, parsed markdown sections, FRQ audit status, and checklist progress
   const [
     testSummaryRecord,
     sectionResultRecords,
     userResponseRecords,
     sectionFiles,
     frqSubmissionRecords,
+    skillReviewRecords,
   ] = await Promise.all([
     prisma.testSummary.findUnique({
       where: {
@@ -224,6 +229,20 @@ async function ResultsDataContent({
         },
       },
     }),
+    prisma.skillReviewProgress.findMany({
+      where: {
+        profileId: targetProfileId,
+        testId,
+      },
+      select: {
+        skillKey: true,
+        domainName: true,
+        skillName: true,
+        isReviewed: true,
+        firstCompletedAt: true,
+        lastCompletedAt: true,
+      },
+    }),
   ]);
 
   if (sectionResultRecords.length === 0) {
@@ -239,7 +258,7 @@ async function ResultsDataContent({
     notFound();
   }
 
-  // Index questions and passage stimuli
+  // Index questions and passage stimuli[cite: 16]
   const questionMap = new Map<
     string,
     { question: QuestionFrontmatter; passageText?: string }
@@ -256,7 +275,7 @@ async function ResultsDataContent({
     }
   }
 
-  // Enrich database responses with parsed frontmatter (including visual modality & study micro-metadata)
+  // Enrich database responses with parsed frontmatter (including visual modality & study micro-metadata)[cite: 16]
   const enrichedResponses: EnrichedResponseItem[] = userResponseRecords.map(
     (r) => {
       const entry = questionMap.get(r.questionId);
@@ -348,7 +367,7 @@ async function ResultsDataContent({
       });
     });
 
-    // Pass item-level difficulty records so adaptiveScorer applies calibrated item weights
+    // Pass item-level difficulty records so adaptiveScorer applies calibrated item weights[cite: 16]
     const itemRecordsBySection = new Map<string, ItemScoringRecord[]>();
     for (const item of enrichedResponses) {
       const secId = String(item.sectionId);
@@ -384,6 +403,17 @@ async function ResultsDataContent({
     ),
   );
 
+  const formattedSkillReviews: SkillReviewRecord[] = skillReviewRecords.map(
+    (sr) => ({
+      skillKey: sr.skillKey,
+      domainName: sr.domainName,
+      skillName: sr.skillName,
+      isReviewed: sr.isReviewed,
+      firstCompletedAt: sr.firstCompletedAt.toISOString(),
+      lastCompletedAt: sr.lastCompletedAt.toISOString(),
+    }),
+  );
+
   return (
     <TestAnalyticsClient
       metadata={metadata}
@@ -392,7 +422,10 @@ async function ResultsDataContent({
       responses={enrichedResponses}
       adaptiveTrajectory={adaptiveTrajectory}
       pendingAuditSectionIds={pendingAuditSectionIds}
+      initialSkillReviews={formattedSkillReviews}
+      readOnlyChecklist={isStaffInspection}
       stickyTopClass={stickyTopClass}
+      initialTab={initialTab}
     />
   );
 }
@@ -401,17 +434,18 @@ export default async function ResultsPage({
   params,
   searchParams,
 }: ResultsPageProps) {
-  const [{ category: rawCategory, testId }, { studentId }] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const [{ category: rawCategory, testId }, { studentId, tab }] =
+    await Promise.all([params, searchParams]);
+
+  const initialTab =
+    tab === "action-plan" || tab === "review" ? tab : "analytics";
 
   const categoryEnum = parseCategorySlug(rawCategory);
   if (!categoryEnum || categoryEnum === Category.NONE) {
     notFound();
   }
 
-  // 1. Authenticate user synchronously before entering Suspense
+  // 1. Authenticate user synchronously before entering Suspense[cite: 16]
   const session = await auth();
   if (!session?.user?.id) {
     const callbackTarget = studentId
@@ -420,7 +454,7 @@ export default async function ResultsPage({
     redirect(`/login?callbackUrl=${encodeURIComponent(callbackTarget)}`);
   }
 
-  // 2. Resolve target student and verify tenancy
+  // 2. Resolve target student and verify tenancy[cite: 16]
   let targetProfileId = session.user.id;
   let isStaffInspection = false;
   let inspectedStudentInfo: { id: string; name: string; email: string } | null =
@@ -428,7 +462,7 @@ export default async function ResultsPage({
 
   if (studentId && studentId !== session.user.id) {
     const userRole = session.user.role as Role;
-    const allowedStaffRoles: Role[] = [Role.ORG_ADMIN, Role.TUTOR, Role.ADMIN];
+    const allowedStaffRoles: Role[] = [Role.TUTOR, Role.ADMIN];
 
     if (!allowedStaffRoles.includes(userRole)) {
       redirect(`/tests/${rawCategory.toLowerCase()}/${testId}/results`);
@@ -449,7 +483,7 @@ export default async function ResultsPage({
       notFound();
     }
 
-    // Compound Tenancy Check: Admin OR shared organization OR active peer mentorship link
+    // Compound Tenancy Check: Admin OR shared organization OR active peer mentorship link[cite: 16]
     if (userRole !== Role.ADMIN) {
       const sharesOrg =
         Boolean(session.user.orgId) &&
@@ -480,7 +514,7 @@ export default async function ResultsPage({
     };
   }
 
-  // StaffInspectionBar is h-14 (top-14); StudentNavbar is h-16 (top-16)
+  // StaffInspectionBar is h-14 (top-14); StudentNavbar is h-16 (top-16)[cite: 16]
   const stickyTopClass = isStaffInspection ? "top-14" : "top-16";
 
   return (
@@ -490,7 +524,7 @@ export default async function ResultsPage({
     >
       {/* 
         The Navigation Header is mounted OUTSIDE Suspense.
-        It renders immediately on initial paint and never flickers, shifts, or unmounts.
+        It renders immediately on initial paint and never flickers, shifts, or unmounts.[cite: 16]
       */}
       {isStaffInspection && inspectedStudentInfo ? (
         <StaffInspectionBar student={inspectedStudentInfo} />
@@ -501,7 +535,7 @@ export default async function ResultsPage({
         />
       )}
 
-      {/* Analytics Content wrapped in the matching height skeleton */}
+      {/* Analytics Content wrapped in the matching height skeleton[cite: 16] */}
       <div className="flex-1">
         <Suspense
           fallback={
@@ -514,6 +548,7 @@ export default async function ResultsPage({
             targetProfileId={targetProfileId}
             isStaffInspection={isStaffInspection}
             stickyTopClass={stickyTopClass}
+            initialTab={initialTab}
           />
         </Suspense>
       </div>

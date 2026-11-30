@@ -117,6 +117,9 @@ model Profile {
   // Live in-flight section checkpoints (draft state before completion)
   checkpoints            SectionCheckpoint[] @relation("ProfileCheckpoints")
 
+  // Study Action Plan skill review completion tracking
+  skillReviews           SkillReviewProgress[] @relation("ProfileSkillReviews")
+
   // Epic 13: Mentorship delegation relations
   tutoredStudents        TutorStudentLink[] @relation("TutorLinks")
   studentTutors          TutorStudentLink[] @relation("StudentLinks")
@@ -213,14 +216,15 @@ model Enrollment {
 // -------------------------------------------------------------
 
 model Test {
-  id             String          @id @default(cuid())
+  id             String                @id @default(cuid())
   title          String
-  category       Category        @default(NONE)
-  sections       Section[]       @relation("TestSections")
-  responses      Response[]      @relation("TestResponses")
-  results        Result[]        @relation("ResultTests")
-  summaries      TestSummary[]   @relation("TestSummaries")
-  frqSubmissions FrqSubmission[] @relation("TestFrqSubmissions")
+  category       Category              @default(NONE)
+  sections       Section[]             @relation("TestSections")
+  responses      Response[]            @relation("TestResponses")
+  results        Result[]              @relation("ResultTests")
+  summaries      TestSummary[]         @relation("TestSummaries")
+  frqSubmissions FrqSubmission[]       @relation("TestFrqSubmissions")
+  skillReviews   SkillReviewProgress[] @relation("TestSkillReviews")
 
   @@map("Test")
 }
@@ -289,6 +293,33 @@ model SectionCheckpoint {
   @@unique([profileId, testId, sectionId])
   @@index([profileId])
   @@map("SectionCheckpoint")
+}
+
+// -------------------------------------------------------------
+// STUDY ACTION PLAN SKILL REVIEW PROGRESS
+// -------------------------------------------------------------
+
+model SkillReviewProgress {
+  id               String   @id @default(cuid())
+  profileId        String
+  profile          Profile  @relation("ProfileSkillReviews", fields: [profileId], references: [id], onDelete: Cascade)
+
+  testId           String
+  test             Test     @relation("TestSkillReviews", fields: [testId], references: [id], onDelete: Cascade)
+
+  // Composite key matching "${domainName}|||${skillName}"
+  skillKey         String
+  domainName       String
+  skillName        String
+
+  isReviewed       Boolean  @default(true)
+  firstCompletedAt DateTime @default(now())
+  lastCompletedAt  DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([profileId, testId, skillKey])
+  @@index([profileId, testId])
+  @@map("SkillReviewProgress")
 }
 
 // -------------------------------------------------------------

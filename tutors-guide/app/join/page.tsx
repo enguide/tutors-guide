@@ -5,14 +5,17 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, Suspense } from "react";
 import { redeemInviteCode } from "@/actions/joinOrg";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowRight, Loader2, AlertCircle, GraduationCap } from "lucide-react";
 
 function JoinForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { data: session, status, update } = useSession();
   const codeParam = searchParams.get("code") || "";
+
+  const isSignedIn = status === "authenticated" && Boolean(session?.user?.email);
 
   const [code, setCode] = useState(codeParam);
   const [email, setEmail] = useState("");
@@ -28,6 +31,21 @@ function JoinForm() {
     setError(null);
 
     try {
+      if (isSignedIn && session?.user?.email) {
+        const [first = "Student", ...rest] = (session.user.name || "").split(" ");
+        await redeemInviteCode({
+          inviteCode: code.trim(),
+          email: session.user.email.toLowerCase().trim(),
+          firstName: first,
+          lastName: rest.join(" ") || "Account",
+        });
+
+        await update();
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
+
       await redeemInviteCode({
         inviteCode: code.trim(),
         email: email.trim().toLowerCase(),
@@ -71,10 +89,12 @@ function JoinForm() {
           Student Enrollment
         </span>
         <h1 className="text-xl font-bold tracking-tight text-foreground uppercase mt-0.5">
-          Activate Access
+          {isSignedIn ? "Add Program Access" : "Activate Access"}
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
-          Enter the access code provided by your school or instructor to activate your diagnostic program.
+          {isSignedIn
+            ? `Signed in as ${session?.user?.email}. Enter your access code to add another exam program to your account.`
+            : "Enter the access code provided by your school or instructor to activate your diagnostic program."}
         </p>
       </div>
 
@@ -100,66 +120,70 @@ function JoinForm() {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-              First Name
-            </label>
-            <input
-              type="text"
-              required
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              placeholder="Jane"
-              className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-              Last Name
-            </label>
-            <input
-              type="text"
-              required
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              placeholder="Doe"
-              className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
-            />
-          </div>
-        </div>
+        {!isSignedIn && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                  First Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Jane"
+                  className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                  Last Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Doe"
+                  className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
+                />
+              </div>
+            </div>
 
-        <div>
-          <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-            Email Address
-          </label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="jane@school.edu"
-            className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
-          />
-        </div>
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="jane@school.edu"
+                className="w-full bg-background border border-input px-3 py-2 text-xs text-foreground focus:outline-none focus:border-primary"
+              />
+            </div>
 
-        <div>
-          <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-            Create Password
-          </label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••••"
-            className="w-full bg-background border border-input px-3 py-2 text-xs font-mono tracking-widest text-foreground focus:outline-none focus:border-primary"
-          />
-          <span className="text-[10px] text-muted-foreground mt-1 block">
-            Minimum 8 characters.
-          </span>
-        </div>
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                Create Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full bg-background border border-input px-3 py-2 text-xs font-mono tracking-widest text-foreground focus:outline-none focus:border-primary"
+              />
+              <span className="text-[10px] text-muted-foreground mt-1 block">
+                Minimum 8 characters.
+              </span>
+            </div>
+          </>
+        )}
 
         <button
           type="submit"
@@ -172,19 +196,23 @@ function JoinForm() {
             </span>
           ) : (
             <>
-              <span className="tracking-wider uppercase">Activate Access</span>
+              <span className="tracking-wider uppercase">
+                {isSignedIn ? "Add Program" : "Activate Access"}
+              </span>
               <ArrowRight size={14} />
             </>
           )}
         </button>
       </form>
 
-      <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-        <span>Already have an account?</span>
-        <Link href="/login" className="text-foreground font-bold hover:underline">
-          Sign In →
-        </Link>
-      </div>
+      {!isSignedIn && (
+        <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+          <span>Already have an account?</span>
+          <Link href="/login" className="text-foreground font-bold hover:underline">
+            Sign In →
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

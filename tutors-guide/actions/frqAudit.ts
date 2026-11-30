@@ -8,7 +8,7 @@ import {
   calculateSectionScaledScore,
   synthesizeExamComposite,
 } from "@/lib/scoring/scoringEngine";
-import { FrqSubmissionStatus, Prisma } from "@prisma/client";
+import { FrqSubmissionStatus, Prisma, Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
 export async function getPendingAuditCrops() {
@@ -16,7 +16,8 @@ export async function getPendingAuditCrops() {
   const userId = session?.user?.id;
   const role = session?.user?.role;
 
-  if (!userId || (role !== "ADMIN" && role !== "ORG_ADMIN" && role !== "TUTOR")) {
+  // Strictly restrict FRQ audit queue access to Site Admins
+  if (!userId || role !== Role.ADMIN) {
     return { success: false, error: "Unauthorized access to audit queue." };
   }
 
@@ -65,7 +66,8 @@ export async function resolveCropAudit({
   const reviewerId = session?.user?.id;
   const role = session?.user?.role;
 
-  if (!reviewerId || (role !== "ADMIN" && role !== "ORG_ADMIN" && role !== "TUTOR")) {
+  // Strictly restrict FRQ rubric grading & score re-aggregation to Site Admins
+  if (!reviewerId || role !== Role.ADMIN) {
     return { success: false, error: "Unauthorized." };
   }
 

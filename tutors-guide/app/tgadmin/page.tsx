@@ -2,14 +2,18 @@
 // app/tgadmin/page.tsx
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { getInstitutionalOverview } from "@/actions/institutional";
+import {
+  getInstitutionalOverview,
+  getSiteAdminOverview,
+} from "@/actions/institutional";
 import { getCohortAnalytics } from "@/actions/reporting";
 import { getOrCreateTutorInviteLink } from "@/actions/mentorship";
 import { requireStaffSession } from "@/lib/guards";
 import { RosterTable } from "@/components/tgadmin/RosterTable";
 import { TutorInviteShareBox } from "@/components/tgadmin/TutorInviteShareBox";
+import { PlatformAdminConsole } from "@/components/tgadmin/PlatformAdminConsole";
 import { Role } from "@prisma/client";
-import { Users, UserCheck, Award, Timer } from "lucide-react";
+import { Users, UserCheck, Award, Timer, ShieldCheck } from "lucide-react";
 
 export const instant = false;
 
@@ -27,7 +31,9 @@ function StatCard({
   return (
     <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-5 shadow-xs flex items-center justify-between">
       <div className="space-y-1">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{title}</span>
+        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </span>
         <div className="text-2xl sm:text-3xl font-black">{value}</div>
         <div className="text-[11px] text-muted-foreground">{subtitle}</div>
       </div>
@@ -42,12 +48,84 @@ async function AdminPortalContent() {
   await connection();
   const staff = await requireStaffSession();
 
+  // 1. SITE ADMIN VIEW: Top-down platform governance
+  if (staff.role === Role.ADMIN) {
+    const siteOverview = await getSiteAdminOverview();
+
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-border pb-6">
+          <div>
+            <h1 className="text-2xl font-black tracking-tight">
+              Platform Administration Console
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1">
+              Top-down governance across organizations, schools, license pools, and user profiles.
+            </p>
+          </div>
+        </div>
+
+        <PlatformAdminConsole
+          initialOverview={siteOverview}
+          currentAdminId={staff.id}
+        />
+      </div>
+    );
+  }
+
+  // 2. ORG_ADMIN VIEW: Organization tutors, students, and license pools (no student results)
+  if (staff.role === Role.ORG_ADMIN) {
+    const overview = await getInstitutionalOverview();
+
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-border pb-6">
+          <div>
+            <h1 className="text-2xl font-black tracking-tight">
+              {overview.orgName}
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1">
+              Manage institutional license pools, distribute student invite links, and oversee organization membership.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            title="Total Purchased Seats"
+            value={overview.metrics.totalPurchasedSeats}
+            subtitle={`${overview.metrics.availableVacancies} seats available`}
+            icon={Users}
+          />
+          <StatCard
+            title="Enrolled Students"
+            value={overview.roster.length}
+            subtitle={`${overview.metrics.activeAllocatedSeats} active seat allocations`}
+            icon={UserCheck}
+          />
+          <StatCard
+            title="Organization Staff"
+            value={overview.orgStaff.length}
+            subtitle="Tutors & administrators"
+            icon={ShieldCheck}
+          />
+        </div>
+
+        <RosterTable
+          initialRoster={overview.roster}
+          orgStaff={overview.orgStaff}
+          metrics={overview.metrics}
+          userRole={staff.role}
+        />
+      </div>
+    );
+  }
+
+  // 3. TUTOR VIEW: Scoped students (org students + direct mentorship) & diagnostic telemetry
   const [overview, analytics, tutorInvite] = await Promise.all([
     getInstitutionalOverview(),
     getCohortAnalytics(),
-    staff.role === Role.TUTOR || staff.role === Role.ADMIN
-      ? getOrCreateTutorInviteLink().catch(() => null)
-      : null,
+    getOrCreateTutorInviteLink().catch(() => null),
   ]);
 
   const formatAvgTime = (seconds: number) => {
@@ -56,63 +134,63 @@ async function AdminPortalContent() {
     return `${mins}m ${secs}s`;
   };
 
-  const isIndependentTutor = !staff.orgId && staff.role === Role.TUTOR;
+  const isIndependentTutor = !staff.orgId;
 
   return (
     <div className="space-y-8">
-      {/* Portal Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-border pb-6">
         <div>
-          <h1 className="text-2xl font-black tracking-tight">{overview.orgName}</h1>
+          <h1 className="text-2xl font-black tracking-tight">
+            {overview.orgName}
+          </h1>
           <p className="text-xs text-muted-foreground mt-1">
             {isIndependentTutor
               ? "Monitor direct student telemetry, test pacing, and individual diagnostic reviews."
-              : "Manage license allocations, monitor active cohort test pacing, and audit student diagnostics."}
+              : "Monitor organization student diagnostics, pacing telemetry, and individual test reviews."}
           </p>
         </div>
       </div>
 
-      {/* Direct Mentorship Quick-Share Banner (for Tutors/Admins) */}
-      {tutorInvite && (
+      {/* Shareable direct-mentorship link for independent tutors */}
+      {isIndependentTutor && tutorInvite && (
         <TutorInviteShareBox inviteUrl={tutorInvite.inviteUrl} />
       )}
 
-      {/* Cohort KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Instructor KPI Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard
-          title={isIndependentTutor ? "Managed Students" : "Total Seats"}
-          value={isIndependentTutor ? overview.roster.length : overview.metrics.totalPurchasedSeats}
+          title="Assigned Students"
+          value={overview.roster.length}
           subtitle={
             isIndependentTutor
               ? "Active direct mentorship links"
-              : `${overview.metrics.availableVacancies} seats available`
+              : "Organization & mentored students"
           }
-          icon={Users}
-        />
-        <StatCard
-          title="Active Students"
-          value={overview.metrics.activeAllocatedSeats || overview.roster.length}
-          subtitle={`${overview.roster.length} registered accounts`}
           icon={UserCheck}
         />
         <StatCard
           title="Avg Composite"
-          value={analytics.averageComposite > 0 ? analytics.averageComposite : "—"}
+          value={
+            analytics.averageComposite > 0 ? analytics.averageComposite : "—"
+          }
           subtitle={`Across ${analytics.totalAttempts} completed tests`}
           icon={Award}
         />
         <StatCard
           title="Avg Question Pacing"
-          value={analytics.averageTimeSpentSeconds > 0 ? formatAvgTime(analytics.averageTimeSpentSeconds) : "—"}
+          value={
+            analytics.averageTimeSpentSeconds > 0
+              ? formatAvgTime(analytics.averageTimeSpentSeconds)
+              : "—"
+          }
           subtitle="Mean response time per item"
           icon={Timer}
         />
       </div>
 
-      {/* Roster & Management Workspace */}
       <div className="space-y-4">
         <h2 className="text-base font-bold tracking-tight">
-          {isIndependentTutor ? "Mentorship Student Roster" : "Cohort Roster & Entitlements"}
+          Student Diagnostic Roster
         </h2>
         <RosterTable
           initialRoster={overview.roster}
@@ -130,8 +208,7 @@ export default function AdminPortalPage() {
       fallback={
         <div className="space-y-6 animate-pulse">
           <div className="h-10 w-64 bg-slate-200 dark:bg-slate-800 rounded-none" />
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
             <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
             <div className="h-24 bg-slate-200 dark:bg-slate-800 rounded-none" />

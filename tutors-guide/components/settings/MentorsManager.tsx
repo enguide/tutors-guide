@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// components/settings/MentorsManager.tsx
+// components/settings/MentorsManager.tsx[cite: 11]
 "use client";
 
 import React, { useState, useTransition } from "react";
 import {
   MentorshipLinkItem,
+  StudentOrgAffiliation,
   requestMentorConnection,
   revokeMentorshipAccess,
   respondToMentorshipRequest,
@@ -21,14 +22,20 @@ import {
   Clock,
   Check,
   X,
+  Building2,
 } from "lucide-react";
 
 interface MentorsManagerProps {
   initialLinks: MentorshipLinkItem[];
   currentUserId: string;
+  orgAffiliation?: StudentOrgAffiliation | null;
 }
 
-export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerProps) {
+export function MentorsManager({
+  initialLinks,
+  currentUserId,
+  orgAffiliation = null,
+}: MentorsManagerProps) {
   const [links, setLinks] = useState<MentorshipLinkItem[]>(initialLinks);
   const [outboundLinkIds, setOutboundLinkIds] = useState<Set<string>>(new Set());
   const [confirmingRevokeId, setConfirmingRevokeId] = useState<string | null>(null);
@@ -37,10 +44,29 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  // Institutional student view: clean, single-card overview without staff PII or negative messaging
+  if (orgAffiliation) {
+    return (
+      <div className="max-w-4xl">
+        <div className="bg-card border border-border p-5 sm:p-6 rounded-none space-y-2.5">
+          <div className="flex items-center gap-2 text-primary font-bold text-sm sm:text-base">
+            <Building2 className="w-5 h-5 shrink-0" />
+            <span>{orgAffiliation.orgName}</span>
+          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Your enrollment is managed through <strong className="text-foreground">{orgAffiliation.orgName}</strong>.
+            Your practice test scores, pacing telemetry, and question reviews are shared automatically with your
+            organization&apos;s instructional team to support your prep.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const activeLinks = links.filter((l) => l.status === LinkStatus.ACTIVE);
   const pendingLinks = links.filter((l) => l.status === LinkStatus.PENDING);
 
-  // 1. Authorize tutor via email
+  // 1. Authorize tutor via email[cite: 11]
   const handleRequestMentor = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -73,7 +99,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
     });
   };
 
-  // 2. Respond to incoming tutor connection request (Accept / Decline)
+  // 2. Respond to incoming tutor connection request (Accept / Decline)[cite: 11]
   const handleRespond = (linkId: string, accept: boolean, tutorName: string) => {
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -98,7 +124,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
     });
   };
 
-  // 3. Unilateral Revocation / Cancellation by student (inline mobile-friendly confirmation)
+  // 3. Unilateral Revocation / Cancellation by student (inline mobile-friendly confirmation)[cite: 11]
   const executeRevoke = (linkId: string, tutorName: string, isCancel = false) => {
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -121,7 +147,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
 
   return (
     <div className="space-y-6 sm:space-y-8 max-w-4xl">
-      {/* Header & Data Sovereignty Notice */}
+      {/* Header & Data Sovereignty Notice[cite: 11] */}
       <div className="bg-card border border-border p-5 sm:p-6 rounded-none space-y-2">
         <div className="flex items-center gap-2 text-primary font-bold text-sm sm:text-base">
           <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
@@ -133,7 +159,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
         </p>
       </div>
 
-      {/* Status Banners */}
+      {/* Status Banners[cite: 11] */}
       {errorMsg && (
         <div
           role="alert"
@@ -153,7 +179,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
         </div>
       )}
 
-      {/* Authorize a Tutor Form */}
+      {/* Authorize a Tutor Form[cite: 11] */}
       <div className="bg-card border border-border p-5 sm:p-6 rounded-none space-y-4">
         <div className="space-y-1">
           <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
@@ -187,7 +213,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
         </form>
       </div>
 
-      {/* Pending Approval Requests */}
+      {/* Pending Approval Requests[cite: 11] */}
       {pendingLinks.length > 0 && (
         <div className="space-y-3 sm:space-y-4">
           <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
@@ -257,7 +283,7 @@ export function MentorsManager({ initialLinks, currentUserId }: MentorsManagerPr
         </div>
       )}
 
-      {/* Active Mentors List */}
+      {/* Active Mentors List[cite: 11] */}
       <div className="space-y-3 sm:space-y-4">
         <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
           Active Authorized Mentors ({activeLinks.length})

@@ -1,3 +1,4 @@
+// lib/auth.ts
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -8,6 +9,52 @@ import { EnrollmentStatus } from "@prisma/client";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt({ token, user, trigger, session }) {
+      const baseToken = await authConfig.callbacks.jwt({
+        token,
+        user,
+        trigger,
+        session,
+      });
+
+      if (trigger === "update" && baseToken.id) {
+        const freshProfile = await prisma.profile.findUnique({
+          where: { id: String(baseToken.id) },
+          select: {
+            orgId: true,
+            enrollments: {
+              where: {
+                status: EnrollmentStatus.ACTIVE,
+                licensePool: {
+                  expiresAt: { gt: new Date() },
+                },
+              },
+              include: {
+                licensePool: {
+                  select: { categories: true },
+                },
+              },
+            },
+          },
+        });
+
+        if (freshProfile) {
+          const refreshed = new Set<string>();
+          for (const enrollment of freshProfile.enrollments) {
+            for (const cat of enrollment.licensePool.categories) {
+              refreshed.add(String(cat));
+            }
+          }
+          baseToken.orgId = freshProfile.orgId;
+          baseToken.entitlements = Array.from(refreshed);
+        }
+      }
+
+      return baseToken;
+    },
+  },
   providers: [
     Credentials({
       credentials: {
@@ -59,7 +106,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!isValidToken) throw new Error("INVALID_2FA_CODE");
         }
 
-        // Aggregate unique entitlement strings across all active license pools
+        // Aggregate unique entitlement strings across all active license pools[cite: 35]
         const entitlementSet = new Set<string>();
         for (const enrollment of profile.enrollments) {
           for (const token of enrollment.licensePool.categories) {
