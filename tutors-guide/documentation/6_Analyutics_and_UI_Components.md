@@ -18,6 +18,11 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - `responses`: `EnrichedResponseItem[]` — Item-level student responses enriched with frontmatter metadata.
   - `adaptiveTrajectory?`: `AdaptiveTrajectoryData | null` — Multi-stage adaptive routing summaries.
   - `stickyTopClass?`: `string` — Sticky offset class docking the controller bar beneath the active navbar (defaults to `"top-16"`).
+- **Additional Props on `TestAnalyticsClientProps`:**
+  - `pendingAuditSectionIds?: string[]` — Sections with unreviewed handwritten FRQs excluded from error analysis.
+  - `initialSkillReviews?: SkillReviewRecord[]` — PostgreSQL-hydrated `SkillReviewProgress` records for the target student.
+  - `readOnlyChecklist?: boolean` — `true` when inspected by a `TUTOR` or `ADMIN` via `?studentId=...`.
+  - `initialTab?: AnalyticsTab` — Supports deep-linking directly into `?tab=action-plan` or `?tab=review` from the student dashboard.
 - **Dependencies & Imports:**
   - `UnifiedAnalyticsDashboard` from `@/components/analytics/UnifiedAnalyticsDashboard`.
   - `ActionableDiagnosticsPanel` from `./ActionableDiagnosticPanel`.
@@ -98,3 +103,16 @@ This section covers the post-exam diagnostics experience and interactive data vi
 - **Key Logic & Edge Cases:**
   - **Dynamic Y-Axis Label Width (`calculateYAxisWidth`):** Wraps multi-word skill names at 26 characters (`wrapText`) and dynamically computes `<YAxis width={...} />` from the longest wrapped line (`Math.max(80, Math.ceil(maxLineLength * 6.2) + 12)`) with `margin.left = 0`, eliminating excess whitespace to the left of skill labels.
   - **Dual-Criteria Sorting:** Supports toggling between `"most-missed"` (descending incorrect count, ascending accuracy tiebreaker) and `"lowest-accuracy"` (ascending accuracy, descending incorrect count tiebreaker), collapsing open drawers on sort change.
+
+---
+
+## 4. Study Action Plan & Temporal Skill Checklist
+
+### `components/analytics/ActionableDiagnosticPanel.tsx` & `components/analytics/MissedConceptsChecklist.tsx`
+
+- **Purpose & Scope:** Synthesizes systemic error patterns and renders a domain-grouped study checklist of missed concepts, key formulas (`KaTeX`), heuristics, and action steps inside the **Study Action Plan** tab.
+- **Key Logic & Edge Cases:**
+  - **Database-Backed Optimistic Sync:** `MissedConceptsChecklist` hydrates from `initialSkillReviews` (queried from `SkillReviewProgress` in `app/tests/[category]/[testId]/results/page.tsx`) and updates optimistically via `toggleSkillReviewAction` (single skill) and `toggleDomainSkillsReviewAction` (topic-wide batch toggle), rolling back automatically on server error.
+  - **Temporal Completion Badges:** Displays `Reviewed <Date>` on each completed skill and appends `(Initial: <Date>)` whenever `lastCompletedAt` falls on a later calendar day than `firstCompletedAt`, giving both students and tutors longitudinal visibility into review progress.
+  - **Read-Only Tutor Inspection (`readOnly={true}`):** Disables checkbox mutations and displays a `Student Progress (Read-Only)` badge when a tutor or site admin inspects a student's results.
+  - **Dashboard Integration (`app/dashboard/page.tsx` & `RecentPerformanceCard.tsx`):** Computes active checklist progress (`reviewed/total skills` + latest review date) directly from PostgreSQL for the student's most recent completed exam and links directly to `/results?tab=action-plan`.

@@ -90,7 +90,7 @@ This section covers the operational business logic layer of the application, enc
 
 ### `app/api/checkout/route.ts`
 
-- **Purpose & Scope:** Stripe checkout session creation endpoint supporting individual self-enrollment (B2C) and multi-seat institutional license pool purchases (B2B).
+- **Purpose & Scope:** B2C-only Stripe embedded checkout session creation endpoint supporting multi-tier carts (`tiers: string[]`) and returning logged-in student purchases (`buyerId`).
 
 - **Exports:**
 - `POST(req: NextRequest)`
@@ -128,17 +128,15 @@ This section covers the operational business logic layer of the application, enc
 - `bcrypt` from `bcryptjs`.
 
 - **Key Logic & Edge Cases:**
-- **Unauthenticated Buyer Registration:** If an unauthenticated user buys directly from the storefront, their password is validated ($\ge 8$ chars) and hashed (`bcrypt.hash(..., 10)`) upfront, then embedded into Stripe checkout session metadata for post-payment account creation.
-
-- **Embedded UI Mode:** Configures Stripe checkout in `ui_mode: "embedded"`, returning a client secret to render an in-page checkout modal without external redirects.
-
-- **Metadata Passthrough:** Stores seat limit, tier key, B2B flag, categories JSON, and hashed credentials into Stripe metadata to guarantee atomic fulfillment in the webhook.
+  - **B2B Self-Serve Gate:** Rejects requests with `isB2B: true` (`400 Bad Request`), deferring multi-seat institutional deals to sales-assisted provisioning.
+  - **Multi-Tier Cart & Deduplicated Entitlements:** Accepts `tiers: string[]` (or single `tier: string`), validates each key against `PRICING_TIERS`, creates one Stripe `line_item` per selected program, and aggregates deduplicated `entitlements` into session metadata.
+  - **Returning Buyer Binding:** Attaches `buyerId: sessionAuth.user.id` and locks `customer_email` when the purchaser is already signed in.
 
 ---
 
 ### `app/api/tgadmin/export-csv/route.ts`
 
-- **Purpose & Scope:** Administrative and tutor CSV data export endpoint. Generates downloadable cohort diagnostic roster summaries with student demographics, exam categories, completed dates, percentiles, and composite scores.
+- **Purpose & Scope:** Instructor-only CSV data export endpoint generating downloadable cohort diagnostic score rosters.
 
 - **Exports:**
 - `GET()`
@@ -157,14 +155,8 @@ This section covers the operational business logic layer of the application, enc
 - `Role`, `LinkStatus` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-- **Role-Based Tenant Scoping:**
-- `ORG_ADMIN` / Staff with `orgId`: Restricted to students belonging to their specific organization.
-
-- `ADMIN` (Super Admin): Exports students across the entire platform or the primary organization.
-
-- `TUTOR` (Independent): Restricts data export strictly to students linked via active `TutorStudentLink` records (`status: ACTIVE`).
-
-- **Hybrid Tutors:** Tutors belonging to an organization receive a deduplicated union of their org roster and their direct private mentorship students.
+  - **Instructor-Only Guard (`TUTOR` and `ADMIN`):** Explicitly excludes `Role.ORG_ADMIN` (`403 Forbidden`) so organization administrators cannot export student test scores.
+  - **Hybrid Tutor Scoping:** `ADMIN` exports all students platform-wide; `TUTOR` exports a deduplicated union of students sharing their `orgId` and students linked via `ACTIVE` `TutorStudentLink`.
 
 - **CSV Sanitization:** Wraps student names and test titles in escaped quotes, replacing internal quotation marks (`""`) to prevent CSV injection or broken layout parsing.
 
@@ -172,7 +164,7 @@ This section covers the operational business logic layer of the application, enc
 
 ### `app/api/webhooks/stripe/route.ts`
 
-- **Purpose & Scope:** Asynchronous fulfillment engine for Stripe payment events. Listens for `checkout.session.completed` events to provision user profiles, create organization entities, allocate license pools, and activate student seats.
+- **Purpose & Scope:** Asynchronous fulfillment engine for Stripe `checkout.session.completed` events provisioning B2C individual licenses.
 
 - **Exports:**
 - `POST(req: NextRequest)`
@@ -191,18 +183,8 @@ This section covers the operational business logic layer of the application, enc
 - `bcrypt` from `bcryptjs`, `crypto` from `crypto`.
 
 - **Key Logic & Edge Cases:**
-- **Signature Verification:** Enforces cryptographic validation against `process.env.STRIPE_WEBHOOK_SECRET`.
-
-- **Idempotency Guard:** Checks whether a `LicensePool` with the specified `stripeSessionId` already exists before execution to prevent double-provisioning on webhook retries.
-
-- **Transactional Provisioning (`prisma.$transaction`):**
-- Resolves or creates the purchaser `Profile`. If no password was provided, generates a cryptographically secure random hash.
-
-- **B2B Branch:** Creates an `Organization`, links the profile as `ORG_ADMIN`, creates a multi-seat `LicensePool`, and generates an institutional join code (`ORG-XXXX`).
-
-- **B2C Branch:** Creates a 1-seat `LicensePool` bound to the purchaser and creates an immediately active `Enrollment` record.
-
-- Sets license pool validity for exactly 1 year (`oneYearExpiry`).
+  - **Idempotency & Identity Resolution:** Checks `stripeSessionId` uniqueness first, then resolves the purchaser `Profile` by `metadata.buyerId` (for logged-in repeat buyers) before falling back to `buyerEmail` or creating a new `STUDENT` profile.
+  - **Multi-Entitlement Provisioning:** Creates a 1-seat `LicensePool` containing all purchased `entitlements` (`expiresAt` = +1 year) and an active `Enrollment` bound to the student's `Profile`.
 
 ---
 
@@ -336,6 +318,8 @@ This section covers the operational business logic layer of the application, enc
   - **Atomic Criterion Resolution & Parent Status Sync:** Updates `pointsAwarded`, `transcription`, `rubricBreakdown`, `reviewerNotes`, links `reviewedById`, and clears `needsHumanAudit: false`[cite: 36]. Transitions the parent `FrqSubmission` status to `FrqSubmissionStatus.EVALUATED` once zero crops on that sheet remain flagged.
   - **Post-Audit Score Re-Aggregation:** If the student has already finalized the exam (`Result` rows exist), re-sums all `FrqSubCrop` points and transcriptions into `Response` and `Result.scaledScore` per FRQ section and re-synthesizes `TestSummary.compositeScore` before calling `revalidatePath("/tgadmin/frq-audit")`[cite: 36].
 
+- **Site Admin Exclusivity (`Role.ADMIN`):** Both `getPendingAuditCrops()` and `resolveCropAudit()` enforce `role === Role.ADMIN` (blocking `TUTOR` and `ORG_ADMIN` from viewing or grading the platform FRQ audit queue).
+
 ---
 
 ### `actions/institutional.ts`
@@ -343,11 +327,11 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Handles institutional administration, seat metrics calculation, unified student roster rendering, invite code rotation, and seat revocation.
 
 - **Exports:**
-- `getInstitutionalOverview(): Promise<{ orgName: string; metrics: SeatMetrics; roster: StudentRosterItem[] }>`
-
-- `refreshPoolInviteCode(licensePoolId: string): Promise<{ success: true; inviteCode: string }>`
-
-- `revokeStudentSeat(enrollmentId: string): Promise<{ success: true }>`
+  - `getInstitutionalOverview(): Promise<{ orgName: string; metrics: SeatMetrics; roster: StudentRosterItem[]; orgStaff: OrgStaffItem[] }>`
+  - `getSiteAdminOverview(): Promise<SiteAdminOverview>`
+  - `deleteUserProfile(targetProfileId: string): Promise<{ success: true }>`
+  - `refreshPoolInviteCode(licensePoolId: string): Promise<{ success: true; inviteCode: string }>`
+  - `revokeStudentSeat(enrollmentId: string): Promise<{ success: true }>`
 
 - **Parameters / Props:**
 - `refreshPoolInviteCode`: `licensePoolId` (`string`).
@@ -366,11 +350,8 @@ This section covers the operational business logic layer of the application, enc
 - `revalidatePath` from `next/cache`, `crypto` from `crypto`.
 
 - **Key Logic & Edge Cases:**
-- **Unified Roster Deduplication:** Fetches both pool enrollments (institutional) and direct mentorship links (private tutoring). Deduplicates by `profileId`—giving precedence to institutional seats—and orders by enrollment timestamp.
-
-- **Vacancies Calculation:** Calculates capacity as $\max(0, \text{seatLimit} - \text{activeEnrollments})$ across all active pools.
-
-- **Security Bounds on Revocation / Invite Code Refresh:** Checks that non-superadmins are strictly scoped to the `orgId` owning the target license pool before allowing changes.
+  - **Role-Tailored Overview:** Strips `completedExamCount` (`0`) and excludes `DIRECT_MENTORSHIP` links when called by `ORG_ADMIN`, while returning `orgStaff` (`ORG_ADMIN` and `TUTOR` members in their `orgId`).
+  - **Top-Down Site Admin Governance (`getSiteAdminOverview` & `deleteUserProfile`):** Returns global `organizations`, `schools`, `licensePools`, and `profiles`. `deleteUserProfile` enforces `requireSiteAdminSession()`, blocks self-deletion and deletion of the final `ADMIN`, deletes orphaned `PasswordResetToken` rows in a transaction, and cascades `Profile` deletion across all dependent records.
 
 ---
 
@@ -460,11 +441,9 @@ This section covers the operational business logic layer of the application, enc
 - `Role`, `LinkStatus` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-- **Multi-Tenant Privacy Guard:** Enforces strict authorization. Unless the caller is a global `ADMIN`, staff can only view student diagnostics if:
+- **Instructor-Only Guard (`requireInstructorSession`):** Both `getStudentExamsForStaff` and `getCohortAnalytics` now call `requireInstructorSession()` (`Role.TUTOR` and `Role.ADMIN` only), blocking `Role.ORG_ADMIN` from viewing student scores, exam histories, or cohort score/pacing averages.
 
-1. They share an identical `orgId` with the student, OR
 
-2. An active `TutorStudentLink` (`status: ACTIVE`) directly connects the tutor and student.
 
 ---
 
@@ -519,4 +498,16 @@ This section covers the operational business logic layer of the application, enc
 - **Key Logic & Edge Cases:**
 - **Cohort Aggregation:** Computes average composite scores across `TestSummary` rows and derives mean per-question interaction times from question-level `Response` rows.
 
-- **Tenant Boundary:** Restricts aggregation queries strictly to student IDs within the caller's organization or active private mentorship links.
+- **Instructor-Only Guard (`requireInstructorSession`):** Both `getStudentExamsForStaff` and `getCohortAnalytics` now call `requireInstructorSession()` (`Role.TUTOR` and `Role.ADMIN` only), blocking `Role.ORG_ADMIN` from viewing student scores, exam histories, or cohort score/pacing averages.
+
+---
+
+### `actions/skillReview.ts` *(New Server Action)*
+
+- **Purpose & Scope:** Persists student completion state and temporal timestamps for missed skills in the **Study Action Plan** checklist.
+- **Exports:**
+  - `toggleSkillReviewAction(params): Promise<{ success: boolean; record?: SkillReviewRecord; error?: string }>`
+  - `toggleDomainSkillsReviewAction(params): Promise<{ success: boolean; records?: SkillReviewRecord[]; error?: string }>`
+- **Key Logic & Edge Cases:**
+  - **Student-Only Mutation Guard:** Rejects non-`STUDENT` callers (`"Read-only inspection mode."`) so inspecting tutors cannot modify a student's checklist.
+  - **Temporal Preservation:** Upserts `SkillReviewProgress` on `profileId_testId_skillKey`, preserving `firstCompletedAt` across subsequent toggles while updating `lastCompletedAt` whenever `isReviewed` is set to `true`, and calls `revalidatePath("/dashboard")`.

@@ -312,3 +312,20 @@ Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-powe
 - **Key Logic & Edge Cases:**
 - **Strategy Registry Dispatch:** Resolves `metadata.scoring.scaleType` (with category-based fallback) to dedicated handlers: `satAdaptiveStrategy` (`SAT_ADAPTIVE` / `SAT_LINEAR`), `actConcordanceStrategy` (`ACT_CONCORDANCE`), `apWeightedStrategy` (`AP_WEIGHTED`), `greSectionStrategy` (`GRE_SECTION`, supporting both multistage adaptive and linear 130–170 forms), and `academicMasteryStrategy` (`ACADEMIC_MASTERY`).
 - **Strict Type Safety:** Enforces `APGradeCutoffs` typing for AP 1–5 composite cutoffs and supports form-level `percentileTable` overrides via `lookupPercentile`.
+
+---
+
+### `lib/contentLoader.ts`
+
+- **Purpose & Scope:** Authoritative filesystem loader and Next.js cache layer for exam `metadata.json` manifests and section Markdown files (`content/tests/`), enforcing fail-closed publishing rules and PostgreSQL test/section synchronization.
+- **Exports:**
+  - `resolveTestStatus(metadata): TestLifecycleStatus`
+  - `getTestMetadata(category, testId): Promise<TestMetadata | null>`
+  - `getSectionContent(category, testId, fileName): Promise<ParsedSection | null>`
+  - `getSectionById(category, testId, sectionId): Promise<ParsedSection | null>`
+  - `ensureTestInDatabase(metadata): Promise<void>`
+  - `discoverAllContent(): Promise<DiscoveredCategory[]>`
+  - `getAllAvailableTests(options?: { includeDrafts?: boolean }): Promise<Record<string, DiscoveredTestItem[]>>`
+- **Key Logic & Edge Cases:**
+  - **Fail-Closed Lifecycle Resolution (`resolveTestStatus`):** Returns `"published"` **only** when `metadata.status` is explicitly `"published"`, `"archived"` when `"archived"`, and defaults all omitted or unrecognized values to `"draft"` so unfinished exams are never accidentally exposed to students.
+  - **Cross-Request `"use cache"` Caching:** Marks `getTestMetadata`, `getSectionContent`, `getSectionById`, `discoverAllContent`, and `getAllAvailableTests` with Next.js `"use cache"` to eliminate uncached filesystem I/O warnings during Next.js 16 navigation.

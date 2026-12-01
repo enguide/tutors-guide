@@ -22,29 +22,33 @@ This document provides a comprehensive structural overview of the standardized t
 ## 2. Directory Architecture Map
 
 ```text
-├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits)
-├── app/                 # Next.js App Router (pages, nested layouts, API routes)
-│   ├── api/             # REST/Webhook endpoints (NextAuth, Stripe, Capture events, CSV exports)
-│   ├── dashboard/       # Student analytics hub, test selection, results view
-│   ├── scan/            # Mobile optical capture & QR ingestion flow
-│   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId])
-│   └── tgadmin/         # Administrative console, FRQ review queue, student roster
-├── components/          # Reusable React UI component library
-│   ├── analytics/       # Data visualization, pacing grids, accuracy charts, timelines
-│   ├── dashboard/       # Diagnostic widgets, prep momentum, score target gauges
-│   ├── exam/            # Core test engine (shells, layouts, modals, FRQ runner)
-│   ├── tools/           # In-exam utilities (Desmos/ToggleGraph, formula sheets, GRE calculator)
-│   └── ui/              # Base design primitives (button, card, chart)
-├── config/              # Application-wide static business configs (pricing tiers)
-├── content/             # Authoritative test content directory (ACT, AP Calc, GRE, SAT)
-├── hooks/               # Custom React hooks (real-time sync, progress, speech synthesis)
-├── lib/                 # Core domain logic, scoring engines, adaptive branching, CV/FRQ, telemetry
-├── prisma/              # Database schema definition, migration history, seeding scripts
-├── public/              # Static assets (test diagrams, geometry SVGs, global brand icons)
-├── scripts/             # Build/CI utility scripts (schema & markdown content validator)
-└── types/               # System-wide TypeScript type definitions and interfaces
-
-```
+├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews)[cite: 35]
+├── app/                 # Next.js App Router (pages, nested layouts, API routes)[cite: 35]
+│   ├── api/             # REST/Webhook endpoints (NextAuth, Stripe, Capture events, CSV exports)[cite: 35]
+│   ├── dashboard/       # Student analytics hub, test selection, results view[cite: 35]
+│   ├── join/            # Multi-pool student invite code registration & program addition[cite: 32]
+│   ├── link-tutor/      # Independent 1-on-1 tutor-student mentorship linking & consent[cite: 34, 35]
+│   ├── scan/            # Mobile optical capture & QR ingestion flow[cite: 35]
+│   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId])[cite: 35]
+│   └── tgadmin/         # Role-separated portal (Site Admin Console, Org Admin Pools, Tutor Roster, FRQ Audit, Content Preview)[cite: 19, 21, 35]
+├── components/          # Reusable React UI component library[cite: 35]
+│   ├── analytics/       # Data visualization, pacing grids, accuracy charts, timelines, study checklists[cite: 35]
+│   ├── dashboard/       # Diagnostic widgets, prep momentum, score target gauges[cite: 35]
+│   ├── exam/            # Core test engine (shells, layouts, modals, FRQ runner)[cite: 35]
+│   ├── mentorship/      # Tutor-student linking & consent UI cards[cite: 35]
+│   ├── navigation/      # Role-aware student and staff inspection navigation bars[cite: 16]
+│   ├── scanner/         # Mobile camera capture view & optical quality indicators[cite: 35]
+│   ├── tgadmin/         # Site Admin governance console, org pool cards, tutor roster tables, content viewers[cite: 11, 23]
+│   ├── tools/           # In-exam utilities (Desmos/ToggleGraph, formula sheets, GRE calculator)[cite: 35]
+│   └── ui/              # Base design primitives (button, card, chart)[cite: 35]
+├── config/              # Application-wide static business configs (pricing tiers)[cite: 35]
+├── content/             # Authoritative test content directory (ACT, AP Calc, GRE, SAT, Academic)[cite: 3, 35]
+├── hooks/               # Custom React hooks (real-time sync, progress, speech synthesis)[cite: 35]
+├── lib/                 # Core domain logic, RBAC guards, scoring engines, adaptive branching, CV/FRQ, telemetry[cite: 12, 35]
+├── prisma/              # Database schema definition, migration history, idempotent beta seeding scripts[cite: 35]
+├── public/              # Static assets (test diagrams, geometry SVGs, global brand icons)[cite: 35]
+├── scripts/             # Build/CI utility scripts (schema & markdown content validator)[cite: 35]
+└── types/               # System-wide TypeScript type definitions and interfaces[cite: 35]
 
 ---
 
@@ -75,11 +79,14 @@ This document provides a comprehensive structural overview of the standardized t
 * **Behavioral Pacing & Stamina:** Telemetry hooks capture question-by-question dwell time, answer-change events, review pass counts, and navigation sequences (`UnifiedAnalyticsDashboard.tsx`, `SectionPacingTimeline.tsx`)[cite: 8].
 * **Diagnostics Dashboard (see `6_Analytics_and_UI_Components.md`):** Consolidates composite/section scorecards with synchronized **Question Bars** and **Domain Pacing** charts (`1024px` `matchMedia` responsive switch, `0.65×–1.5×` target pacing bands, `2.5×` outlier clamping), a 1/3–2/3 split bottom row pairing the `Question Navigation Timeline` with `TopicSkillAccuracyAccordion`, predictive adaptive trajectories, and a streamlined `Question Review` inspector[cite: 8].
 
-### E. Administration, Mentorship & B2B Licensing (`app/tgadmin/`, `actions/institutional.ts`, `actions/mentorship.ts`)
+### E. Multi-Tenant RBAC, Licensing & Content Lifecycle (`app/tgadmin/`, `actions/institutional.ts`, `lib/guards.ts`, `lib/contentLoader.ts`)
 
-* **Tutor-Student Linking:** Mentors can link with students via `app/link-tutor/` and monitor their progress, telemetry, and drill scores (`components/mentorship/TutorConsentCard.tsx`).
-* **Institutional License Pools:** Supports B2B org access and license seating (`actions/institutional.ts`, `actions/joinOrg.ts`) backed by Prisma models.
-* **Data Portability:** Admin-level CSV export endpoints (`app/api/tgadmin/export-csv/route.ts`) for cohort reporting and roster analysis.
+* **Strict Role-Separated Governance (`lib/guards.ts`):**
+  * **`TUTOR` (`requireInstructorSession`):** Scoped strictly to students in their `orgId` plus independent students linked via `ACTIVE` `TutorStudentLink`. Permitted to view student rosters, inspect individual exam telemetry (`/tgadmin/student/[studentId]`, `/tests/.../results?studentId=...`), and export cohort CSVs, while blocked from org seat/pool management, profile deletion, and the site-level FRQ audit queue.
+  * **`ORG_ADMIN` (`requireOrgAdminSession`):** Scoped to their organization's `LicensePool`s, `TUTOR`s, and enrolled `STUDENT`s. Manages seat allocations, distributes/rotates pool invite links, and revokes institutional seats, while explicitly restricted at both UI and server layers from viewing any student test scores, diagnostic results, or CSV score exports.
+  * **`ADMIN` (`requireSiteAdminSession`):** Global top-down platform governance (`PlatformAdminConsole.tsx`) spanning all `Organization`s, `School`s, `LicensePool`s, and user `Profile`s (including cascading profile deletion with self-deletion and last-admin guards), alongside exclusive access to `/tgadmin/frq-audit` and `/tgadmin/content-preview`.
+* **B2C-First Checkout & Multi-Pool Enrollment (`app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts`, `app/join/page.tsx`):** Individual students can purchase multiple exam tiers in a single Stripe session (`tiers: string[]`) or return while signed in (`buyerId` resolution + NextAuth `trigger === "update"` JWT refresh) to add additional exam categories. Public self-serve B2B checkout is disabled (`isB2B` rejected) in favor of sales-assisted institutional provisioning.
+* **Fail-Closed Content Publishing & Cross-Request Caching (`lib/contentLoader.ts`):** `resolveTestStatus` defaults to `"draft"` unless `"status": "published"` is explicitly declared in `metadata.json`. Static content loaders (`getTestMetadata`, `getSectionContent`, `getSectionById`, `discoverAllContent`, `getAllAvailableTests`) use Next.js `"use cache"` directives for instant cross-request caching.
 
 ---
 

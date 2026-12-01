@@ -169,11 +169,9 @@ This section provides a comprehensive breakdown of the application's foundationa
 - **Exports:** Ambient declaration extending `next-auth` and `next-auth/jwt` modules.
 
 - **Augmented Types:**
-- `Session["user"]`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: Category[]`.
-
-- `User`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: Category[]`.
-
-- `JWT`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: Category[]`.
+  - `Session["user"]`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: string[]` (supporting both category tokens like `"SAT"` and scoped course tokens like `"AP:CALC"`).
+  - `User`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: string[]`.
+  - `JWT`: Injects `id`, `role: Role`, `orgId?: string | null`, and `entitlements: string[]` (refreshed dynamically on `trigger === "update"`).
 
 - **Dependencies & Imports:** `Role`, `Category` from `@prisma/client`.
 
@@ -340,6 +338,12 @@ This section provides a comprehensive breakdown of the application's foundationa
 - `Result`: Section-level final scores (`numCorrect`, `totalQuestions`, `rawScore`, `scaledScore`, `timeRemainingSeconds`, `navigationHistory` JSON, `accommodations` JSON snapshot). Unique on `@@unique([testId, profileId, sectionId])`.
 
 - `TestSummary`: Full-exam composite summary (`compositeScore`, `percentile`, `completedAt`). Unique on `@@unique([testId, profileId])`.
+
+#### `SkillReviewProgress`
+
+- **Purpose:** Database-backed persistence for the student's **Missed Concepts, Rules & Study Checklist**, supporting cross-device sync, temporal completion tracking, and read-only tutor observability.
+- **Fields:** `id`, `profileId` (FK to `Profile`, `onDelete: Cascade`), `testId` (FK to `Test`, `onDelete: Cascade`), `skillKey` (`"${domainName}|||${skillName}"`), `domainName`, `skillName`, `isReviewed` (`Boolean`, default `true`), `firstCompletedAt` (`DateTime`, preserved across re-toggles), `lastCompletedAt` (`DateTime`, updated on each completion), `updatedAt`.
+- **Constraints:** `@@unique([profileId, testId, skillKey])` and `@@index([profileId, testId])`.
 
 ---
 
