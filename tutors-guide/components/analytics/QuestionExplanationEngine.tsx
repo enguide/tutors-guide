@@ -44,54 +44,62 @@ export function preprocessSemanticTokens(content: string): string {
   if (!content) return "";
 
   const mathTokens: string[] = [];
-  let text = content.replace(/(\$\$[\s\S]*?\$\$|\$(?!\$)[^$\n]+?\$)/g, (match) => {
-    mathTokens.push(match);
-    return `XKMATHBLOCKTOKEN${mathTokens.length - 1}ENDX`;
-  });
+  let text = content.replace(
+    /(\$\$[\s\S]*?\$\$|\$(?!\$)[^$\n]+?\$)/g,
+    (match) => {
+      mathTokens.push(match);
+      return `XKMATHBLOCKTOKEN${mathTokens.length - 1}ENDX`;
+    },
+  );
 
   text = text.replace(
     /\[\[blank\]\]/g,
-    '<span data-rw-blank="true" aria-label="blank"></span>'
+    '<span data-rw-blank="true" aria-label="blank"></span>',
   );
 
   text = text.replace(
     /\[\[predict\]\]([\s\S]*?)\[\[\/predict\]\]/g,
-    '<div data-rw-predict="true">$1</div>'
+    '<div data-rw-predict="true">$1</div>',
   );
 
   text = text.replace(
     /\[\[insight\]\]([\s\S]*?)\[\[\/insight\]\]/g,
-    '<div data-rw-insight="true">$1</div>'
+    '<div data-rw-insight="true">$1</div>',
   );
-  
+
   text = text.replace(
     /\[\[ans\]\]([\s\S]*?)\[\[\/ans\]\]/g,
-    '<span data-rw-ans="true">$1</span>'
+    '<span data-rw-ans="true">$1</span>',
   );
-  
+
   text = text.replace(
     /\[\[fade\]\]([\s\S]*?)\[\[\/fade\]\]/g,
-    '<span data-rw-fade="true">$1</span>'
+    '<span data-rw-fade="true">$1</span>',
+  );
+
+  text = text.replace(
+    /\[\[u\]\]([\s\S]*?)\[\[\/u\]\]/g,
+    '<span data-act-underline="true">$1</span>',
   );
 
   text = text.replace(
     /\[\[hl\]\]([\s\S]*?)\[\[\/hl\]\]/g,
-    '<span data-act-highlight="true">$1</span>'
+    '<span data-act-highlight="true">$1</span>',
   );
 
   text = text.replace(
     /\[\[pivot\]\]([\s\S]*?)\[\[\/pivot\]\]/g,
-    '<span data-rw-pivot="true">$1</span>'
+    '<span data-rw-pivot="true">$1</span>',
   );
 
   text = text.replace(
     /\[\[ic\]\]([\s\S]*?)\[\[\/ic\]\]/g,
-    '<span data-rw-clause="ic">$1</span>'
+    '<span data-rw-clause="ic">$1</span>',
   );
 
   text = text.replace(
     /\[\[dc\]\]([\s\S]*?)\[\[\/dc\]\]/g,
-    '<span data-rw-clause="dc">$1</span>'
+    '<span data-rw-clause="dc">$1</span>',
   );
 
   text = text.replace(/XKMATHBLOCKTOKEN(\d+)ENDX/g, (_, index) => {
@@ -128,7 +136,7 @@ function extractDesmosBlocks(content: string) {
         console.error("Failed to parse Desmos JSON:", err, jsonStr);
         return `<div class="p-3 bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs rounded border border-red-300">Error parsing Desmos configuration: Invalid JSON</div>`;
       }
-    }
+    },
   );
 
   return { processed, desmosConfigs };
@@ -140,41 +148,44 @@ function extractDesmosBlocks(content: string) {
 function extractDerivationBlocks(content: string) {
   const derivationMap: Record<string, DerivationStep[]> = {};
 
-  const processed = content.replace(/:::derivation\s*([\s\S]*?):::/g, (_, body) => {
-    const rawSteps = body.split(/(?=== step:)/g);
-    const steps: DerivationStep[] = [];
+  const processed = content.replace(
+    /:::derivation\s*([\s\S]*?):::/g,
+    (_, body) => {
+      const rawSteps = body.split(/(?=== step:)/g);
+      const steps: DerivationStep[] = [];
 
-    rawSteps.forEach((raw: string) => {
-      const trimmed = raw.trim();
-      if (!trimmed.startsWith("== step:")) return;
+      rawSteps.forEach((raw: string) => {
+        const trimmed = raw.trim();
+        if (!trimmed.startsWith("== step:")) return;
 
-      const lines = trimmed.split("\n");
-      const title = lines[0].replace("== step:", "").trim();
+        const lines = trimmed.split("\n");
+        const title = lines[0].replace("== step:", "").trim();
 
-      let why = "";
-      const mathLines: string[] = [];
+        let why = "";
+        const mathLines: string[] = [];
 
-      for (let i = 1; i < lines.length; i++) {
-        const line = lines[i];
-        if (line.trim().startsWith("-- why:")) {
-          why = line.replace("-- why:", "").trim();
-        } else {
-          mathLines.push(line);
+        for (let i = 1; i < lines.length; i++) {
+          const line = lines[i];
+          if (line.trim().startsWith("-- why:")) {
+            why = line.replace("-- why:", "").trim();
+          } else {
+            mathLines.push(line);
+          }
         }
-      }
 
-      steps.push({
-        stepNumber: steps.length + 1,
-        title,
-        why: why || undefined,
-        mathContent: preprocessSemanticTokens(mathLines.join("\n").trim()),
+        steps.push({
+          stepNumber: steps.length + 1,
+          title,
+          why: why || undefined,
+          mathContent: preprocessSemanticTokens(mathLines.join("\n").trim()),
+        });
       });
-    });
 
-    const placeholderId = `deriv-${Math.random().toString(36).substring(2, 9)}`;
-    derivationMap[placeholderId] = steps;
-    return `<div data-derivation-id="${placeholderId}"></div>`;
-  });
+      const placeholderId = `deriv-${Math.random().toString(36).substring(2, 9)}`;
+      derivationMap[placeholderId] = steps;
+      return `<div data-derivation-id="${placeholderId}"></div>`;
+    },
+  );
 
   return { processed, derivationMap };
 }
@@ -184,8 +195,10 @@ function extractDerivationBlocks(content: string) {
  */
 function extractTabsAndBlocks(rawContent: string) {
   // Step A: Extract Desmos and Derivation blocks first to prevent inner ":::" collisions
-  const { processed: contentWithDesmos, desmosConfigs } = extractDesmosBlocks(rawContent);
-  const { processed: contentWithBoth, derivationMap } = extractDerivationBlocks(contentWithDesmos);
+  const { processed: contentWithDesmos, desmosConfigs } =
+    extractDesmosBlocks(rawContent);
+  const { processed: contentWithBoth, derivationMap } =
+    extractDerivationBlocks(contentWithDesmos);
 
   // Step B: Match :::tabs ... :::
   const tabBlockRegex = /:::tabs([\s\S]*?):::(?:tabs)?/;
@@ -203,10 +216,10 @@ function extractTabsAndBlocks(rawContent: string) {
   }
 
   const preface = preprocessSemanticTokens(
-    contentWithBoth.substring(0, match.index).trim()
+    contentWithBoth.substring(0, match.index).trim(),
   );
   const postface = preprocessSemanticTokens(
-    contentWithBoth.substring(match.index! + match[0].length).trim()
+    contentWithBoth.substring(match.index! + match[0].length).trim(),
   );
   const rawTabsBody = match[1];
 
@@ -228,7 +241,9 @@ function extractTabsAndBlocks(rawContent: string) {
     }
 
     const title = trimmed.substring(7, firstLineEnd).trim();
-    const tabContent = preprocessSemanticTokens(trimmed.substring(firstLineEnd).trim());
+    const tabContent = preprocessSemanticTokens(
+      trimmed.substring(firstLineEnd).trim(),
+    );
 
     tabs.push({
       id: `tab-${idx}`,
@@ -247,22 +262,16 @@ function extractTabsAndBlocks(rawContent: string) {
   };
 }
 
-export const QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps> = ({
-  explanation,
-  category,
-  testId,
-  manifestBasePath,
-  domain,
-  skill,
-}) => {
+export const QuestionExplanationEngine: React.FC<
+  QuestionExplanationEngineProps
+> = ({ explanation, category, testId, manifestBasePath, domain, skill }) => {
   const [activeTabIdx, setActiveTabIdx] = useState(0);
 
-  const { hasTabs, preface, tabs, postface, desmosConfigs, derivationMap } = useMemo(
-    () => extractTabsAndBlocks(explanation),
-    [explanation]
-  );
+  const { hasTabs, preface, tabs, postface, desmosConfigs, derivationMap } =
+    useMemo(() => extractTabsAndBlocks(explanation), [explanation]);
 
-  const activeTab = hasTabs && tabs.length > 0 ? tabs[activeTabIdx] || tabs[0] : null;
+  const activeTab =
+    hasTabs && tabs.length > 0 ? tabs[activeTabIdx] || tabs[0] : null;
 
   const markdownComponents = useMemo(
     () => ({
@@ -271,6 +280,7 @@ export const QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps>
         const isHighlight = props["data-act-highlight"] === "true";
         const isPivot = props["data-rw-pivot"] === "true";
         const clauseType = props["data-rw-clause"];
+        const isPlainUnderline = props["data-act-underline"] === "true";
 
         if (isFade) {
           return (
@@ -333,6 +343,17 @@ export const QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps>
               <sup className="text-[9px] font-mono font-bold uppercase tracking-tighter text-amber-700 dark:text-amber-300 mr-0.5 select-none">
                 DC
               </sup>
+              {children}
+            </span>
+          );
+        }
+
+        if (isPlainUnderline) {
+          return (
+            <span
+              className="underline underline-offset-4 decoration-1 text-inherit"
+              {...props}
+            >
               {children}
             </span>
           );
@@ -456,7 +477,9 @@ export const QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps>
       ),
 
       ul: ({ children }: any) => (
-        <ul className="space-y-2.5 my-3 list-none pl-0 not-prose">{children}</ul>
+        <ul className="space-y-2.5 my-3 list-none pl-0 not-prose">
+          {children}
+        </ul>
       ),
 
       li: ({ children }: any) => (
@@ -508,7 +531,7 @@ export const QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps>
         <hr className="my-5 border-neutral-200 dark:border-neutral-800" />
       ),
     }),
-    [desmosConfigs, derivationMap, category, testId, manifestBasePath]
+    [desmosConfigs, derivationMap, category, testId, manifestBasePath],
   );
 
   return (

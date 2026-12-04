@@ -886,7 +886,7 @@ questions:
     containsChart: false
     containsDiagram: false
     keyFormulas:
-      - "$\\text{Premise (wasp mimicry } \\to \\text{ lower predation \& survival advantage)} \\implies \\text{higher reproductive success and prevalence}$"
+      - "$\\text{Premise (wasp mimicry } \\to \\text{ lower predation & survival advantage)} \\implies \\text{higher reproductive success and prevalence}$"
     heuristic: "Follow the direct biological chain of cause and effect—lower predation and a survival advantage for wasp-mimicking moths directly help those moths survive to reproduce and become more common—while rejecting leaps about ecosystem biodiversity, wasp competition, or bird scientists."
     actionStep: "Drill scientific Inferences completion items by staying tightly inside the passage's cause-and-effect chain and cutting any option that introduces unmentioned species, scientists, or ecosystem-wide claims."
     stimulus: |
@@ -1501,3 +1501,145 @@ questions:
         text: "As such,"
       - id: "D"
         text: "Regardless,"
+  - id: "sat-t2-rw1-q26"
+    questionNumber: 26
+    questionType: "MC"
+    correctAnswer: "C"
+    domain: "Expression of Ideas"
+    skill: "Rhetorical Synthesis"
+    difficulty: "Easy"
+    containsGraph: false
+    containsChart: false
+    containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (highlight differences in composition)} \\implies \\text{contrast what each cloud is made of (liquid water droplets vs. ice crystals)}$"
+    heuristic: "Lock onto the exact feature in the prompt ('differences in the composition') first—eliminating options that compare altitude, appearance, or formation processes—then verify that liquid water droplets and ice crystals are assigned to the right cloud types."
+    actionStep: "Drill Rhetorical Synthesis comparison items by filtering out choices that contrast the wrong feature (e.g., appearance or altitude instead of physical composition)."
+    stimulus: |
+      While researching a topic, a student has taken the following notes:
+
+      * Cirrus clouds are high-altitude clouds composed of ice crystals.
+      * Cirrus clouds often appear thin and wispy.
+      * Cumulus clouds are mid-altitude clouds composed primarily of liquid water droplets.
+      * Cumulus clouds often appear puffy and cotton-like.
+      * Cumulus clouds form through rising air currents.
+    prompt: "The student wants to highlight differences in the composition of the two types of clouds. Which choice most effectively uses relevant information from the notes to accomplish this goal?"
+    explanation: |
+      ### Strategic Rule: Read the Prompt First—Save the Notes for Tie-Breaking
+      On `Rhetorical Synthesis` questions, **skip the bulleted notes at first**. Start by locking onto the exact goal in the prompt, then test each answer choice strictly for **relevance to that goal** (ignoring whether the facts are true yet). Once you eliminate every choice that contrasts the wrong attribute (such as altitude, visual appearance, or formation process), verify the surviving option against the bulleted notes.
+
+      :::derivation
+      == step: Step 1 — Isolate the Exact Ask in the Prompt
+      -- why: Skip the notes completely and read only the prompt, fading the boilerplate framing so you lock onto the precise feature to contrast: differences in the **composition** (what they are made of) of the two cloud types—not their altitude, shape, or how they form.
+      > [[fade]]The student wants to[[/fade]] **[[hl]]highlight differences in the composition[[/hl]]** of the **[[hl]]two types of clouds[[/hl]]**. [[fade]]Which choice most effectively uses relevant information from the notes to accomplish this goal?[[/fade]]
+      [[insight]]"Target: Contrast what cirrus and cumulus clouds are physically made of—reject choices about altitude, appearance, or formation."[[/insight]]
+
+      == step: Step 2 — Test Each Complete Option for Prompt Relevance First (Ignore the Notes)
+      -- why: Read each option at full clarity and check whether it actually highlights differences in *composition*—eliminate any choice focused on altitude, appearance, or formation.
+      > **(A)** "Cirrus and cumulus clouds form at different altitudes in the atmosphere."
+      > $\rightarrow$ **Eliminate (Wrong Feature — Altitude):** Mentions *where* the clouds form (altitudes), with zero mention of what they are composed of.
+      >
+      > **(B)** "Cirrus clouds often appear thin and wispy, while cumulus clouds often appear puffy and cotton-like."
+      > $\rightarrow$ **Eliminate (Wrong Feature — Appearance):** Contrasts how the clouds *look* visually rather than their physical composition.
+      >
+      > **(C)** "Cumulus clouds are **[[hl]]primarily composed of liquid water droplet[[/hl]]**, while cirrus clouds are **[[hl]]composed of ice crystals[[/hl]]**."
+      > $\rightarrow$ **Keep (Relevant):** Directly contrasts the physical composition of both cloud types (*liquid water* vs. *ice crystals*).
+      >
+      > **(D)** "Forming through different atmospheric processes, cirrus and cumulus clouds are common cloud types."
+      > $\rightarrow$ **Eliminate (Wrong Feature & Outside Claim):** Mentions formation processes and adds an unstated claim (*"common cloud types"*), without stating what either cloud is composed of.
+
+      == step: Step 3 — Verify the Survivor (C) Against the Notes to Confirm Accuracy
+      -- why: Now consult the bullet points (muting the three irrelevant notes) to confirm that the surviving option assigns each material to the right cloud type. Bullet 1 states that cirrus clouds are *"composed of ice crystals,"* and Bullet 3 states that cumulus clouds are *"composed primarily of liquid water droplets,"* locking in **(C)**.
+      > * **[[hl]]Cirrus clouds[[/hl]]** are high-altitude clouds **[[hl]]composed of ice crystals[[/hl]]**.
+      > [[fade]]* Cirrus clouds often appear thin and wispy.[[/fade]]
+      > * **[[hl]]Cumulus clouds[[/hl]]** are mid-altitude clouds **[[hl]]composed primarily of liquid water droplets[[/hl]]**.
+      > [[fade]]* Cumulus clouds often appear puffy and cotton-like.[[/fade]]
+      > [[fade]]* Cumulus clouds form through rising air currents.[[/fade]]
+      :::
+
+      ---
+
+      ### Why the Wrong Answers Fail
+      * **(A) Cirrus and cumulus clouds form at different altitudes in the atmosphere.** *Fails Step 2 (Wrong Feature).* Compares *altitude* (Bullets 1 and 3) rather than physical *composition*.
+      * **(B) Cirrus clouds often appear thin and wispy, while cumulus clouds often appear puffy and cotton-like.** *Fails Step 2 (Wrong Feature).* Contrasts visual *appearance* (Bullets 2 and 4) instead of what the clouds are made of.
+      * **(C) Cumulus clouds are primarily composed of liquid water droplet, while cirrus clouds are composed of ice crystals.** **Correct.** Passes both filters: it directly contrasts the physical composition of both cloud types and faithfully synthesizes Bullets 1 and 3 (reproducing the original test item's phrasing verbatim).
+      * **(D) Forming through different atmospheric processes, cirrus and cumulus clouds are common cloud types.** *Fails Step 2 (Wrong Feature & Unsupported Detail).* Alludes to formation processes and introduces an unstated claim (*"common cloud types"*), ignoring composition entirely.
+    options:
+      - id: "A"
+        text: "Cirrus and cumulus clouds form at different altitudes in the atmosphere."
+      - id: "B"
+        text: "Cirrus clouds often appear thin and wispy, while cumulus clouds often appear puffy and cotton-like."
+      - id: "C"
+        text: "Cumulus clouds are primarily composed of liquid water droplet, while cirrus clouds are composed of ice crystals."
+      - id: "D"
+        text: "Forming through different atmospheric processes, cirrus and cumulus clouds are common cloud types."
+  - id: "sat-t2-rw1-q27"
+    questionNumber: 27
+    questionType: "MC"
+    correctAnswer: "D"
+    domain: "Expression of Ideas"
+    skill: "Rhetorical Synthesis"
+    difficulty: "Easy"
+    containsGraph: false
+    containsChart: false
+    containsDiagram: false
+    keyFormulas:
+      - "$\\text{Goal (emphasize impact of Daguerre's contribution)} \\implies \\text{link daguerreotype's shorter exposure times to broader adoption of portrait photography}$"
+    heuristic: "Filter choices by the prompt's exact target ('emphasize the impact of Daguerre's contribution') first—eliminating options that focus on Niépce or stop at describing how Daguerre developed the process without stating its broader impact—then verify the surviving option against the notes."
+    actionStep: "Drill Rhetorical Synthesis items by distinguishing between an invention's creation/origin and its broader real-world impact."
+    stimulus: |
+      While researching a topic, a student has taken the following notes:
+
+      * In the early 19th century, capturing permanent images required lengthy exposure times, often several hours.
+      * Nicéphore Niépce created the first permanent photograph in the 1820s using a process called heliography.
+      * Louis Daguerre refined Niépce's work, developing the daguerreotype process, which significantly reduced exposure times to minutes.
+      * The much shorter exposure times of the daguerreotype made portrait photography practical and accessible to a wider public.
+    prompt: "The student wants to emphasize the impact of Daguerre's contribution to the advancement of photography. Which choice most effectively uses relevant information from the notes to accomplish this goal?"
+    explanation: |
+      ### Strategic Rule: Read the Prompt First—Save the Notes for Tie-Breaking
+      On `Rhetorical Synthesis` questions, **skip the bulleted notes at first**. Start by locking onto the exact goal in the prompt, then test each answer choice strictly for **relevance to that goal** (ignoring whether the facts are true yet). When a prompt asks you to emphasize the **impact** of a contribution, eliminate choices that focus on a different inventor or stop at *how* the invention was made without showing *what changed* as a result.
+
+      :::derivation
+      == step: Step 1 — Isolate the Exact Ask in the Prompt
+      -- why: Skip the notes completely and read only the prompt, fading the boilerplate framing so you lock onto both required elements: (1) **Daguerre's contribution** and (2) its **impact** on the advancement of photography (not Niépce's achievement, and not just the backstory of how Daguerre developed it).
+      > [[fade]]The student wants to[[/fade]] **[[hl]]emphasize the impact of Daguerre's contribution[[/hl]]** to the **[[hl]]advancement of photography[[/hl]]**. [[fade]]Which choice most effectively uses relevant information from the notes to accomplish this goal?[[/fade]]
+      [[insight]]"Target: Show what Daguerre's daguerreotype changed or made possible for photography—reject choices about Niépce or choices that stop at describing the invention's origin."[[/insight]]
+
+      == step: Step 2 — Test Each Complete Option for Prompt Relevance First (Ignore the Notes)
+      -- why: Read each option at full clarity and check whether it actually emphasizes the *impact* of *Daguerre's* contribution—eliminate any choice focused on the wrong person, background context only, or origin without impact.
+      > **(A)** "Nicéphore Niépce's creation of the first permanent photograph in the 1820s marked the initial breakthrough in photographic technology."
+      > $\rightarrow$ **Eliminate (Wrong Subject):** Highlights *Niépce's* breakthrough, with zero mention of Daguerre or his contribution.
+      >
+      > **(B)** "Louis Daguerre built upon the work of Niépce, eventually developing the more efficient daguerreotype process."
+      > $\rightarrow$ **Eliminate (Origin Over Impact):** Mentions Daguerre and notes that his process was *"more efficient,"* but focuses on *how* he built upon Niépce rather than emphasizing the broader *impact* on photography.
+      >
+      > **(C)** "Early photography in the 19th century was characterized by long exposure times, making the capture of images a cumbersome process."
+      > $\rightarrow$ **Eliminate (Wrong Subject & Background Only):** Describes the pre-Daguerre limitation, without mentioning Daguerre or his contribution.
+      >
+      > **(D)** "The development of **[[hl]]daguerreotype drastically reduced exposure times, enabling the widespread adoption of portrait photography[[/hl]]**."
+      > $\rightarrow$ **Keep (Relevant):** Directly emphasizes the concrete impact of Daguerre's contribution—slashing exposure times and opening up portrait photography to widespread public use.
+
+      == step: Step 3 — Verify the Survivor (D) Against the Notes to Confirm Accuracy
+      -- why: Now consult the bullet points (muting the two background notes) to confirm that the surviving option faithfully reflects the research facts. Bullet 3 states that Daguerre's daguerreotype process *"significantly reduced exposure times to minutes,"* and Bullet 4 states that those shorter times *"made portrait photography practical and accessible to a wider public,"* locking in **(D)**.
+      > [[fade]]* In the early 19th century, capturing permanent images required lengthy exposure times, often several hours.[[/fade]]
+      > [[fade]]* Nicéphore Niépce created the first permanent photograph in the 1820s using a process called heliography.[[/fade]]
+      > * Louis Daguerre refined Niépce's work, developing the **[[hl]]daguerreotype process, which significantly reduced exposure times[[/hl]]** to minutes.
+      > * The much shorter exposure times of the daguerreotype **[[hl]]made portrait photography practical and accessible to a wider public[[/hl]]**.
+      :::
+
+      ---
+
+      ### Why the Wrong Answers Fail
+      * **(A)** *Fails Step 2 (Wrong Subject).* Focuses entirely on *Nicéphore Niépce's* heliography breakthrough (Bullet 2), omitting Daguerre's contribution.
+      * **(B)** *Fails Step 2 (Incomplete Goal — Origin vs. Impact).* Summarizes Bullet 3's lineage (*built upon Niépce's work*) and calls the process *"more efficient,"* but omits Bullet 4's crucial impact—making portrait photography practical and accessible to the public.
+      * **(C)** *Fails Step 2 (Background Only).* Summarizes Bullet 1's early 19th-century limitation (*long exposure times*) without mentioning Daguerre or how he solved the problem.
+      * **(D)** **Correct.** Passes both filters: it directly highlights the transformative impact of Daguerre's daguerreotype—dramatically cutting exposure times and enabling widespread public adoption of portrait photography—and faithfully synthesizes Bullets 3 and 4.
+    options:
+      - id: "A"
+        text: "Nicéphore Niépce's creation of the first permanent photograph in the 1820s marked the initial breakthrough in photographic technology."
+      - id: "B"
+        text: "Louis Daguerre built upon the work of Niépce, eventually developing the more efficient daguerreotype process."
+      - id: "C"
+        text: "Early photography in the 19th century was characterized by long exposure times, making the capture of images a cumbersome process."
+      - id: "D"
+        text: "The development of daguerreotype drastically reduced exposure times, enabling the widespread adoption of portrait photography."
