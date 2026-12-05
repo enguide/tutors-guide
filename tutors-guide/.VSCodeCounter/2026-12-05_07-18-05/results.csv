@@ -1,0 +1,331 @@
+"filename", "language", "TypeScript", "Ignore", "Markdown", "JSON with Comments", "JSON", "XML", "TypeScript JSX", "PostCSS", "JavaScript", "Prisma", "TOML", "MS SQL", "comment", "blank", "total"
+"c:\Users\bullw\Coding_Projects\tutors-guide\.prettierignore", "Ignore", 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 13
+"c:\Users\bullw\Coding_Projects\tutors-guide\AGENTS.md", "Markdown", 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5, 10
+"c:\Users\bullw\Coding_Projects\tutors-guide\AuthorMarkdownTemplate.md", "Markdown", 0, 0, 244, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 292
+"c:\Users\bullw\Coding_Projects\tutors-guide\DESIGNDOC.md", "Markdown", 0, 0, 716, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 228, 944
+"c:\Users\bullw\Coding_Projects\tutors-guide\EMAILREJECTIONNOTES.md", "Markdown", 0, 0, 37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 61
+"c:\Users\bullw\Coding_Projects\tutors-guide\MathAuthoringConventions.md", "Markdown", 0, 0, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 49, 128
+"c:\Users\bullw\Coding_Projects\tutors-guide\NewAppGuideDoc.md", "Markdown", 0, 0, 881, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 315, 1196
+"c:\Users\bullw\Coding_Projects\tutors-guide\PRODPIPELINENOTES.md", "Markdown", 0, 0, 104, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 55, 159
+"c:\Users\bullw\Coding_Projects\tutors-guide\PostmarkIntegration.md", "Markdown", 0, 0, 312, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 408
+"c:\Users\bullw\Coding_Projects\tutors-guide\README.md", "Markdown", 0, 0, 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 37
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\breakActions.ts", "TypeScript", 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 9
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\completeTestSection.ts", "TypeScript", 377, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 48, 441
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\frqAudit.ts", "TypeScript", 227, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 27, 259
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\frqCapture.ts", "TypeScript", 476, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 57, 546
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\institutional.ts", "TypeScript", 444, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 42, 495
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\joinOrg.ts", "TypeScript", 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 10, 93
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\mentorship.ts", "TypeScript", 249, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 45, 324
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\observability.ts", "TypeScript", 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 9, 82
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\passwordReset.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 18, 91
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\reporting.ts", "TypeScript", 77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 93
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\skillReview.ts", "TypeScript", 132, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 13, 154
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\auth\[...nextauth]\route.ts", "TypeScript", 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 4
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\capture\[token]\events\route.ts", "TypeScript", 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 78
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\checkout\route.ts", "TypeScript", 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 14, 136
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\exam\sync\route.ts", "TypeScript", 204, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 23, 234
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\tgadmin\export-csv\route.ts", "TypeScript", 86, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 12, 100
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\webhooks\stripe\route.ts", "TypeScript", 105, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 22, 133
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\checkout\success\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 221, 0, 0, 0, 0, 0, 6, 17, 244
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 1, 4, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 457, 0, 0, 0, 0, 0, 11, 53, 521
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\results\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 519, 0, 0, 0, 0, 0, 13, 46, 578
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\tests\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 375, 0, 0, 0, 0, 0, 13, 36, 424
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\forgot-password\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 103, 0, 0, 0, 0, 0, 1, 9, 113
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\globals.css", "PostCSS", 0, 0, 0, 0, 0, 0, 0, 514, 0, 0, 0, 0, 71, 93, 678
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\join\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 212, 0, 0, 0, 0, 0, 2, 20, 234
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 2, 5, 49
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\link-tutor\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 3, 12, 82
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\login\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 157, 0, 0, 0, 0, 0, 3, 16, 176
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 168, 0, 0, 0, 0, 0, 7, 17, 192
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\reset-password\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 150, 0, 0, 0, 0, 0, 2, 13, 165
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\scan\[token]\MobileCameraContainer.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 313, 0, 0, 0, 0, 0, 7, 35, 355
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\scan\[token]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 1, 9, 81
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\settings\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 1, 4, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\settings\mentors\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 105, 0, 0, 0, 0, 0, 2, 13, 120
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\[sectionId]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 175, 0, 0, 0, 0, 0, 3, 26, 204
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\BreakClient.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 61, 0, 0, 0, 0, 0, 2, 14, 77
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 1, 10, 47
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 83, 0, 0, 0, 0, 0, 11, 25, 119
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\results\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 490, 0, 0, 0, 0, 0, 28, 39, 557
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\content-preview\[category]\[testId]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 99, 0, 0, 0, 0, 0, 4, 12, 115
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\content-preview\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 81, 0, 0, 0, 0, 0, 1, 6, 88
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\AuditQueueClient.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 512, 0, 0, 0, 0, 0, 13, 36, 561
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 1, 5, 32
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\FrqSandboxClient.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 176, 0, 0, 0, 0, 0, 6, 15, 197
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 1, 9, 61
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 92, 0, 0, 0, 0, 0, 1, 11, 104
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 198, 0, 0, 0, 0, 0, 7, 18, 223
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\student\[studentId]\page.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 108, 0, 0, 0, 0, 0, 4, 15, 127
+"c:\Users\bullw\Coding_Projects\tutors-guide\components.json", "JSON", 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 0, 0, 1, 26
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\MarkdownQuestionRenderer.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 782, 0, 0, 0, 0, 0, 26, 94, 902
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ActionableDiagnosticPanel.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 364, 0, 0, 0, 0, 0, 12, 25, 401
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AdaptiveTrajectoryBadge.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 49, 0, 0, 0, 0, 0, 1, 3, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AdaptiveTrajectoryCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 1, 7, 88
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AlgebraicDerivationRail.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 181, 0, 0, 0, 0, 0, 11, 22, 214
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AnalyticsPacingGrid.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 93, 0, 0, 0, 0, 0, 4, 11, 108
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\DynamicAccuracyChart.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 326, 0, 0, 0, 0, 0, 6, 27, 359
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\DynamicNavigationChart.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 181, 0, 0, 0, 0, 0, 5, 15, 201
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\MissedConceptsChecklist.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 799, 0, 0, 0, 0, 0, 16, 60, 875
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\NavigationTimelineChart.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 155, 0, 0, 0, 0, 0, 3, 9, 167
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionExplanationEngine.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 570, 0, 0, 0, 0, 0, 24, 80, 674
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionResultCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 318, 0, 0, 0, 0, 0, 29, 32, 379
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ScoreOverviewBanner.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 65, 0, 0, 0, 0, 0, 3, 5, 73
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionPacingTimeline.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 809, 0, 0, 0, 0, 0, 3, 74, 886
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TestAnalyticsClient.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 566, 0, 0, 0, 0, 0, 16, 43, 625
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TopicSkillAccuracyAccordion.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 391, 0, 0, 0, 0, 0, 15, 35, 441
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\UnifiedAnalyticsDashboard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 1168, 0, 0, 0, 0, 0, 11, 119, 1298
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\checkout\EmbeddedCheckoutModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 300, 0, 0, 0, 0, 0, 5, 28, 333
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\DiagnosticCadenceCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 188, 0, 0, 0, 0, 0, 1, 24, 213
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ExamCountdownWidget.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 252, 0, 0, 0, 0, 0, 4, 32, 288
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\NextRecommendedHeroCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 94, 0, 0, 0, 0, 0, 1, 8, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ProgramTabSwitcher.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 1, 4, 58
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\QuickNavTiles.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 1, 3, 78
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\RecentPerformanceCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 191, 0, 0, 0, 0, 0, 1, 15, 207
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ScoreTargetGauge.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 282, 0, 0, 0, 0, 0, 4, 29, 315
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\StudyInvestmentWidget.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 329, 0, 0, 0, 0, 0, 8, 38, 375
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamClient.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 414, 0, 0, 0, 0, 0, 4, 52, 470
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamErrorBoundary.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 1, 11, 85
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamFooter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 148, 0, 0, 0, 0, 0, 5, 11, 164
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamHeader.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 151, 0, 0, 0, 0, 0, 10, 12, 173
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\NetworkStatusPill.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 5, 10, 81
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\QuestionOptions.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 289, 0, 0, 0, 0, 0, 17, 19, 325
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionCaptureModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 489, 0, 0, 0, 0, 0, 5, 55, 549
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionDirectionsModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 174, 0, 0, 0, 0, 0, 6, 13, 193
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionReviewModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 188, 0, 0, 0, 0, 0, 3, 18, 209
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\TestPreFlightModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 239, 0, 0, 0, 0, 0, 8, 23, 270
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\frq\FrqDesktopRunner.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 176, 0, 0, 0, 0, 0, 2, 17, 195
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\frq\FrqManualUploadFallback.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 114, 0, 0, 0, 0, 0, 4, 19, 137
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\layouts\SingleColumnLayout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 4, 6, 89
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\layouts\SplitPassageLayout.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 5, 6, 90
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\presentationRegistry.ts", "TypeScript", 61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 11, 83
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\BaseLayoutAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 92, 0, 0, 0, 0, 0, 5, 6, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTEndTestModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 118, 0, 0, 0, 0, 0, 10, 15, 143
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTHeader.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 204, 0, 0, 0, 0, 0, 7, 17, 228
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTIndexDrawer.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 169, 0, 0, 0, 0, 0, 9, 20, 198
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTLayoutAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 214, 0, 0, 0, 0, 0, 10, 18, 242
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APCheckYourWorkScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 122, 0, 0, 0, 0, 0, 6, 12, 140
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APDirectionsModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 106, 0, 0, 0, 0, 0, 2, 9, 117
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APFooter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 83, 0, 0, 0, 0, 0, 5, 7, 95
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APHeader.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 227, 0, 0, 0, 0, 0, 4, 14, 245
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APLayoutAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 385, 0, 0, 0, 0, 0, 17, 33, 435
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APQuestionNavigatorPopover.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 203, 0, 0, 0, 0, 0, 7, 18, 228
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRELayoutAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 174, 0, 0, 0, 0, 0, 8, 16, 198
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATCheckYourWorkScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 110, 0, 0, 0, 0, 0, 10, 12, 132
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATCrossOutIcon.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 55, 0, 0, 0, 0, 0, 4, 5, 64
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATDashedDivider.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 1, 3, 38
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATDirectionsModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 103, 0, 0, 0, 0, 0, 14, 12, 129
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATFooter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 83, 0, 0, 0, 0, 0, 7, 7, 97
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATHeader.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 195, 0, 0, 0, 0, 0, 12, 13, 220
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATLayoutAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 371, 0, 0, 0, 0, 0, 20, 33, 424
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATQuestionNavigatorPopover.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 201, 0, 0, 0, 0, 0, 10, 19, 230
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\act\ACTIntermissionScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 4, 7, 63
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\act\ACTReviewModalAdapter.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 1, 6, 55
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\base\BaseIntermissionScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 1, 5, 48
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\base\BaseModuleTransition.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 20, 0, 0, 0, 0, 0, 1, 2, 23
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\index.ts", "TypeScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\sat\SATIntermissionScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 109, 0, 0, 0, 0, 0, 6, 12, 127
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\sat\SATModuleTransition.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 10, 7, 69
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\mentorship\TutorConsentCard.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 90, 0, 0, 0, 0, 0, 2, 11, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\navigation\StaffInspectionBar.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 3, 5, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\navigation\StudentNavbar.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 123, 0, 0, 0, 0, 0, 6, 10, 139
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\providers.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 2, 20
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\scanner\MobileCameraView.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 1056, 0, 0, 0, 0, 0, 21, 114, 1191
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\settings\MentorsManager.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 324, 0, 0, 0, 0, 0, 11, 23, 358
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\RotatingExamHeroText.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 2, 8, 50
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\TierPricingGrid.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 181, 0, 0, 0, 0, 0, 7, 16, 204
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ContentPreviewViewer.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 374, 0, 0, 0, 0, 0, 13, 32, 419
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\PlatformAdminConsole.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 431, 0, 0, 0, 0, 0, 8, 22, 461
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\RosterTable.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 463, 0, 0, 0, 0, 0, 8, 29, 500
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\TutorInviteShareBox.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 1, 6, 52
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\theme-provider.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 2, 11
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\CalculatorToolbar.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 1, 6, 48
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\DesmosExplanationEmbed.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 189, 0, 0, 0, 0, 0, 7, 23, 219
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\FormulaSheetModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 206, 0, 0, 0, 0, 0, 7, 27, 240
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\GRECalculatorModal.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 218, 0, 0, 0, 0, 0, 17, 32, 267
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\TGFormulaSheet.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 1, 6, 58
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\ToggleGraph.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 343, 0, 0, 0, 0, 0, 11, 40, 394
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\button.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 62, 0, 0, 0, 0, 0, 0, 5, 67
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\card.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 58, 0, 0, 0, 0, 0, 1, 7, 66
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\chart.tsx", "TypeScript JSX", 0, 0, 0, 0, 0, 0, 343, 0, 0, 0, 0, 0, 1, 33, 377
+"c:\Users\bullw\Coding_Projects\tutors-guide\config\pricing.ts", "TypeScript", 111, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 7, 122
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0, 170
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-1-english.md", "Markdown", 0, 0, 963, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 62, 1025
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-2-math.md", "Markdown", 0, 0, 109, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 111
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-3-reading.md", "Markdown", 0, 0, 704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 43, 747
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-4-science.md", "Markdown", 0, 0, 729, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 732
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\act-english.md", "Markdown", 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 50
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\act-math.md", "Markdown", 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\metadata.json", "JSON", 0, 0, 0, 0, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s1a.md", "Markdown", 0, 0, 1883, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 219, 2102
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s1b.md", "Markdown", 0, 0, 939, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 107, 1046
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s2a.md", "Markdown", 0, 0, 513, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 61, 574
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s2b.md", "Markdown", 0, 0, 897, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 115, 1012
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 105, 0, 0, 0, 0, 0, 0, 0, 0, 0, 105
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\ap-calc-bc-t1-s1a.md", "Markdown", 0, 0, 1070, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 158, 1228
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\ap-calc-bc-t1-s1b.md", "Markdown", 0, 0, 566, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 648
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 71
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\ap-calc-part-a.md", "Markdown", 0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 44
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\ap-calc-part-b.md", "Markdown", 0, 0, 44, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 45
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\metadata.json", "JSON", 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-practice-1\section-1-part-a.md", "Markdown", 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 49
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 64
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-1\section-1-quant.md", "Markdown", 0, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 47
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\gre-quant.md", "Markdown", 0, 0, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 35
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\gre-verbal.md", "Markdown", 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 49
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\metadata.json", "JSON", 0, 0, 0, 0, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m1.md", "Markdown", 0, 0, 1836, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 320, 2156
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m2-easy.md", "Markdown", 0, 0, 1420, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 240, 1660
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m2-hard.md", "Markdown", 0, 0, 1885, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 305, 2190
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\metadata.json", "JSON", 0, 0, 0, 0, 141, 0, 0, 0, 0, 0, 0, 0, 0, 0, 141
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m1.md", "Markdown", 0, 0, 1423, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 188, 1611
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m2-easy.md", "Markdown", 0, 0, 1474, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 1666
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m2-hard.md", "Markdown", 0, 0, 1564, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 194, 1758
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m1.md", "Markdown", 0, 0, 1755, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 249, 2004
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m2-easy.md", "Markdown", 0, 0, 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 77
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m2-hard.md", "Markdown", 0, 0, 1761, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 246, 2007
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\metadata.json", "JSON", 0, 0, 0, 0, 141, 0, 0, 0, 0, 0, 0, 0, 0, 0, 141
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m1.md", "Markdown", 0, 0, 1480, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 165, 1645
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m2-easy.md", "Markdown", 0, 0, 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 63
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m2-hard.md", "Markdown", 0, 0, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 62
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\section-1-reading.md", "Markdown", 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 51
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\section-2-math.md", "Markdown", 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 49
+"c:\Users\bullw\Coding_Projects\tutors-guide\digital_test_platform_markdown_authoring_guide.md", "Markdown", 0, 0, 275, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 97, 372
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\1_Architecture_andDirectorySpecs.md", "Markdown", 0, 0, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 112
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\2_CoreDataLayers_and_Types.md", "Markdown", 0, 0, 210, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 165, 375
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\3_ServerActions_and_APIs.md", "Markdown", 0, 0, 327, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 187, 514
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\4_ExamEngine_and_Shells.md", "Markdown", 0, 0, 189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 329
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\5_TestScoring_Adaptation_and_DomainLogic.md", "Markdown", 0, 0, 215, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 116, 331
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analyutics_and_UI_Components.md", "Markdown", 0, 0, 98, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 118
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\98.0_Math_Explanation_Documentation.md", "Markdown", 0, 0, 118, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 148
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\98.1_Reading_and_Writing_Explanation_Documentation.md", "Markdown", 0, 0, 110, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 37, 147
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\99.0_New_CourseAuthoring.md", "Markdown", 0, 0, 139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 57, 196
+"c:\Users\bullw\Coding_Projects\tutors-guide\eslint.config.mjs", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 2, 3, 19
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useCaptureSync.ts", "TypeScript", 233, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 33, 270
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useExamNavigationLock.ts", "TypeScript", 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 12, 64
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTestProgress.ts", "TypeScript", 831, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32, 123, 986
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTextToSpeech.ts", "TypeScript", 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 8, 63
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\accommodations\registry.ts", "TypeScript", 83, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 4, 92
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\adaptive\branchingController.ts", "TypeScript", 75, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 12, 100
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\analytics\actionableDiagnostics.ts", "TypeScript", 426, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 49, 508
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\auth.config.ts", "TypeScript", 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 42
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\auth.ts", "TypeScript", 115, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 11, 128
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\contentLoader.ts", "TypeScript", 229, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 32, 287
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\contentPaths.ts", "TypeScript", 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 4, 31
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\fiducials.ts", "TypeScript", 308, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 49, 381
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\homography.ts", "TypeScript", 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 22, 24, 194
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\qualityChecks.ts", "TypeScript", 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 11, 77
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\email\client.ts", "TypeScript", 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 59
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\email\templates.ts", "TypeScript", 137, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 142
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\examConfigRegistry.ts", "TypeScript", 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 55
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\formulaSheetRegistry.ts", "TypeScript", 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5, 76
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\casVerifier.ts", "TypeScript", 191, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 26, 237
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\code128.ts", "TypeScript", 210, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 43, 272
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\cropper.ts", "TypeScript", 402, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 48, 457
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\evaluator.ts", "TypeScript", 209, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 29, 250
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\geometry.ts", "TypeScript", 73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 11, 89
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\inkCheck.ts", "TypeScript", 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 7, 54
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\manifest.ts", "TypeScript", 330, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 42, 398
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\mockEvaluator.ts", "TypeScript", 156, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 19, 187
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\guards.ts", "TypeScript", 46, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16, 63
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\prisma.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 7
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\adaptiveScorer.ts", "TypeScript", 382, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 37, 459
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\curveEngine.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 8, 63
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\mathEvaluator.ts", "TypeScript", 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 15, 95
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\percentileEngine.ts", "TypeScript", 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 13, 87
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\scoringEngine.ts", "TypeScript", 274, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 39, 333
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\storage\s3.ts", "TypeScript", 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 7, 66
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\telemetry\examLogger.ts", "TypeScript", 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 11, 82
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\telemetry\timeTracking.ts", "TypeScript", 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 25
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\utils.ts", "TypeScript", 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2
+"c:\Users\bullw\Coding_Projects\tutors-guide\next.config.ts", "TypeScript", 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 33
+"c:\Users\bullw\Coding_Projects\tutors-guide\package-lock.json", "JSON", 0, 0, 0, 0, 15664, 0, 0, 0, 0, 0, 0, 0, 0, 1, 15665
+"c:\Users\bullw\Coding_Projects\tutors-guide\package.json", "JSON", 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0, 0, 1, 73
+"c:\Users\bullw\Coding_Projects\tutors-guide\postcss.config.mjs", "JavaScript", 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 1, 7
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261008165605_init_schema_with_analytics\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 142, 44, 54, 240
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261009205854_add_accommodations_to_result\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261010042046_init_license_pools_and_enrollments\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 31, 23, 108
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261021164751_add_tutor_student_links\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 7, 8, 30
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261022173711_added_section_checkpoint\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 4, 5, 25
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261023202350_add_frq_ingestion_and_capture_models\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 22, 25, 119
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261023222719_frq_batch_session_support\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 17, 9, 38
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261104175014_add_accommodations_to_checkpoint\migration.sql", "MS SQL", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 3
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\migration_lock.toml", "TOML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 1, 4
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\schema.prisma", "Prisma", 0, 0, 0, 0, 0, 0, 0, 0, 0, 362, 0, 0, 36, 92, 490
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed-alpha-pair.ts", "TypeScript", 112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 12, 132
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed-test-student.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 8, 79
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed.ts", "TypeScript", 182, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 15, 205
+"c:\Users\bullw\Coding_Projects\tutors-guide\proxy.ts", "TypeScript", 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 10, 66
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\references\ReferenceEquations.svg", "XML", 0, 0, 0, 0, 0, 199, 0, 0, 0, 0, 0, 0, 1, 2, 202
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q15.svg", "XML", 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 1, 0, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q22.svg", "XML", 0, 0, 0, 0, 0, 194, 0, 0, 0, 0, 0, 0, 1, 0, 195
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q29.svg", "XML", 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0, 0, 1, 0, 29
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q3.svg", "XML", 0, 0, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 1, 0, 41
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-A.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-B.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-C.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-D.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q30.svg", "XML", 0, 0, 0, 0, 0, 46, 0, 0, 0, 0, 0, 0, 1, 0, 47
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q33.svg", "XML", 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 1, 0, 49
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q40.svg", "XML", 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 1, 0, 42
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q3.svg", "XML", 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 0, 1, 0, 54
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q4.svg", "XML", 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 1, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q5.svg", "XML", 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 1, 0, 23
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-A.svg", "XML", 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 1, 0, 25
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-B.svg", "XML", 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 1, 0, 26
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-C.svg", "XML", 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 0, 1, 0, 25
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-D.svg", "XML", 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 0, 0, 1, 0, 26
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q15.svg", "XML", 0, 0, 0, 0, 0, 52, 0, 0, 0, 0, 0, 0, 1, 0, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q25.svg", "XML", 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 1, 0, 20
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-A.svg", "XML", 0, 0, 0, 0, 0, 205, 0, 0, 0, 0, 0, 0, 1, 0, 206
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-B.svg", "XML", 0, 0, 0, 0, 0, 205, 0, 0, 0, 0, 0, 0, 1, 0, 206
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-C.svg", "XML", 0, 0, 0, 0, 0, 205, 0, 0, 0, 0, 0, 0, 1, 0, 206
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-D.svg", "XML", 0, 0, 0, 0, 0, 205, 0, 0, 0, 0, 0, 0, 1, 0, 206
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-A.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-B.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-C.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-D.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M1-Q17.svg", "XML", 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 1, 0, 72
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M1-Q4.svg", "XML", 0, 0, 0, 0, 0, 105, 0, 0, 0, 0, 0, 0, 1, 0, 106
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q1.svg", "XML", 0, 0, 0, 0, 0, 57, 0, 0, 0, 0, 0, 0, 1, 0, 58
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q10.svg", "XML", 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 1, 0, 52
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q15.svg", "XML", 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 1, 0, 20
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q17.svg", "XML", 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 1, 0, 74
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-A.svg", "XML", 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 1, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-B.svg", "XML", 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 1, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-C.svg", "XML", 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 1, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-D.svg", "XML", 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 1, 0, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q3.svg", "XML", 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 1, 0, 73
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q9.svg", "XML", 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 1, 0, 32
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q9EXP.svg", "XML", 0, 0, 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 1, 0, 35
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q11EXP.svg", "XML", 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 1, 0, 24
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q13EXP.svg", "XML", 0, 0, 0, 0, 0, 27, 0, 0, 0, 0, 0, 0, 1, 0, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q18.svg", "XML", 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 1, 0, 52
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q21EXP.svg", "XML", 0, 0, 0, 0, 0, 45, 0, 0, 0, 0, 0, 0, 1, 0, 46
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q22.svg", "XML", 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 1, 0, 20
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2E-Q11.svg", "XML", 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 1, 0, 65
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2E-Q12.svg", "XML", 0, 0, 0, 0, 0, 90, 0, 0, 0, 0, 0, 0, 1, 0, 91
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2H-Q13.svg", "XML", 0, 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 1, 0, 71
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2H-Q15.svg", "XML", 0, 0, 0, 0, 0, 118, 0, 0, 0, 0, 0, 0, 1, 0, 119
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-practice-1\assets\coordinate-triangle.svg", "XML", 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 0, 0, 8, 9, 39
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\file.svg", "XML", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\globe.svg", "XML", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\next.svg", "XML", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\vercel.svg", "XML", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\public\window.svg", "XML", 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateSatScoring.ts", "TypeScript", 149, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 25, 183
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\validate-content.ts", "TypeScript", 568, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 71, 659
+"c:\Users\bullw\Coding_Projects\tutors-guide\tsconfig.json", "JSON with Comments", 0, 0, 0, 39, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\accommodations.ts", "TypeScript", 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 2, 22
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\analytics.ts", "TypeScript", 94, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\content.ts", "TypeScript", 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 21, 194
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examConfig.ts", "TypeScript", 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 24
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examLayout.ts", "TypeScript", 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 48
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examPresentation.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5, 54
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\nerdamer.d.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 19
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\next-auth.d.ts", "TypeScript", 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 35
+"Total", "-", 10110, 8, 27764, 39, 16625, 3219, 24815, 514, 20, 362, 1, 313, 1737, 8826, 94353

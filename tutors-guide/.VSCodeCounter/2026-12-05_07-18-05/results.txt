@@ -1,0 +1,502 @@
+Date : 2026-12-05 07:18:05
+Directory : c:\Users\bullw\Coding_Projects\tutors-guide
+Total : 329 files,  83790 codes, 1737 comments, 8826 blanks, all 94353 lines
+
+Languages
++--------------------+------------+------------+------------+------------+------------+
+| language           | files      | code       | comment    | blank      | total      |
++--------------------+------------+------------+------------+------------+------------+
+| Markdown           |         51 |     27,764 |          2 |      4,702 |     32,468 |
+| TypeScript JSX     |        118 |     24,815 |        768 |      2,451 |     28,034 |
+| JSON               |         14 |     16,625 |          0 |          3 |     16,628 |
+| TypeScript         |         72 |     10,110 |        665 |      1,340 |     12,115 |
+| XML                |         59 |      3,219 |         61 |         11 |      3,291 |
+| PostCSS            |          1 |        514 |         71 |         93 |        678 |
+| Prisma             |          1 |        362 |         36 |         92 |        490 |
+| MS SQL             |          8 |        313 |        127 |        126 |        566 |
+| JSON with Comments |          1 |         39 |          0 |          1 |         40 |
+| JavaScript         |          2 |         20 |          2 |          4 |         26 |
+| Ignore             |          1 |          8 |          3 |          2 |         13 |
+| TOML               |          1 |          1 |          2 |          1 |          4 |
++--------------------+------------+------------+------------+------------+------------+
+
+Directories
++---------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                            | files      | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                               |        329 |     83,790 |      1,737 |      8,826 |     94,353 |
+| . (Files)                                                                                                                       |         19 |     18,584 |         12 |        953 |     19,549 |
+| actions                                                                                                                         |         11 |      2,202 |        102 |        283 |      2,587 |
+| app                                                                                                                             |         37 |      6,293 |        252 |        720 |      7,265 |
+| app (Files)                                                                                                                     |          3 |        724 |         80 |        115 |        919 |
+| app\api                                                                                                                         |          6 |        585 |         23 |         77 |        685 |
+| app\api\auth                                                                                                                    |          1 |          2 |          1 |          1 |          4 |
+| app\api\auth\[...nextauth]                                                                                                      |          1 |          2 |          1 |          1 |          4 |
+| app\api\capture                                                                                                                 |          1 |         72 |          1 |          5 |         78 |
+| app\api\capture\[token]                                                                                                         |          1 |         72 |          1 |          5 |         78 |
+| app\api\capture\[token]\events                                                                                                  |          1 |         72 |          1 |          5 |         78 |
+| app\api\checkout                                                                                                                |          1 |        116 |          6 |         14 |        136 |
+| app\api\exam                                                                                                                    |          1 |        204 |          7 |         23 |        234 |
+| app\api\exam\sync                                                                                                               |          1 |        204 |          7 |         23 |        234 |
+| app\api\tgadmin                                                                                                                 |          1 |         86 |          2 |         12 |        100 |
+| app\api\tgadmin\export-csv                                                                                                      |          1 |         86 |          2 |         12 |        100 |
+| app\api\webhooks                                                                                                                |          1 |        105 |          6 |         22 |        133 |
+| app\api\webhooks\stripe                                                                                                         |          1 |        105 |          6 |         22 |        133 |
+| app\checkout                                                                                                                    |          1 |        221 |          6 |         17 |        244 |
+| app\checkout\success                                                                                                            |          1 |        221 |          6 |         17 |        244 |
+| app\dashboard                                                                                                                   |          4 |      1,374 |         38 |        139 |      1,551 |
+| app\dashboard (Files)                                                                                                           |          2 |        480 |         12 |         57 |        549 |
+| app\dashboard\results                                                                                                           |          1 |        519 |         13 |         46 |        578 |
+| app\dashboard\tests                                                                                                             |          1 |        375 |         13 |         36 |        424 |
+| app\forgot-password                                                                                                             |          1 |        103 |          1 |          9 |        113 |
+| app\join                                                                                                                        |          1 |        212 |          2 |         20 |        234 |
+| app\link-tutor                                                                                                                  |          1 |         67 |          3 |         12 |         82 |
+| app\login                                                                                                                       |          1 |        157 |          3 |         16 |        176 |
+| app\reset-password                                                                                                              |          1 |        150 |          2 |         13 |        165 |
+| app\scan                                                                                                                        |          2 |        384 |          8 |         44 |        436 |
+| app\scan\[token]                                                                                                                |          2 |        384 |          8 |         44 |        436 |
+| app\settings                                                                                                                    |          2 |        128 |          3 |         17 |        148 |
+| app\settings (Files)                                                                                                            |          1 |         23 |          1 |          4 |         28 |
+| app\settings\mentors                                                                                                            |          1 |        105 |          2 |         13 |        120 |
+| app\tests                                                                                                                       |          5 |        845 |         45 |        114 |      1,004 |
+| app\tests\[category]                                                                                                            |          5 |        845 |         45 |        114 |      1,004 |
+| app\tests\[category]\[testId]                                                                                                   |          5 |        845 |         45 |        114 |      1,004 |
+| app\tests\[category]\[testId] (Files)                                                                                           |          1 |         83 |         11 |         25 |        119 |
+| app\tests\[category]\[testId]\[sectionId]                                                                                       |          1 |        175 |          3 |         26 |        204 |
+| app\tests\[category]\[testId]\break                                                                                             |          2 |         97 |          3 |         24 |        124 |
+| app\tests\[category]\[testId]\results                                                                                           |          1 |        490 |         28 |         39 |        557 |
+| app\tgadmin                                                                                                                     |          9 |      1,343 |         38 |        127 |      1,508 |
+| app\tgadmin (Files)                                                                                                             |          2 |        290 |          8 |         29 |        327 |
+| app\tgadmin\content-preview                                                                                                     |          2 |        180 |          5 |         18 |        203 |
+| app\tgadmin\content-preview (Files)                                                                                             |          1 |         81 |          1 |          6 |         88 |
+| app\tgadmin\content-preview\[category]                                                                                          |          1 |         99 |          4 |         12 |        115 |
+| app\tgadmin\content-preview\[category]\[testId]                                                                                 |          1 |         99 |          4 |         12 |        115 |
+| app\tgadmin\frq-audit                                                                                                           |          2 |        538 |         14 |         41 |        593 |
+| app\tgadmin\frq-sandbox                                                                                                         |          2 |        227 |          7 |         24 |        258 |
+| app\tgadmin\student                                                                                                             |          1 |        108 |          4 |         15 |        127 |
+| app\tgadmin\student\[studentId]                                                                                                 |          1 |        108 |          4 |         15 |        127 |
+| components                                                                                                                      |         90 |     19,682 |        621 |      1,913 |     22,216 |
+| components (Files)                                                                                                              |          3 |        809 |         26 |         98 |        933 |
+| components\analytics                                                                                                            |         16 |      6,115 |        160 |        567 |      6,842 |
+| components\checkout                                                                                                             |          1 |        300 |          5 |         28 |        333 |
+| components\dashboard                                                                                                            |          8 |      1,463 |         21 |        153 |      1,637 |
+| components\exam                                                                                                                 |         42 |      6,312 |        281 |        612 |      7,205 |
+| components\exam (Files)                                                                                                         |         11 |      2,292 |         75 |        235 |      2,602 |
+| components\exam\frq                                                                                                             |          2 |        290 |          6 |         36 |        332 |
+| components\exam\layouts                                                                                                         |          2 |        158 |          9 |         12 |        179 |
+| components\exam\shells                                                                                                          |         20 |      3,249 |        168 |        289 |      3,706 |
+| components\exam\shells (Files)                                                                                                  |          1 |         92 |          5 |          6 |        103 |
+| components\exam\shells\act                                                                                                      |          4 |        705 |         36 |         70 |        811 |
+| components\exam\shells\ap                                                                                                       |          6 |      1,126 |         41 |         93 |      1,260 |
+| components\exam\shells\gre                                                                                                      |          1 |        174 |          8 |         16 |        198 |
+| components\exam\shells\sat                                                                                                      |          8 |      1,152 |         78 |        104 |      1,334 |
+| components\exam\themes                                                                                                          |          7 |        323 |         23 |         40 |        386 |
+| components\exam\themes (Files)                                                                                                  |          1 |          0 |          0 |          1 |          1 |
+| components\exam\themes\act                                                                                                      |          2 |        100 |          5 |         13 |        118 |
+| components\exam\themes\base                                                                                                     |          2 |         62 |          2 |          7 |         71 |
+| components\exam\themes\sat                                                                                                      |          2 |        161 |         16 |         19 |        196 |
+| components\mentorship                                                                                                           |          1 |         90 |          2 |         11 |        103 |
+| components\navigation                                                                                                           |          2 |        168 |          9 |         15 |        192 |
+| components\scanner                                                                                                              |          1 |      1,056 |         21 |        114 |      1,191 |
+| components\settings                                                                                                             |          1 |        324 |         11 |         23 |        358 |
+| components\storefront                                                                                                           |          2 |        221 |          9 |         24 |        254 |
+| components\tgadmin                                                                                                              |          4 |      1,313 |         30 |         89 |      1,432 |
+| components\tools                                                                                                                |          6 |      1,048 |         44 |        134 |      1,226 |
+| components\ui                                                                                                                   |          3 |        463 |          2 |         45 |        510 |
+| config                                                                                                                          |          1 |        111 |          4 |          7 |        122 |
+| content                                                                                                                         |         43 |     24,460 |          0 |      2,995 |     27,455 |
+| content\tests                                                                                                                   |         43 |     24,460 |          0 |      2,995 |     27,455 |
+| content\tests\act                                                                                                               |          8 |      2,807 |          0 |        115 |      2,922 |
+| content\tests\act\act-practice-1                                                                                                |          5 |      2,675 |          0 |        110 |      2,785 |
+| content\tests\act\act-practice-mini-1                                                                                           |          3 |        132 |          0 |          5 |        137 |
+| content\tests\ap_calc                                                                                                           |         13 |      6,238 |          0 |        747 |      6,985 |
+| content\tests\ap_calc\ap-calc-ab-practice-1                                                                                     |          5 |      4,337 |          0 |        502 |      4,839 |
+| content\tests\ap_calc\ap-calc-bc-practice-1                                                                                     |          3 |      1,707 |          0 |        240 |      1,947 |
+| content\tests\ap_calc\ap-calc-mini-1                                                                                            |          3 |        127 |          0 |          2 |        129 |
+| content\tests\ap_calc\ap-calc-practice-1                                                                                        |          2 |         67 |          0 |          3 |         70 |
+| content\tests\gre                                                                                                               |          5 |        230 |          0 |          4 |        234 |
+| content\tests\gre\gre-practice-1                                                                                                |          2 |        109 |          0 |          2 |        111 |
+| content\tests\gre\gre-practice-mini-1                                                                                           |          3 |        121 |          0 |          2 |        123 |
+| content\tests\sat                                                                                                               |         17 |     15,185 |          0 |      2,129 |     17,314 |
+| content\tests\sat\sat-diagnostic-adaptive-1                                                                                     |          7 |      9,743 |          0 |      1,439 |     11,182 |
+| content\tests\sat\sat-diagnostic-adaptive-2                                                                                     |          7 |      5,316 |          0 |        683 |      5,999 |
+| content\tests\sat\sat-practice-1                                                                                                |          3 |        126 |          0 |          7 |        133 |
+| documentation                                                                                                                   |          9 |      1,494 |          0 |        776 |      2,270 |
+| hooks                                                                                                                           |          4 |      1,161 |         46 |        176 |      1,383 |
+| lib                                                                                                                             |         33 |      4,423 |        381 |        594 |      5,398 |
+| lib (Files)                                                                                                                     |          9 |        569 |         47 |         75 |        691 |
+| lib\accommodations                                                                                                              |          1 |         83 |          5 |          4 |         92 |
+| lib\adaptive                                                                                                                    |          1 |         75 |         13 |         12 |        100 |
+| lib\analytics                                                                                                                   |          1 |        426 |         33 |         49 |        508 |
+| lib\cv                                                                                                                          |          3 |        506 |         62 |         84 |        652 |
+| lib\email                                                                                                                       |          2 |        187 |          3 |         11 |        201 |
+| lib\frq                                                                                                                         |          8 |      1,610 |        109 |        225 |      1,944 |
+| lib\scoring                                                                                                                     |          5 |        827 |         98 |        112 |      1,037 |
+| lib\storage                                                                                                                     |          1 |         54 |          5 |          7 |         66 |
+| lib\telemetry                                                                                                                   |          2 |         86 |          6 |         15 |        107 |
+| prisma                                                                                                                          |         13 |      1,037 |        185 |        254 |      1,476 |
+| prisma (Files)                                                                                                                  |          4 |        723 |         56 |        127 |        906 |
+| prisma\migrations                                                                                                               |          9 |        314 |        129 |        127 |        570 |
+| prisma\migrations (Files)                                                                                                       |          1 |          1 |          2 |          1 |          4 |
+| prisma\migrations\20261008165605_init_schema_with_analytics                                                                     |          1 |        142 |         44 |         54 |        240 |
+| prisma\migrations\20261009205854_add_accommodations_to_result                                                                   |          1 |          1 |          1 |          1 |          3 |
+| prisma\migrations\20261010042046_init_license_pools_and_enrollments                                                             |          1 |         54 |         31 |         23 |        108 |
+| prisma\migrations\20261021164751_add_tutor_student_links                                                                        |          1 |         15 |          7 |          8 |         30 |
+| prisma\migrations\20261022173711_added_section_checkpoint                                                                       |          1 |         16 |          4 |          5 |         25 |
+| prisma\migrations\20261023202350_add_frq_ingestion_and_capture_models                                                           |          1 |         72 |         22 |         25 |        119 |
+| prisma\migrations\20261023222719_frq_batch_session_support                                                                      |          1 |         12 |         17 |          9 |         38 |
+| prisma\migrations\20261104175014_add_accommodations_to_checkpoint                                                               |          1 |          1 |          1 |          1 |          3 |
+| public                                                                                                                          |         59 |      3,219 |         61 |         11 |      3,291 |
+| public (Files)                                                                                                                  |          5 |          5 |          0 |          0 |          5 |
+| public\content                                                                                                                  |         54 |      3,214 |         61 |         11 |      3,286 |
+| public\content\references                                                                                                       |          1 |        199 |          1 |          2 |        202 |
+| public\content\tests                                                                                                            |         53 |      3,015 |         60 |          9 |      3,084 |
+| public\content\tests\ap_calc                                                                                                    |         30 |      1,821 |         30 |          0 |      1,851 |
+| public\content\tests\ap_calc\ap-calc-ab-practice-1                                                                              |         15 |        697 |         15 |          0 |        712 |
+| public\content\tests\ap_calc\ap-calc-ab-practice-1\assets                                                                       |         15 |        697 |         15 |          0 |        712 |
+| public\content\tests\ap_calc\ap-calc-bc-practice-1                                                                              |         15 |      1,124 |         15 |          0 |      1,139 |
+| public\content\tests\ap_calc\ap-calc-bc-practice-1\assets                                                                       |         15 |      1,124 |         15 |          0 |      1,139 |
+| public\content\tests\sat                                                                                                        |         23 |      1,194 |         30 |          9 |      1,233 |
+| public\content\tests\sat\sat-diagnostic-adaptive-1                                                                              |         22 |      1,172 |         22 |          0 |      1,194 |
+| public\content\tests\sat\sat-diagnostic-adaptive-1\assets                                                                       |         22 |      1,172 |         22 |          0 |      1,194 |
+| public\content\tests\sat\sat-practice-1                                                                                         |          1 |         22 |          8 |          9 |         39 |
+| public\content\tests\sat\sat-practice-1\assets                                                                                  |          1 |         22 |          8 |          9 |         39 |
+| scripts                                                                                                                         |          2 |        717 |         29 |         96 |        842 |
+| types                                                                                                                           |          8 |        407 |         44 |         48 |        499 |
++---------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++---------------------------------------------------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
+| filename                                                                                                                        | language           | code       | comment    | blank      | total      |
++---------------------------------------------------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
+| c:\Users\bullw\Coding_Projects\tutors-guide\.prettierignore                                                                     | Ignore             |          8 |          3 |          2 |         13 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\AGENTS.md                                                                           | Markdown           |          3 |          2 |          5 |         10 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\AuthorMarkdownTemplate.md                                                           | Markdown           |        244 |          0 |         48 |        292 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\DESIGNDOC.md                                                                        | Markdown           |        716 |          0 |        228 |        944 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\EMAILREJECTIONNOTES.md                                                              | Markdown           |         37 |          0 |         24 |         61 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\MathAuthoringConventions.md                                                         | Markdown           |         79 |          0 |         49 |        128 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\NewAppGuideDoc.md                                                                   | Markdown           |        881 |          0 |        315 |      1,196 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\PRODPIPELINENOTES.md                                                                | Markdown           |        104 |          0 |         55 |        159 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\PostmarkIntegration.md                                                              | Markdown           |        312 |          0 |         96 |        408 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\README.md                                                                           | Markdown           |         23 |          0 |         14 |         37 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\breakActions.ts                                                             | TypeScript         |          6 |          1 |          2 |          9 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\completeTestSection.ts                                                      | TypeScript         |        377 |         16 |         48 |        441 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\frqAudit.ts                                                                 | TypeScript         |        227 |          5 |         27 |        259 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\frqCapture.ts                                                               | TypeScript         |        476 |         13 |         57 |        546 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\institutional.ts                                                            | TypeScript         |        444 |          9 |         42 |        495 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\joinOrg.ts                                                                  | TypeScript         |         77 |          6 |         10 |         93 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\mentorship.ts                                                               | TypeScript         |        249 |         30 |         45 |        324 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\observability.ts                                                            | TypeScript         |         70 |          3 |          9 |         82 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\passwordReset.ts                                                            | TypeScript         |         67 |          6 |         18 |         91 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\reporting.ts                                                                | TypeScript         |         77 |          4 |         12 |         93 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\skillReview.ts                                                              | TypeScript         |        132 |          9 |         13 |        154 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\auth\[...nextauth]\route.ts                                                 | TypeScript         |          2 |          1 |          1 |          4 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\capture\[token]\events\route.ts                                             | TypeScript         |         72 |          1 |          5 |         78 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\checkout\route.ts                                                           | TypeScript         |        116 |          6 |         14 |        136 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\exam\sync\route.ts                                                          | TypeScript         |        204 |          7 |         23 |        234 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\tgadmin\export-csv\route.ts                                                 | TypeScript         |         86 |          2 |         12 |        100 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\webhooks\stripe\route.ts                                                    | TypeScript         |        105 |          6 |         22 |        133 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\checkout\success\page.tsx                                                       | TypeScript JSX     |        221 |          6 |         17 |        244 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\layout.tsx                                                            | TypeScript JSX     |         23 |          1 |          4 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\page.tsx                                                              | TypeScript JSX     |        457 |         11 |         53 |        521 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\results\page.tsx                                                      | TypeScript JSX     |        519 |         13 |         46 |        578 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\tests\page.tsx                                                        | TypeScript JSX     |        375 |         13 |         36 |        424 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\forgot-password\page.tsx                                                        | TypeScript JSX     |        103 |          1 |          9 |        113 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\globals.css                                                                     | PostCSS            |        514 |         71 |         93 |        678 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\join\page.tsx                                                                   | TypeScript JSX     |        212 |          2 |         20 |        234 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\layout.tsx                                                                      | TypeScript JSX     |         42 |          2 |          5 |         49 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\link-tutor\page.tsx                                                             | TypeScript JSX     |         67 |          3 |         12 |         82 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\login\page.tsx                                                                  | TypeScript JSX     |        157 |          3 |         16 |        176 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\page.tsx                                                                        | TypeScript JSX     |        168 |          7 |         17 |        192 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\reset-password\page.tsx                                                         | TypeScript JSX     |        150 |          2 |         13 |        165 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\scan\[token]\MobileCameraContainer.tsx                                          | TypeScript JSX     |        313 |          7 |         35 |        355 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\scan\[token]\page.tsx                                                           | TypeScript JSX     |         71 |          1 |          9 |         81 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\settings\layout.tsx                                                             | TypeScript JSX     |         23 |          1 |          4 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\settings\mentors\page.tsx                                                       | TypeScript JSX     |        105 |          2 |         13 |        120 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\[sectionId]\page.tsx                                  | TypeScript JSX     |        175 |          3 |         26 |        204 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\BreakClient.tsx                                 | TypeScript JSX     |         61 |          2 |         14 |         77 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\page.tsx                                        | TypeScript JSX     |         36 |          1 |         10 |         47 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\page.tsx                                              | TypeScript JSX     |         83 |         11 |         25 |        119 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\results\page.tsx                                      | TypeScript JSX     |        490 |         28 |         39 |        557 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\content-preview\[category]\[testId]\page.tsx                            | TypeScript JSX     |         99 |          4 |         12 |        115 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\content-preview\page.tsx                                                | TypeScript JSX     |         81 |          1 |          6 |         88 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\AuditQueueClient.tsx                                          | TypeScript JSX     |        512 |         13 |         36 |        561 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\page.tsx                                                      | TypeScript JSX     |         26 |          1 |          5 |         32 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\FrqSandboxClient.tsx                                        | TypeScript JSX     |        176 |          6 |         15 |        197 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\page.tsx                                                    | TypeScript JSX     |         51 |          1 |          9 |         61 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\layout.tsx                                                              | TypeScript JSX     |         92 |          1 |         11 |        104 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\page.tsx                                                                | TypeScript JSX     |        198 |          7 |         18 |        223 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\student\[studentId]\page.tsx                                            | TypeScript JSX     |        108 |          4 |         15 |        127 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components.json                                                                     | JSON               |         25 |          0 |          1 |         26 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\MarkdownQuestionRenderer.tsx                                             | TypeScript JSX     |        782 |         26 |         94 |        902 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ActionableDiagnosticPanel.tsx                                  | TypeScript JSX     |        364 |         12 |         25 |        401 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AdaptiveTrajectoryBadge.tsx                                    | TypeScript JSX     |         49 |          1 |          3 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AdaptiveTrajectoryCard.tsx                                     | TypeScript JSX     |         80 |          1 |          7 |         88 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AlgebraicDerivationRail.tsx                                    | TypeScript JSX     |        181 |         11 |         22 |        214 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\AnalyticsPacingGrid.tsx                                        | TypeScript JSX     |         93 |          4 |         11 |        108 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\DynamicAccuracyChart.tsx                                       | TypeScript JSX     |        326 |          6 |         27 |        359 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\DynamicNavigationChart.tsx                                     | TypeScript JSX     |        181 |          5 |         15 |        201 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\MissedConceptsChecklist.tsx                                    | TypeScript JSX     |        799 |         16 |         60 |        875 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\NavigationTimelineChart.tsx                                    | TypeScript JSX     |        155 |          3 |          9 |        167 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionExplanationEngine.tsx                                  | TypeScript JSX     |        570 |         24 |         80 |        674 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionResultCard.tsx                                         | TypeScript JSX     |        318 |         29 |         32 |        379 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ScoreOverviewBanner.tsx                                        | TypeScript JSX     |         65 |          3 |          5 |         73 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionPacingTimeline.tsx                                      | TypeScript JSX     |        809 |          3 |         74 |        886 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TestAnalyticsClient.tsx                                        | TypeScript JSX     |        566 |         16 |         43 |        625 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TopicSkillAccuracyAccordion.tsx                                | TypeScript JSX     |        391 |         15 |         35 |        441 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\UnifiedAnalyticsDashboard.tsx                                  | TypeScript JSX     |      1,168 |         11 |        119 |      1,298 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\checkout\EmbeddedCheckoutModal.tsx                                       | TypeScript JSX     |        300 |          5 |         28 |        333 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\DiagnosticCadenceCard.tsx                                      | TypeScript JSX     |        188 |          1 |         24 |        213 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ExamCountdownWidget.tsx                                        | TypeScript JSX     |        252 |          4 |         32 |        288 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\NextRecommendedHeroCard.tsx                                    | TypeScript JSX     |         94 |          1 |          8 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ProgramTabSwitcher.tsx                                         | TypeScript JSX     |         53 |          1 |          4 |         58 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\QuickNavTiles.tsx                                              | TypeScript JSX     |         74 |          1 |          3 |         78 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\RecentPerformanceCard.tsx                                      | TypeScript JSX     |        191 |          1 |         15 |        207 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ScoreTargetGauge.tsx                                           | TypeScript JSX     |        282 |          4 |         29 |        315 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\StudyInvestmentWidget.tsx                                      | TypeScript JSX     |        329 |          8 |         38 |        375 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamClient.tsx                                                      | TypeScript JSX     |        414 |          4 |         52 |        470 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamErrorBoundary.tsx                                               | TypeScript JSX     |         73 |          1 |         11 |         85 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamFooter.tsx                                                      | TypeScript JSX     |        148 |          5 |         11 |        164 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamHeader.tsx                                                      | TypeScript JSX     |        151 |         10 |         12 |        173 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\NetworkStatusPill.tsx                                               | TypeScript JSX     |         66 |          5 |         10 |         81 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\QuestionOptions.tsx                                                 | TypeScript JSX     |        289 |         17 |         19 |        325 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionCaptureModal.tsx                                             | TypeScript JSX     |        489 |          5 |         55 |        549 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionDirectionsModal.tsx                                          | TypeScript JSX     |        174 |          6 |         13 |        193 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\SectionReviewModal.tsx                                              | TypeScript JSX     |        188 |          3 |         18 |        209 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\TestPreFlightModal.tsx                                              | TypeScript JSX     |        239 |          8 |         23 |        270 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\frq\FrqDesktopRunner.tsx                                            | TypeScript JSX     |        176 |          2 |         17 |        195 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\frq\FrqManualUploadFallback.tsx                                     | TypeScript JSX     |        114 |          4 |         19 |        137 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\layouts\SingleColumnLayout.tsx                                      | TypeScript JSX     |         79 |          4 |          6 |         89 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\layouts\SplitPassageLayout.tsx                                      | TypeScript JSX     |         79 |          5 |          6 |         90 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\presentationRegistry.ts                                             | TypeScript         |         61 |         11 |         11 |         83 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\BaseLayoutAdapter.tsx                                        | TypeScript JSX     |         92 |          5 |          6 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTEndTestModal.tsx                                      | TypeScript JSX     |        118 |         10 |         15 |        143 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTHeader.tsx                                            | TypeScript JSX     |        204 |          7 |         17 |        228 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTIndexDrawer.tsx                                       | TypeScript JSX     |        169 |          9 |         20 |        198 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\act\ACTLayoutAdapter.tsx                                     | TypeScript JSX     |        214 |         10 |         18 |        242 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APCheckYourWorkScreen.tsx                                 | TypeScript JSX     |        122 |          6 |         12 |        140 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APDirectionsModal.tsx                                     | TypeScript JSX     |        106 |          2 |          9 |        117 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APFooter.tsx                                              | TypeScript JSX     |         83 |          5 |          7 |         95 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APHeader.tsx                                              | TypeScript JSX     |        227 |          4 |         14 |        245 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APLayoutAdapter.tsx                                       | TypeScript JSX     |        385 |         17 |         33 |        435 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APQuestionNavigatorPopover.tsx                            | TypeScript JSX     |        203 |          7 |         18 |        228 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRELayoutAdapter.tsx                                     | TypeScript JSX     |        174 |          8 |         16 |        198 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATCheckYourWorkScreen.tsx                               | TypeScript JSX     |        110 |         10 |         12 |        132 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATCrossOutIcon.tsx                                      | TypeScript JSX     |         55 |          4 |          5 |         64 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATDashedDivider.tsx                                     | TypeScript JSX     |         34 |          1 |          3 |         38 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATDirectionsModal.tsx                                   | TypeScript JSX     |        103 |         14 |         12 |        129 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATFooter.tsx                                            | TypeScript JSX     |         83 |          7 |          7 |         97 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATHeader.tsx                                            | TypeScript JSX     |        195 |         12 |         13 |        220 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATLayoutAdapter.tsx                                     | TypeScript JSX     |        371 |         20 |         33 |        424 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\sat\SATQuestionNavigatorPopover.tsx                          | TypeScript JSX     |        201 |         10 |         19 |        230 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\act\ACTIntermissionScreen.tsx                                | TypeScript JSX     |         52 |          4 |          7 |         63 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\act\ACTReviewModalAdapter.tsx                                | TypeScript JSX     |         48 |          1 |          6 |         55 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\base\BaseIntermissionScreen.tsx                              | TypeScript JSX     |         42 |          1 |          5 |         48 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\base\BaseModuleTransition.tsx                                | TypeScript JSX     |         20 |          1 |          2 |         23 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\index.ts                                                     | TypeScript         |          0 |          0 |          1 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\sat\SATIntermissionScreen.tsx                                | TypeScript JSX     |        109 |          6 |         12 |        127 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\themes\sat\SATModuleTransition.tsx                                  | TypeScript JSX     |         52 |         10 |          7 |         69 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\mentorship\TutorConsentCard.tsx                                          | TypeScript JSX     |         90 |          2 |         11 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\navigation\StaffInspectionBar.tsx                                        | TypeScript JSX     |         45 |          3 |          5 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\navigation\StudentNavbar.tsx                                             | TypeScript JSX     |        123 |          6 |         10 |        139 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\providers.tsx                                                            | TypeScript JSX     |         18 |          0 |          2 |         20 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\scanner\MobileCameraView.tsx                                             | TypeScript JSX     |      1,056 |         21 |        114 |      1,191 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\settings\MentorsManager.tsx                                              | TypeScript JSX     |        324 |         11 |         23 |        358 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\RotatingExamHeroText.tsx                                      | TypeScript JSX     |         40 |          2 |          8 |         50 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\TierPricingGrid.tsx                                           | TypeScript JSX     |        181 |          7 |         16 |        204 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ContentPreviewViewer.tsx                                         | TypeScript JSX     |        374 |         13 |         32 |        419 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\PlatformAdminConsole.tsx                                         | TypeScript JSX     |        431 |          8 |         22 |        461 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\RosterTable.tsx                                                  | TypeScript JSX     |        463 |          8 |         29 |        500 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\TutorInviteShareBox.tsx                                          | TypeScript JSX     |         45 |          1 |          6 |         52 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\theme-provider.tsx                                                       | TypeScript JSX     |          9 |          0 |          2 |         11 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\CalculatorToolbar.tsx                                              | TypeScript JSX     |         41 |          1 |          6 |         48 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\DesmosExplanationEmbed.tsx                                         | TypeScript JSX     |        189 |          7 |         23 |        219 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\FormulaSheetModal.tsx                                              | TypeScript JSX     |        206 |          7 |         27 |        240 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\GRECalculatorModal.tsx                                             | TypeScript JSX     |        218 |         17 |         32 |        267 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\TGFormulaSheet.tsx                                                 | TypeScript JSX     |         51 |          1 |          6 |         58 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\ToggleGraph.tsx                                                    | TypeScript JSX     |        343 |         11 |         40 |        394 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\button.tsx                                                            | TypeScript JSX     |         62 |          0 |          5 |         67 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\card.tsx                                                              | TypeScript JSX     |         58 |          1 |          7 |         66 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\ui\chart.tsx                                                             | TypeScript JSX     |        343 |          1 |         33 |        377 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\config\pricing.ts                                                                   | TypeScript         |        111 |          4 |          7 |        122 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\metadata.json                                      | JSON               |        170 |          0 |          0 |        170 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-1-english.md                               | Markdown           |        963 |          0 |         62 |      1,025 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-2-math.md                                  | Markdown           |        109 |          0 |          2 |        111 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-3-reading.md                               | Markdown           |        704 |          0 |         43 |        747 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-1\section-4-science.md                               | Markdown           |        729 |          0 |          3 |        732 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\act-english.md                                | Markdown           |         46 |          0 |          4 |         50 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\act-math.md                                   | Markdown           |         47 |          0 |          1 |         48 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\act\act-practice-mini-1\metadata.json                                 | JSON               |         39 |          0 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s1a.md                    | Markdown           |      1,883 |          0 |        219 |      2,102 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s1b.md                    | Markdown           |        939 |          0 |        107 |      1,046 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s2a.md                    | Markdown           |        513 |          0 |         61 |        574 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\ap-calc-ab-t1-s2b.md                    | Markdown           |        897 |          0 |        115 |      1,012 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-ab-practice-1\metadata.json                           | JSON               |        105 |          0 |          0 |        105 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\ap-calc-bc-t1-s1a.md                    | Markdown           |      1,070 |          0 |        158 |      1,228 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\ap-calc-bc-t1-s1b.md                    | Markdown           |        566 |          0 |         82 |        648 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-bc-practice-1\metadata.json                           | JSON               |         71 |          0 |          0 |         71 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\ap-calc-part-a.md                              | Markdown           |         43 |          0 |          1 |         44 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\ap-calc-part-b.md                              | Markdown           |         44 |          0 |          1 |         45 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-mini-1\metadata.json                                  | JSON               |         40 |          0 |          0 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-practice-1\metadata.json                              | JSON               |         21 |          0 |          0 |         21 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_calc\ap-calc-practice-1\section-1-part-a.md                        | Markdown           |         46 |          0 |          3 |         49 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-1\metadata.json                                      | JSON               |         64 |          0 |          0 |         64 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-1\section-1-quant.md                                 | Markdown           |         45 |          0 |          2 |         47 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\gre-quant.md                                  | Markdown           |         34 |          0 |          1 |         35 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\gre-verbal.md                                 | Markdown           |         48 |          0 |          1 |         49 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-practice-mini-1\metadata.json                                 | JSON               |         39 |          0 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m1.md                              | Markdown           |      1,836 |          0 |        320 |      2,156 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m2-easy.md                         | Markdown           |      1,420 |          0 |        240 |      1,660 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\math-m2-hard.md                         | Markdown           |      1,885 |          0 |        305 |      2,190 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\metadata.json                           | JSON               |        141 |          0 |          0 |        141 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m1.md                                | Markdown           |      1,423 |          0 |        188 |      1,611 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m2-easy.md                           | Markdown           |      1,474 |          0 |        192 |      1,666 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-1\rw-m2-hard.md                           | Markdown           |      1,564 |          0 |        194 |      1,758 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m1.md                              | Markdown           |      1,755 |          0 |        249 |      2,004 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m2-easy.md                         | Markdown           |         66 |          0 |         11 |         77 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\math-m2-hard.md                         | Markdown           |      1,761 |          0 |        246 |      2,007 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\metadata.json                           | JSON               |        141 |          0 |          0 |        141 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m1.md                                | Markdown           |      1,480 |          0 |        165 |      1,645 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m2-easy.md                           | Markdown           |         57 |          0 |          6 |         63 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-diagnostic-adaptive-2\rw-m2-hard.md                           | Markdown           |         56 |          0 |          6 |         62 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\metadata.json                                      | JSON               |         33 |          0 |          0 |         33 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\section-1-reading.md                               | Markdown           |         47 |          0 |          4 |         51 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\sat\sat-practice-1\section-2-math.md                                  | Markdown           |         46 |          0 |          3 |         49 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\digital_test_platform_markdown_authoring_guide.md                                   | Markdown           |        275 |          0 |         97 |        372 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\1_Architecture_andDirectorySpecs.md                                   | Markdown           |         88 |          0 |         24 |        112 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\2_CoreDataLayers_and_Types.md                                         | Markdown           |        210 |          0 |        165 |        375 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\3_ServerActions_and_APIs.md                                           | Markdown           |        327 |          0 |        187 |        514 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\4_ExamEngine_and_Shells.md                                            | Markdown           |        189 |          0 |        140 |        329 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\5_TestScoring_Adaptation_and_DomainLogic.md                           | Markdown           |        215 |          0 |        116 |        331 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analyutics_and_UI_Components.md                                     | Markdown           |         98 |          0 |         20 |        118 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\98.0_Math_Explanation_Documentation.md                                | Markdown           |        118 |          0 |         30 |        148 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\98.1_Reading_and_Writing_Explanation_Documentation.md                 | Markdown           |        110 |          0 |         37 |        147 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\99.0_New_CourseAuthoring.md                                           | Markdown           |        139 |          0 |         57 |        196 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\eslint.config.mjs                                                                   | JavaScript         |         14 |          2 |          3 |         19 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useCaptureSync.ts                                                             | TypeScript         |        233 |          4 |         33 |        270 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useExamNavigationLock.ts                                                      | TypeScript         |         45 |          7 |         12 |         64 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTestProgress.ts                                                            | TypeScript         |        831 |         32 |        123 |        986 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTextToSpeech.ts                                                            | TypeScript         |         52 |          3 |          8 |         63 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\accommodations\registry.ts                                                      | TypeScript         |         83 |          5 |          4 |         92 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\adaptive\branchingController.ts                                                 | TypeScript         |         75 |         13 |         12 |        100 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\analytics\actionableDiagnostics.ts                                              | TypeScript         |        426 |         33 |         49 |        508 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\auth.config.ts                                                                  | TypeScript         |         39 |          2 |          1 |         42 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\auth.ts                                                                         | TypeScript         |        115 |          2 |         11 |        128 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\contentLoader.ts                                                                | TypeScript         |        229 |         26 |         32 |        287 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\contentPaths.ts                                                                 | TypeScript         |         18 |          9 |          4 |         31 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\fiducials.ts                                                                 | TypeScript         |        308 |         24 |         49 |        381 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\homography.ts                                                                | TypeScript         |        148 |         22 |         24 |        194 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\cv\qualityChecks.ts                                                             | TypeScript         |         50 |         16 |         11 |         77 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\email\client.ts                                                                 | TypeScript         |         50 |          2 |          7 |         59 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\email\templates.ts                                                              | TypeScript         |        137 |          1 |          4 |        142 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\examConfigRegistry.ts                                                           | TypeScript         |         48 |          5 |          2 |         55 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\formulaSheetRegistry.ts                                                         | TypeScript         |         69 |          2 |          5 |         76 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\casVerifier.ts                                                              | TypeScript         |        191 |         20 |         26 |        237 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\code128.ts                                                                  | TypeScript         |        210 |         19 |         43 |        272 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\cropper.ts                                                                  | TypeScript         |        402 |          7 |         48 |        457 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\evaluator.ts                                                                | TypeScript         |        209 |         12 |         29 |        250 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\geometry.ts                                                                 | TypeScript         |         73 |          5 |         11 |         89 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\inkCheck.ts                                                                 | TypeScript         |         39 |          8 |          7 |         54 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\manifest.ts                                                                 | TypeScript         |        330 |         26 |         42 |        398 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\frq\mockEvaluator.ts                                                            | TypeScript         |        156 |         12 |         19 |        187 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\guards.ts                                                                       | TypeScript         |         46 |          1 |         16 |         63 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\prisma.ts                                                                       | TypeScript         |          4 |          0 |          3 |          7 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\adaptiveScorer.ts                                                       | TypeScript         |        382 |         40 |         37 |        459 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\curveEngine.ts                                                          | TypeScript         |         49 |          6 |          8 |         63 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\mathEvaluator.ts                                                        | TypeScript         |         57 |         23 |         15 |         95 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\percentileEngine.ts                                                     | TypeScript         |         65 |          9 |         13 |         87 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\scoringEngine.ts                                                        | TypeScript         |        274 |         20 |         39 |        333 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\storage\s3.ts                                                                   | TypeScript         |         54 |          5 |          7 |         66 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\telemetry\examLogger.ts                                                         | TypeScript         |         66 |          5 |         11 |         82 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\telemetry\timeTracking.ts                                                       | TypeScript         |         20 |          1 |          4 |         25 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\utils.ts                                                                        | TypeScript         |          1 |          0 |          1 |          2 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\next.config.ts                                                                      | TypeScript         |         30 |          1 |          2 |         33 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\package-lock.json                                                                   | JSON               |     15,664 |          0 |          1 |     15,665 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\package.json                                                                        | JSON               |         72 |          0 |          1 |         73 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\postcss.config.mjs                                                                  | JavaScript         |          6 |          0 |          1 |          7 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261008165605_init_schema_with_analytics\migration.sql           | MS SQL             |        142 |         44 |         54 |        240 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261009205854_add_accommodations_to_result\migration.sql         | MS SQL             |          1 |          1 |          1 |          3 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261010042046_init_license_pools_and_enrollments\migration.sql   | MS SQL             |         54 |         31 |         23 |        108 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261021164751_add_tutor_student_links\migration.sql              | MS SQL             |         15 |          7 |          8 |         30 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261022173711_added_section_checkpoint\migration.sql             | MS SQL             |         16 |          4 |          5 |         25 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261023202350_add_frq_ingestion_and_capture_models\migration.sql | MS SQL             |         72 |         22 |         25 |        119 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261023222719_frq_batch_session_support\migration.sql            | MS SQL             |         12 |         17 |          9 |         38 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\20261104175014_add_accommodations_to_checkpoint\migration.sql     | MS SQL             |          1 |          1 |          1 |          3 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\migrations\migration_lock.toml                                               | TOML               |          1 |          2 |          1 |          4 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\schema.prisma                                                                | Prisma             |        362 |         36 |         92 |        490 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed-alpha-pair.ts                                                           | TypeScript         |        112 |          8 |         12 |        132 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed-test-student.ts                                                         | TypeScript         |         67 |          4 |          8 |         79 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\seed.ts                                                                      | TypeScript         |        182 |          8 |         15 |        205 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\proxy.ts                                                                            | TypeScript         |         52 |          4 |         10 |         66 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\references\ReferenceEquations.svg                                    | XML                |        199 |          1 |          2 |        202 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q15.svg   | XML                |         52 |          1 |          0 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q22.svg   | XML                |        194 |          1 |          0 |        195 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q29.svg   | XML                |         28 |          1 |          0 |         29 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q3.svg    | XML                |         40 |          1 |          0 |         41 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-A.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-B.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-C.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8-D.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1A-Q8.svg    | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q30.svg   | XML                |         46 |          1 |          0 |         47 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q33.svg   | XML                |         48 |          1 |          0 |         49 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S1B-Q40.svg   | XML                |         41 |          1 |          0 |         42 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q3.svg    | XML                |         53 |          1 |          0 |         54 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q4.svg    | XML                |         38 |          1 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-ab-practice-1\assets\APCalcAB-T1-S2B-Q5.svg    | XML                |         22 |          1 |          0 |         23 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-A.svg | XML                |         24 |          1 |          0 |         25 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-B.svg | XML                |         25 |          1 |          0 |         26 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-C.svg | XML                |         24 |          1 |          0 |         25 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q13-D.svg | XML                |         25 |          1 |          0 |         26 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q15.svg   | XML                |         52 |          1 |          0 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q25.svg   | XML                |         19 |          1 |          0 |         20 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-A.svg | XML                |        205 |          1 |          0 |        206 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-B.svg | XML                |        205 |          1 |          0 |        206 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-C.svg | XML                |        205 |          1 |          0 |        206 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q27-D.svg | XML                |        205 |          1 |          0 |        206 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-A.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-B.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-C.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8-D.svg  | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\ap_calc\ap-calc-bc-practice-1\assets\APCalcBC-T1-S1A-Q8.svg    | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M1-Q17.svg        | XML                |         71 |          1 |          0 |         72 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M1-Q4.svg         | XML                |        105 |          1 |          0 |        106 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q1.svg        | XML                |         57 |          1 |          0 |         58 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q10.svg       | XML                |         51 |          1 |          0 |         52 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q15.svg       | XML                |         19 |          1 |          0 |         20 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q17.svg       | XML                |         73 |          1 |          0 |         74 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-A.svg     | XML                |         38 |          1 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-B.svg     | XML                |         38 |          1 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-C.svg     | XML                |         38 |          1 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q21-D.svg     | XML                |         38 |          1 |          0 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q3.svg        | XML                |         72 |          1 |          0 |         73 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q9.svg        | XML                |         31 |          1 |          0 |         32 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2E-Q9EXP.svg     | XML                |         34 |          1 |          0 |         35 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q11EXP.svg    | XML                |         23 |          1 |          0 |         24 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q13EXP.svg    | XML                |         27 |          1 |          0 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q18.svg       | XML                |         51 |          1 |          0 |         52 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q21EXP.svg    | XML                |         45 |          1 |          0 |         46 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-M2H-Q22.svg       | XML                |         19 |          1 |          0 |         20 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2E-Q11.svg      | XML                |         64 |          1 |          0 |         65 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2E-Q12.svg      | XML                |         90 |          1 |          0 |         91 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2H-Q13.svg      | XML                |         70 |          1 |          0 |         71 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-diagnostic-adaptive-1\assets\dSAT-T1-RW2H-Q15.svg      | XML                |        118 |          1 |          0 |        119 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\content\tests\sat\sat-practice-1\assets\coordinate-triangle.svg              | XML                |         22 |          8 |          9 |         39 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\file.svg                                                                     | XML                |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\globe.svg                                                                    | XML                |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\next.svg                                                                     | XML                |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\vercel.svg                                                                   | XML                |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\public\window.svg                                                                   | XML                |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateSatScoring.ts                                                       | TypeScript         |        149 |          9 |         25 |        183 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\validate-content.ts                                                         | TypeScript         |        568 |         20 |         71 |        659 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\tsconfig.json                                                                       | JSON with Comments |         39 |          0 |          1 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\accommodations.ts                                                             | TypeScript         |         14 |          6 |          2 |         22 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\analytics.ts                                                                  | TypeScript         |         94 |          2 |          7 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\content.ts                                                                    | TypeScript         |        145 |         28 |         21 |        194 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examConfig.ts                                                                 | TypeScript         |         19 |          1 |          4 |         24 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examLayout.ts                                                                 | TypeScript         |         42 |          3 |          3 |         48 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examPresentation.ts                                                           | TypeScript         |         47 |          2 |          5 |         54 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\nerdamer.d.ts                                                                 | TypeScript         |         15 |          1 |          3 |         19 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\next-auth.d.ts                                                                | TypeScript         |         31 |          1 |          3 |         35 |
+| Total                                                                                                                           |                    |     83,790 |      1,737 |      8,826 |     94,353 |
++---------------------------------------------------------------------------------------------------------------------------------+--------------------+------------+------------+------------+------------+
