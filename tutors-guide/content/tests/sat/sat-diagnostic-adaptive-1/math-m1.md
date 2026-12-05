@@ -33,8 +33,8 @@ questions:
       -- why: Isolate which quantity is constant (the $y$-intercept) and which scales per unit of time (the slope).
       $$
       \begin{aligned}
-      \text{Flat service fee (fixed)} &= \mathbf{\color{#2563eb}{150}} \\
-      \text{Hourly labor rate (variable)} &= \mathbf{\color{#16a34a}{45 \text{ per hour}}}
+      \text{Flat service fee (fixed)} &= \color{#2563eb}{150} \\
+      \text{Hourly labor rate (variable)} &= \color{#16a34a}{45 \text{ per hour}}
       \end{aligned}
       $$
 
@@ -43,7 +43,7 @@ questions:
       $$
       \begin{aligned}
       \text{Variable Cost} &= 45 \times h \\
-      &= \mathbf{\color{#16a34a}{45h}}
+      &= \color{#16a34a}{45h}
       \end{aligned}
       $$
 
@@ -52,15 +52,15 @@ questions:
       $$
       \begin{aligned}
       C &= \text{Variable Cost} + \text{Flat Fee} \\
-      C &= \mathbf{\color{#2563eb}{45h + 150}}
+      C &= \color{#2563eb}{45h + 150}
       \end{aligned}
       $$
       :::
       == tab: Applying DESMOS
       While this is primarily a conceptual translation problem, Desmos can be used to verify rate of change and $y$-intercept behavior by testing boundary values (e.g., $h = 0$ hours and $h = 1$ hour).
 
-      - At $h = 0$ hours, cost must equal the initial flat fee: $150$.
-      - At $h = 1$ hour, cost must equal $150 + 45 = 195$.
+      * At $h = 0$ hours, cost must equal the initial flat fee: $150$.
+      * At $h = 1$ hour, cost must equal $150 + 45 = 195$.
 
       Input the candidate equations using $x$ for $h$ and $y$ for $C$, then use table generation or direct coordinate evaluation to verify $(0, 150)$ and $(1, 195)$.
 
@@ -125,7 +125,7 @@ questions:
       -- why: Express the area formula for the reference shape, Rectangle $A$.
       $$
       \begin{aligned}
-      \text{Area}_A &= l \times w = \mathbf{\color{#2563eb}{48}}
+      \text{Area}_A &= l \times w = \color{#2563eb}{48}
       \end{aligned}
       $$
 
@@ -153,7 +153,7 @@ questions:
       -- why: Because $lw = 48$, the total area remains completely invariant.
       $$
       \begin{aligned}
-      \text{Area}_B &= \mathbf{\color{#16a34a}{48}}
+      \text{Area}_B &= \color{#16a34a}{48}
       \end{aligned}
       $$
       :::
@@ -238,7 +238,7 @@ questions:
       $$
       \begin{aligned}
       2 \cdot A &= 2 \cdot \left(\frac{1}{2}h(b_1 + b_2)\right) \\
-      \mathbf{\color{#2563eb}{2A}} &= h(b_1 + b_2)
+      \color{#2563eb}{2A} &= h(b_1 + b_2)
       \end{aligned}
       $$
 
@@ -247,7 +247,7 @@ questions:
       $$
       \begin{aligned}
       \frac{2A}{b_1 + b_2} &= \frac{h(b_1 + b_2)}{b_1 + b_2} \\
-      h &= \mathbf{\frac{2A}{b_1 + b_2}}
+      h &= \frac{2A}{b_1 + b_2}
       \end{aligned}
       $$
       :::
@@ -433,7 +433,7 @@ questions:
       $$
       \begin{aligned}
       B &= 4x = 4(8) = 32 \\
-      \text{Total} &= R + B = 88 + 32 = \mathbf{120}
+      \text{Total} &= R + B = 88 + 32 = 120
       \end{aligned}
       $$
 
@@ -442,7 +442,7 @@ questions:
       $$
       \begin{aligned}
       \text{Total Parts} &= 11 + 4 = 15 \\
-      \text{Total Marbles} &= 15 \times 8 = \mathbf{120}
+      \text{Total Marbles} &= 15 \times 8 = 120
       \end{aligned}
       $$
       :::
@@ -527,7 +527,7 @@ questions:
       $$
       \begin{aligned}
       k &= 1.20 \times 0.85 \\
-      k &= \mathbf{1.02}
+      k &= 1.02
       \end{aligned}
       $$
       :::
@@ -609,7 +609,7 @@ questions:
       $$
       \begin{aligned}
       \text{Distance} &= 8 \times 3.26 \\
-      &= \mathbf{26.08\text{ light-years}}
+      &= 26.08\text{ light-years}
       \end{aligned}
       $$
       :::
@@ -676,8 +676,8 @@ questions:
       When all coefficients and constants are fully known, graphing the system in Desmos is the fastest, lowest-risk execution method on the dSAT. 
       Let $x = \text{apples}$ and $y = \text{bananas}$. Type both equations into Desmos:
       
-      - $x + y = 220$
-      - $0.75x + 0.40y = 116$
+      * $x + y = 220$
+      * $0.75x + 0.40y = 116$
       
       Click the intersection point to inspect the coordinates: $(80, 140)$.
       In line 3, immediately enter: $140 - 80$, which outputs **$60$**.
@@ -704,7 +704,7 @@ questions:
       $$
       \begin{aligned}
       A + B &= 220 \\
-      A &= \mathbf{\color{#2563eb}{220 - B}}
+      A &= \color{#2563eb}{220 - B}
       \end{aligned}
       $$
 
@@ -713,7 +713,7 @@ questions:
       $$
       \begin{aligned}
       0.75A + 0.40B &= 116 \\
-      0.75(\mathbf{\color{#2563eb}{220 - B}}) + 0.40B &= 116
+      0.75(\color{#2563eb}{220 - B}) + 0.40B &= 116
       \end{aligned}
       $$
 
@@ -724,7 +724,7 @@ questions:
       165 - 0.75B + 0.40B &= 116 \\
       165 - 0.35B &= 116 \\
       -0.35B &= -49 \\
-      B &= \frac{-49}{-0.35} = \mathbf{\color{#2563eb}{140}}
+      B &= \frac{-49}{-0.35} = \color{#2563eb}{140}
       \end{aligned}
       $$
 
@@ -733,7 +733,7 @@ questions:
       $$
       \begin{aligned}
       A &= 220 - 140 = 80 \\
-      B - A &= 140 - 80 = \mathbf{60}
+      B - A &= 140 - 80 = 60
       \end{aligned}
       $$
       :::
@@ -807,7 +807,7 @@ questions:
       \begin{aligned}
       f(3.5) &= (2(3.5) - 3)(3.5 + 5) \\
       &= (7 - 3)(8.5) \\
-      &= (4)(8.5) = \mathbf{34}
+      &= (4)(8.5) = 34
       \end{aligned}
       $$
       :::
@@ -991,7 +991,7 @@ questions:
       7x - 28 &= 55 \\
       7x &= 55 + 28 \\
       7x &= 83 \\
-      x &= \mathbf{\frac{83}{7}}
+      x &= \frac{83}{7}
       \end{aligned}
       $$
       :::
@@ -1095,7 +1095,7 @@ questions:
       $$
       \begin{aligned}
       2 \cdot (5b) &= 2 \cdot (20) \\
-      \mathbf{10b} &= \mathbf{40}
+      10b &= 40
       \end{aligned}
       $$
       :::
@@ -1185,7 +1185,7 @@ questions:
       -- why: Divide by the rate coefficient $0.6$. Clearing decimals ($\frac{48}{6}$) makes the division effortless.
       $$
       \begin{aligned}
-      x &= \frac{4.8}{0.6} = \frac{48}{6} = \mathbf{8}
+      x &= \frac{4.8}{0.6} = \frac{48}{6} = 8
       \end{aligned}
       $$
       :::
@@ -1269,7 +1269,7 @@ questions:
       $$
       \begin{aligned}
       (2.718)^{0} &= 1 \\
-      P(0) &= 101(1) = \mathbf{101}
+      P(0) &= 101(1) = 101
       \end{aligned}
       $$
       :::
@@ -1472,7 +1472,7 @@ questions:
       \Delta = b^2 - 4ac &= 0 \\
       [-(12 + m)]^2 - 4(2)(32) &= 0 \\
       (12 + m)^2 - 256 &= 0 \\
-      (12 + m)^2 &= \mathbf{\color{#2563eb}{256}}
+      (12 + m)^2 &= \color{#2563eb}{256}
       \end{aligned}
       $$
 
@@ -1485,10 +1485,10 @@ questions:
       \end{aligned}
       $$
       Evaluating both branches:
-      - $12 + m = 16 \implies m = 16 - 12 = \mathbf{4}$
-      - $12 + m = -16 \implies m = -16 - 12 = -28$
+      * $12 + m = 16 \implies m = 16 - 12 = 4$
+      * $12 + m = -16 \implies m = -16 - 12 = -28$
 
-      Since the problem specifies that $m > 0$, we conclude $m = \mathbf{4}$.
+      Since the problem specifies that $m > 0$, we conclude $m = 4$.
       :::
 
       == tab: Solving the question with DESMOS
@@ -1556,8 +1556,8 @@ questions:
       :::derivation
       == step: Define the Meaning of the Variables
       -- why: Ground each axis in the given problem scenario before interpreting intercepts.
-      - $x$ represents the **time elapsed** (in hours).
-      - $y$ represents the **predicted weight** of the ice block (in ounces).
+      * $x$ represents the **time elapsed** (in hours).
+      * $y$ represents the **predicted weight** of the ice block (in ounces).
 
       == step: Calculate the $x$-Intercept
       -- why: The $x$-intercept is the point on the line where the dependent variable $y$ equals $0$.
@@ -1566,7 +1566,7 @@ questions:
       \begin{aligned}
       0 &= -1.2x + 14.5 \\
       1.2x &= 14.5 \\
-      x &= \frac{14.5}{1.2} \approx \mathbf{12.08\text{ hours}}
+      x &= \frac{14.5}{1.2} \approx 12.08\text{ hours}
       \end{aligned}
       $$
 
@@ -1664,7 +1664,7 @@ questions:
       $$
       \begin{aligned}
       3(2x + y) &= 3(4) \\
-      6x + 3y &= \mathbf{\color{#2563eb}{12}}
+      6x + 3y &= \color{#2563eb}{12}
       \end{aligned}
       $$
 
@@ -1672,7 +1672,7 @@ questions:
       $$
       \begin{aligned}
       (6x + 3y) - (6x + 3y) &= 12 - 10 \\
-      \mathbf{0} &= \mathbf{2}
+      0 &= 2
       \end{aligned}
       $$
 
@@ -1751,7 +1751,7 @@ questions:
       \begin{aligned}
       P &= 2a + 3a + 4a \\
       P &= 9a \\
-      a &= \mathbf{\color{#2563eb}{\frac{P}{9}}}
+      a &= \color{#2563eb}{\frac{P}{9}}
       \end{aligned}
       $$
 
@@ -1764,7 +1764,7 @@ questions:
       $$
       \begin{aligned}
       S &= 4s \\
-      s &= \mathbf{\color{#2563eb}{\frac{S}{4}}}
+      s &= \color{#2563eb}{\frac{S}{4}}
       \end{aligned}
       $$
 
@@ -1781,7 +1781,7 @@ questions:
       \begin{aligned}
       s + a &= \frac{S \times 9}{4 \times 9} + \frac{P \times 4}{9 \times 4} \\[.4cm]
       &= \frac{9S}{36} + \frac{4P}{36} \\[.4cm]
-      &= \mathbf{\frac{9S + 4P}{36}}
+      &= \frac{9S + 4P}{36}
       \end{aligned}
       $$
       :::
@@ -1866,7 +1866,7 @@ questions:
 
       Convert to hours by multiplying by $60\text{ minutes/hour}$:
       $$
-      r_1 = 40 \times 60 = \mathbf{\color{#2563eb}{2{,}400\text{ pages/hour}}}
+      r_1 = 40 \times 60 = \color{#2563eb}{2{,}400\text{ pages/hour}}
       $$
 
       == step: Calculate Time for Phase 1
@@ -1874,7 +1874,7 @@ questions:
 
       **Phase 1 Work:** The printer produces the first $2{,}400$ pages at rate $r_1$:
       $$
-      t_1 = \frac{2{,}400\text{ pages}}{2{,}400\text{ pages/hour}} = \mathbf{1.0\text{ hour}}
+      t_1 = \frac{2{,}400\text{ pages}}{2{,}400\text{ pages/hour}} = 1.0\text{ hour}
       $$
 
       == step: Determine the Reduced Rate and Remaining Work
@@ -1882,12 +1882,12 @@ questions:
 
       **Remaining Job Size:**
       $$
-      \text{Pages remaining} = 7{,}200 - 2{,}400 = \mathbf{4{,}800\text{ pages}}
+      \text{Pages remaining} = 7{,}200 - 2{,}400 = 4{,}800\text{ pages}
       $$
 
       **Reduced Speed ($r_2$):** A $25\%$ decrease means the printer operates at $100\% - 25\% = 75\%$ of its original speed:
       $$
-      r_2 = 2{,}400 \times (1 - 0.25) = 2{,}400 \times 0.75 = \mathbf{\color{#2563eb}{1{,}800\text{ pages/hour}}}
+      r_2 = 2{,}400 \times (1 - 0.25) = 2{,}400 \times 0.75 = \color{#2563eb}{1{,}800\text{ pages/hour}}
       $$
 
       == step: Calculate Phase 2 Time and Sum Total Hours
@@ -1900,7 +1900,7 @@ questions:
 
       **Total Time:**
       $$
-      \text{Total} = t_1 + t_2 = 1.0 + 2.667 = 3.667 \approx \mathbf{3.7\text{ hours}}
+      \text{Total} = t_1 + t_2 = 1.0 + 2.667 = 3.667 \approx 3.7\text{ hours}
       $$
       :::
 
@@ -1988,8 +1988,8 @@ questions:
       Add these values to both sides of the equation:
       $$
       \begin{aligned}
-      (x^2 - 6hx + \mathbf{\color{#2563eb}{9h^2}}) + (y^2 + 2ky + \mathbf{\color{#2563eb}{k^2}}) &= 0 + \mathbf{\color{#2563eb}{9h^2 + k^2}} \\
-      (x - 3h)^2 + (y + k)^2 &= \mathbf{9h^2 + k^2}
+      (x^2 - 6hx + \color{#2563eb}{9h^2}) + (y^2 + 2ky + \color{#2563eb}{k^2}) &= 0 + \color{#2563eb}{9h^2 + k^2} \\
+      (x - 3h)^2 + (y + k)^2 &= 9h^2 + k^2
       \end{aligned}
       $$
 
@@ -2003,7 +2003,7 @@ questions:
 
       **Take the square root:**
       $$
-      r = \mathbf{\sqrt{9h^2 + k^2}}
+      r = \sqrt{9h^2 + k^2}
       $$
 
       *(Note: $\sqrt{9h^2 + k^2} \neq 3h + k$. Radicals cannot be distributed across addition.)*
@@ -2100,7 +2100,7 @@ questions:
       \begin{aligned}
       x^2 - 4x + 4 &= \frac{7}{2} + 4 \\[.4cm]
       (x - 2)^2 &= \frac{7}{2} + \frac{8}{2} \\[.4cm]
-      (x - 2)^2 &= \mathbf{\color{#2563eb}{\frac{15}{2}}}
+      (x - 2)^2 &= \color{#2563eb}{\frac{15}{2}}
       \end{aligned}
       $$
 
@@ -2113,15 +2113,15 @@ questions:
       $$
 
       The two solutions are:
-      - Larger solution: $2 + \sqrt{\dfrac{15}{2}}$
-      - Smaller solution: $2 - \sqrt{\dfrac{15}{2}}$
+      * Larger solution: $2 + \sqrt{\dfrac{15}{2}}$
+      * Smaller solution: $2 - \sqrt{\dfrac{15}{2}}$
 
       Align the smaller solution with the given form:
       $$
-      \mathbf{k} - \sqrt{\frac{15}{\mathbf{k}}} = \mathbf{2} - \sqrt{\frac{15}{\mathbf{2}}}
+      k - \sqrt{\frac{15}{k}} = 2 - \sqrt{\frac{15}{2}}
       $$
 
-      By direct pattern matching, $k = \mathbf{2}$.
+      By direct pattern matching, $k = 2$.
       :::
 
       == tab: Solving the question with DESMOS

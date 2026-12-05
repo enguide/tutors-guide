@@ -38,7 +38,7 @@ questions:
       \begin{aligned}
       a(3x - 4) + 2(x + 5) &= 17x + b \\
       3ax - 4a + 2x + 10 &= 17x + b \\
-      \mathbf{\color{#2563eb}{(3a + 2)}}x + \mathbf{\color{#d97706}{(10 - 4a)}} &= \mathbf{\color{#2563eb}{17}}x + \mathbf{\color{#d97706}{b}}
+      \color{#2563eb}{(3a + 2)}x + \color{#d97706}{(10 - 4a)} &= \color{#2563eb}{17}x + \color{#d97706}{b}
       \end{aligned}
       $$
 
@@ -46,9 +46,9 @@ questions:
       -- why: For infinitely many solutions, the coefficient of $x$ on the left must equal the coefficient of $x$ on the right.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{3a + 2}} &= \mathbf{\color{#2563eb}{17}} \\
+      \color{#2563eb}{3a + 2} &= \color{#2563eb}{17} \\
       3a &= 15 \\
-      a &= \mathbf{\color{#2563eb}{5}}
+      a &= \color{#2563eb}{5}
       \end{aligned}
       $$
 
@@ -56,9 +56,9 @@ questions:
       -- why: Set the constant terms equal and substitute $a = 5$.
       $$
       \begin{aligned}
-      \mathbf{\color{#d97706}{b}} &= \mathbf{\color{#d97706}{10 - 4a}} \\
-      b &= 10 - 4(\mathbf{\color{#2563eb}{5}}) \\
-      b &= 10 - 20 = \mathbf{\color{#d97706}{-10}}
+      \color{#d97706}{b} &= \color{#d97706}{10 - 4a} \\
+      b &= 10 - 4(\color{#2563eb}{5}) \\
+      b &= 10 - 20 = \color{#d97706}{-10}
       \end{aligned}
       $$
 
@@ -66,7 +66,7 @@ questions:
       -- why: Combine $a$ and $b$ carefully to avoid dropping the negative sign on $b$.
       $$
       \begin{aligned}
-      a + b &= \mathbf{\color{#2563eb}{5}} + (\mathbf{\color{#d97706}{-10}}) = \mathbf{-5}
+      a + b &= \color{#2563eb}{5} + (\color{#d97706}{-10}) = -5
       \end{aligned}
       $$
       :::
@@ -143,7 +143,7 @@ questions:
       $$
       \begin{aligned}
       m &= \frac{f(8) - f(2)}{8 - 2} \\
-      &= \frac{\mathbf{\color{#2563eb}{36}}}{\mathbf{\color{#d97706}{6}}} = \mathbf{\color{#2563eb}{6}}
+      &= \frac{\color{#2563eb}{36}}{\color{#d97706}{6}} = \color{#2563eb}{6}
       \end{aligned}
       $$
 
@@ -152,8 +152,8 @@ questions:
       $$
       \begin{aligned}
       f(11) &= f(5) + m(11 - 5) \\
-      &= 19 + \mathbf{\color{#2563eb}{6}}(\mathbf{\color{#d97706}{6}}) \\
-      &= 19 + \mathbf{\color{#2563eb}{36}} = \mathbf{55}
+      &= 19 + \color{#2563eb}{6}(\color{#d97706}{6}) \\
+      &= 19 + \color{#2563eb}{36} = 55
       \end{aligned}
       $$
       :::
@@ -230,8 +230,8 @@ questions:
       -- why: Increasing by $60\%$ multiplies $r$ by $1.60$, while decreasing by $p\%$ multiplies $h$ by $\left(1 - \dfrac{p}{100}\right)$.
       $$
       \begin{aligned}
-      r_Y &= \mathbf{\color{#2563eb}{1.6}}r \\
-      h_Y &= \mathbf{\color{#d97706}{\left(1 - \frac{p}{100}\right)}}h
+      r_Y &= \color{#2563eb}{1.6}r \\
+      h_Y &= \color{#d97706}{\left(1 - \frac{p}{100}\right)}h
       \end{aligned}
       $$
 
@@ -239,8 +239,8 @@ questions:
       -- why: Substitute $r_Y$ and $h_Y$ into $V_Y = \pi r_Y^2 h_Y$ and set it equal to $V_X = \pi r^2 h$.
       $$
       \begin{aligned}
-      \pi (\mathbf{\color{#2563eb}{1.6}}r)^2 \mathbf{\color{#d97706}{\left(1 - \frac{p}{100}\right)}}h &= \pi r^2 h \\
-      \mathbf{\color{#2563eb}{2.56}} \pi r^2 h \mathbf{\color{#d97706}{\left(1 - \frac{p}{100}\right)}} &= \pi r^2 h
+      \pi (\color{#2563eb}{1.6}r)^2 \color{#d97706}{\left(1 - \frac{p}{100}\right)}h &= \pi r^2 h \\
+      \color{#2563eb}{2.56} \pi r^2 h \color{#d97706}{\left(1 - \frac{p}{100}\right)} &= \pi r^2 h
       \end{aligned}
       $$
 
@@ -248,8 +248,8 @@ questions:
       -- why: Divide both sides by $\pi r^2 h$ to isolate the remaining height multiplier.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{2.56}} \mathbf{\color{#d97706}{\left(1 - \frac{p}{100}\right)}} &= 1 \\
-      \mathbf{\color{#d97706}{1 - \frac{p}{100}}} &= \frac{1}{\mathbf{\color{#2563eb}{2.56}}} = 0.390625
+      \color{#2563eb}{2.56} \color{#d97706}{\left(1 - \frac{p}{100}\right)} &= 1 \\
+      \color{#d97706}{1 - \frac{p}{100}} &= \frac{1}{\color{#2563eb}{2.56}} = 0.390625
       \end{aligned}
       $$
 
@@ -258,7 +258,7 @@ questions:
       $$
       \begin{aligned}
       \frac{p}{100} &= 1 - 0.390625 = 0.609375 \\
-      p &= 60.9375 \approx \mathbf{61}
+      p &= 60.9375 \approx 61
       \end{aligned}
       $$
       :::
@@ -272,7 +272,7 @@ questions:
       $$
       \begin{aligned}
       r_X &= 1, \quad h_X = 1 \\
-      V_X &= \pi(1)^2(1) = \mathbf{\color{#2563eb}{\pi}}
+      V_X &= \pi(1)^2(1) = \color{#2563eb}{\pi}
       \end{aligned}
       $$
 
@@ -280,10 +280,10 @@ questions:
       -- why: Increase $r_X = 1$ by $60\%$ to get $r_Y = 1.6$, and set $V_Y$ equal to $V_X = \pi$.
       $$
       \begin{aligned}
-      V_Y = \pi(\mathbf{\color{#2563eb}{1.6}})^2 h_Y &= V_X \\[.3cm]
-      \pi(1.6)^2 h_Y &= \mathbf{\color{#2563eb}{\pi}} \\[.3cm]
+      V_Y = \pi(\color{#2563eb}{1.6})^2 h_Y &= V_X \\[.3cm]
+      \pi(1.6)^2 h_Y &= \color{#2563eb}{\pi} \\[.3cm]
       2.56h_Y &= 1 \\[.1cm]
-      h_Y &= \frac{1}{\mathbf{\color{#2563eb}{2.56}}} \approx \mathbf{\color{#d97706}{0.3906}}
+      h_Y &= \frac{1}{\color{#2563eb}{2.56}} \approx \color{#d97706}{0.3906}
       \end{aligned}
       $$
 
@@ -291,7 +291,7 @@ questions:
       -- why: Because the original height was $1$ ($100\%$), subtract the new height ($39.06\%$) from $100\%$.
       $$
       \begin{aligned}
-      p &= 100\% - \mathbf{\color{#d97706}{39.06\%}} = 60.94\% \approx \mathbf{61}
+      p &= 100\% - \color{#d97706}{39.06\%} = 60.94\% \approx 61
       \end{aligned}
       $$
       :::
@@ -385,8 +385,8 @@ questions:
       -- why: Convert $15\text{ minutes}$ to $\dfrac{15}{60} = 0.25\text{ hours}$. Let $t$ be Elena's running time in hours; Marcus runs for $(t + 0.25)$ hours.
       $$
       \begin{aligned}
-      D_{\text{Marcus}} &= \mathbf{\color{#2563eb}{8(t + 0.25) = 8t + 2}} \\
-      D_{\text{Elena}} &= \mathbf{\color{#d97706}{12t}}
+      D_{\text{Marcus}} &= \color{#2563eb}{8(t + 0.25) = 8t + 2} \\
+      D_{\text{Elena}} &= \color{#d97706}{12t}
       \end{aligned}
       $$
 
@@ -394,9 +394,9 @@ questions:
       -- why: Elena overtakes Marcus when both runners are the exact same distance from the starting line.
       $$
       \begin{aligned}
-      \mathbf{\color{#d97706}{12t}} &= \mathbf{\color{#2563eb}{8t + 2}} \\
+      \color{#d97706}{12t} &= \color{#2563eb}{8t + 2} \\
       4t &= 2 \\
-      t &= \mathbf{\color{#d97706}{0.5\text{ hours}}}
+      t &= \color{#d97706}{0.5\text{ hours}}
       \end{aligned}
       $$
 
@@ -404,8 +404,8 @@ questions:
       -- why: Substitute $t = 0.5$ to find the distance from the start, then subtract from $24\text{ km}$ to answer the target question.
       $$
       \begin{aligned}
-      D_{\text{start}} &= 12(\mathbf{\color{#d97706}{0.5}}) = 6\text{ km} \\
-      D_{\text{end}} &= 24 - 6 = \mathbf{18\text{ km}}
+      D_{\text{start}} &= 12(\color{#d97706}{0.5}) = 6\text{ km} \\
+      D_{\text{end}} &= 24 - 6 = 18\text{ km}
       \end{aligned}
       $$
       :::
@@ -487,10 +487,10 @@ questions:
       -- why: The two boundary lines $y = -2x + 14$ and $y = 3x - 11$ meet at the peak of the solution set. Set them equal to solve for $x$.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{-2x + 14}} &= \mathbf{\color{#d97706}{3x - 11}} \\
+      \color{#2563eb}{-2x + 14} &= \color{#d97706}{3x - 11} \\
       14 + 11 &= 3x + 2x \\
       25 &= 5x \\
-      x &= \mathbf{\color{#2563eb}{5}}
+      x &= \color{#2563eb}{5}
       \end{aligned}
       $$
 
@@ -498,8 +498,8 @@ questions:
       -- why: Plug $x = 5$ into either boundary equation to find the $y$-coordinate of the highest point in the solution region.
       $$
       \begin{aligned}
-      y &= \mathbf{\color{#2563eb}{-2}}(\mathbf{\color{#2563eb}{5}}) + 14 \\
-      &= -10 + 14 = \mathbf{4}
+      y &= \color{#2563eb}{-2}(\color{#2563eb}{5}) + 14 \\
+      &= -10 + 14 = 4
       \end{aligned}
       $$
       :::
@@ -556,7 +556,7 @@ questions:
       -- why: The points $(0, -14)$ and $(8, -14)$ share the same $y$-coordinate, so $h$ is the midpoint of their $x$-coordinates.
       $$
       \begin{aligned}
-      h &= \dfrac{\mathbf{\color{#2563eb}{0}} + \mathbf{\color{#2563eb}{8}}}{2} = \mathbf{\color{#2563eb}{4}}
+      h &= \dfrac{\color{#2563eb}{0} + \color{#2563eb}{8}}{2} = \color{#2563eb}{4}
       \end{aligned}
       $$
 
@@ -564,7 +564,7 @@ questions:
       -- why: Since the leading coefficient $-2$ is less than $0$, the parabola opens downward and reaches its maximum at the vertex $(h, k)$.
       $$
       \begin{aligned}
-      k &= \mathbf{\color{#d97706}{18}}
+      k &= \color{#d97706}{18}
       \end{aligned}
       $$
 
@@ -572,10 +572,10 @@ questions:
       -- why: Substitute $h = 4$ and $k = 18$ into $f(x) = -2(x - h)^2 + k$, then evaluate at $x = 5$.
       $$
       \begin{aligned}
-      f(x) &= -2(x - \mathbf{\color{#2563eb}{4}})^2 + \mathbf{\color{#d97706}{18}} \\
-      f(5) &= -2(5 - \mathbf{\color{#2563eb}{4}})^2 + \mathbf{\color{#d97706}{18}} \\
+      f(x) &= -2(x - \color{#2563eb}{4})^2 + \color{#d97706}{18} \\
+      f(5) &= -2(5 - \color{#2563eb}{4})^2 + \color{#d97706}{18} \\
       &= -2(1)^2 + 18 \\
-      &= -2 + 18 = \mathbf{16}
+      &= -2 + 18 = 16
       \end{aligned}
       $$
       :::
@@ -653,7 +653,7 @@ questions:
       -- why: Starting from $N_0$, multiplying by $3$ every $4$ hours gives an exponent of $\dfrac{t}{4}$.
       $$
       \begin{aligned}
-      P(t) &= N_0 (\mathbf{\color{#2563eb}{3}})^{\dfrac{t}{4}}
+      P(t) &= N_0 (\color{#2563eb}{3})^{\dfrac{t}{4}}
       \end{aligned}
       $$
 
@@ -661,18 +661,18 @@ questions:
       -- why: Express $\dfrac{t}{4}$ as $3 \cdot \dfrac{t}{12}$ and apply the power-of-a-power rule $\left(a^m\right)^n = a^{mn}$.
       $$
       \begin{aligned}
-      N_0 (\mathbf{\color{#2563eb}{3}})^{\dfrac{t}{4}} &= N_0 (\mathbf{\color{#2563eb}{3}})^{3 \cdot \dfrac{t}{12}} \\
-      &= N_0 \left(\mathbf{\color{#2563eb}{3^3}}\right)^{\dfrac{t}{12}} \\
-      &= N_0 (\mathbf{\color{#d97706}{27}})^{\dfrac{t}{12}}
+      N_0 (\color{#2563eb}{3})^{\dfrac{t}{4}} &= N_0 (\color{#2563eb}{3})^{3 \cdot \dfrac{t}{12}} \\
+      &= N_0 \left(\color{#2563eb}{3^3}\right)^{\dfrac{t}{12}} \\
+      &= N_0 (\color{#d97706}{27})^{\dfrac{t}{12}}
       \end{aligned}
       $$
 
       == step: Equate Bases and Solve for r
-      -- why: Compare $N_0 (\mathbf{\color{#d97706}{27}})^{\dfrac{t}{12}}$ directly with $N_0 (1 + r)^{\dfrac{t}{12}}$ and subtract $1$.
+      -- why: Compare $N_0 (\color{#d97706}{27})^{\dfrac{t}{12}}$ directly with $N_0 (1 + r)^{\dfrac{t}{12}}$ and subtract $1$.
       $$
       \begin{aligned}
-      1 + r &= \mathbf{\color{#d97706}{27}} \\
-      r &= \mathbf{\color{#d97706}{27}} - 1 = \mathbf{26}
+      1 + r &= \color{#d97706}{27} \\
+      r &= \color{#d97706}{27} - 1 = 26
       \end{aligned}
       $$
       :::
@@ -748,8 +748,8 @@ questions:
       -- why: Use $(0, 2)$ and $(c, 0)$ to find the slope $m_k$, then use the $y$-intercept $(0, 2)$ to write line $k$ in slope-intercept form.
       $$
       \begin{aligned}
-      m_k = \dfrac{0 - 2}{c - 0} &= \mathbf{\color{#2563eb}{-\dfrac{2}{c}}} \\[.3cm]
-      \text{Line } k: \quad y &= \mathbf{\color{#2563eb}{-\dfrac{2}{c}}}x + 2
+      m_k = \dfrac{0 - 2}{c - 0} &= \color{#2563eb}{-\dfrac{2}{c}} \\[.3cm]
+      \text{Line } k: \quad y &= \color{#2563eb}{-\dfrac{2}{c}}x + 2
       \end{aligned}
       $$
 
@@ -757,8 +757,8 @@ questions:
       -- why: Perpendicular lines have opposite-reciprocal slopes. Flip and negate $m_k$, then use the $y$-intercept $(0, -15)$.
       $$
       \begin{aligned}
-      m_\ell = -\dfrac{1}{\mathbf{\color{#2563eb}{-\dfrac{2}{c}}}} &= \mathbf{\color{#d97706}{\dfrac{c}{2}}} \\[.3cm]
-      \text{Line } \ell: \quad y &= \mathbf{\color{#d97706}{\dfrac{c}{2}}}x - 15
+      m_\ell = -\dfrac{1}{\color{#2563eb}{-\dfrac{2}{c}}} &= \color{#d97706}{\dfrac{c}{2}} \\[.3cm]
+      \text{Line } \ell: \quad y &= \color{#d97706}{\dfrac{c}{2}}x - 15
       \end{aligned}
       $$
 
@@ -766,7 +766,7 @@ questions:
       -- why: Both lines pass through $(4, p)$, so plugging $x = 4$ into each equation yields the same value $p$.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{-\dfrac{2}{c}}}(4) + 2 &= \mathbf{\color{#d97706}{\dfrac{c}{2}}}(4) - 15 \\[.3cm]
+      \color{#2563eb}{-\dfrac{2}{c}}(4) + 2 &= \color{#d97706}{\dfrac{c}{2}}(4) - 15 \\[.3cm]
       -\dfrac{8}{c} + 2 &= 2c - 15
       \end{aligned}
       $$
@@ -780,7 +780,7 @@ questions:
       (2c - 1)(c - 8) &= 0
       \end{aligned}
       $$
-      Since $c > 1$, discard $c = \dfrac{1}{2}$ and take $c = \mathbf{8}$.
+      Since $c > 1$, discard $c = \dfrac{1}{2}$ and take $c = 8$.
       :::
 
       **Shortcut Insight:** Notice that the segment from $(0, 2)$ to $(4, p)$ on line $k$ and the segment from $(0, -15)$ to $(4, p)$ on line $\ell$ form a **right triangle** whose hypotenuse runs vertically along the $y$-axis from $(0, -15)$ to $(0, 2)$ (length $17$), with altitude $x = 4$ to the right angle at $(4, p)$. By the geometric mean altitude theorem, $4^2 = (2 - p)(p - (-15)) \implies 16 = (2 - p)(p + 15)$, which gives $p = 1$ immediately—then $(0, 2)$ to $(4, 1)$ drops $1$ unit every $4$ units right, hitting the $x$-axis at $c = \mathbf{8}$.
@@ -858,7 +858,7 @@ questions:
       $$
       \begin{aligned}
       (ax + 4)(bx - 3) &= abx^2 - 3ax + 4bx - 12 \\
-      &= \mathbf{\color{#2563eb}{ab}}x^2 + \mathbf{\color{#d97706}{(4b - 3a)}}x - 12
+      &= \color{#2563eb}{ab}x^2 + \color{#d97706}{(4b - 3a)}x - 12
       \end{aligned}
       $$
 
@@ -866,13 +866,13 @@ questions:
       -- why: Equate the $x^2$-coefficients to get $ab = 15$, then find two numbers that multiply to $15$ and add to $8$ with $a > b$.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{ab}} &= \mathbf{\color{#2563eb}{15}} \\
+      \color{#2563eb}{ab} &= \color{#2563eb}{15} \\
       a + b &= 8
       \end{aligned}
       $$
       The factor pair of $15$ that sums to $8$ is $5$ and $3$. Because $a > b$, assign:
       $$
-      a = \mathbf{\color{#2563eb}{5}}, \quad b = \mathbf{\color{#d97706}{3}}
+      a = \color{#2563eb}{5}, \quad b = \color{#d97706}{3}
       $$
 
       == step: Substitute a and b to Solve for k
@@ -880,8 +880,8 @@ questions:
       $$
       \begin{aligned}
       k &= 4b - 3a \\
-      &= 4(\mathbf{\color{#d97706}{3}}) - 3(\mathbf{\color{#2563eb}{5}}) \\
-      &= 12 - 15 = \mathbf{-3}
+      &= 4(\color{#d97706}{3}) - 3(\color{#2563eb}{5}) \\
+      &= 12 - 15 = -3
       \end{aligned}
       $$
       :::
@@ -959,19 +959,19 @@ questions:
       :::derivation
       == step: Evaluate Statement I (Median)
       -- why: Locate the middle position of the ordered list before and after removing one value from each end.
-      For $27$ ordered values, the median $M_A$ sits at position $\dfrac{27 + 1}{2} = \mathbf{\color{#2563eb}{14}}$, so $M_A = x_{14}$.
-      Removing $x_1$ and $x_{27}$ leaves $25$ ordered values ($x_2$ through $x_{26}$), whose median sits at position $\dfrac{25 + 1}{2} = 13$ of the new list—which is still $\mathbf{\color{#2563eb}{x_{14}}}$.
+      For $27$ ordered values, the median $M_A$ sits at position $\dfrac{27 + 1}{2} = \color{#2563eb}{14}$, so $M_A = x_{14}$.
+      Removing $x_1$ and $x_{27}$ leaves $25$ ordered values ($x_2$ through $x_{26}$), whose median sits at position $\dfrac{25 + 1}{2} = 13$ of the new list—which is still $\color{#2563eb}{x_{14}}$.
       Thus, Statement I **must be true**.
 
       == step: Evaluate Statement II (Range)
       -- why: Compare $\text{Range} = \text{Max} - \text{Min}$ using the fact that all $27$ integers are **distinct** (no ties at the ends).
       $$
       \begin{aligned}
-      R_A &= \mathbf{\color{#2563eb}{x_{27} - x_1}} \\
-      R_B &= \mathbf{\color{#d97706}{x_{26} - x_2}}
+      R_A &= \color{#2563eb}{x_{27} - x_1} \\
+      R_B &= \color{#d97706}{x_{26} - x_2}
       \end{aligned}
       $$
-      Because the integers are distinct, $x_{26} < x_{27}$ and $x_2 > x_1$. Subtracting a strictly larger minimum from a strictly smaller maximum guarantees $\mathbf{\color{#d97706}{R_B}} < \mathbf{\color{#2563eb}{R_A}}$.
+      Because the integers are distinct, $x_{26} < x_{27}$ and $x_2 > x_1$. Subtracting a strictly larger minimum from a strictly smaller maximum guarantees $\color{#d97706}{R_B} < \color{#2563eb}{R_A}$.
       Thus, Statement II **must be true**.
 
       == step: Evaluate Statement III (Mean)
@@ -1057,15 +1057,15 @@ questions:
       
       ![](./assets/dSAT-T1-M2H-Q11EXP.svg)
       $$
-      \text{Half-chord length} = \dfrac{24}{2} = \mathbf{\color{#2563eb}{12}}
+      \text{Half-chord length} = \dfrac{24}{2} = \color{#2563eb}{12}
       $$
 
       == step: Apply the Pythagorean Theorem to Find Difference of the Squared Radii
       -- why: The inner radius $r$ and the half-chord ($12$) are the legs of a right triangle whose hypotenuse is the outer radius $R$.
       $$
       \begin{aligned}
-      r^2 + \mathbf{\color{#2563eb}{12}}^2 &= R^2 \\
-      R^2 - r^2 &= \mathbf{\color{#d97706}{144}}
+      r^2 + \color{#2563eb}{12}^2 &= R^2 \\
+      R^2 - r^2 &= \color{#d97706}{144}
       \end{aligned}
       $$
 
@@ -1074,8 +1074,8 @@ questions:
       $$
       \begin{aligned}
       \text{Area} &= \pi R^2 - \pi r^2 \\
-      &= \pi(\mathbf{\color{#d97706}{R^2 - r^2}}) \\
-      &= \pi(\mathbf{\color{#d97706}{144}}) = \mathbf{144\pi}
+      &= \pi(\color{#d97706}{R^2 - r^2}) \\
+      &= \pi(\color{#d97706}{144}) = 144\pi
       \end{aligned}
       $$
       :::
@@ -1180,16 +1180,16 @@ questions:
       == step: Write Both Conditional Probabilities in Terms of k
       -- why: Whatever follows **"given"** defines the row or column total used in the denominator.
       * **Given Treatment B** (row total $= 72$):
-        $$P(\text{Positive} \mid \text{Treatment B}) = \mathbf{\color{#2563eb}{\dfrac{k}{72}}}$$
+        $$P(\text{Positive} \mid \text{Treatment B}) = \color{#2563eb}{\dfrac{k}{72}}$$
       * **Given Positive Outcome** (column total $= 24 + k$):
-        $$P(\text{Treatment A} \mid \text{Positive}) = \mathbf{\color{#d97706}{\dfrac{24}{24 + k}}}$$
+        $$P(\text{Treatment A} \mid \text{Positive}) = \color{#d97706}{\dfrac{24}{24 + k}}$$
 
       == step: Set Up the Ratio Equation and Simplify
       -- why: Multiply $P(\text{Treatment A} \mid \text{Positive})$ by $2$ and set it equal to $P(\text{Positive} \mid \text{Treatment B})$.
       $$
       \begin{aligned}
-      \mathbf{\color{#2563eb}{\dfrac{k}{72}}} &= 2\left(\mathbf{\color{#d97706}{\dfrac{24}{24 + k}}}\right) \\
-      \mathbf{\color{#2563eb}{\dfrac{k}{72}}} &= \dfrac{48}{24 + k}
+      \color{#2563eb}{\dfrac{k}{72}} &= 2\left(\color{#d97706}{\dfrac{24}{24 + k}}\right) \\
+      \color{#2563eb}{\dfrac{k}{72}} &= \dfrac{48}{24 + k}
       \end{aligned}
       $$
 
@@ -1203,7 +1203,7 @@ questions:
       (k - 48)(k + 72) &= 0
       \end{aligned}
       $$
-      Since $k > 0$ (and $k \le 72$), discard $k = -72$ and take $k = \mathbf{48}$.
+      Since $k > 0$ (and $k \le 72$), discard $k = -72$ and take $k = 48$.
       :::
 
       **Shortcut Insight:** Once simplified to $\dfrac{k}{72} = \dfrac{48}{24 + k}$, look at the numerators and denominators: setting $k = 48$ makes both numerators equal to $48$ and both denominators equal to $72$ ($24 + 48 = 72$), confirming $\dfrac{48}{72} = \dfrac{48}{72}$ instantaneously without expanding $72 \times 48$.
@@ -1273,14 +1273,14 @@ questions:
       (x - 9)(x + 6) &= 0
       \end{aligned}
       $$
-      Since side length must be positive, $x = \mathbf{\color{#2563eb}{9}}$.
+      Since side length must be positive, $x = \color{#2563eb}{9}$.
 
       == step: Identify All Three Prism Dimensions
       -- why: Substitute $x = 9$ into the expressions for length, width, and height.
       $$
       \begin{aligned}
-      l &= \mathbf{\color{#2563eb}{9}}\text{ cm} \\
-      w &= \mathbf{\color{#2563eb}{9}} - 3 = \mathbf{\color{#d97706}{6}}\text{ cm} \\
+      l &= \color{#2563eb}{9}\text{ cm} \\
+      w &= \color{#2563eb}{9} - 3 = \color{#d97706}{6}\text{ cm} \\
       h &= 4\text{ cm}
       \end{aligned}
       $$
@@ -1290,9 +1290,9 @@ questions:
       $$
       \begin{aligned}
       \text{SA} &= 2(lw + lh + wh) \\
-      &= 2\big((\mathbf{\color{#2563eb}{9}})(\mathbf{\color{#d97706}{6}}) + (\mathbf{\color{#2563eb}{9}})(4) + (\mathbf{\color{#d97706}{6}})(4)\big) \\
+      &= 2\big((\color{#2563eb}{9})(\color{#d97706}{6}) + (\color{#2563eb}{9})(4) + (\color{#d97706}{6})(4)\big) \\
       &= 2(54 + 36 + 24) \\
-      &= 2(114) = \mathbf{228}
+      &= 2(114) = 228
       \end{aligned}
       $$
       :::
@@ -1370,24 +1370,24 @@ questions:
       -- why: Rewrite $x^2 - 5x + 6$ as a product of two linear binomials to compare with the simplified denominator $(x - 3)$.
       $$
       \begin{aligned}
-      x^2 - 5x + 6 &= \mathbf{\color{#2563eb}{(x - 2)}}(x - 3)
+      x^2 - 5x + 6 &= \color{#2563eb}{(x - 2)}(x - 3)
       \end{aligned}
       $$
 
       == step: Reconstruct the Numerator Before Cancellation
-      -- why: Since $f(x)$ simplifies to $\dfrac{2x + 6}{x - 3}$ after dividing out $\mathbf{\color{#2563eb}{(x - 2)}}$, the original numerator must be the product $\mathbf{\color{#2563eb}{(x - 2)}}(2x + 6)$.
+      -- why: Since $f(x)$ simplifies to $\dfrac{2x + 6}{x - 3}$ after dividing out $\color{#2563eb}{(x - 2)}$, the original numerator must be the product $\color{#2563eb}{(x - 2)}(2x + 6)$.
       $$
       \begin{aligned}
-      2x^2 + kx - 12 &= \mathbf{\color{#2563eb}{(x - 2)}}(2x + 6) \\
+      2x^2 + kx - 12 &= \color{#2563eb}{(x - 2)}(2x + 6) \\
       &= 2x^2 + 6x - 4x - 12 \\
-      &= 2x^2 + \mathbf{\color{#d97706}{2}}x - 12
+      &= 2x^2 + \color{#d97706}{2}x - 12
       \end{aligned}
       $$
 
       == step: Match Coefficients to Solve for $k$
       -- why: Compare the $x$-coefficients of $2x^2 + kx - 12$ and $2x^2 + 2x - 12$.
       $$
-      k = \mathbf{2}
+      k = 2
       $$
       :::
 

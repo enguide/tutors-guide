@@ -33,7 +33,7 @@ questions:
       == step: Identify the Slope of the Parallel Line
       -- why: In slope-intercept form $y = mx + b$, the coefficient of $x$ is the slope. Since the new line is parallel to $y = 2x - 6$, it must have the exact same slope.
       $$
-      m = \mathbf{\color{#2563eb}{2}}
+      m = \color{#2563eb}{2}
       $$
 
       == step: Substitute the Given Point to Find the y-Intercept
@@ -42,14 +42,14 @@ questions:
       \begin{aligned}
       7 &= 2(1) + b \\
       7 &= 2 + b \\
-      b &= 7 - 2 = \mathbf{\color{#16a34a}{5}}
+      b &= 7 - 2 = \color{#16a34a}{5}
       \end{aligned}
       $$
 
       == step: Write the Final Linear Equation
       -- why: Combine $m = 2$ and $b = 5$ into slope-intercept form.
       $$
-      y = \mathbf{\color{#16a34a}{2x + 5}}
+      y = \color{#16a34a}{2x + 5}
       $$
       :::
 
@@ -121,21 +121,21 @@ questions:
       == step: Identify the Pattern Over Equal Time Intervals
       -- why: Every $20$ minutes, the population is multiplied by a constant factor of $2$ ("doubles"), rather than increasing by a fixed number of bacteria.
       If the initial population at $t = 0$ minutes is $P_0$:
-      - At $t = 0\text{ min}$: $P(0) = P_0$
-      - At $t = 20\text{ min}$: $P(20) = 2P_0$
-      - At $t = 40\text{ min}$: $P(40) = 4P_0$
-      - At $t = 60\text{ min}$: $P(60) = 8P_0$
+      * At $t = 0\text{ min}$: $P(0) = P_0$
+      * At $t = 20\text{ min}$: $P(20) = 2P_0$
+      * At $t = 40\text{ min}$: $P(40) = 4P_0$
+      * At $t = 60\text{ min}$: $P(60) = 8P_0$
 
       == step: Write the General Function Form
       -- why: Repeated multiplication by $2$ every $20$ minutes produces an exponential function $P(t) = a \cdot b^{t/k}$ with growth factor $b = 2$.
       $$
-      P(t) = P_0 \cdot \mathbf{\color{#2563eb}{2}}^{t/20}
+      P(t) = P_0 \cdot \color{#2563eb}{2}^{t/20}
       $$
 
       == step: Determine Direction (Increasing vs. Decreasing)
       -- why: Because the initial population $P_0 > 0$ and the growth base $b = 2 > 1$, the population grows larger over time—making it an **increasing exponential** function.
       $$
-      b = 2 > 1 \implies \mathbf{\color{#16a34a}{\text{Increasing exponential}}}
+      b = 2 > 1 \implies \color{#16a34a}{\text{Increasing exponential}}
       $$
       :::
 
@@ -214,7 +214,7 @@ questions:
       $$
       \begin{aligned}
       3x + 2y &= 12 \\
-      2y &= 12 \mathbf{\color{#dc2626}{- 3x}}
+      2y &= 12 \color{#dc2626}{- 3x}
       \end{aligned}
       $$
 
@@ -223,7 +223,7 @@ questions:
       $$
       \begin{aligned}
       y &= \frac{12}{2} - \frac{3}{2}x \\[.3cm]
-      y &= \mathbf{\color{#16a34a}{6 - 1.5x}}
+      y &= \color{#16a34a}{6 - 1.5x}
       \end{aligned}
       $$
       :::
@@ -296,17 +296,17 @@ questions:
       :::derivation
       == step: Deconstruct the Units of Each Part of the Equation
       -- why: Break $3.5x + 1.5y = 21$ down into quantities, unit prices, and dollar subtotals.
-      - $x$ = number of notebooks purchased
-      - $3.5$ = price per notebook (&dollar;$3.50$ per notebook)
-      - $3.5x$ = total cost of the notebooks (&dollar;$3.50 \times x$)
-      - $y$ = number of folders purchased
-      - $1.5$ = price per folder (&dollar;$1.50$ per folder)
-      - $\mathbf{\color{#2563eb}{1.5y}}$ = $(\text{price per folder}) \times (\text{number of folders})$
+      * $x$ = number of notebooks purchased
+      * $3.5$ = price per notebook (&dollar;$3.50$ per notebook)
+      * $3.5x$ = total cost of the notebooks (&dollar;$3.50 \times x$)
+      * $y$ = number of folders purchased
+      * $1.5$ = price per folder (&dollar;$1.50$ per folder)
+      * $\color{#2563eb}{1.5y}$ = $(\text{price per folder}) \times (\text{number of folders})$
 
       == step: Match the Product 1.5y to the Context
       -- why: Multiplying the cost of one folder ($\$1.50$) by the number of folders purchased ($y$) gives the combined dollar amount spent on folders.
       $$
-      \mathbf{\color{#16a34a}{1.5y}} = \text{The total cost of the folders the student purchased.}
+      \color{#16a34a}{1.5y} = \text{The total cost of the folders the student purchased.}
       $$
       :::
 
@@ -386,7 +386,7 @@ questions:
       b^2 + (8\sqrt{3})^2 &= (10\sqrt{3})^2 \\
       b^2 + 64(3) &= 100(3) \\
       b^2 + 192 &= 300 \\
-      b^2 &= 108 = 36 \times 3 \implies b = \mathbf{\color{#2563eb}{6\sqrt{3}}}
+      b^2 &= 108 = 36 \times 3 \implies b = \color{#2563eb}{6\sqrt{3}}
       \end{aligned}
       $$
 
@@ -396,7 +396,7 @@ questions:
       \begin{aligned}
       A &= \frac{1}{2}(6\sqrt{3})(8\sqrt{3}) \\[.3cm]
       &= \frac{1}{2}(48)(\sqrt{3} \cdot \sqrt{3}) \\[.3cm]
-      &= 24 \times 3 = \mathbf{\color{#16a34a}{72}}
+      &= 24 \times 3 = \color{#16a34a}{72}
       \end{aligned}
       $$
       :::
@@ -474,7 +474,7 @@ questions:
       $$
       \begin{aligned}
       7|1 - x| + 4|1 - x| &= 22 \\
-      \mathbf{\color{#2563eb}{11}}|1 - x| &= 22
+      \color{#2563eb}{11}|1 - x| &= 22
       \end{aligned}
       $$
 
@@ -483,24 +483,24 @@ questions:
       $$
       \begin{aligned}
       |1 - x| &= \frac{22}{11} \\
-      |1 - x| &= \mathbf{\color{#2563eb}{2}}
+      |1 - x| &= \color{#2563eb}{2}
       \end{aligned}
       $$
 
       == step: Split into Two Cases and Select the Positive Root
       -- why: An expression has an absolute value of $2$ when the inside equals either $+2$ or $-2$.
-      - **Case 1 (Positive inside):**
+      * **Case 1 (Positive inside):**
       $$
       \begin{aligned}
       1 - x &= 2 \\
       -x &= 1 \implies x = -1 \quad (\text{Negative—reject})
       \end{aligned}
       $$
-      - **Case 2 (Negative inside):**
+      * **Case 2 (Negative inside):**
       $$
       \begin{aligned}
       1 - x &= -2 \\
-      -x &= -3 \implies x = \mathbf{\color{#16a34a}{3}} \quad (\text{Positive—keep})
+      -x &= -3 \implies x = \color{#16a34a}{3} \quad (\text{Positive—keep})
       \end{aligned}
       $$
       :::
@@ -567,7 +567,7 @@ questions:
       $$
       \begin{aligned}
       6s^2 &= 96 \\
-      s^2 &= \frac{96}{6} = \mathbf{\color{#2563eb}{16}}
+      s^2 &= \frac{96}{6} = \color{#2563eb}{16}
       \end{aligned}
       $$
 
@@ -575,7 +575,7 @@ questions:
       -- why: Take the positive square root of $s^2 = 16$ because a physical edge length must be positive.
       $$
       \begin{aligned}
-      s &= \sqrt{16} = \mathbf{\color{#2563eb}{4\text{ inches}}}
+      s &= \sqrt{16} = \color{#2563eb}{4\text{ inches}}
       \end{aligned}
       $$
 
@@ -584,7 +584,7 @@ questions:
       $$
       \begin{aligned}
       V &= s^3 \\
-      &= 4^3 = \mathbf{\color{#16a34a}{64}}
+      &= 4^3 = \color{#16a34a}{64}
       \end{aligned}
       $$
       :::
@@ -657,7 +657,7 @@ questions:
       \begin{aligned}
       \bar{y} &= \frac{\sum_{i=1}^{n} (x_i - 3)}{n} \\[.3cm]
       &= \frac{\sum_{i=1}^{n} x_i - 3n}{n} \\[.3cm]
-      &= \bar{x} - 3 \implies \bar{x} = \bar{y} + \mathbf{\color{#16a34a}{3}}
+      &= \bar{x} - 3 \implies \bar{x} = \bar{y} + \color{#16a34a}{3}
       \end{aligned}
       $$
       Because the mean of set B is $3$ less than the mean of set A, the mean of data set A is indeed **$3$ more than** the mean of data set B. **Statement I is true.**
@@ -743,9 +743,9 @@ questions:
       :::derivation
       == step: Read the y-Intercept from the Graph
       -- why: Locate where the line of best fit crosses the $y$-axis ($x = 0$).
-      The line starts directly on the $y$-axis at $(0, \mathbf{\color{#2563eb}{2}})$, so:
+      The line starts directly on the $y$-axis at $(0, \color{#2563eb}{2})$, so:
       $$
-      b = \mathbf{\color{#2563eb}{2}}
+      b = \color{#2563eb}{2}
       $$
       This immediately eliminates options **(A)** and **(B)** (which have $b = 0.6$).
 
@@ -754,14 +754,14 @@ questions:
       $$
       \begin{aligned}
       m &= \frac{11 - 2}{15 - 0} \\[.3cm]
-      &= \frac{9}{15} = \frac{3}{5} = \mathbf{\color{#16a34a}{0.6}}
+      &= \frac{9}{15} = \frac{3}{5} = \color{#16a34a}{0.6}
       \end{aligned}
       $$
 
       == step: Assemble the Equation in y = b + mx Form
       -- why: Substitute $b = 2$ and $m = 0.6$ into $y = b + mx$.
       $$
-      y = \mathbf{\color{#16a34a}{2 + 0.6x}}
+      y = \color{#16a34a}{2 + 0.6x}
       $$
       :::
 
@@ -836,7 +836,7 @@ questions:
       $$
       \begin{aligned}
       7 - 5 &< c < 7 + 5 \\
-      \mathbf{\color{#2563eb}{2}} &< c < \mathbf{\color{#2563eb}{12}}
+      \color{#2563eb}{2} &< c < \color{#2563eb}{12}
       \end{aligned}
       $$
 
@@ -845,16 +845,16 @@ questions:
       $$
       \begin{aligned}
       12 + 2 &< 12 + c < 12 + 12 \\
-      \mathbf{\color{#16a34a}{14}} &< P < \mathbf{\color{#16a34a}{24}}
+      \color{#16a34a}{14} &< P < \color{#16a34a}{24}
       \end{aligned}
       $$
 
       == step: Test the Answer Choices Against 14 < P < 24
       -- why: Because the inequalities are strict ($<$), the boundary values $14$ and $24$ collapse the triangle into a flat straight line and are invalid.
-      - $12$: Outside $(14, 24)$ ($c = 0$, impossible)
-      - $14$: Endpoint ($c = 2$, since $5 + 2 = 7$, flat line—invalid)
-      - $\mathbf{\color{#16a34a}{18}}$: Strictly inside $(14, 24)$ ($c = 6$, valid $5\text{-}6\text{-}7$ triangle)
-      - $24$: Endpoint ($c = 12$, since $5 + 7 = 12$, flat line—invalid)
+      * $12$: Outside $(14, 24)$ ($c = 0$, impossible)
+      * $14$: Endpoint ($c = 2$, since $5 + 2 = 7$, flat line—invalid)
+      * $\color{#16a34a}{18}$: Strictly inside $(14, 24)$ ($c = 6$, valid $5\text{-}6\text{-}7$ triangle)
+      * $24$: Endpoint ($c = 12$, since $5 + 7 = 12$, flat line—invalid)
       :::
 
       == tab: Applying DESMOS
@@ -929,7 +929,7 @@ questions:
       $$
       \begin{aligned}
       r + s &= 48 \\
-      r &= \mathbf{\color{#2563eb}{2s + 3}}
+      r &= \color{#2563eb}{2s + 3}
       \end{aligned}
       $$
 
@@ -937,7 +937,7 @@ questions:
       -- why: Replace $r$ with $(2s + 3)$ inside $r + s = 48$ so the equation contains only the target variable $s$.
       $$
       \begin{aligned}
-      (\mathbf{\color{#2563eb}{2s + 3}}) + s &= 48 \\
+      (\color{#2563eb}{2s + 3}) + s &= 48 \\
       3s + 3 &= 48
       \end{aligned}
       $$
@@ -948,7 +948,7 @@ questions:
       \begin{aligned}
       3s &= 48 - 3 \\
       3s &= 45 \\
-      s &= \frac{45}{3} = \mathbf{\color{#16a34a}{15}}
+      s &= \frac{45}{3} = \color{#16a34a}{15}
       \end{aligned}
       $$
       *(Quick check: $r = 2(15) + 3 = 33$, and $33 + 15 = 48$.)*
@@ -1019,7 +1019,7 @@ questions:
       $$
       \begin{aligned}
       f(x) &= 15(1.36)^{\frac{x}{12}} \\[.3cm]
-      &= 15\left(\mathbf{\color{#2563eb}{(1.36)^{\frac{1}{12}}}}\right)^x
+      &= 15\left(\color{#2563eb}{(1.36)^{\frac{1}{12}}}\right)^x
       \end{aligned}
       $$
 
@@ -1029,7 +1029,7 @@ questions:
       \begin{aligned}
       1 + \frac{r}{100} &= (1.36)^{\frac{1}{12}} \\[.3cm]
       \frac{r}{100} &= (1.36)^{\frac{1}{12}} - 1 \\[.3cm]
-      r &= \mathbf{\color{#2563eb}{100\left((1.36)^{\frac{1}{12}} - 1\right)}}
+      r &= \color{#2563eb}{100\left((1.36)^{\frac{1}{12}} - 1\right)}
       \end{aligned}
       $$
 
@@ -1039,7 +1039,7 @@ questions:
       \begin{aligned}
       r &\approx 100(1.025955 - 1) \\
       &= 100(0.025955) \\
-      &\approx 2.596 \approx \mathbf{\color{#16a34a}{2.6}}
+      &\approx 2.596 \approx \color{#16a34a}{2.6}
       \end{aligned}
       $$
       :::
@@ -1114,7 +1114,7 @@ questions:
       $$
       \begin{aligned}
       (x^2 + 4x + 3) + (x^2 + 5x + 6) &= (x^2 + x^2) + (4x + 5x) + (3 + 6) \\
-      &= \mathbf{\color{#2563eb}{2x^2 + 9x + 9}}
+      &= \color{#2563eb}{2x^2 + 9x + 9}
       \end{aligned}
       $$
 
@@ -1124,7 +1124,7 @@ questions:
       \begin{aligned}
       2x^2 + 9x + 9 &= 2x^2 + 6x + 3x + 9 \\
       &= 2x(x + 3) + 3(x + 3) \\
-      &= \mathbf{\color{#16a34a}{(x + 3)(2x + 3)}}
+      &= \color{#16a34a}{(x + 3)(2x + 3)}
       \end{aligned}
       $$
       *(Alternative shortcut: Factor each piece first: $(x^2 + 4x + 3) + (x^2 + 5x + 6) = (x + 1)(x + 3) + (x + 2)(x + 3) = (x + 3)[(x + 1) + (x + 2)] = (x + 3)(2x + 3)$.)*
@@ -1209,13 +1209,13 @@ questions:
       == step: Square Both Sides to Eliminate the Square Root
       -- why: Square the numerator and denominator on the left ($\left(\dfrac{T}{2\pi}\right)^2 = \dfrac{T^2}{4\pi^2}$) and remove the radical on the right.
       $$
-      \begin{aligned} \left(\frac{T}{2\pi}\right)^2 &= \left(\sqrt{\frac{m}{k}}\right)^2 \\[.3cm] \frac{T^2}{\mathbf{\color{#2563eb}{4\pi^2}}} &= \frac{m}{k} \end{aligned}
+      \begin{aligned} \left(\frac{T}{2\pi}\right)^2 &= \left(\sqrt{\frac{m}{k}}\right)^2 \\[.3cm] \frac{T^2}{\color{#2563eb}{4\pi^2}} &= \frac{m}{k} \end{aligned}
       $$
 
       == step: Cross-Multiply and Divide to Solve for k
       -- why: Because $k$ is in the denominator on the right, cross-multiply ($k \cdot T^2 = 4\pi^2 m$) and divide both sides by $T^2$.
       $$
-      \begin{aligned} k \cdot T^2 &= 4\pi^2 m \\[.3cm] k &= \mathbf{\color{#16a34a}{\frac{4\pi^2 m}{T^2}}} \end{aligned}
+      \begin{aligned} k \cdot T^2 &= 4\pi^2 m \\[.3cm] k &= \color{#16a34a}{\frac{4\pi^2 m}{T^2}} \end{aligned}
       $$
       :::
 
@@ -1248,7 +1248,17 @@ questions:
       ### Landing: Did you give the right answer to wrong question?
       * **(A) $k = \dfrac{4\pi^2 m}{T^2}$:** **Correct.** Squares both sides to get $\dfrac{T^2}{4\pi^2} = \dfrac{m}{k}$ and solves for $k = \dfrac{4\pi^2 m}{T^2}$.
       * **(B) $k = \dfrac{T^2 m}{4\pi^2}$:** *Multiplied-Instead-of-Divided Trap.* Solves for $m$ instead of $k$ ($\dfrac{T^2}{4\pi^2} = \dfrac{m}{k} \implies m = \dfrac{T^2 k}{4\pi^2}$), forgetting that $k$ was in the denominator.
-      * **(C) $k = \dfrac{4\pi^2}{T^2 m}$:** *Moved-$m$-to-Denominator Trap.* Divides by $m$ instead
+      * **(C) $k = \dfrac{4\pi^2}{T^2 m}$:** *Moved-$m$-to-Denominator Trap.* Divides by $m$ instead of keeping $m$ in the numerator.
+      * **(D) $k = \dfrac{2\pi m}{T^2}$:** *Forgot-to-Square-$2\pi$ Trap.* Squares $T$ to get $T^2$ and drops the radical, but forgets to square the $2\pi$ coefficient ($2\pi \to 4\pi^2$).
+    options:
+      - id: "A"
+        text: "$k = \\dfrac{4\\pi^2 m}{T^2}$"
+      - id: "B"
+        text: "$k = \\dfrac{T^2 m}{4\\pi^2}$"
+      - id: "C"
+        text: "$k = \\dfrac{4\\pi^2}{T^2 m}$"
+      - id: "D"
+        text: "$k = \\dfrac{2\\pi m}{T^2}$"
   - id: "sat-t2-m2-q15"
     questionNumber: 15
     questionType: "MC"
@@ -1293,7 +1303,7 @@ questions:
       -- why: Test the center $(2, 2)$—or observe where the shading sits relative to the circle.
       The shaded region lies **inside** the dashed circle (points closer to the center $(2, 2)$ than the radius $\sqrt{30}$):
       $$
-      (x - 2)^2 + (y - 2)^2 \mathbf{\color{#16a34a}{<}} 30
+      (x - 2)^2 + (y - 2)^2 \color{#16a34a}{<} 30
       $$
       Combined with the region **on or below** the solid line ($y \le x - 2$), this matches Option **(A)**.
       :::
@@ -1366,13 +1376,13 @@ questions:
       == step: Express the Number of Additional Students
       -- why: Out of $s$ total students ($s > 15$), the first $15$ are covered by the &dollar;$250$ lump sum, leaving $(s - 15)$ additional students.
       $$
-      \text{Additional students} = \mathbf{\color{#2563eb}{s - 15}}
+      \text{Additional students} = \color{#2563eb}{s - 15}
       $$
 
       == step: Set Up the Total Payment Equation
       -- why: Add the &dollar;$250$ base fee to &dollar;$10$ times the number of additional students.
       $$
-      P = 250 + 10(\mathbf{\color{#2563eb}{s - 15}})
+      P = 250 + 10(\color{#2563eb}{s - 15})
       $$
 
       == step: Distribute and Combine Like Terms
@@ -1380,7 +1390,7 @@ questions:
       $$
       \begin{aligned}
       P &= 250 + 10s - 150 \\
-      P &= \mathbf{\color{#16a34a}{100 + 10s}}
+      P &= \color{#16a34a}{100 + 10s}
       \end{aligned}
       $$
       :::
@@ -1453,7 +1463,7 @@ questions:
       == step: Write the Translated Function Rule
       -- why: Shifting a graph **right** by $h$ units replaces $x$ with $(x - h)$ inside the function argument.
       $$
-      g(x) = f(\mathbf{\color{#2563eb}{x - 4}})
+      g(x) = f(\color{#2563eb}{x - 4})
       $$
 
       == step: Substitute x = 4 Before Expanding
@@ -1461,7 +1471,7 @@ questions:
       $$
       \begin{aligned}
       g(4) &= f(4 - 4) \\
-      &= f(\mathbf{\color{#2563eb}{0}})
+      &= f(\color{#2563eb}{0})
       \end{aligned}
       $$
 
@@ -1470,7 +1480,7 @@ questions:
       $$
       \begin{aligned}
       f(0) &= 4(0)^3 - 8(0)^2 - 3(0) + 9 \\
-      &= \mathbf{\color{#16a34a}{9}}
+      &= \color{#16a34a}{9}
       \end{aligned}
       $$
       :::
@@ -1546,7 +1556,7 @@ questions:
       $$
       \begin{aligned}
       P(B \mid A) &= \frac{48}{160} \\[.3cm]
-      &= \frac{3}{10} = \mathbf{\color{#2563eb}{0.30}}
+      &= \frac{3}{10} = \color{#2563eb}{0.30}
       \end{aligned}
       $$
 
@@ -1555,7 +1565,7 @@ questions:
       $$
       \begin{aligned}
       P(B) &= \frac{120}{400} \\[.3cm]
-      &= \frac{3}{10} = \mathbf{\color{#2563eb}{0.30}}
+      &= \frac{3}{10} = \color{#2563eb}{0.30}
       \end{aligned}
       $$
 
@@ -1564,7 +1574,7 @@ questions:
       $$
       \begin{aligned}
       P(B \mid A) - P(B) &= 0.30 - 0.30 \\
-      &= \mathbf{\color{#16a34a}{0}}
+      &= \color{#16a34a}{0}
       \end{aligned}
       $$
       :::
@@ -1643,7 +1653,7 @@ questions:
       == step: Substitute (x - 2) into f(x)
       -- why: Replace $x$ with $(x - 2)$ in $f(x) = 36(3)^x$.
       $$
-      g(x) = f(x - 2) = 36(3)^{\mathbf{\color{#2563eb}{x - 2}}}
+      g(x) = f(x - 2) = 36(3)^{\color{#2563eb}{x - 2}}
       $$
 
       == step: Apply the Exponent Quotient Rule
@@ -1651,14 +1661,14 @@ questions:
       $$
       \begin{aligned}
       g(x) &= 36 \cdot \frac{3^x}{3^2} \\[.3cm]
-      &= \frac{36}{\mathbf{\color{#2563eb}{9}}} (3)^x
+      &= \frac{36}{\color{#2563eb}{9}} (3)^x
       \end{aligned}
       $$
 
       == step: Simplify the Leading Coefficient
       -- why: Divide $36$ by $9$ to obtain the clean initial value $a = 4$.
       $$
-      g(x) = \mathbf{\color{#16a34a}{4(3)^x}}
+      g(x) = \color{#16a34a}{4(3)^x}
       $$
       *(Shortcut check: For any exponential $a(3)^x$, the coefficient $a$ equals $g(0)$. Here $g(0) = f(0 - 2) = f(-2) = 36(3)^{-2} = \dfrac{36}{9} = 4$.)*
       :::
@@ -1744,7 +1754,7 @@ questions:
       $$
       \begin{aligned}
       m &= \frac{-2s - (-3s)}{6 - 3} \\[.3cm]
-      &= \frac{-2s + 3s}{3} = \mathbf{\color{#2563eb}{\frac{s}{3}}}
+      &= \frac{-2s + 3s}{3} = \color{#2563eb}{\frac{s}{3}}
       \end{aligned}
       $$
 
@@ -1754,7 +1764,7 @@ questions:
       \begin{aligned}
       -3s &= \left(\frac{s}{3}\right)(3) + b \\
       -3s &= s + b \\
-      b &= \mathbf{\color{#2563eb}{-4s}}
+      b &= \color{#2563eb}{-4s}
       \end{aligned}
       $$
 
@@ -1764,7 +1774,7 @@ questions:
       \begin{aligned}
       y &= \frac{s}{3}x - 4s \\[.3cm]
       3y &= sx - 12s \\
-      \mathbf{\color{#16a34a}{sx - 3y}} &= \mathbf{\color{#16a34a}{12s}}
+      \color{#16a34a}{sx - 3y} &= \color{#16a34a}{12s}
       \end{aligned}
       $$
       :::
@@ -1842,15 +1852,15 @@ questions:
       == step: Form a 30°-60°-90° Right Triangle at the Base
       -- why: Let $O$ be the center of the circle and $M$ be the point where the circle touches base $AC$. Because $AC$ is tangent to the circle at $M$, radius $OM = 6$ is perpendicular to $AC$ ($\angle OMC = 90^\circ$), and $M$ is the midpoint of $AC$. Connecting $O$ to vertex $C$ bisects the $60^\circ$ corner angle, making $\angle OCM = 30^\circ$.
       In right triangle $\triangle OMC$:
-      - Opposite $30^\circ$: $OM = r = \mathbf{\color{#2563eb}{6\text{ inches}}}$ (short leg)
-      - Opposite $60^\circ$: $MC = \dfrac{s}{2}$ (long leg)
+      * Opposite $30^\circ$: $OM = r = \color{#2563eb}{6\text{ inches}}$ (short leg)
+      * Opposite $60^\circ$: $MC = \dfrac{s}{2}$ (long leg)
 
       == step: Use the 30°-60°-90° Side Ratio to Find Side Length s
       -- why: In a $30^\circ\text{-}60^\circ\text{-}90^\circ$ triangle, the long leg equals the short leg multiplied by $\sqrt{3}$.
       $$
       \begin{aligned}
       \frac{s}{2} &= 6\sqrt{3} \\[.3cm]
-      s &= 2(6\sqrt{3}) = \mathbf{\color{#2563eb}{12\sqrt{3}\text{ inches}}}
+      s &= 2(6\sqrt{3}) = \color{#2563eb}{12\sqrt{3}\text{ inches}}
       \end{aligned}
       $$
 
@@ -1859,7 +1869,7 @@ questions:
       $$
       \begin{aligned}
       P &= 3s \\
-      &= 3(12\sqrt{3}) = \mathbf{\color{#16a34a}{36\sqrt{3}}}
+      &= 3(12\sqrt{3}) = \color{#16a34a}{36\sqrt{3}}
       \end{aligned}
       $$
       *(Alternative centroid shortcut: In an equilateral triangle, the incenter splits the altitude $h$ in a $1:2$ ratio from base to vertex, so $r = \dfrac{1}{3}h \implies h = 3(6) = 18$. Since $h = \dfrac{s\sqrt{3}}{2} = 18$, $s = \dfrac{36}{\sqrt{3}} = 12\sqrt{3}$, and $P = 3(12\sqrt{3}) = 36\sqrt{3}$.)*
@@ -1940,7 +1950,7 @@ questions:
       \begin{aligned}
       \sqrt{p} - 2.5 &= 0 \\
       \sqrt{p} &= 2.5 \\
-      p &= (2.5)^2 = \mathbf{\color{#2563eb}{6.25}} \quad \left(\text{or } \frac{25}{4}\right)
+      p &= (2.5)^2 = \color{#2563eb}{6.25} \quad \left(\text{or } \frac{25}{4}\right)
       \end{aligned}
       $$
       *(Check: At $p = 6.25$, the equation becomes $0x^2 + 7x + 5 = 0 \implies x = -\dfrac{5}{7}$, which has exactly one real solution.)*
@@ -1953,14 +1963,14 @@ questions:
       49 - 4\left((\sqrt{p})^2 - (2.5)^2\right) &= 0 \\
       49 - 4(p - 6.25) &= 0 \\
       49 - 4p + 25 &= 0 \\
-      74 &= 4p \implies p = \frac{74}{4} = \mathbf{\color{#2563eb}{18.5}}
+      74 &= 4p \implies p = \frac{74}{4} = \color{#2563eb}{18.5}
       \end{aligned}
       $$
 
       == step: Select the Smallest Valid Value of p
       -- why: Compare both values of $p$ that yield exactly one real solution ($p = 6.25$ and $p = 18.5$).
       $$
-      \min(6.25,\; 18.5) = \mathbf{\color{#16a34a}{6.25}} \quad \left(\text{or } \frac{25}{4}\right)
+      \min(6.25,\; 18.5) = \color{#16a34a}{6.25} \quad \left(\text{or } \frac{25}{4}\right)
       $$
       :::
 

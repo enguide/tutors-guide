@@ -33,8 +33,8 @@ questions:
       -- why: Anchor both counts in a standard reference batch of $50$ apples.
       $$
       \begin{aligned}
-      \text{Total apples in sample} &= \mathbf{\color{#2563eb}{50}} \\
-      \text{Apples with bruises} &= \mathbf{\color{#dc2626}{7}}
+      \text{Total apples in sample} &= \color{#2563eb}{50} \\
+      \text{Apples with bruises} &= \color{#dc2626}{7}
       \end{aligned}
       $$
 
@@ -43,7 +43,7 @@ questions:
       $$
       \begin{aligned}
       \text{Apples with no bruises} &= 50 - 7 \\
-      &= \mathbf{\color{#16a34a}{43}}
+      &= \color{#16a34a}{43}
       \end{aligned}
       $$
 
@@ -52,7 +52,7 @@ questions:
       $$
       \begin{aligned}
       P(\text{no bruises}) &= \frac{\text{Apples with no bruises}}{\text{Total apples}} \\[.3cm]
-      &= \mathbf{\color{#2563eb}{\frac{43}{50}}}
+      &= \frac{43}{50}
       \end{aligned}
       $$
       :::
@@ -133,7 +133,7 @@ questions:
       -- why: Whenever $x = 0$ appears in a table, its paired $y$-value is the exact $y$-intercept $b$.
       From the first row $(0, 17)$:
       $$
-      b = \mathbf{\color{#2563eb}{17}}
+      b = \color{#2563eb}{17}
       $$
 
       == step: Calculate the Slope (m) Using Two Rows
@@ -141,7 +141,7 @@ questions:
       $$
       \begin{aligned}
       m &= \frac{9 - 17}{2 - 0} \\[.3cm]
-      &= \frac{-8}{2} = \mathbf{\color{#16a34a}{-4}}
+      &= \frac{-8}{2} = \color{#16a34a}{-4}
       \end{aligned}
       $$
 
@@ -226,7 +226,7 @@ questions:
       -- why: Multiply every term inside $(3x^2 - 3x + 4)$ by $-1$, paying careful attention to the double negative $-(-3x) = +3x$.
       $$
       \begin{aligned}
-      (4x^2 - 5x + 6) - (3x^2 - 3x + 4) &= 4x^2 - 5x + 6 \mathbf{\color{#dc2626}{- 3x^2 + 3x - 4}}
+      (4x^2 - 5x + 6) - (3x^2 - 3x + 4) &= 4x^2 - 5x + 6 \color{#2563eb}{- 3x^2 + 3x - 4}
       \end{aligned}
       $$
 
@@ -242,7 +242,7 @@ questions:
       -- why: Add the coefficients within each group to write the simplified trinomial in standard form.
       $$
       \begin{aligned}
-      &= \mathbf{\color{#2563eb}{x^2 - 2x + 2}}
+      &= x^2 - 2x + 2
       \end{aligned}
       $$
       :::
@@ -330,7 +330,7 @@ questions:
       $$
       \begin{aligned}
       (x + 2)^2 &= 4 \times 9 \\
-      (x + 2)^2 &= \mathbf{\color{#2563eb}{36}}
+      (x + 2)^2 &= \color{#2563eb}{36}
       \end{aligned}
       $$
 
@@ -340,7 +340,7 @@ questions:
       \begin{aligned}
       x^2 + 4x + 4 &= 36 \\
       x^2 + 4x &= 36 - 4 \\
-      \mathbf{\color{#16a34a}{x^2 + 4x}} &= \mathbf{\color{#16a34a}{32}}
+      x^2 + 4x &= 32
       \end{aligned}
       $$
       :::
@@ -414,7 +414,7 @@ questions:
       -- why: Replace every occurrence of $x$ in $f(x) = x^2 - 6x + 12$ with $3$.
       $$
       \begin{aligned}
-      f(3) &= \mathbf{\color{#2563eb}{(3)^2}} - 6\mathbf{\color{#2563eb}{(3)}} + 12
+      f(3) &= \color{#2563eb}{(3)^2} - 6\color{#2563eb}{(3)} + 12
       \end{aligned}
       $$
 
@@ -431,7 +431,7 @@ questions:
       $$
       \begin{aligned}
       f(3) &= -9 + 12 \\
-      &= \mathbf{\color{#16a34a}{3}}
+      &= 3
       \end{aligned}
       $$
       :::
@@ -495,8 +495,8 @@ questions:
       -- why: In similar triangles $\triangle ABC \sim \triangle DEF$, angles at corresponding vertices have identical measures.
       $$
       \begin{aligned}
-      m\angle D &= m\angle A = \mathbf{\color{#2563eb}{34^\circ}} \\
-      m\angle E &= m\angle B = \mathbf{\color{#2563eb}{90^\circ}} \\
+      m\angle D &= m\angle A = \color{#2563eb}{34^\circ} \\
+      m\angle E &= m\angle B = \color{#2563eb}{90^\circ} \\
       m\angle F &= m\angle C
       \end{aligned}
       $$
@@ -515,7 +515,7 @@ questions:
       -- why: Subtract $34^\circ$ from $90^\circ$, watching borrowing carefully ($90 - 34 = 56$, not $66$ or $46$).
       $$
       \begin{aligned}
-      m\angle F &= \mathbf{\color{#16a34a}{56^\circ}}
+      m\angle F &= 56^\circ
       \end{aligned}
       $$
       :::
@@ -591,7 +591,7 @@ questions:
       $$
       \begin{aligned}
       g(2) &= 7(2) + b \\
-      \mathbf{\color{#2563eb}{-4}} &= 14 + b
+      \color{#2563eb}{-4} &= 14 + b
       \end{aligned}
       $$
 
@@ -600,7 +600,7 @@ questions:
       $$
       \begin{aligned}
       -4 - 14 &= b \\
-      b &= \mathbf{\color{#16a34a}{-18}}
+      b &= -18
       \end{aligned}
       $$
       :::
@@ -675,7 +675,7 @@ questions:
       \begin{aligned}
       \frac{\sqrt{x + 3}}{2} &= 2 \\[.3cm]
       \sqrt{x + 3} &= 2 \times 2 \\
-      \sqrt{x + 3} &= \mathbf{\color{#2563eb}{4}}
+      \sqrt{x + 3} &= \color{#2563eb}{4}
       \end{aligned}
       $$
 
@@ -684,7 +684,7 @@ questions:
       $$
       \begin{aligned}
       (\sqrt{x + 3})^2 &= 4^2 \\
-      x + 3 &= \mathbf{\color{#2563eb}{16}}
+      x + 3 &= \color{#16a34a}{16}
       \end{aligned}
       $$
 
@@ -693,7 +693,7 @@ questions:
       $$
       \begin{aligned}
       x &= 16 - 3 \\
-      x &= \mathbf{\color{#16a34a}{13}}
+      x &= 13
       \end{aligned}
       $$
       Check $x = 13$:
@@ -771,7 +771,7 @@ questions:
       $$
       \begin{aligned}
       px^3(10x + 5) &= (px^3)(10x) + (px^3)(5) \\
-      &= \mathbf{\color{#2563eb}{10p}}x^4 + \mathbf{\color{#16a34a}{5p}}x^3
+      &= \color{#2563eb}{10p}x^4 + \color{#16a34a}{5p}x^3
       \end{aligned}
       $$
 
@@ -780,11 +780,11 @@ questions:
       Align powers of $x$ between $60x^4 + 30x^3$ and $10px^4 + 5px^3$:
       $$
       \begin{aligned}
-      \text{For } x^3: \quad 5p &= 30 \implies p = \frac{30}{5} = \mathbf{6} \\[.3cm]
-      \text{For } x^4: \quad 10p &= 60 \implies p = \frac{60}{10} = \mathbf{6}
+      \text{For } x^3: \quad 5p &= 30 \implies p = \frac{30}{5} = 6 \\[.3cm]
+      \text{For } x^4: \quad 10p &= 60 \implies p = \frac{60}{10} = 6
       \end{aligned}
       $$
-      Both terms confirm $p = \mathbf{6}$.
+      Both terms confirm $p = 6$.
       :::
 
       == tab: Applying DESMOS
@@ -848,16 +848,16 @@ questions:
       $$
       \begin{aligned}
       h(w) &= 2 + 5w \\
-      h(w) &= \mathbf{\color{#2563eb}{5}}w + \mathbf{\color{#16a34a}{2}}
+      h(w) &= \color{#2563eb}{5}w + \color{#16a34a}{2}
       \end{aligned}
       $$
 
       == step: Interpret the Slope in Context
       -- why: The coefficient multiplying the time variable $w$ gives the change in output $h$ per unit increase in $w$ ("each week").
-      - **Initial value ($b = 2$):** At $w = 0$ weeks, the plant's initial height is $h(0) = 2 + 5(0) = 2\text{ cm}$.
-      - **Slope ($m = 5$):** For every $+1$ week increase in $w$, the predicted height increases by $\mathbf{\color{#2563eb}{5\text{ cm}}}$:
+      * **Initial value ($b = 2$):** At $w = 0$ weeks, the plant's initial height is $h(0) = 2 + 5(0) = 2\text{ cm}$.
+      * **Slope ($m = 5$):** For every $+1$ week increase in $w$, the predicted height increases by $\color{#2563eb}{5\text{ cm}}$:
       $$
-      h(w + 1) - h(w) = [2 + 5(w + 1)] - [2 + 5w] = \mathbf{5}
+      h(w + 1) - h(w) = [2 + 5(w + 1)] - [2 + 5w] = 5
       $$
       :::
 
@@ -930,7 +930,7 @@ questions:
       -- why: Any point on the $y$-axis has $x = 0$, so evaluate $f(0)$.
       $$
       \begin{aligned}
-      f(0) &= 11 - 2(0.5)^{\mathbf{\color{#2563eb}{0}}}
+      f(0) &= 11 - 2(0.5)^{\color{#2563eb}{0}}
       \end{aligned}
       $$
 
@@ -938,7 +938,7 @@ questions:
       -- why: Any non-zero base raised to the $0$ power equals $1$ (not $0$), so $(0.5)^0 = 1$.
       $$
       \begin{aligned}
-      f(0) &= 11 - 2(\mathbf{\color{#2563eb}{1}}) \\
+      f(0) &= 11 - 2(\color{#16a34a}{1}) \\
       &= 11 - 2
       \end{aligned}
       $$
@@ -947,7 +947,7 @@ questions:
       -- why: Complete the subtraction and pair the $y$-value with $x = 0$.
       $$
       \begin{aligned}
-      f(0) &= \mathbf{\color{#16a34a}{9}} \implies \mathbf{(0, 9)}
+      f(0) &= 9 \implies (0, 9)
       \end{aligned}
       $$
       :::
@@ -1023,7 +1023,7 @@ questions:
       == step: Identify Standard Form Coefficients
       -- why: Match $y = -x^2 + 2x + 15$ to $y = ax^2 + bx + c$, paying close attention to the negative sign on $a$.
       $$
-      a = \mathbf{\color{#dc2626}{-1}}, \quad b = \mathbf{\color{#2563eb}{2}}, \quad c = 15
+      a = \color{#dc2626}{-1}, \quad b = \color{#2563eb}{2}, \quad c = 15
       $$
 
       == step: Apply the Vertex x-Coordinate Formula
@@ -1032,14 +1032,14 @@ questions:
       \begin{aligned}
       x &= -\frac{b}{2a} \\[.3cm]
       &= -\frac{2}{2(-1)} \\[.3cm]
-      &= -\frac{2}{-2} = \mathbf{\color{#16a34a}{1}}
+      &= -\frac{2}{-2} = \color{#16a34a}{1}
       \end{aligned}
       $$
 
       == step: Confirm the Prompt Asks for x (Not Maximum y)
       -- why: Re-read the question ("For which value of $x$...") to avoid plugging $x = 1$ back in and mistakenly selecting $y_{\max} = -(1)^2 + 2(1) + 15 = 16$.
       $$
-      \text{Vertex} = (\mathbf{\color{#16a34a}{1}}, 16) \implies x = \mathbf{1}
+      \text{Vertex} = (1, 16) \implies x = 1
       $$
       :::
 
@@ -1119,7 +1119,7 @@ questions:
       -- why: Replace $\text{Residual}$ with $-4.5$ and $\text{Actual}$ with $82.0$, letting $\hat{y}$ represent the predicted yield.
       $$
       \begin{aligned}
-      \mathbf{\color{#dc2626}{-4.5}} &= \mathbf{\color{#2563eb}{82.0}} - \hat{y}
+      \color{#dc2626}{-4.5} &= \color{#2563eb}{82.0} - \hat{y}
       \end{aligned}
       $$
 
@@ -1129,7 +1129,7 @@ questions:
       \begin{aligned}
       \hat{y} &= 82.0 - (-4.5) \\
       &= 82.0 + 4.5 \\
-      &= \mathbf{\color{#16a34a}{86.5}}
+      &= 86.5
       \end{aligned}
       $$
       :::
@@ -1208,7 +1208,7 @@ questions:
       \begin{aligned}
       h^2 - 6 &= 10 \\
       h^2 &= 10 + 6 \\
-      h^2 &= \mathbf{\color{#2563eb}{16}}
+      h^2 &= \color{#2563eb}{16}
       \end{aligned}
       $$
 
@@ -1222,7 +1222,7 @@ questions:
       $$
       Since $h > 0$:
       $$
-      h = \mathbf{\color{#16a34a}{4}}
+      h = 4
       $$
       :::
 
@@ -1315,7 +1315,7 @@ questions:
       -- why: Replace $y$ in $x + 2y = 5$ with $(7x + 10)$, distributing $2$ across both terms inside the parentheses.
       $$
       \begin{aligned}
-      x + 2(\mathbf{\color{#2563eb}{7x + 10}}) &= 5 \\
+      x + 2(\color{#2563eb}{7x + 10}) &= 5 \\
       x + 14x + 20 &= 5
       \end{aligned}
       $$
@@ -1326,7 +1326,7 @@ questions:
       \begin{aligned}
       15x + 20 &= 5 \\
       15x &= -15 \\
-      x &= \mathbf{\color{#2563eb}{-1}}
+      x &= \color{#16a34a}{-1}
       \end{aligned}
       $$
 
@@ -1336,7 +1336,7 @@ questions:
       \begin{aligned}
       y &= 7(-1) + 10 \\
       &= -7 + 10 \\
-      &= \mathbf{\color{#16a34a}{3}}
+      &= 3
       \end{aligned}
       $$
       :::
@@ -1386,9 +1386,9 @@ questions:
       -- why: Circle $P$ has radius $r_P = 4r$; substitute $4r$ inside parentheses so the entire product gets squared.
       $$
       \begin{aligned}
-      A_P &= \pi (\mathbf{\color{#2563eb}{4r}})^2 \\
+      A_P &= \pi (\color{#2563eb}{4r})^2 \\
       &= \pi (4^2 \cdot r^2) \\
-      &= \mathbf{\color{#16a34a}{16}}\pi r^2
+      &= \color{#16a34a}{16}\pi r^2
       \end{aligned}
       $$
 
@@ -1396,7 +1396,7 @@ questions:
       -- why: Replace $\pi r^2$ with $A_Q$ to read off the multiplier $m$ directly.
       $$
       \begin{aligned}
-      A_P &= \mathbf{\color{#16a34a}{16}} A_Q \implies m = \mathbf{16}
+      A_P &= \color{#16a34a}{16} A_Q \implies m = 16
       \end{aligned}
       $$
       :::
@@ -1461,7 +1461,7 @@ questions:
       $$
       \begin{aligned}
       f(1) &= 40(0.5)^1 \\
-      &= \mathbf{\color{#2563eb}{20}}
+      &= \color{#2563eb}{20}
       \end{aligned}
       $$
 
@@ -1470,7 +1470,7 @@ questions:
       $$
       \begin{aligned}
       2p &= 20 \\
-      p &= \frac{20}{2} = \mathbf{\color{#16a34a}{10}}
+      p &= \frac{20}{2} = \color{#16a34a}{10}
       \end{aligned}
       $$
 
@@ -1481,7 +1481,7 @@ questions:
       f(x) &= 40(0.5)^x \\
       &= 10 \cdot 4 \cdot (0.5)^x \\
       &= 10 \cdot (0.5)^{-2} \cdot (0.5)^x \\
-      &= \mathbf{\color{#16a34a}{10}}(0.5)^{x - 2}
+      &= 10(0.5)^{x - 2}
       \end{aligned}
       $$
       Because $p = 10$ appears directly as the coefficient in $f(x) = 10(0.5)^{x - 2}$, Option **(A)** is correct.
@@ -1555,21 +1555,21 @@ questions:
       == step: Use the Mode to Pin Down One Unknown
       -- why: The mode is the most frequent value. Since $15, 21, 26, 32$ each appear only once so far, at least one of $X$ or $Y$ must be $15$. Without loss of generality, let $Y = 15$.
       $$
-      \text{Known and fixed values: } \mathbf{\color{#2563eb}{15, 15}}, 21, 26, 32, \text{ and } X
+      \text{Known and fixed values: } \color{#2563eb}{15, 15}, 21, 26, 32, \text{ and } X
       $$
 
       == step: Use the Median to Solve for the Remaining Unknown
       -- why: In a sorted list of $6$ numbers, the median is the average of the $3\text{rd}$ and $4\text{th}$ values. For the median to be $19$, those two middle numbers must sum to $2 \times 19 = 38$.
       Notice that $15$ and $15$ occupy positions $1$ and $2$, while $21, 26, 32$ are all greater than $19$. Thus $X$ must sit in position $3$ (between $15$ and $21$), making $21$ the $4\text{th}$ value:
       $$
-      \text{Sorted order: } 15,\; 15,\; \mathbf{\color{#16a34a}{X}},\; \mathbf{\color{#16a34a}{21}},\; 26,\; 32
+      \text{Sorted order: } 15,\; 15,\; \color{#16a34a}{X},\; \color{#16a34a}{21},\; 26,\; 32
       $$
       Set the average of the $3\text{rd}$ and $4\text{th}$ values equal to $19$:
       $$
       \begin{aligned}
       \frac{X + 21}{2} &= 19 \\[.3cm]
       X + 21 &= 38 \\
-      X &= 38 - 21 = \mathbf{\color{#16a34a}{17}}
+      X &= 38 - 21 = \color{#16a34a}{17}
       \end{aligned}
       $$
       *(Check: With $X = 17$ and $Y = 15$, the sorted list is $15, 15, 17, 21, 26, 32$—the unique mode is $15$ and the median is $\dfrac{17 + 21}{2} = 19$.)*
@@ -1578,8 +1578,8 @@ questions:
       -- why: Sum all $6$ numbers and divide by $n = 6$.
       $$
       \begin{aligned}
-      \text{Sum} &= 15 + 15 + 17 + 21 + 26 + 32 = \mathbf{\color{#2563eb}{126}} \\[.3cm]
-      \text{Mean} &= \frac{126}{6} = \mathbf{\color{#16a34a}{21}}
+      \text{Sum} &= 15 + 15 + 17 + 21 + 26 + 32 = \color{#2563eb}{126} \\[.3cm]
+      \text{Mean} &= \frac{126}{6} = 21
       \end{aligned}
       $$
       :::
@@ -1662,15 +1662,15 @@ questions:
       -- why: For infinitely many solutions, all three coefficient ratios must be equal: $\dfrac{a}{7} = \dfrac{-15}{-9} = \dfrac{140/9}{b}$.
       Simplify the $y$-coefficient ratio to find the multiplier from the bottom equation to the top equation:
       $$
-      \text{Multiplier } k = \frac{-15}{-9} = \mathbf{\color{#2563eb}{\frac{5}{3}}}
+      \text{Multiplier } k = \frac{-15}{-9} = \color{#2563eb}{\frac{5}{3}}
       $$
 
       == step: Solve for Constants a and b
       -- why: Multiply the $x$-coefficient ($7$) by $\dfrac{5}{3}$ to get $a$, and divide the top constant ($\dfrac{140}{9}$) by $\dfrac{5}{3}$ (or multiply by $\dfrac{3}{5}$) to get $b$.
       $$
       \begin{aligned}
-      a &= 7 \times \frac{5}{3} = \mathbf{\color{#2563eb}{\frac{35}{3}}} \\[.4cm]
-      \frac{5}{3}b &= \frac{140}{9} \implies b = \frac{140}{9} \times \frac{3}{5} = \frac{28}{3} = \mathbf{\color{#16a34a}{\frac{28}{3}}}
+      a &= 7 \times \frac{5}{3} = \color{#2563eb}{\frac{35}{3}} \\[.4cm]
+      \frac{5}{3}b &= \frac{140}{9} \implies b = \frac{140}{9} \times \frac{3}{5} = \color{#16a34a}{\frac{28}{3}}
       \end{aligned}
       $$
 
@@ -1679,7 +1679,7 @@ questions:
       $$
       \begin{aligned}
       a + b &= \frac{35}{3} + \frac{28}{3} \\[.3cm]
-      &= \frac{63}{3} = \mathbf{\color{#16a34a}{21}}
+      &= \frac{63}{3} = 21
       \end{aligned}
       $$
       :::
@@ -1753,16 +1753,16 @@ questions:
       :::derivation
       == step: Read the Vertex and x-Intercepts from the Grid
       -- why: Locate the minimum point (vertex) and the horizontal-axis crossings on the coordinate plane (each grid line represents $1$ unit).
-      - **Vertex:** $(1, -4)$, so $x_{\text{vertex}} = \mathbf{\color{#2563eb}{1}}$
-      - **$x$-intercepts (roots):** $r_1 = \mathbf{\color{#2563eb}{-1}}$ and $r_2 = \mathbf{\color{#2563eb}{3}}$
-      - **$y$-intercept:** $(0, -3)$
+      * **Vertex:** $(1, -4)$, so $x_{\text{vertex}} = \color{#2563eb}{1}$
+      * **$x$-intercepts (roots):** $r_1 = \color{#2563eb}{-1}$ and $r_2 = \color{#2563eb}{3}$
+      * **$y$-intercept:** $(0, -3)$
 
       == step: Method 1 — Use the Vertex Formula
       -- why: Relate $x_{\text{vertex}} = 1$ directly to the ratio $\dfrac{b}{a}$ via $x_{\text{vertex}} = -\dfrac{b}{2a}$.
       $$
       \begin{aligned}
       -\frac{b}{2a} &= 1 \\[.3cm]
-      \frac{b}{a} &= -2(1) = \mathbf{\color{#16a34a}{-2}}
+      \frac{b}{a} &= -2(1) = \color{#16a34a}{-2}
       \end{aligned}
       $$
 
@@ -1770,7 +1770,7 @@ questions:
       -- why: Check that the sum of the roots ($r_1 + r_2 = -1 + 3 = 2$) equals $-\dfrac{b}{a}$, and expand vertex form to verify all three constants.
       $$
       \begin{aligned}
-      r_1 + r_2 &= -\frac{b}{a} \implies -1 + 3 = 2 = -\frac{b}{a} \implies \frac{b}{a} = \mathbf{\color{#16a34a}{-2}}
+      r_1 + r_2 &= -\frac{b}{a} \implies -1 + 3 = 2 = -\frac{b}{a} \implies \frac{b}{a} = -2
       \end{aligned}
       $$
       *(Full equation check: $y = a(x - 1)^2 - 4$ passing through $(0, -3)$ gives $-3 = a(1) - 4 \implies a = 1$, so $y = (x - 1)^2 - 4 = x^2 - 2x - 3$, giving $a = 1$, $b = -2$, and $\dfrac{b}{a} = \dfrac{-2}{1} = -2$.)*
@@ -1846,12 +1846,12 @@ questions:
       -- why: Since $h > 0$ and $k > 0$, each leg length is simply the non-zero coordinate along that axis.
       In right triangle $ABC$ (right angle at $A(0, 0)$):
       $$
-      AB = \mathbf{\color{#2563eb}{h}} \text{ (along } x\text{-axis)}, \quad AC = \mathbf{\color{#16a34a}{k}} \text{ (along } y\text{-axis)}
+      AB = \color{#2563eb}{h} \text{ (along } x\text{-axis)}, \quad AC = \color{#16a34a}{k} \text{ (along } y\text{-axis)}
       $$
 
       In right triangle $DEF$ (right angle at $D(0, 0)$):
       $$
-      DE = \mathbf{\color{#16a34a}{2k}} \text{ (along } x\text{-axis)}, \quad DF = \mathbf{\color{#2563eb}{2h}} \text{ (along } y\text{-axis)}
+      DE = \color{#16a34a}{2k} \text{ (along } x\text{-axis)}, \quad DF = \color{#2563eb}{2h} \text{ (along } y\text{-axis)}
       $$
 
       == step: Establish Similarity and Match Corresponding Vertices
@@ -1860,15 +1860,15 @@ questions:
       \frac{DF}{AB} = \frac{2h}{h} = 2 \quad \text{and} \quad \frac{DE}{AC} = \frac{2k}{k} = 2
       $$
       Because two pairs of legs are proportional with the same scale factor ($2$) and the included angles at the origin are both $90^\circ$, $\triangle ABC \sim \triangle DFE$ by SAS similarity:
-      - Angle $F$ (opposite leg $DE = 2k$) corresponds to **Angle $B$** (opposite leg $AC = k$).
-      - Angle $E$ (opposite leg $DF = 2h$) corresponds to **Angle $C$** (opposite leg $AB = h$).
+      * Angle $F$ (opposite leg $DE = 2k$) corresponds to **Angle $B$** (opposite leg $AC = k$).
+      * Angle $E$ (opposite leg $DF = 2h$) corresponds to **Angle $C$** (opposite leg $AB = h$).
 
       == step: Express Angle F in Terms of s
       -- why: In right triangle $ABC$, the two acute angles $\angle B$ and $\angle C$ are complementary ($m\angle B + m\angle C = 90^\circ$).
       $$
       \begin{aligned}
       m\angle F = m\angle B &= 90^\circ - m\angle C \\
-      &= \mathbf{\color{#16a34a}{90 - s}}
+      &= 90 - s
       \end{aligned}
       $$
       :::
@@ -1943,9 +1943,9 @@ questions:
       -- why: Replace $y$ with $(x + c)$ in $x^2 + y^2 = r$ and expand into standard quadratic form $Ax^2 + Bx + C = 0$.
       $$
       \begin{aligned}
-      x^2 + (\mathbf{\color{#2563eb}{x + c}})^2 &= r \\
+      x^2 + (\color{#2563eb}{x + c})^2 &= r \\
       x^2 + (x^2 + 2cx + c^2) &= r \\
-      \mathbf{\color{#2563eb}{2}}x^2 + \mathbf{\color{#2563eb}{2c}}x + (\mathbf{\color{#2563eb}{c^2 - r}}) &= 0
+      \color{#2563eb}{2}x^2 + \color{#2563eb}{2c}x + (\color{#2563eb}{c^2 - r}) &= 0
       \end{aligned}
       $$
 
@@ -1958,18 +1958,18 @@ questions:
       (2c)^2 - 4(2)(c^2 - r) &= 0 \\
       4c^2 - 8c^2 + 8r &= 0 \\
       -4c^2 + 8r &= 0 \\
-      8r &= 4c^2 \implies r = \mathbf{\color{#16a34a}{\frac{c^2}{2}}}
+      8r &= 4c^2 \implies r = \color{#16a34a}{\frac{c^2}{2}}
       \end{aligned}
       $$
 
       == step: Test Positive Integers for c and Enforce Distinctness (r ≠ c)
       -- why: Both $r$ and $c$ must be positive integers, and they must be **distinct** ($r \neq c$). Test $c = 1, 2, 3, 4$ in $r = \dfrac{c^2}{2}$:
-      - **$c = 1$:** $r = \dfrac{1^2}{2} = 0.5$ $\longrightarrow$ Not an integer (Invalid).
-      - **$c = 2$:** $r = \dfrac{2^2}{2} = 2$ $\longrightarrow$ Integer, **but $r = c = 2$**, violating *"distinct"* (Invalid).
-      - **$c = 3$:** $r = \dfrac{3^2}{2} = 4.5$ $\longrightarrow$ Not an integer (Invalid).
-      - **$c = 4$:** $r = \dfrac{4^2}{2} = 8$ $\longrightarrow$ Both $c = 4$ and $r = 8$ are positive integers and $8 \neq 4$ (**Valid**).
+      * **$c = 1$:** $r = \dfrac{1^2}{2} = 0.5$ $\longrightarrow$ Not an integer (Invalid).
+      * **$c = 2$:** $r = \dfrac{2^2}{2} = 2$ $\longrightarrow$ Integer, **but $r = c = 2$**, violating *"distinct"* (Invalid).
+      * **$c = 3$:** $r = \dfrac{3^2}{2} = 4.5$ $\longrightarrow$ Not an integer (Invalid).
+      * **$c = 4$:** $r = \dfrac{4^2}{2} = 8$ $\longrightarrow$ Both $c = 4$ and $r = 8$ are positive integers and $8 \neq 4$ (**Valid**).
 
-      Therefore, the smallest possible value of $c$ is $\mathbf{\color{#16a34a}{4}}$.
+      Therefore, the smallest possible value of $c$ is $4$.
       :::
 
       == tab: Applying DESMOS
