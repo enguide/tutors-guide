@@ -1538,6 +1538,10 @@ questions:
       - "$x\\text{-intercept: set } y = 0; \\quad y\\text{-intercept: set } x = 0$"
     heuristic: "For the $x$-intercept of a linear model, set $y = 0$ to find the input when the output hits zero, and describe it as a *predicted* value from the line of best fit."
     actionStep: "Practice distinguishing slope, $y$-intercept, and $x$-intercept interpretations in linear regression contexts."
+    stimulus: |
+      ![](./assets/dSAT-T1-M1-Q7.svg)
+
+      A scientist is studying the melting rate of four identical ice blocks in a room held at a constant temperature. Each data point on the scatterplot represents the weight of one specific block of ice, $y$ (in ounces), measured after it had been melting for a specific number of hours, $x$. A line of best fit for the data is given by $y = -1.2x + 14.5$.
     prompt: |
       Which of the following is the best interpretation of the $x$-intercept of this line?
     explanation: |

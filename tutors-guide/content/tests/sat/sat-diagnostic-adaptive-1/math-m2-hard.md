@@ -1040,10 +1040,8 @@ questions:
       - "$r^2 + \\left(\\dfrac{c}{2}\\right)^2 = R^2$"
     heuristic: "A radius to a tangent point is perpendicular to the chord and bisects it—so $R^2 - r^2$ equals half the chord squared ($12^2 = 144$), giving $\\text{Area} = 144\\pi$ without needing individual radii."
     actionStep: "Drill concentric-circle tangent-chord problems using right triangles and the Pythagorean theorem to find $R^2 - r^2$."
-    stimulus: |
-      Two concentric circles in the $xy$-plane share the same center. A chord of the larger circle has length $24$ and is tangent to the smaller circle.
     prompt: |
-      What is the area of the region inside the larger circle but outside the smaller circle?
+      Two concentric circles in the $xy$-plane share the same center. A chord of the larger circle has length $24$ and is tangent to the smaller circle. What is the area of the region inside the larger circle but outside the smaller circle?
     explanation: |
       ### Takeoff: What were you asked to find?
       Find the area of the ring-shaped region (**annulus**) between two concentric circles, $\text{Area} = \pi R^2 - \pi r^2 = \pi(R^2 - r^2)$. You do **not** need to find the individual radii $R$ and $r$—only the value of the combined expression $R^2 - r^2$, which comes directly from the right triangle formed by the tangent chord.
