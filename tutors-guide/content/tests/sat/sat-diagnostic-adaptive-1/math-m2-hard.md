@@ -1446,7 +1446,7 @@ questions:
     containsDiagram: false
     keyFormulas:
       - "$\\dfrac{1}{t_A} + \\dfrac{1}{t_B} = \\dfrac{1}{t_{\\text{together}}}$"
-    heuristic: "Add individual work rates ($\\frac{1}{h} + \\frac{1}{kh} = \\frac{1}{6}$), solve for $h = 6 + \\frac{6}{k}$, and test positive integer factors of $6$ with $k > 1$."
+    heuristic: "Add individual work rates ($\\dfrac{1}{h} + \\dfrac{1}{kh} = \\dfrac{1}{6}$), solve for $h = 6 + \\dfrac{6}{k}$, and test positive integer factors of $6$ with $k > 1$."
     actionStep: "Drill combined work-rate equations and integer-divisibility constraints on dSAT hard questions."
     prompt: |
       Paving machine A working alone can pave a stretch of road in $h$ hours, where $h > 0$. Paving machine B working alone takes $k$ times as long as machine A to pave the same stretch of road, where $k$ is a constant. When both machines operate simultaneously at their respective constant rates, they complete the job in $6$ hours. If $h$ and $k$ are positive integers and $k > 1$, which of the following is a possible value of $h$?

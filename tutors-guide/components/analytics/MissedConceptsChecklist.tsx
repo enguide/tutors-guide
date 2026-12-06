@@ -105,7 +105,11 @@ export const MissedConceptsChecklist: React.FC<
 
   const [isPending, startTransition] = useTransition();
 
-  const toggleSkillReviewed = (domainName: string, skillName: string, skillKey: string) => {
+  const toggleSkillReviewed = (
+    domainName: string,
+    skillName: string,
+    skillKey: string,
+  ) => {
     if (readOnly || !testId) return;
 
     const existing = reviewMap[skillKey];
@@ -121,7 +125,9 @@ export const MissedConceptsChecklist: React.FC<
         skillName,
         isReviewed: nextIsReviewed,
         firstCompletedAt: existing?.firstCompletedAt ?? nowIso,
-        lastCompletedAt: nextIsReviewed ? nowIso : existing?.lastCompletedAt ?? nowIso,
+        lastCompletedAt: nextIsReviewed
+          ? nowIso
+          : (existing?.lastCompletedAt ?? nowIso),
       },
     }));
 
@@ -177,7 +183,7 @@ export const MissedConceptsChecklist: React.FC<
           firstCompletedAt: existing?.firstCompletedAt ?? nowIso,
           lastCompletedAt: nextIsReviewed
             ? nowIso
-            : existing?.lastCompletedAt ?? nowIso,
+            : (existing?.lastCompletedAt ?? nowIso),
         };
       }
       return next;
@@ -391,7 +397,9 @@ export const MissedConceptsChecklist: React.FC<
           const isExpanded = Boolean(expandedDomains[domainGroup.domainName]);
           const reviewedRecordsInDomain = domainGroup.skills
             .map((s) => reviewMap[s.skillKey])
-            .filter((rec): rec is SkillReviewRecord => Boolean(rec?.isReviewed));
+            .filter((rec): rec is SkillReviewRecord =>
+              Boolean(rec?.isReviewed),
+            );
 
           const reviewedInDomain = reviewedRecordsInDomain.length;
           const isDomainComplete =
@@ -705,20 +713,23 @@ export const MissedConceptsChecklist: React.FC<
                               {skillGroup.missedItems.length === 1 ? "" : "s"})
                             </span>
 
-                            {isSkillReviewed && reviewRecord?.lastCompletedAt && (
-                              <span className="text-[10px] font-mono px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1">
-                                <CalendarCheck2 size={10} />
-                                <span>
-                                  Reviewed{" "}
-                                  {formatShortDate(reviewRecord.lastCompletedAt)}
-                                  {showInitialDate
-                                    ? ` (Initial: ${formatShortDate(
-                                        reviewRecord.firstCompletedAt,
-                                      )})`
-                                    : ""}
+                            {isSkillReviewed &&
+                              reviewRecord?.lastCompletedAt && (
+                                <span className="text-[10px] font-mono px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1">
+                                  <CalendarCheck2 size={10} />
+                                  <span>
+                                    Reviewed{" "}
+                                    {formatShortDate(
+                                      reviewRecord.lastCompletedAt,
+                                    )}
+                                    {showInitialDate
+                                      ? ` (Initial: ${formatShortDate(
+                                          reviewRecord.firstCompletedAt,
+                                        )})`
+                                      : ""}
+                                  </span>
                                 </span>
-                              </span>
-                            )}
+                              )}
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5 pl-7 sm:pl-0">
@@ -778,7 +789,7 @@ export const MissedConceptsChecklist: React.FC<
                                     category={category}
                                     testId={testId}
                                     disableFigureViewer
-                                    className="[&_p]:my-0 [&_.katex-display]:my-0 [&_.katex]:text-[0.95em]"
+                                    className="[&_p]:my-0 [&_.katex-display]:my-0 [&_.katex]:text-[13px]"
                                   />
                                 </div>
                               ))}
@@ -788,13 +799,13 @@ export const MissedConceptsChecklist: React.FC<
 
                         {/* Unified Deduplicated Rules of Thumb Callout */}
                         {skillGroup.heuristics.length > 0 && (
-                          <div className="ml-7 sm:ml-6 bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-foreground/90 flex items-start gap-2">
+                          <div className="ml-7 sm:ml-6 bg-amber-500/10 border border-amber-500/25 px-3.5 py-2.5 text-[11px] sm:text-[13px] text-foreground/90 flex items-start gap-2.5">
                             <Lightbulb
-                              size={13}
-                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"
+                              size={14}
+                              className="text-amber-600 dark:text-amber-400 shrink-0 mt-1"
                             />
-                            <div className="min-w-0 space-y-1 flex-1">
-                              <span className="font-bold text-amber-800 dark:text-amber-300 block text-[10px] uppercase tracking-wider">
+                            <div className="min-w-0 space-y-1.5 flex-1">
+                              <span className="font-bold text-amber-800 dark:text-amber-300 block text-[10px] sm:text-[11px] uppercase tracking-wider">
                                 {skillGroup.heuristics.length === 1
                                   ? "Rule of Thumb"
                                   : "Rules of Thumb"}
@@ -805,16 +816,16 @@ export const MissedConceptsChecklist: React.FC<
                                   category={category}
                                   testId={testId}
                                   disableFigureViewer
-                                  className="text-[11px] leading-relaxed [&_p]:m-0"
+                                  className="text-[11px] sm:text-[13px] leading-relaxed [&_p]:m-0"
                                 />
                               ) : (
-                                <ul className="space-y-1">
+                                <ul className="space-y-2">
                                   {skillGroup.heuristics.map((h, idx) => (
                                     <li
                                       key={idx}
-                                      className="text-[11px] flex items-start gap-2 leading-relaxed"
+                                      className="text-[11px] sm:text-[13px] flex items-start gap-2.5 leading-relaxed"
                                     >
-                                      <span className="text-amber-700 dark:text-amber-300 font-bold select-none">
+                                      <span className="text-amber-700 dark:text-amber-300 font-bold leading-relaxed translate-y-[1px] select-none shrink-0">
                                         •
                                       </span>
                                       <div className="min-w-0 flex-1">
@@ -823,7 +834,7 @@ export const MissedConceptsChecklist: React.FC<
                                           category={category}
                                           testId={testId}
                                           disableFigureViewer
-                                          className="text-[11px] leading-relaxed [&_p]:m-0 [&_p]:inline"
+                                          className="text-[11px] sm:text-[13px] leading-relaxed [&_p]:m-0 [&_p]:inline"
                                         />
                                       </div>
                                     </li>
@@ -836,16 +847,24 @@ export const MissedConceptsChecklist: React.FC<
 
                         {/* Concise Action Steps */}
                         {skillGroup.actionSteps.length > 0 ? (
-                          <ul className="space-y-1 pl-7 sm:pl-6">
+                          <ul className="space-y-2 pl-7 sm:pl-6 pt-0.5">
                             {skillGroup.actionSteps.map((step, idx) => (
                               <li
                                 key={idx}
-                                className="text-xs text-muted-foreground flex items-start gap-2 leading-relaxed"
+                                className="text-xs sm:text-[13px] text-muted-foreground flex items-start gap-2.5 leading-relaxed"
                               >
-                                <span className="text-primary font-bold select-none">
+                                <span className="text-primary font-bold leading-relaxed translate-y-[1px] select-none shrink-0">
                                   •
                                 </span>
-                                <span>{step}</span>
+                                <div className="min-w-0 flex-1">
+                                  <MarkdownQuestionRenderer
+                                    content={step}
+                                    category={category}
+                                    testId={testId}
+                                    disableFigureViewer
+                                    className="text-xs sm:text-[13px] leading-relaxed text-muted-foreground [&_p]:m-0 [&_p]:inline"
+                                  />
+                                </div>
                               </li>
                             ))}
                           </ul>
