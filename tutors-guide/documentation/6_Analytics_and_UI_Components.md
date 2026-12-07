@@ -1,6 +1,6 @@
-# Technical Documentation: Analytics & UI Components
+# Technical Documentation: Analytics, UI Components & Staff Interfaces
 
-This section covers the post-exam diagnostics experience and interactive data visualization layer (`components/analytics/`), detailing tab orchestration, multi-section scorecards, synchronized pacing graphs, and domain/skill accuracy breakdowns.
+This section covers the post-exam diagnostics experience, interactive data visualization layer (`components/analytics/`), staff FRQ audit and sandbox interfaces (`app/tgadmin/frq-*`), and theme-adaptive code presentation styles (`app/globals.css`).
 
 ---
 
@@ -18,8 +18,7 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - `responses`: `EnrichedResponseItem[]` — Item-level student responses enriched with frontmatter metadata.
   - `adaptiveTrajectory?`: `AdaptiveTrajectoryData | null` — Multi-stage adaptive routing summaries.
   - `stickyTopClass?`: `string` — Sticky offset class docking the controller bar beneath the active navbar (defaults to `"top-16"`).
-- **Additional Props on `TestAnalyticsClientProps`:**
-  - `pendingAuditSectionIds?: string[]` — Sections with unreviewed handwritten FRQs excluded from error analysis.
+  - `pendingAuditSectionIds?: string[]` — Sections with unreviewed handwritten or typed FRQs excluded from error analysis.
   - `initialSkillReviews?: SkillReviewRecord[]` — PostgreSQL-hydrated `SkillReviewProgress` records for the target student.
   - `readOnlyChecklist?: boolean` — `true` when inspected by a `TUTOR` or `ADMIN` via `?studentId=...`.
   - `initialTab?: AnalyticsTab` — Supports deep-linking directly into `?tab=action-plan` or `?tab=review` from the student dashboard.
@@ -50,7 +49,7 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - `onSelectSection`: `(sectionId: string) => void` — Selection change handler.
   - `prefixLabel?`: `string` — Leading uppercase label (defaults to `"Sections:"`).
   - `allLabel?`: `string` — Desktop/tablet label for the `"all"` option (defaults to `"All Sections"`).
-  - `pendingAuditSectionIds?`: `string[]` — Section IDs awaiting tutor FRQ grading.
+  - `pendingAuditSectionIds?`: `string[]` — Section IDs awaiting human FRQ grading.
   - `showErrorBadges?`: `boolean` — Toggles missed-question and `Under Review` badges (defaults to `true`).
 - **Key Logic & Edge Cases:**
   - **Non-Scrolling Wrapped Mobile Chips:** Uses `flex-wrap` (`gap-1.5 sm:gap-2`) rather than horizontal scrolling on mobile so all section options remain visible at once on narrow screens, while preserving `title` attributes with full section names.
@@ -81,7 +80,7 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - `Clock` from `lucide-react`.
 - **Key Logic & Edge Cases:**
   - **Breakpoint Stability (`useDesktopBreakpoint`):** Uses `window.matchMedia("(min-width: 1024px)")` rather than raw `window.resize` listeners so mobile address-bar expansion/retraction during vertical scrolling (which mutates `innerHeight`) never triggers unnecessary re-renders or animation replays.
-  - **Category-Aware Scorecard & SAT Module Abbreviations:** Dynamically formats composite/overall scores across `SAT` (`/1600` + stage summaries), `ACT` (`/36`), `AP_CALC` (`/5` + `/108 pts`), `GRE` (`/340`), and `ACADEMIC` (`%` + `pts earned`), abbreviating SAT section tabs (`RW1`, `RW2`, `M1`, `M2`) for compact horizontal fit.
+  - **Category-Aware Scorecard & SAT Module Abbreviations:** Dynamically formats composite/overall scores across `SAT` (`/1600` + stage summaries), `ACT` (`/36`), `AP_CALC` / `AP_CSA` / `AP_CSP` (`/5` + raw points), `GRE` (`/340`), and `ACADEMIC` (`%` + `pts earned`), abbreviating SAT section tabs (`RW1`, `RW2`, `M1`, `M2`) for compact horizontal fit.
   - **Dynamic Pacing Corridor & Outlier Clamping:** Computes per-question `targetPacingSeconds` (factoring in accommodation `timeMultiplier`), renders a `0.65×–1.5×` target zone (`ReferenceArea`) and dashed target line (`ReferenceLine`), and clamps dwell-time outliers at `2.5×` target pace (`timeAxisCap`, rounded to the nearest `10s`) while preserving exact unclamped seconds in hover tooltips.
   - **Responsive Bar Orientation & Below-Chart Legend:** Renders a horizontal `<BarChart>` (`initialDimension={{ width: 960, height: 300 }}`) on desktop (`lg+`) and a vertical `<BarChart>` (`Q1`–`Qn` along the Y-axis, `30px` row step) on mobile/tablet, with the Correct/Missed legend strip anchored below the chart.
   - **Section-Synchronized Bottom Row:** Renders a 1/3-width `Question Navigation Timeline` (`stepAfter` `<LineChart>`) beside a 2/3-width `<TopicSkillAccuracyAccordion responses={activeResponses} />` on `lg+` viewports (stacked on mobile), both synchronized to the active scorecard section tab.
@@ -143,3 +142,30 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - **Temporal Completion Badges:** Displays `Reviewed <Date>` on each completed skill and appends `(Initial: <Date>)` whenever `lastCompletedAt` falls on a later calendar day than `firstCompletedAt`, giving both students and tutors longitudinal visibility into review progress.
   - **Read-Only Tutor Inspection (`readOnly={true}`):** Disables checkbox mutations and displays a `Student Progress (Read-Only)` badge when a tutor or site admin inspects a student's results.
   - **Dashboard Integration (`app/dashboard/page.tsx` & `RecentPerformanceCard.tsx`):** Computes active checklist progress (`reviewed/total skills` + latest review date) directly from PostgreSQL for the student's most recent completed exam and links directly to `/results?tab=action-plan`.
+
+---
+
+## 5. Staff FRQ Audit, Sandbox & Code Presentation Styling
+
+### `app/tgadmin/frq-audit/page.tsx` & `app/tgadmin/frq-audit/AuditQueueClient.tsx`
+
+- **Purpose & Scope:** Site Admin (`Role.ADMIN`) human-grading workspace supporting handwritten crop review (`FRQ_HANDWRITTEN`), typed code review (`FRQ_CODE` rendered in a monospace `<pre><code>` panel), typed prose review (`FRQ_PROSE`), and Personalized Project Reference (`pprSnapshot`) context display.
+- **Key Logic & Edge Cases:**
+  - **Theme-Token Contrast Adaptation:** Uses semantic CSS variables (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`) across `FrqAuditPage` and `AuditQueueClient` and renders rubric checklist descriptions directly with `text-foreground` / `text-emerald-950 dark:text-emerald-50` rather than `.prose` wrappers, ensuring high-contrast legibility in both light and `.dark` themes without specificity collisions.
+  - **One-Click Criterion Scoring & Overrides:** Allows graders to toggle individual rubric criteria, grant full/zero credit in one click, or override total points before invoking `resolveCropAudit`.
+
+---
+
+### `app/tgadmin/frq-sandbox/FrqSandboxClient.tsx`
+
+- **Purpose & Scope:** Developer test harness for end-of-exam QR hand-off and homography cropping (`useCaptureSync` + `SectionCaptureModal`).
+- **Key Logic & Edge Cases:**
+  - **Nullable `cropUrl` Guard:** Guards `crop.cropUrl` (`string | null`) before rendering image previews and full-size links, displaying a `"No image crop"` placeholder when inspecting non-image crop records.
+
+---
+
+### `app/globals.css` — `.bluebook-code-theme`
+
+- **Purpose & Scope:** Scoped CSS ruleset styling inline code pills (`:not(pre) > code`) and multi-line fenced code blocks (`pre`, `pre code`, `.bluebook-option-code pre`) in AP CS stimuli, prompts, and multiple-choice options.
+- **Key Logic & Edge Cases:**
+  - **Backtick Suppression & Dynamic Theme Blending:** Suppresses `@tailwindcss/typography` default pseudo-element backticks (`content: none !important`) and blends surface fills dynamically using `color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%)` so code blocks adapt seamlessly to both light and `.dark` themes.

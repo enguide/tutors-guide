@@ -1,12 +1,6 @@
-Yes, all of these files are essential to Option B because they represent the core runtime logic of your application: **adaptive stage routing**, **accessibility policy gating**, **client-side computer vision heuristics**, and **cloud object storage ingestion**.
+# Technical Documentation: Adaptive Routing, Vision Heuristics, Reference Sheets, Storage & Accessibility
 
-Here is their formal technical documentation following the standardized schema:
-
----
-
-# Technical Documentation: Adaptive Routing, Vision Heuristics, Storage & Accessibility
-
-This section covers the remaining domain logic in `lib/`: multi-stage branching control, computer vision quality assurance, S3/R2 direct upload pre-signing, and accessibility registry definitions.
+This section covers the core runtime domain logic in `lib/`: multi-stage branching control, accessibility policy gating, reference sheet registries, computer vision quality assurance and fiducial registration, FRQ deterministic verification and evaluation, S3/R2 direct upload pre-signing, psychometric scoring engines, and filesystem content loaders.
 
 ---
 
@@ -15,33 +9,26 @@ This section covers the remaining domain logic in `lib/`: multi-stage branching 
 - **Purpose & Scope:** The deterministic routing engine that governs exam progression. Determines whether an exam continues linearly, branches into an adaptive Hard/Easy module (e.g., Digital SAT multistage testing), enters a scheduled intermission, or concludes the full test session.
 
 - **Exports:**
-- `evaluateNextExamRoute(metadata, currentSectionId, currentSectionRawScore, submittedSectionIds): BranchingResult`
-
-- Interface: `BranchingResult`
+  - `evaluateNextExamRoute(metadata, currentSectionId, currentSectionRawScore, submittedSectionIds): BranchingResult`
+  - Interface: `BranchingResult`
 
 - **Parameters / Inputs:**
-- `metadata`: `TestMetadata` — Test configuration containing manifests, adaptive stages, thresholds, and routing targets.
-
-- `currentSectionId`: `string` — Section just completed by the student.
-
-- `currentSectionRawScore`: `number` — Unscaled raw score earned in the section just submitted.
-
-- `submittedSectionIds`: `string[]` — Array of section IDs already finalized in PostgreSQL.
+  - `metadata`: `TestMetadata` — Test configuration containing manifests, adaptive stages, thresholds, and routing targets.
+  - `currentSectionId`: `string` — Section just completed by the student.
+  - `currentSectionRawScore`: `number` — Unscaled raw score earned in the section just submitted.
+  - `submittedSectionIds`: `string[]` — Array of section IDs already finalized in PostgreSQL.
 
 - **Return Value / Emitted State:**
-- `BranchingResult`: `{ nextSectionId: string | null; isIntermission: boolean; intermissionDuration: number; isTestComplete: boolean; tierSelected?: "hard" | "easy" }`.
+  - `BranchingResult`: `{ nextSectionId: string | null; isIntermission: boolean; intermissionDuration: number; isTestComplete: boolean; tierSelected?: "hard" | "easy" }`.
 
 - **Dependencies & Imports:**
-- `TestMetadata` from `@/types/content`.
+  - `TestMetadata` from `@/types/content`.
 
 - **Key Logic & Edge Cases:**
-- **Module 1 Baseline Routing:** If `currentSectionId` matches an adaptive baseline stage (`st.sectionId`), compares `currentSectionRawScore >= stage.routing.threshold`. If passed, routes to `stage.routing.onPass` (Hard tier); otherwise routes to `stage.routing.onFail` (Easy tier).
-
-- **Module 2 Inter-Stage Transitions:** If the completed section is a routed branch target (`onPass` or `onFail`), it looks up the next sequential stage (`stageIndex + 1`). If another stage exists (e.g., transition from Reading & Writing to Math), it routes to that stage's baseline Section 1; if no stages remain, it sets `isTestComplete: true`.
-
-- **Intermission Scheduling:** Reads `hasIntermissionAfter` and `intermissionDuration` (defaulting to 600s / 10 minutes) directly from the manifest section definition to flag breaks.
-
-- **Linear Fallback:** If the exam is not adaptive, locates the current section's index in `metadata.sections` and advances to `sections[currentIndex + 1]`, concluding when all sections are present in `submittedSectionIds`.
+  - **Module 1 Baseline Routing:** If `currentSectionId` matches an adaptive baseline stage (`st.sectionId`), compares `currentSectionRawScore >= stage.routing.threshold`. If passed, routes to `stage.routing.onPass` (Hard tier); otherwise routes to `stage.routing.onFail` (Easy tier).
+  - **Module 2 Inter-Stage Transitions:** If the completed section is a routed branch target (`onPass` or `onFail`), it looks up the next sequential stage (`stageIndex + 1`). If another stage exists (e.g., transition from Reading & Writing to Math), it routes to that stage's baseline Section 1; if no stages remain, it sets `isTestComplete: true`.
+  - **Intermission Scheduling:** Reads `hasIntermissionAfter` and `intermissionDuration` (defaulting to 600s / 10 minutes) directly from the manifest section definition to flag breaks.
+  - **Linear Fallback:** If the exam is not adaptive, locates the current section's index in `metadata.sections` and advances to `sections[currentIndex + 1]`, concluding when all sections are present in `submittedSectionIds`.
 
 ---
 
@@ -50,34 +37,50 @@ This section covers the remaining domain logic in `lib/`: multi-stage branching 
 - **Purpose & Scope:** Authoritative registry specifying test accommodation metadata (labels, descriptions, input types) and defining strict category-level accommodation permissions.
 
 - **Exports:**
-- `ACCOMMODATION_DESCRIPTORS: Record<keyof AccommodationSettings, AccommodationDescriptor>`
-
-- `CATEGORY_SUPPORTED_ACCOMMODATIONS: Record<SupportedExamCategory, (keyof AccommodationSettings)[]>`
-
-- `getAvailableAccommodationsForCategory(category: SupportedExamCategory): AccommodationDescriptor[]`
-
-- Interface: `AccommodationDescriptor`
+  - `ACCOMMODATION_DESCRIPTORS: Record<keyof AccommodationSettings, AccommodationDescriptor>`
+  - `CATEGORY_SUPPORTED_ACCOMMODATIONS: Record<SupportedExamCategory, (keyof AccommodationSettings)[]>`
+  - `getAvailableAccommodationsForCategory(category: SupportedExamCategory): AccommodationDescriptor[]`
+  - Interface: `AccommodationDescriptor`
 
 - **Parameters / Inputs:**
-- `getAvailableAccommodationsForCategory`: `category` (`SupportedExamCategory`).
+  - `getAvailableAccommodationsForCategory`: `category` (`SupportedExamCategory`).
 
 - **Return Value / Emitted State:**
-- Array of `AccommodationDescriptor` objects allowed for that test type.
+  - Array of `AccommodationDescriptor` objects allowed for that test type.
 
 - **Dependencies & Imports:**
-- `SupportedExamCategory` from `@/types/examConfig`.
-
-- `AccommodationSettings` from `@/types/accommodations`.
+  - `SupportedExamCategory` from `@/types/examConfig`.
+  - `AccommodationSettings` from `@/types/accommodations`.
 
 - **Key Logic & Edge Cases:**
-- **Category-Level Restriction Matrix:**
-- `SAT`: Permits all accommodations (`imageMagnification`, `timeMultiplier`, `textToSpeech`, `colorInversion`, `reducedMotion`).
+  - **Category-Level Restriction Matrix:**
+    - `SAT`: Permits all accommodations (`imageMagnification`, `timeMultiplier`, `textToSpeech`, `colorInversion`, `reducedMotion`).
+    - `ACT`: Restricts visual popups/lightboxes to emulate strict TestNav rules (`timeMultiplier`, `textToSpeech`, `reducedMotion` only).
+    - `AP_CALC`, `AP_CSA`, `AP_CSP`: Excludes text-to-speech by default, focusing on diagram lightboxes, time multipliers, and line art color inversion.
+    - `GRE`: Restricts accommodations to timing, inversion, and reduced motion.
 
-- `ACT`: Restricts visual popups/lightboxes to emulate strict TestNav rules (`timeMultiplier`, `textToSpeech`, `reducedMotion` only).
+---
 
-- `AP_CALC`: Excludes text-to-speech by default, focusing on diagram lightboxes, time multipliers, and line art color inversion.
+### `lib/formulaSheetRegistry.ts`
 
-- `GRE`: Restricts accommodations to timing, inversion, and reduced motion.
+- **Purpose & Scope:** Extensible Markdown + KaTeX reference sheet registry providing in-exam reference modals across SAT and AP exam programs.
+
+- **Exports:**
+  - `FORMULA_SHEETS: Record<string, ReferenceSheetData>`
+  - `getFormulaSheet(sheetId?: string): ReferenceSheetData | null`
+  - Constants: `SAT_FORMULA_SHEET`, `AP_CALCULUS_SHEET`, `AP_CSA_JAVA_QUICK_REFERENCE`, `AP_CSP_REFERENCE_SHEET`
+  - Interface: `ReferenceSheetData` (`id`, `title`, `subtitle?`, `content`)
+
+- **Parameters / Inputs:**
+  - `getFormulaSheet`: `sheetId?: string` — Identifier configured on `metadata.config.formulaSheetId` or section config.
+
+- **Return Value / Emitted State:**
+  - Matching `ReferenceSheetData` object or `null` when omitted/unrecognized.
+
+- **Key Logic & Edge Cases:**
+  - **AP Computer Science Reference Sheets:**
+    - `AP_CSA_JAVA_QUICK_REFERENCE` (registered under both `"ap-csa-java"` and `"ap-csa-quick-ref"`): Provides standard AP Java subset signatures for `String`, `Math`, `ArrayList<E>`, and `Integer`/`Double` wrapper constants/methods.
+    - `AP_CSP_REFERENCE_SHEET` (`"ap-csp-ref"`): Provides AP CSP Exam Reference Sheet pseudocode syntax for assignment (`<-`), arithmetic (`MOD`), relational/boolean operators (`NOT`, `AND`, `OR`), selection/iteration blocks (`IF`, `REPEAT n TIMES`, `REPEAT UNTIL`, `FOR EACH`), and 1-indexed list operations (`INSERT`, `APPEND`, `REMOVE`, `LENGTH`).
 
 ---
 
@@ -86,32 +89,31 @@ This section covers the remaining domain logic in `lib/`: multi-stage branching 
 - **Purpose & Scope:** Real-time client-side computer vision heuristics executed inside the mobile optical scanner before an image is accepted. Ensures student handwritten upload sheets are sharp and free of blinding surface glare.
 
 - **Exports:**
-- `calculateLaplacianVariance(imageData: ImageData): number`
-
-- `checkLightingGlare(imageData: ImageData): boolean`
+  - `calculateLaplacianVariance(imageData: ImageData): number`
+  - `checkLightingGlare(imageData: ImageData): boolean`
 
 - **Parameters / Inputs:**
-- Standard HTML5 Canvas `ImageData` pixel buffers (`Uint8ClampedArray` data, `width`, `height`).
+  - Standard HTML5 Canvas `ImageData` pixel buffers (`Uint8ClampedArray` data, `width`, `height`).
 
 - **Return Value / Emitted State:**
-- `calculateLaplacianVariance`: Float representing image edge variance ($\sigma^2$). Lower values indicate blur/motion artifacts.
-
-- `checkLightingGlare`: `true` if lighting glare is detected beyond threshold; otherwise `false`.
+  - `calculateLaplacianVariance`: Float representing image edge variance ($\sigma^2$). Lower values indicate blur/motion artifacts.
+  - `checkLightingGlare`: `true` if lighting glare is detected beyond threshold; otherwise `false`.
 
 - **Dependencies & Imports:** Pure mathematical/imaging utility.
 
 - **Key Logic & Edge Cases:**
-- **Photometric Grayscale Conversion:** Converts raw RGBA pixels into standard ITU-R BT.601 luminance:
+  - **Photometric Grayscale Conversion:** Converts raw RGBA pixels into standard ITU-R BT.601 luminance:
 
 $$Y = 0.299R + 0.587G + 0.114B$$
 
-- **Downsampled Discrete Laplacian Kernel:** Convolves a $3 \times 3$ Laplacian kernel over the image to detect second-order spatial derivatives:
+  - **Downsampled Discrete Laplacian Kernel:** Convolves a $3 \times 3$ Laplacian kernel over the image to detect second-order spatial derivatives:
 
 $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
-Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-power mobile devices.
+    Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-power mobile devices.
+  - **Specular Glare Detection:** Analyzes the central 60% of the document ($0.2W \to 0.8W$, $0.2H \to 0.8H$). Returns `true` if more than 12% of sampled pixels are saturated white ($R, G, B > 248$), alerting the user to adjust overhead lighting.
 
-- **Specular Glare Detection:** Analyzes the central 60% of the document ($0.2W \to 0.8W$, $0.2H \to 0.8H$). Returns `true` if more than 12% of sampled pixels are saturated white ($R, G, B > 248$), alerting the user to adjust overhead lighting.
+---
 
 ### `lib/cv/fiducials.ts`
 
@@ -230,29 +232,24 @@ Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-powe
 - **Purpose & Scope:** Cloud storage adapter generating pre-signed direct POST upload requests for AWS S3, Cloudflare R2, or MinIO. Offloads high-resolution multi-megabyte image transfers directly to object storage rather than consuming Next.js server compute and memory.
 
 - **Exports:**
-- `s3Client: S3Client` (Configured AWS SDK client instance)
-
-- `createPresignedUploadPost(params): Promise<PresignedUploadConfig>`
-
-- Interface: `PresignedUploadConfig`
+  - `s3Client: S3Client` (Configured AWS SDK client instance)
+  - `createPresignedUploadPost(params): Promise<PresignedUploadConfig>`
+  - Interface: `PresignedUploadConfig`
 
 - **Parameters / Inputs:**
-- `createPresignedUploadPost`: `{ storageKey: string; contentType: string; maxSizeBytes?: number; expiresInSeconds?: number }`.
+  - `createPresignedUploadPost`: `{ storageKey: string; contentType: string; maxSizeBytes?: number; expiresInSeconds?: number }`.
 
 - **Return Value / Emitted State:**
-- `PresignedUploadConfig`: `{ key, url, fields, publicUrl }`.
+  - `PresignedUploadConfig`: `{ key, url, fields, publicUrl }`.
 
 - **Dependencies & Imports:**
-- `@aws-sdk/client-s3`
-
-- `@aws-sdk/s3-presigned-post`
+  - `@aws-sdk/client-s3`
+  - `@aws-sdk/s3-presigned-post`
 
 - **Key Logic & Edge Cases:**
-- **Upload Bounds Enforced via Policy Conditions:** Enforces `content-length-range` bounds ($1\text{ KB} \le \text{size} \le 15\text{ MB}$) and MIME prefix validation (`$Content-Type`) inside the signed AWS policy to block payload tampering.
-
-- **S3 & R2 Portability:** Uses environment fallbacks (`AWS_S3_ENDPOINT`, `AWS_S3_FORCE_PATH_STYLE`, `R2_BUCKET_NAME`) to support Cloudflare R2 or self-hosted S3-compatible object storage transparently.
-
-- **CDN Public URL Resolution:** Resolves file URLs via `NEXT_PUBLIC_STORAGE_CDN_URL`, ensuring images load from CDN edge caches rather than root bucket origins.
+  - **Upload Bounds Enforced via Policy Conditions:** Enforces `content-length-range` bounds ($1\text{ KB} \le \text{size} \le 15\text{ MB}$) and MIME prefix validation (`$Content-Type`) inside the signed AWS policy to block payload tampering.
+  - **S3 & R2 Portability:** Uses environment fallbacks (`AWS_S3_ENDPOINT`, `AWS_S3_FORCE_PATH_STYLE`, `R2_BUCKET_NAME`) to support Cloudflare R2 or self-hosted S3-compatible object storage transparently.
+  - **CDN Public URL Resolution:** Resolves file URLs via `NEXT_PUBLIC_STORAGE_CDN_URL`, ensuring images load from CDN edge caches rather than root bucket origins.
 
 ---
 
@@ -261,28 +258,28 @@ Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-powe
 - **Purpose & Scope:** Psychometric multistage adaptive scoring engine for the Digital SAT (and section-adaptive GRE). Computes difficulty-weighted ability scores across routing and branched modules and maps normalized ability onto Bluebook-calibrated 200–800 domain scales.
 
 - **Exports:**
-- `calculateSATDomainScore(params): SATDomainCalculationResult`
-- `synthesizeAdaptiveTestScores(metadata, resultsMap, itemRecordsBySection?): AdaptiveScoreSynthesis`
-- `normalizeQuestionDifficulty(raw?: string): QuestionDifficulty`
-- Constants: `DEFAULT_DSAT_DIFFICULTY_WEIGHTS`, `DEFAULT_DSAT_EQUATING_CURVES`
-- Interfaces: `ItemScoringRecord`, `StageScoreSummary`, `AdaptiveScoreSynthesis`, `SATDomainCalculationResult`
+  - `calculateSATDomainScore(params): SATDomainCalculationResult`
+  - `synthesizeAdaptiveTestScores(metadata, resultsMap, itemRecordsBySection?): AdaptiveScoreSynthesis`
+  - `normalizeQuestionDifficulty(raw?: string): QuestionDifficulty`
+  - Constants: `DEFAULT_DSAT_DIFFICULTY_WEIGHTS`, `DEFAULT_DSAT_EQUATING_CURVES`
+  - Interfaces: `ItemScoringRecord`, `StageScoreSummary`, `AdaptiveScoreSynthesis`, `SATDomainCalculationResult`
 
 - **Parameters / Inputs:**
-- `metadata`: `TestMetadata` — Contains `stages`, routing thresholds (`threshold`, `onPass`, `onFail`), and optional `scoring.adaptiveConfig`.
-- `resultsMap`: `Map<string, { numCorrect: number; totalQuestions: number }>` — Section-level raw counts.
-- `itemRecordsBySection?`: `Map<string, ItemScoringRecord[]>` — Optional item-level correctness, `difficulty`, and `domain` records.
+  - `metadata`: `TestMetadata` — Contains `stages`, routing thresholds (`threshold`, `onPass`, `onFail`), and optional `scoring.adaptiveConfig`.
+  - `resultsMap`: `Map<string, { numCorrect: number; totalQuestions: number }>` — Section-level raw counts.
+  - `itemRecordsBySection?`: `Map<string, ItemScoringRecord[]>` — Optional item-level correctness, `difficulty`, and `domain` records.
 
 - **Return Value / Emitted State:**
-- `AdaptiveScoreSynthesis`: `{ compositeScore, stageSummaries, trajectoryDescription }`, where each `StageScoreSummary` includes `domainScore` (200–800), `routedTier` (`"hard" | "easy"`), `domainKey` (`"rw" | "math" | "general"`), `weightedEarned`, `weightedMax`, `normalizedAbility` (0–100), `abilityTheta` (-3.00 to +3.00 IRT-proxy), and `equatingBand` (SEM interval).
+  - `AdaptiveScoreSynthesis`: `{ compositeScore, stageSummaries, trajectoryDescription }`, where each `StageScoreSummary` includes `domainScore` (200–800), `routedTier` (`"hard" | "easy"`), `domainKey` (`"rw" | "math" | "general"`), `weightedEarned`, `weightedMax`, `normalizedAbility` (0–100), `abilityTheta` (-3.00 to +3.00 IRT-proxy), and `equatingBand` (SEM interval).
 
 - **Dependencies & Imports:**
-- `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `DifficultyWeightMatrix`, `QuestionDifficulty`, `TestMetadata` from `@/types/content`.
-- `lookupScaledScore` from `./curveEngine`.
+  - `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `DifficultyWeightMatrix`, `QuestionDifficulty`, `TestMetadata` from `@/types/content`.
+  - `lookupScaledScore` from `./curveEngine`.
 
 - **Key Logic & Edge Cases:**
-- **Difficulty-Weighted Ability ($\theta$-proxy):** Weights `Easy`, `Medium`, and `Hard` items differently depending on module role (`routing`: `1.0 / 1.18 / 1.38`; `hard`: `1.15 / 1.38 / 1.65`; `easy`: `0.85 / 1.0 / 1.18`), normalizing malformed difficulty strings safely.
-- **Domain-Specific Bluebook Curves & Overlap Zone:** Applies separate equating curves for Reading & Writing (`rw`) and Mathematics (`math`). Enforces realistic branch bounds (`easy`: `200–610`; `hard`: `460–800`), creating an authentic `460–610` overlap zone rather than an artificial hard-track floor.
-- **Graceful Raw Fallback:** Falls back to module-tier average weights (`1.15` for M1, `1.38` for M2-Hard, `0.98` for M2-Easy) when item-level response records are unavailable.
+  - **Difficulty-Weighted Ability ($\theta$-proxy):** Weights `Easy`, `Medium`, and `Hard` items differently depending on module role (`routing`: `1.0 / 1.18 / 1.38`; `hard`: `1.15 / 1.38 / 1.65`; `easy`: `0.85 / 1.0 / 1.18`), normalizing malformed difficulty strings safely.
+  - **Domain-Specific Bluebook Curves & Overlap Zone:** Applies separate equating curves for Reading & Writing (`rw`) and Mathematics (`math`). Enforces realistic branch bounds (`easy`: `200–610`; `hard`: `460–800`), creating an authentic `460–610` overlap zone rather than an artificial hard-track floor.
+  - **Graceful Raw Fallback:** Falls back to module-tier average weights (`1.15` for M1, `1.38` for M2-Hard, `0.98` for M2-Easy) when item-level response records are unavailable.
 
 ---
 
@@ -291,33 +288,34 @@ Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-powe
 - **Purpose & Scope:** Central multi-exam scoring orchestrator built on an extensible Strategy Registry (`SCORING_STRATEGIES`), converting section results and item-level records into composite scores, percentiles, and display badges across all supported exam programs.
 
 - **Exports:**
-- `calculateSectionScaledScore(sectionId, rawScore, metadata): number | null`
-- `synthesizeExamComposite(metadata, results, itemRecordsBySection?): FinalScoreSynthesis`
-- Interfaces: `SectionScoreInput`, `FinalScoreSynthesis`, `ScoringContext`, `ExamScoringStrategy`
+  - `calculateSectionScaledScore(sectionId, rawScore, metadata): number | null`
+  - `synthesizeExamComposite(metadata, results, itemRecordsBySection?): FinalScoreSynthesis`
+  - Interfaces: `SectionScoreInput`, `FinalScoreSynthesis`, `ScoringContext`, `ExamScoringStrategy`
 
 - **Parameters / Inputs:**
-- `metadata`: `TestMetadata` — Program category and `scoring` configuration (`scaleType`, `curves`, `apWeights`, `adaptiveConfig`, `percentileTable`).
-- `results`: `SectionScoreInput[]` — Array of completed section score summaries.
-- `itemRecordsBySection?`: `Map<string, ItemScoringRecord[]>` — Optional item-level records for adaptive psychometric equating.
+  - `metadata`: `TestMetadata` — Program category and `scoring` configuration (`scaleType`, `curves`, `apWeights`, `adaptiveConfig`, `percentileTable`).
+  - `results`: `SectionScoreInput[]` — Array of completed section score summaries.
+  - `itemRecordsBySection?`: `Map<string, ItemScoringRecord[]>` — Optional item-level records for adaptive psychometric equating.
 
 - **Return Value / Emitted State:**
-- `FinalScoreSynthesis`: `{ compositeScore, percentile, scaledSectionScores, displayBadge, subscoreDetails }`.
+  - `FinalScoreSynthesis`: `{ compositeScore, percentile, scaledSectionScores, displayBadge, subscoreDetails }`.
 
 - **Dependencies & Imports:**
-- `APGradeCutoffs`, `ExamScoringConfig`, `TestMetadata` from `@/types/content`.
-- `DEFAULT_SAT_CURVE`, `lookupScaledScore` from `./curveEngine`.
-- `ItemScoringRecord`, `synthesizeAdaptiveTestScores` from `./adaptiveScorer`.
-- `lookupPercentile` from `./percentileEngine`.
+  - `APGradeCutoffs`, `ExamScoringConfig`, `TestMetadata` from `@/types/content`.
+  - `DEFAULT_SAT_CURVE`, `lookupScaledScore` from `./curveEngine`.
+  - `ItemScoringRecord`, `synthesizeAdaptiveTestScores` from `./adaptiveScorer`.
+  - `lookupPercentile` from `./percentileEngine`.
 
 - **Key Logic & Edge Cases:**
-- **Strategy Registry Dispatch:** Resolves `metadata.scoring.scaleType` (with category-based fallback) to dedicated handlers: `satAdaptiveStrategy` (`SAT_ADAPTIVE` / `SAT_LINEAR`), `actConcordanceStrategy` (`ACT_CONCORDANCE`), `apWeightedStrategy` (`AP_WEIGHTED`), `greSectionStrategy` (`GRE_SECTION`, supporting both multistage adaptive and linear 130–170 forms), and `academicMasteryStrategy` (`ACADEMIC_MASTERY`).
-- **Strict Type Safety:** Enforces `APGradeCutoffs` typing for AP 1–5 composite cutoffs and supports form-level `percentileTable` overrides via `lookupPercentile`.
+  - **Strategy Registry Dispatch:** Resolves `metadata.scoring.scaleType` (with category-based fallback) to dedicated handlers: `satAdaptiveStrategy` (`SAT_ADAPTIVE` / `SAT_LINEAR`), `actConcordanceStrategy` (`ACT_CONCORDANCE`), `apWeightedStrategy` (`AP_WEIGHTED`, supporting `AP_CALC`, `AP_CSA`, and `AP_CSP` 1–5 composite cutoffs), `greSectionStrategy` (`GRE_SECTION`, supporting both multistage adaptive and linear 130–170 forms), and `academicMasteryStrategy` (`ACADEMIC_MASTERY`).
+  - **Strict Type Safety:** Enforces `APGradeCutoffs` typing for AP 1–5 composite cutoffs and supports form-level `percentileTable` overrides via `lookupPercentile`.
 
 ---
 
 ### `lib/contentLoader.ts`
 
 - **Purpose & Scope:** Authoritative filesystem loader and Next.js cache layer for exam `metadata.json` manifests and section Markdown files (`content/tests/`), enforcing fail-closed publishing rules and PostgreSQL test/section synchronization.
+
 - **Exports:**
   - `resolveTestStatus(metadata): TestLifecycleStatus`
   - `getTestMetadata(category, testId): Promise<TestMetadata | null>`
@@ -326,6 +324,10 @@ Steps by 2 pixels ($y += 2, x += 2$) to achieve sub-10ms performance on low-powe
   - `ensureTestInDatabase(metadata): Promise<void>`
   - `discoverAllContent(): Promise<DiscoveredCategory[]>`
   - `getAllAvailableTests(options?: { includeDrafts?: boolean }): Promise<Record<string, DiscoveredTestItem[]>>`
+
 - **Key Logic & Edge Cases:**
   - **Fail-Closed Lifecycle Resolution (`resolveTestStatus`):** Returns `"published"` **only** when `metadata.status` is explicitly `"published"`, `"archived"` when `"archived"`, and defaults all omitted or unrecognized values to `"draft"` so unfinished exams are never accidentally exposed to students.
   - **Cross-Request `"use cache"` Caching:** Marks `getTestMetadata`, `getSectionContent`, `getSectionById`, `discoverAllContent`, and `getAllAvailableTests` with Next.js `"use cache"` to eliminate uncached filesystem I/O warnings during Next.js 16 navigation.
+  - **Sample AP CS Exams (`content/tests/`):**
+    - `content/tests/ap_csa/ap-csa-sample-1/`: Abridged AP CSA mock test (`s1-mc.md` Java MCQs + `s2-frq.md` `FRQ_CODE` Java method completion items with `starterCode` and `ap-csa-java` quick reference sheet).
+    - `content/tests/ap_csp/ap-csp-sample-1/`: Abridged AP CSP mock test (`s2-wr.md` combining `FRQ_PROSE` Create PT written responses with `pprCodeSnippet` and an `FRQ_CODE` code input sandbox question).

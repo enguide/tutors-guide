@@ -1,6 +1,6 @@
 # Technical Documentation: Server Actions & API Handlers
 
-This section covers the operational business logic layer of the application, encompassing API route handlers (REST, Server-Sent Events, webhooks) and Next.js Server Actions handling exam execution, in-flight state persistence, optical handwritten FRQ capture, licensing, staff observability, and identity management.
+This section covers the operational business logic layer of the application, encompassing API route handlers (REST, Server-Sent Events, webhooks) and Next.js Server Actions handling exam execution, in-flight state persistence, handwritten and typed FRQ capture, licensing, staff observability, and identity management.
 
 ---
 
@@ -11,14 +11,14 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** NextAuth catch-all authentication endpoint delegating incoming HTTP requests to NextAuth's core handler pipeline for login, logout, OAuth/credential flows, and session validation.
 
 - **Exports:**
-- `GET`, `POST`: NextAuth request handlers.
+  - `GET`, `POST`: NextAuth request handlers.
 
 - **Parameters / Props:** Standard `NextRequest` context managed internally by NextAuth.
 
 - **Return Value / Emitted State:** Standard NextAuth HTTP response payloads (session cookies, redirects, JSON tokens).
 
 - **Dependencies & Imports:**
-- Internal: `handlers` from `@/lib/auth`.
+  - Internal: `handlers` from `@/lib/auth`.
 
 - **Key Logic & Edge Cases:** Serves as the central auth gateway. Handlers process JWT creation, session refreshes, and credential verification defined inside `auth.ts`.
 
@@ -62,29 +62,24 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Server-Sent Events (SSE) endpoint establishing a persistent HTTP stream with the desktop exam runner. It notifies the desktop client in real time when handwritten FRQ sheets are uploaded, cropped, or audited via a mobile device.
 
 - **Exports:**
-- `GET(req: NextRequest, { params }: { params: Promise<{ token: string }> })`
+  - `GET(req: NextRequest, { params }: { params: Promise<{ token: string }> })`
 
 - **Parameters / Props:**
-- Dynamic Route Parameter: `token` (`string`) — Unique mobile capture session token.
+  - Dynamic Route Parameter: `token` (`string`) — Unique mobile capture session token.
 
 - **Return Value / Emitted State:** A long-lived `Response` holding a `ReadableStream` (`text/event-stream`), emitting:
-- Heartbeat comment pings (`: ping\n\n`) every 15 seconds.
-
-- Event `STATUS_CHANGE`: Emits submission metadata, status, question ID, page number, full sheet image URL, and sub-crop objects.
-
-- Event `ERROR`: Emits when the session token is expired or invalid.
+  - Heartbeat comment pings (`: ping\n\n`) every 15 seconds.
+  - Event `STATUS_CHANGE`: Emits submission metadata, status, question ID, page number, full sheet image URL, and sub-crop objects.
+  - Event `ERROR`: Emits when the session token is expired or invalid.
 
 - **Dependencies & Imports:**
-- `NextRequest`, `connection` from `next/server`.
-
-- `prisma` from `@/lib/prisma`.
+  - `NextRequest`, `connection` from `next/server`.
+  - `prisma` from `@/lib/prisma`.
 
 - **Key Logic & Edge Cases:**
-- **Dynamic Runtime Execution:** Invokes `await connection()` to opt in to dynamic runtime execution under Next.js dynamic I/O models.
-
-- **State Snapshot Diffing:** Maintains a snapshot hash (`${sub.status}_${sub.crops.length}`) per submission inside an in-memory `Map`. It only pushes updates to the client when a status changes or new crops are produced, minimizing polling noise.
-
-- **Client Abort & Cleanup:** Listens to `req.signal.addEventListener("abort")` to clear the 1500ms database polling interval and 15s keep-alive ping interval, closing the stream without memory leaks.
+  - **Dynamic Runtime Execution:** Invokes `await connection()` to opt in to dynamic runtime execution under Next.js dynamic I/O models.
+  - **State Snapshot Diffing:** Maintains a snapshot hash (`${sub.status}_${sub.crops.length}`) per submission inside an in-memory `Map`. It only pushes updates to the client when a status changes or new crops are produced, minimizing polling noise.
+  - **Client Abort & Cleanup:** Listens to `req.signal.addEventListener("abort")` to clear the 1500ms database polling interval and 15s keep-alive ping interval, closing the stream without memory leaks.
 
 ---
 
@@ -93,39 +88,28 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** B2C-only Stripe embedded checkout session creation endpoint supporting multi-tier carts (`tiers: string[]`) and returning logged-in student purchases (`buyerId`).
 
 - **Exports:**
-- `POST(req: NextRequest)`
+  - `POST(req: NextRequest)`
 
 - **Parameters / Props:**
-- JSON Body:
-- `tier` (`string`): Target key matching `PRICING_TIERS` (defaults to `"SAT"`).
-
-- `isB2B` (`boolean`): Flags institutional purchase with multiple seat allocations.
-
-- `seats` (`string` | `number`): Number of seats purchased (defaults to `1` for B2C).
-
-- `email` (`string`): Purchaser's email address (falls back to active session email).
-
-- `orgName` (`string`, optional): Organization/franchise name for B2B accounts.
-
-- `firstName`, `lastName` (`string`, optional): Customer identity attributes.
-
-- `password` (`string`, optional): Unauthenticated registrant password (pre-hashed if provided).
+  - JSON Body:
+    - `tier` (`string`): Target key matching `PRICING_TIERS` (defaults to `"SAT"`).
+    - `isB2B` (`boolean`): Flags institutional purchase with multiple seat allocations.
+    - `seats` (`string` | `number`): Number of seats purchased (defaults to `1` for B2C).
+    - `email` (`string`): Purchaser's email address (falls back to active session email).
+    - `orgName` (`string`, optional): Organization/franchise name for B2B accounts.
+    - `firstName`, `lastName` (`string`, optional): Customer identity attributes.
+    - `password` (`string`, optional): Unauthenticated registrant password (pre-hashed if provided).
 
 - **Return Value / Emitted State:**
-- Success: `NextResponse.json({ clientSecret: session.client_secret })`.
-
-- Failure: `400 Bad Request` or `500 Internal Server Error` with JSON error details.
+  - Success: `NextResponse.json({ clientSecret: session.client_secret })`.
+  - Failure: `400 Bad Request` or `500 Internal Server Error` with JSON error details.
 
 - **Dependencies & Imports:**
-- `Stripe` from `stripe`.
-
-- `NextRequest`, `NextResponse` from `next/server`.
-
-- `auth` from `@/lib/auth`.
-
-- `PRICING_TIERS` from `@/config/pricing`.
-
-- `bcrypt` from `bcryptjs`.
+  - `Stripe` from `stripe`.
+  - `NextRequest`, `NextResponse` from `next/server`.
+  - `auth` from `@/lib/auth`.
+  - `PRICING_TIERS` from `@/config/pricing`.
+  - `bcrypt` from `bcryptjs`.
 
 - **Key Logic & Edge Cases:**
   - **B2B Self-Serve Gate:** Rejects requests with `isB2B: true` (`400 Bad Request`), deferring multi-seat institutional deals to sales-assisted provisioning.
@@ -139,26 +123,22 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Instructor-only CSV data export endpoint generating downloadable cohort diagnostic score rosters.
 
 - **Exports:**
-- `GET()`
+  - `GET()`
 
 - **Parameters / Props:** Authenticated session headers/cookies.
 
 - **Return Value / Emitted State:** Downloadable `text/csv; charset=utf-8` response with `Content-Disposition: attachment; filename="cohort_diagnostic_roster_<DATE>.csv"`.
 
 - **Dependencies & Imports:**
-- `NextResponse` from `next/server`.
-
-- `auth` from `@/lib/auth`.
-
-- `prisma` from `@/lib/prisma`.
-
-- `Role`, `LinkStatus` from `@prisma/client`.
+  - `NextResponse` from `next/server`.
+  - `auth` from `@/lib/auth`.
+  - `prisma` from `@/lib/prisma`.
+  - `Role`, `LinkStatus` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
   - **Instructor-Only Guard (`TUTOR` and `ADMIN`):** Explicitly excludes `Role.ORG_ADMIN` (`403 Forbidden`) so organization administrators cannot export student test scores.
   - **Hybrid Tutor Scoping:** `ADMIN` exports all students platform-wide; `TUTOR` exports a deduplicated union of students sharing their `orgId` and students linked via `ACTIVE` `TutorStudentLink`.
-
-- **CSV Sanitization:** Wraps student names and test titles in escaped quotes, replacing internal quotation marks (`""`) to prevent CSV injection or broken layout parsing.
+  - **CSV Sanitization:** Wraps student names and test titles in escaped quotes, replacing internal quotation marks (`""`) to prevent CSV injection or broken layout parsing.
 
 ---
 
@@ -167,20 +147,17 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Asynchronous fulfillment engine for Stripe `checkout.session.completed` events provisioning B2C individual licenses.
 
 - **Exports:**
-- `POST(req: NextRequest)`
+  - `POST(req: NextRequest)`
 
 - **Parameters / Props:** Raw request body and `stripe-signature` header.
 
 - **Return Value / Emitted State:** `NextResponse.json({ received: true })` or error status on signature failure.
 
 - **Dependencies & Imports:**
-- `Stripe` from `stripe`.
-
-- `prisma` from `@/lib/prisma`.
-
-- `Role`, `ClassYear`, `Category`, `EnrollmentStatus` from `@prisma/client`.
-
-- `bcrypt` from `bcryptjs`, `crypto` from `crypto`.
+  - `Stripe` from `stripe`.
+  - `prisma` from `@/lib/prisma`.
+  - `Role`, `ClassYear`, `Category`, `EnrollmentStatus` from `@prisma/client`.
+  - `bcrypt` from `bcryptjs`, `crypto` from `crypto`.
 
 - **Key Logic & Edge Cases:**
   - **Idempotency & Identity Resolution:** Checks `stripeSessionId` uniqueness first, then resolves the purchaser `Profile` by `metadata.buyerId` (for logged-in repeat buyers) before falling back to `buyerEmail` or creating a new `STUDENT` profile.
@@ -195,15 +172,15 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Manages server-side cookie states during scheduled exam intermissions (e.g., between SAT Module 1 and 2, or ACT sections).
 
 - **Exports:**
-- `clearBreakCookieAction(testId: string): Promise<void>`
+  - `clearBreakCookieAction(testId: string): Promise<void>`
 
 - **Parameters / Props:**
-- `testId` (`string`): The identifier of the exam currently in intermission.
+  - `testId` (`string`): The identifier of the exam currently in intermission.
 
 - **Return Value / Emitted State:** None (mutates HTTP-only cookie store).
 
 - **Dependencies & Imports:**
-- `cookies` from `next/headers`.
+  - `cookies` from `next/headers`.
 
 - **Key Logic & Edge Cases:** Explicitly deletes the `break_${testId}` cookie, allowing a student to resume testing early or clear a stale intermission session.
 
@@ -211,81 +188,82 @@ This section covers the operational business logic layer of the application, enc
 
 ### `actions/completeTestSection.ts`
 
-- **Purpose & Scope:** The central exam completion action. Grades multiple-choice, grid-in, and handwritten FRQ questions, calculates section scaled scores, deletes in-flight checkpoints, resolves multi-stage adaptive branching, sets intermission cookies, hydrates item-level difficulty metadata across completed stages, and synthesizes composite test scores.
+- **Purpose & Scope:** The central exam completion action. Grades multiple-choice, grid-in, and free-response questions, calculates section scaled scores, deletes in-flight checkpoints, resolves multi-stage adaptive branching, sets intermission cookies, hydrates item-level difficulty metadata across completed stages, and synthesizes composite test scores.
 
 - **Exports:**
-- `completeTestSection(payload: CompleteSectionPayload): Promise<CompleteSectionResult>`
+  - `completeTestSection(payload: CompleteSectionPayload): Promise<CompleteSectionResult>`
 
 - **Parameters / Props:**
-- `payload` (`CompleteSectionPayload`):
-  - `testId`, `testTitle`, `category`, `sectionId`, `sectionOrder`.
-  - `timeRemainingSeconds` (`number`): Remaining section clock.
-  - `navigationHistory` (`{ time: number; qIdx: number }[]`): Behavioral timestamp sequence of student question visits.
-  - `questions` (`QuestionFrontmatter[]`): Authoritative question metadata (including `difficulty` and `domain`).
-  - `clientAnswers` (`Record<string, AnswerPayload>`): Student submitted options, FRQ strings, and UI tool usage flags.
-  - `accommodations` (`AccommodationSettings`, optional): Accessibility parameters (time multipliers, etc.).
+  - `payload` (`CompleteSectionPayload`):
+    - `testId`, `testTitle`, `category`, `sectionId`, `sectionOrder`.
+    - `timeRemainingSeconds` (`number`): Remaining section clock.
+    - `navigationHistory` (`{ time: number; qIdx: number }[]`): Behavioral timestamp sequence of student question visits.
+    - `questions` (`QuestionFrontmatter[]`): Authoritative question metadata (including `difficulty` and `domain`).
+    - `clientAnswers` (`Record<string, AnswerPayload>`): Student submitted options, FRQ strings, and UI tool usage flags.
+    - `accommodations` (`AccommodationSettings`, optional): Accessibility parameters (time multipliers, etc.).
 
 - **Return Value / Emitted State:**
-- Success: `{ success: true, nextSectionId, isIntermission, intermissionDuration, isTestComplete, tierSelected, stats: { numCorrect, totalQuestions, rawScore, scaledScore } }`.
-- Failure: `{ success: false, error: string }`.
+  - Success: `{ success: true, nextSectionId, isIntermission, intermissionDuration, isTestComplete, tierSelected, stats: { numCorrect, totalQuestions, rawScore, scaledScore } }`.
+  - Failure: `{ success: false, error: string }`.
 
 - **Dependencies & Imports:**
-- `cookies` from `next/headers`, `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
-- `evaluateAnswer` from `@/lib/scoring/mathEvaluator`.
-- `getSectionById`, `getTestMetadata` from `@/lib/contentLoader`.
-- `evaluateNextExamRoute` from `@/lib/adaptive/branchingController`.
-- `ItemScoringRecord` from `@/lib/scoring/adaptiveScorer`.
-- `calculateSectionScaledScore`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
+  - `cookies` from `next/headers`, `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
+  - `evaluateAnswer` from `@/lib/scoring/mathEvaluator`.
+  - `getSectionById`, `getTestMetadata` from `@/lib/contentLoader`.
+  - `evaluateNextExamRoute` from `@/lib/adaptive/branchingController`.
+  - `ItemScoringRecord` from `@/lib/scoring/adaptiveScorer`.
+  - `calculateSectionScaledScore`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
 
 - **Key Logic & Edge Cases:**
-- **Role & Re-submission Guards:** Rejects submissions if user role is not `STUDENT`, or if an immutable `Result` already exists for this `[testId, profileId, sectionId]`.
-- **Optical FRQ Score Aggregation:** Queries `frqSubmission` and child `FrqSubCrop` records. If handwritten FRQ crops exist, sums awarded sub-part points, concatenates sub-part transcriptions, and evaluates overall question correctness against total possible points.
-- **Dwell Time Derivation:** Computes per-question dwell times (`timeSpentOnResponse`) strictly from intervals between sequential navigation timestamps (`deriveTimeSpentFromNavigationHistory`), accounting for accommodation time multipliers.
-- **Batched Transaction Pipeline (`prisma.$transaction([...])`):** Aggregates question `Response` upserts, immutable `Result` creation, and `SectionCheckpoint` eviction into an array of deferred Prisma promises committed in a single atomic round-trip.
-- **Adaptive Branching & Item-Weighted Composite Synthesis:** Evaluates `evaluateNextExamRoute` to route to an easy/hard second module or trigger an intermission cookie. When `isTestComplete` triggers on adaptive exams, merges in-memory `questions` metadata from the current section with `getSectionById` frontmatter from prior sections and persisted `Response` records to pass `itemRecordsBySection` into `synthesizeExamComposite`, upserting the final `TestSummary`.
+  - **Role & Re-submission Guards:** Rejects submissions if user role is not `STUDENT`, or if an immutable `Result` already exists for this `[testId, profileId, sectionId]`.
+  - **FRQ Score Aggregation:** Queries `frqSubmission` and child `FrqSubCrop` records. If FRQ crops exist, sums awarded sub-part points, concatenates sub-part transcriptions, and evaluates overall question correctness against total possible points.
+  - **Dwell Time Derivation:** Computes per-question dwell times (`timeSpentOnResponse`) strictly from intervals between sequential navigation timestamps (`deriveTimeSpentFromNavigationHistory`), accounting for accommodation time multipliers.
+  - **Batched Transaction Pipeline (`prisma.$transaction([...])`):** Aggregates question `Response` upserts, immutable `Result` creation, and `SectionCheckpoint` eviction into an array of deferred Prisma promises committed in a single atomic round-trip.
+  - **Adaptive Branching & Item-Weighted Composite Synthesis:** Evaluates `evaluateNextExamRoute` to route to an easy/hard second module or trigger an intermission cookie. When `isTestComplete` triggers on adaptive exams, merges in-memory `questions` metadata from the current section with `getSectionById` frontmatter from prior sections and persisted `Response` records to pass `itemRecordsBySection` into `synthesizeExamComposite`, upserting the final `TestSummary`.
 
 ---
 
 ### `actions/frqCapture.ts`
 
-- **Purpose & Scope:** Coordinates the cross-device optical capture pipeline for handwritten work, resolving test-wide or section-scoped FRQ manifests, issuing QR pairing tokens, generating pre-signed S3 upload parameters, triggering asynchronous computer vision cropping, and finalizing FRQ section and composite scores[cite: 8].
+- **Purpose & Scope:** Coordinates the cross-device optical capture pipeline for handwritten work, resolving test-wide or section-scoped FRQ manifests, issuing QR pairing tokens, generating pre-signed S3 upload parameters, triggering asynchronous computer vision cropping, and finalizing FRQ section and composite scores.
 
 - **Exports:**
-  - `getOrCreateCaptureSession(params: CreateCaptureSessionParams)`[cite: 8]
+  - `getOrCreateCaptureSession(params: CreateCaptureSessionParams)`
   - `getCaptureSessionStatus(sessionToken: string)`
-  - `getPresignedUploadForSession(sessionToken, contentType, targetQuestionId?, pageNumber?, targetSectionId?)`[cite: 8]
-  - `finalizeSubmissionUpload(params)`[cite: 8]
+  - `getPresignedUploadForSession(sessionToken, contentType, targetQuestionId?, pageNumber?, targetSectionId?)`
+  - `finalizeSubmissionUpload(params)`
   - `closeCaptureSession(sessionToken: string)`
   - `finalizeTestFrqCapture(testId: string, category: Category)`
   - Interface: `CreateCaptureSessionParams`
 
 - **Parameters / Props:**
-  - `getOrCreateCaptureSession`: `{ testId: string; sectionId?: string; questionId?: string }` (omit `sectionId` for test-wide capture; pass `sectionId` for single-section sandbox)[cite: 8].
+  - `getOrCreateCaptureSession`: `{ testId: string; sectionId?: string; questionId?: string }` (omit `sectionId` for test-wide capture; pass `sectionId` for single-section sandbox).
   - `getCaptureSessionStatus`: `sessionToken` (`string`).
-  - `getPresignedUploadForSession`: `sessionToken` (`string`), `contentType` (`string`), optional `targetQuestionId` (`string`), `pageNumber` (`number`, default `1`), optional `targetSectionId` (`string`)[cite: 8].
-  - `finalizeSubmissionUpload`: `{ sessionToken, storageKey, publicUrl, mimeType, fileSizeBytes?, sectionId?, questionId?, pageNumber? }`[cite: 8].
+  - `getPresignedUploadForSession`: `sessionToken` (`string`), `contentType` (`string`), optional `targetQuestionId` (`string`), `pageNumber` (`number`, default `1`), optional `targetSectionId` (`string`).
+  - `finalizeSubmissionUpload`: `{ sessionToken, storageKey, publicUrl, mimeType, fileSizeBytes?, sectionId?, questionId?, pageNumber? }`.
   - `closeCaptureSession`: `sessionToken` (`string`).
   - `finalizeTestFrqCapture`: `testId` (`string`), `category` (`Category`).
 
 - **Return Value / Emitted State:**
-  - `getOrCreateCaptureSession`: `{ success: true, sessionToken, expiresAt, manifest, submissions }`[cite: 8].
+  - `getOrCreateCaptureSession`: `{ success: true, sessionToken, expiresAt, manifest, submissions }`.
   - `getCaptureSessionStatus`: `{ success: true, isExpired, manifest, submissions }`.
-  - `getPresignedUploadForSession`: `{ success: true, presigned: PresignedPost, session: SessionDetails }`[cite: 8].
-  - `finalizeSubmissionUpload`: `{ success: true, submission: FrqSubmission }`[cite: 8].
+  - `getPresignedUploadForSession`: `{ success: true, presigned: PresignedPost, session: SessionDetails }`.
+  - `finalizeSubmissionUpload`: `{ success: true, submission: FrqSubmission }`.
   - `closeCaptureSession` / `finalizeTestFrqCapture`: `{ success: true }` or `{ success: false, error: string }`.
 
 - **Dependencies & Imports:**
-  - `crypto` from `crypto`, `after` from `next/server`, `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`[cite: 8].
-  - `createPresignedUploadPost` from `@/lib/storage/s3`[cite: 8].
+  - `crypto` from `crypto`, `after` from `next/server`, `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
+  - `createPresignedUploadPost` from `@/lib/storage/s3`.
   - `getSectionById`, `getTestMetadata` from `@/lib/contentLoader`.
   - `SectionFrqManifest`, `buildSectionFrqManifest`, `buildTestFrqManifest` from `@/lib/frq/manifest`.
   - `calculateSectionScaledScore`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
-  - `processAndCropFrqSubmission` from `@/lib/frq/cropper`[cite: 8].
+  - `processAndCropFrqSubmission` from `@/lib/frq/cropper`.
   - `CaptureSessionStatus`, `Category`, `FrqSubmissionStatus`, `Prisma` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-  - **45-Minute Session Window & Strict `ACTIVE` Lifecycle Enforcement:** Reuses an existing `ACTIVE` session if more than 2 minutes remain (`expiresAt > now + 2m`); otherwise creates a 45-minute token session with a cached `manifestSnapshot`. `getCaptureSessionStatus`, `getPresignedUploadForSession`, and `finalizeSubmissionUpload` strictly require `status === CaptureSessionStatus.ACTIVE && expiresAt > now`, blocking late uploads once a session is marked `CAPTURED` or `EXPIRED`[cite: 8].
-  - **Direct S3 Upload Offloading & Composite Upsert:** Pre-signs S3 POST uploads (`submissions/{testId}/{secId}/{qId}/p{pageNumber}_{timestamp}.{ext}`) and upserts `FrqSubmission` on `profileId_testId_sectionId_questionId_pageNumber` so sheet replacements overwrite cleanly without duplicates[cite: 8].
+  - **45-Minute Session Window & Strict `ACTIVE` Lifecycle Enforcement:** Reuses an existing `ACTIVE` session if more than 2 minutes remain (`expiresAt > now + 2m`); otherwise creates a 45-minute token session with a cached `manifestSnapshot`. `getCaptureSessionStatus`, `getPresignedUploadForSession`, and `finalizeSubmissionUpload` strictly require `status === CaptureSessionStatus.ACTIVE && expiresAt > now`, blocking late uploads once a session is marked `CAPTURED` or `EXPIRED`.
+  - **Nullable `cropUrl` Status Projection:** `getCaptureSessionStatus` projects `cropUrl` (`string | null`) on `crops`, supporting both image-backed crops and typed FRQ sub-part entries (`cropUrl: null`).
+  - **Direct S3 Upload Offloading & Composite Upsert:** Pre-signs S3 POST uploads (`submissions/{testId}/{secId}/{qId}/p{pageNumber}_{timestamp}.{ext}`) and upserts `FrqSubmission` on `profileId_testId_sectionId_questionId_pageNumber` so sheet replacements overwrite cleanly without duplicates.
   - **Post-Response CV Cropping (`after`):** Schedules `processAndCropFrqSubmission(submission.id)` via Next.js `after()` so homography warping and sub-part cropping run reliably in the background after returning the upload response.
   - **Test Score Finalization & Session Closure (`finalizeTestFrqCapture`):** Aggregates `FrqSubCrop` points and transcriptions into `Response` and `Result` records per section, re-synthesizes `TestSummary` composite scores, and transitions all `ACTIVE` capture sessions for the test to `CaptureSessionStatus.CAPTURED` (`closeCaptureSession` provides a score-free equivalent for sandbox sessions).
 
@@ -293,32 +271,30 @@ This section covers the operational business logic layer of the application, enc
 
 ### `actions/frqAudit.ts`
 
-- **Purpose & Scope:** Staff-facing review queue actions for inspecting and grading handwritten student responses flagged for human audit, persisting atomic rubric criterion verdicts, and re-aggregating finalized student exam scores[cite: 36].
+- **Purpose & Scope:** Site Admin review queue actions for inspecting and grading both handwritten optical crops (`FRQ_HANDWRITTEN`) and typed free-response submissions (`FRQ_CODE`, `FRQ_PROSE`) flagged for human audit, persisting atomic rubric criterion verdicts, and re-aggregating finalized student exam scores.
 
 - **Exports:**
-  - `getPendingAuditCrops(): Promise<{ success: boolean; crops?: FrqSubCrop[]; error?: string }>`[cite: 36]
-  - `resolveCropAudit(params): Promise<{ success: boolean; error?: string }>`[cite: 36]
+  - `getPendingAuditCrops(): Promise<{ success: boolean; crops?: FrqSubCrop[]; error?: string }>`
+  - `resolveCropAudit(params): Promise<{ success: boolean; error?: string }>`
 
 - **Parameters / Props:**
-  - `resolveCropAudit`: `{ cropId: string; pointsAwarded: number; transcription?: string; reviewerNotes?: string; rubricBreakdown?: unknown }`[cite: 36].
+  - `resolveCropAudit`: `{ cropId: string; pointsAwarded: number; transcription?: string; reviewerNotes?: string; rubricBreakdown?: unknown }`.
 
 - **Return Value / Emitted State:**
-  - `getPendingAuditCrops`: Array of pending `FrqSubCrop` items including `rubricBreakdown`, `auditReason`, student profile info, and exam title[cite: 36].
-  - `resolveCropAudit`: `{ success: true }` or `{ success: false, error: string }`[cite: 36].
+  - `getPendingAuditCrops`: Array of pending `FrqSubCrop` items including `cropUrl` (`string | null`), `transcription`, `rubricBreakdown`, `auditReason`, student profile info, `pprSnapshot`, and exam title.
+  - `resolveCropAudit`: `{ success: true }` or `{ success: false, error: string }`.
 
 - **Dependencies & Imports:**
-  - `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`[cite: 36].
+  - `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
   - `getTestMetadata` from `@/lib/contentLoader`.
   - `calculateSectionScaledScore`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
-  - `FrqSubmissionStatus`, `Prisma` from `@prisma/client`.
-  - `revalidatePath` from `next/cache`[cite: 36].
+  - `FrqSubmissionStatus`, `Prisma`, `Role` from `@prisma/client`.
+  - `revalidatePath` from `next/cache`.
 
 - **Key Logic & Edge Cases:**
-  - **Staff Role Guard:** Restricts queue querying and resolution to `ADMIN`, `ORG_ADMIN`, and `TUTOR` roles[cite: 36].
-  - **Atomic Criterion Resolution & Parent Status Sync:** Updates `pointsAwarded`, `transcription`, `rubricBreakdown`, `reviewerNotes`, links `reviewedById`, and clears `needsHumanAudit: false`[cite: 36]. Transitions the parent `FrqSubmission` status to `FrqSubmissionStatus.EVALUATED` once zero crops on that sheet remain flagged.
-  - **Post-Audit Score Re-Aggregation:** If the student has already finalized the exam (`Result` rows exist), re-sums all `FrqSubCrop` points and transcriptions into `Response` and `Result.scaledScore` per FRQ section and re-synthesizes `TestSummary.compositeScore` before calling `revalidatePath("/tgadmin/frq-audit")`[cite: 36].
-
-- **Site Admin Exclusivity (`Role.ADMIN`):** Both `getPendingAuditCrops()` and `resolveCropAudit()` enforce `role === Role.ADMIN` (blocking `TUTOR` and `ORG_ADMIN` from viewing or grading the platform FRQ audit queue).
+  - **Site Admin Exclusivity (`Role.ADMIN`):** Both `getPendingAuditCrops()` and `resolveCropAudit()` enforce `role === Role.ADMIN` (blocking `TUTOR` and `ORG_ADMIN` from viewing or grading the platform FRQ audit queue).
+  - **Atomic Criterion Resolution & Parent Status Sync:** Updates `pointsAwarded`, `transcription`, `rubricBreakdown`, `reviewerNotes`, links `reviewedById`, and clears `needsHumanAudit: false`. Transitions the parent `FrqSubmission` status to `FrqSubmissionStatus.EVALUATED` once zero crops on that sheet remain flagged.
+  - **Post-Audit Score Re-Aggregation:** If the student has already finalized the exam (`Result` rows exist), re-sums all `FrqSubCrop` points and transcriptions into `Response` and `Result.scaledScore` per FRQ section and re-synthesizes `TestSummary.compositeScore` (using `category.toLowerCase()` across `ap_calc`, `ap_csa`, `ap_csp`, and other categories) before calling `revalidatePath("/tgadmin/frq-audit")`.
 
 ---
 
@@ -334,20 +310,16 @@ This section covers the operational business logic layer of the application, enc
   - `revokeStudentSeat(enrollmentId: string): Promise<{ success: true }>`
 
 - **Parameters / Props:**
-- `refreshPoolInviteCode`: `licensePoolId` (`string`).
-
-- `revokeStudentSeat`: `enrollmentId` (`string`).
+  - `refreshPoolInviteCode`: `licensePoolId` (`string`).
+  - `revokeStudentSeat`: `enrollmentId` (`string`).
 
 - **Return Value / Emitted State:** Structured metrics (total seats, allocated seats, vacancies, pools) and combined student rosters.
 
 - **Dependencies & Imports:**
-- `prisma` from `@/lib/prisma`.
-
-- `requireStaffSession`, `requireOrgAdminSession` from `@/lib/guards`.
-
-- `Role`, `EnrollmentStatus`, `LinkStatus` from `@prisma/client`.
-
-- `revalidatePath` from `next/cache`, `crypto` from `crypto`.
+  - `prisma` from `@/lib/prisma`.
+  - `requireStaffSession`, `requireOrgAdminSession`, `requireSiteAdminSession` from `@/lib/guards`.
+  - `Role`, `EnrollmentStatus`, `LinkStatus` from `@prisma/client`.
+  - `revalidatePath` from `next/cache`, `crypto` from `crypto`.
 
 - **Key Logic & Edge Cases:**
   - **Role-Tailored Overview:** Strips `completedExamCount` (`0`) and excludes `DIRECT_MENTORSHIP` links when called by `ORG_ADMIN`, while returning `orgStaff` (`ORG_ADMIN` and `TUTOR` members in their `orgId`).
@@ -360,27 +332,23 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Student self-registration and license pool redemption engine.
 
 - **Exports:**
-- `redeemInviteCode(formData): Promise<{ success: boolean; email: string; poolName: string; categories: Category[]; enrollmentId: string }>`
+  - `redeemInviteCode(formData): Promise<{ success: boolean; email: string; poolName: string; categories: Category[]; enrollmentId: string }>`
 
 - **Parameters / Props:**
-- `formData`: `{ inviteCode: string; email: string; password?: string; firstName: string; lastName: string; classYear?: ClassYear }`.
+  - `formData`: `{ inviteCode: string; email: string; password?: string; firstName: string; lastName: string; classYear?: ClassYear }`.
 
 - **Return Value / Emitted State:** Enrollment confirmation and licensed categories.
 
 - **Dependencies & Imports:**
-- `prisma` from `@/lib/prisma`.
-
-- `bcrypt` from `bcryptjs`.
-
-- `EnrollmentStatus`, `Role`, `ClassYear` from `@prisma/client`.
+  - `prisma` from `@/lib/prisma`.
+  - `bcrypt` from `bcryptjs`.
+  - `EnrollmentStatus`, `Role`, `ClassYear`, `Category` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-- **Atomic Transaction (`tx`):**
-- Verifies that the invite code exists, the license pool has not expired, and active enrollments do not exceed `seatLimit`.
-
-- Locates existing student profile or creates a new student with hashed password and links to the pool's `orgId`.
-
-- Upserts an `Enrollment` row to `ACTIVE`, enabling existing students to reuse invite codes to join new pools without recreating profiles.
+  - **Atomic Transaction (`tx`):**
+    - Verifies that the invite code exists, the license pool has not expired, and active enrollments do not exceed `seatLimit`.
+    - Locates existing student profile or creates a new student with hashed password and links to the pool's `orgId`.
+    - Upserts an `Enrollment` row to `ACTIVE`, enabling existing students to reuse invite codes to join new pools without recreating profiles.
 
 ---
 
@@ -389,35 +357,26 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Manages independent 1-on-1 tutor-student pairing, shareable connection links, approval workflows, and access revocation.
 
 - **Exports:**
-- `getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string; inviteCode: string }>`
-
-- `requestMentorConnection(tutorEmail: string)`
-
-- `acceptTutorInvite(tutorId: string)`
-
-- `getStudentMentorshipLinks(): Promise<MentorshipLinkItem[]>`
-
-- `respondToMentorshipRequest(linkId: string, accept: boolean)`
-
-- `revokeMentorshipAccess(linkId: string)`
+  - `getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string; inviteCode: string }>`
+  - `requestMentorConnection(tutorEmail: string)`
+  - `acceptTutorInvite(tutorId: string)`
+  - `getStudentMentorshipLinks(): Promise<MentorshipLinkItem[]>`
+  - `respondToMentorshipRequest(linkId: string, accept: boolean)`
+  - `revokeMentorshipAccess(linkId: string)`
 
 - **Parameters / Props:** IDs and email inputs as specified in signatures.
 
 - **Return Value / Emitted State:** Link records, connection codes, and success status.
 
 - **Dependencies & Imports:**
-- `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
-
-- `Role`, `LinkStatus` from `@prisma/client`.
-
-- `revalidatePath` from `next/cache`.
+  - `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
+  - `Role`, `LinkStatus` from `@prisma/client`.
+  - `revalidatePath` from `next/cache`.
 
 - **Key Logic & Edge Cases:**
-- **Self-Linking Prevention:** Explicitly blocks students/tutors from connecting their account to their own `userId`.
-
-- **Two-Way Delegation Sovereign Revocation:** Both the tutor and the student have permission to unilaterally revoke or delete a mentorship link.
-
-- **Idempotent Link Requests:** Uses `tutorStudentLink.upsert` on the unique composite `[tutorId, studentId]` index to reactivate previously revoked or pending links.
+  - **Self-Linking Prevention:** Explicitly blocks students/tutors from connecting their account to their own `userId`.
+  - **Two-Way Delegation Sovereign Revocation:** Both the tutor and the student have permission to unilaterally revoke or delete a mentorship link.
+  - **Idempotent Link Requests:** Uses `tutorStudentLink.upsert` on the unique composite `[tutorId, studentId]` index to reactivate previously revoked or pending links.
 
 ---
 
@@ -426,24 +385,20 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Read-only staff analytics action enabling tutors and administrators to inspect individual student diagnostic summaries and exam histories.
 
 - **Exports:**
-- `getStudentExamsForStaff(targetProfileId: string)`
+  - `getStudentExamsForStaff(targetProfileId: string)`
 
 - **Parameters / Props:**
-- `targetProfileId` (`string`): The target student's profile ID.
+  - `targetProfileId` (`string`): The target student's profile ID.
 
 - **Return Value / Emitted State:** Student identity details and completed exam summary array (scores, categories, percentiles, dates).
 
 - **Dependencies & Imports:**
-- `prisma` from `@/lib/prisma`.
-
-- `requireStaffSession` from `@/lib/guards`.
-
-- `Role`, `LinkStatus` from `@prisma/client`.
+  - `prisma` from `@/lib/prisma`.
+  - `requireInstructorSession` from `@/lib/guards`.
+  - `Role`, `LinkStatus` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-- **Instructor-Only Guard (`requireInstructorSession`):** Both `getStudentExamsForStaff` and `getCohortAnalytics` now call `requireInstructorSession()` (`Role.TUTOR` and `Role.ADMIN` only), blocking `Role.ORG_ADMIN` from viewing student scores, exam histories, or cohort score/pacing averages.
-
-
+  - **Instructor-Only Guard (`requireInstructorSession`):** Restricts access to `Role.TUTOR` and `Role.ADMIN`, blocking `Role.ORG_ADMIN` from viewing student scores or exam histories.
 
 ---
 
@@ -452,26 +407,22 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Secure self-service password reset pipeline generating hashed single-use tokens.
 
 - **Exports:**
-- `requestPasswordReset(email: string): Promise<{ success: boolean }>`
-
-- `resetPasswordWithToken(token: string, newPassword: string): Promise<{ success: boolean; email: string }>`
+  - `requestPasswordReset(email: string): Promise<{ success: boolean }>`
+  - `resetPasswordWithToken(token: string, newPassword: string): Promise<{ success: boolean; email: string }>`
 
 - **Parameters / Props:**
-- `requestPasswordReset`: `email` (`string`).
-
-- `resetPasswordWithToken`: `token` (`string`), `newPassword` (`string`).
+  - `requestPasswordReset`: `email` (`string`).
+  - `resetPasswordWithToken`: `token` (`string`), `newPassword` (`string`).
 
 - **Return Value / Emitted State:** Status indicators.
 
 - **Dependencies & Imports:**
-- `prisma` from `@/lib/prisma`, `crypto` from `crypto`, `bcrypt` from `bcryptjs`.
+  - `prisma` from `@/lib/prisma`, `crypto` from `crypto`, `bcrypt` from `bcryptjs`.
 
 - **Key Logic & Edge Cases:**
-- **Anti-Enumeration Guard:** `requestPasswordReset` returns `{ success: true }` even if the email does not exist in the database, preventing user discovery scans.
-
-- **Token Invalidation & Expiry:** Tokens expire after 1 hour. Requesting a new token invalidates previous tokens for that profile.
-
-- **Atomic Transaction:** In `resetPasswordWithToken`, the password update and the token deletion run in a single `prisma.$transaction` to prevent replay attacks.
+  - **Anti-Enumeration Guard:** `requestPasswordReset` returns `{ success: true }` even if the email does not exist in the database, preventing user discovery scans.
+  - **Token Invalidation & Expiry:** Tokens expire after 1 hour. Requesting a new token invalidates previous tokens for that profile.
+  - **Atomic Transaction:** In `resetPasswordWithToken`, the password update and the token deletion run in a single `prisma.$transaction` to prevent replay attacks.
 
 ---
 
@@ -480,34 +431,33 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Aggregates macro-level diagnostic analytics across an entire student cohort or tutoring practice.
 
 - **Exports:**
-- `getCohortAnalytics(categoryFilter?: string): Promise<CohortAnalyticsSummary>`
+  - `getCohortAnalytics(categoryFilter?: string): Promise<CohortAnalyticsSummary>`
 
 - **Parameters / Props:**
-- `categoryFilter` (`string`, optional): Target exam category (`"SAT"`, `"ACT"`, etc.) or `"ALL"`.
+  - `categoryFilter` (`string`, optional): Target exam category (`"SAT"`, `"ACT"`, `"AP_CALC"`, `"AP_CSA"`, `"AP_CSP"`, etc.) or `"ALL"`.
 
 - **Return Value / Emitted State:**
-- `CohortAnalyticsSummary`: `{ totalAttempts, averageComposite, averageTimeSpentSeconds, domainAccuracy }`.
+  - `CohortAnalyticsSummary`: `{ totalAttempts, averageComposite, averageTimeSpentSeconds, domainAccuracy }`.
 
 - **Dependencies & Imports:**
-- `prisma` from `@/lib/prisma`.
-
-- `requireStaffSession` from `@/lib/guards`.
-
-- `Role`, `LinkStatus` from `@prisma/client`.
+  - `prisma` from `@/lib/prisma`.
+  - `requireInstructorSession` from `@/lib/guards`.
+  - `Role`, `LinkStatus` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
-- **Cohort Aggregation:** Computes average composite scores across `TestSummary` rows and derives mean per-question interaction times from question-level `Response` rows.
-
-- **Instructor-Only Guard (`requireInstructorSession`):** Both `getStudentExamsForStaff` and `getCohortAnalytics` now call `requireInstructorSession()` (`Role.TUTOR` and `Role.ADMIN` only), blocking `Role.ORG_ADMIN` from viewing student scores, exam histories, or cohort score/pacing averages.
+  - **Cohort Aggregation:** Computes average composite scores across `TestSummary` rows and derives mean per-question interaction times from question-level `Response` rows.
+  - **Instructor-Only Guard (`requireInstructorSession`):** Enforces `Role.TUTOR` and `Role.ADMIN` access, blocking `Role.ORG_ADMIN` from viewing cohort score or pacing averages.
 
 ---
 
-### `actions/skillReview.ts` *(New Server Action)*
+### `actions/skillReview.ts`
 
 - **Purpose & Scope:** Persists student completion state and temporal timestamps for missed skills in the **Study Action Plan** checklist.
+
 - **Exports:**
   - `toggleSkillReviewAction(params): Promise<{ success: boolean; record?: SkillReviewRecord; error?: string }>`
   - `toggleDomainSkillsReviewAction(params): Promise<{ success: boolean; records?: SkillReviewRecord[]; error?: string }>`
+
 - **Key Logic & Edge Cases:**
   - **Student-Only Mutation Guard:** Rejects non-`STUDENT` callers (`"Read-only inspection mode."`) so inspecting tutors cannot modify a student's checklist.
   - **Temporal Preservation:** Upserts `SkillReviewProgress` on `profileId_testId_skillKey`, preserving `firstCompletedAt` across subsequent toggles while updating `lastCompletedAt` whenever `isReviewed` is set to `true`, and calls `revalidatePath("/dashboard")`.
