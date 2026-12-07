@@ -1,7 +1,12 @@
 // types/content.ts
 import { SectionExamConfig, SupportedExamCategory } from "./examConfig";
 
-export type QuestionType = "MC" | "FR" | "FRQ_HANDWRITTEN";
+export type QuestionType =
+  | "MC"
+  | "FR"
+  | "FRQ_HANDWRITTEN"
+  | "FRQ_CODE"
+  | "FRQ_PROSE";
 
 export type QuestionLayoutMode = "split" | "single";
 
@@ -24,6 +29,12 @@ export interface QuestionFrontmatter {
   passage?: string; // Alias for backward compatibility
   layout?: QuestionLayoutMode;
   options?: QuestionOption[];
+  /** Optional typed FRQ metadata (AP CSA code / AP CSP written response) */
+  maxCharacters?: number;
+  starterCode?: string;
+  codeLanguage?: string; // e.g. "java"
+  pprAssetUrl?: string; // Optional image/screenshot URL for AP CSP Personalized Project Reference
+  pprCodeSnippet?: string; // Optional comment-stripped code snippet for AP CSP PPR
   /** Optional atomic FRQ part metadata linking back to the parent physical sheet */
   parentQuestionId?: string;
   parentQuestionNumber?: number;
@@ -154,6 +165,7 @@ export interface ExamScoringConfig {
     frqSectionIds: string[];
     frqMultiplier: number; // e.g. 1.0
     gradeCutoffs: APGradeCutoffs;
+    maxRawPoints?: number; // Defaults to 108 if omitted for backward compatibility
   };
   // For GRE: section-specific scaling tables
   greConfig?: {

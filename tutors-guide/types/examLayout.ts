@@ -1,31 +1,36 @@
 // types/examLayout.ts
-import { QuestionFrontmatter, ParsedSection, TestMetadata } from "@/types/content";
-import { SectionExamConfig, SupportedExamCategory } from "@/types/examConfig";
+import type { SyncStatus } from "@/hooks/useTestProgress";
+import { SupportedExamCategory, SectionExamConfig } from "@/types/examConfig";
+import {
+  QuestionFrontmatter,
+  ParsedSection,
+  TestMetadata,
+} from "@/types/content";
 import { AccommodationSettings } from "@/types/accommodations";
-import { SyncStatus } from "@/hooks/useTestProgress";
 
-export interface TestShellState {
+export interface TestShellExamState {
   currentIndex: number;
   totalQuestions: number;
   secondsRemaining: number;
-  syncStatus?: SyncStatus;
+  syncStatus: SyncStatus;
   activeQuestion: QuestionFrontmatter;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  activeAnswer?: any;
+  activeAnswer: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   answers: Record<string, any>;
   isCrossOutMode: boolean;
   isTTSPlaying: boolean;
   isTTSSupported: boolean;
-  isCalculatorOpen?: boolean;
-  isFormulaSheetOpen?: boolean;
+  isCalculatorOpen: boolean;
+  isFormulaSheetOpen: boolean;
   accommodations: AccommodationSettings;
 }
 
-export interface TestShellActions {
+export interface TestShellExamActions {
   setCurrentIndex: (index: number | ((prev: number) => number)) => void;
   selectOption: (optionId: string) => void;
   setFrqAnswer: (value: string) => void;
+  commitFrqAnswer?: (questionIdOverride?: string) => void;
   toggleEliminateOption: (optionId: string) => void;
   toggleFlag: () => void;
   toggleCrossOut: () => void;
@@ -43,6 +48,6 @@ export interface TestShellLayoutProps {
   effectiveConfig: SectionExamConfig;
   manifestBasePath?: string;
   studentName?: string;
-  state: TestShellState;
-  actions: TestShellActions;
+  state: TestShellExamState;
+  actions: TestShellExamActions;
 }

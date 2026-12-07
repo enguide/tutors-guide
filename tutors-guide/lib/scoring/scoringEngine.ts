@@ -1,5 +1,9 @@
 // lib/scoring/scoringEngine.ts
-import { APGradeCutoffs, ExamScoringConfig, TestMetadata } from "@/types/content";
+import {
+  APGradeCutoffs,
+  ExamScoringConfig,
+  TestMetadata,
+} from "@/types/content";
 import { DEFAULT_SAT_CURVE, lookupScaledScore } from "./curveEngine";
 import {
   ItemScoringRecord,
@@ -30,6 +34,18 @@ export interface ScoringContext {
 
 export type ExamScoringStrategy = (ctx: ScoringContext) => FinalScoreSynthesis;
 
+function isApCategory(category?: string): boolean {
+  const upper = String(category || "")
+    .trim()
+    .toUpperCase();
+  return (
+    upper === "AP_CALC" ||
+    upper === "AP_CSA" ||
+    upper === "AP_CSP" ||
+    upper.startsWith("AP_")
+  );
+}
+
 /**
  * Strategy 1: Digital SAT (Multistage Adaptive & Linear Fallback)
  */
@@ -41,18 +57,21 @@ const satAdaptiveStrategy: ExamScoringStrategy = ({
   const formOverrideTable = metadata.scoring?.percentileTable;
 
   if (metadata.isAdaptive && metadata.stages && metadata.stages.length > 0) {
-    const adaptiveMap = new Map<string, { numCorrect: number; totalQuestions: number }>();
+    const adaptiveMap = new Map<
+      string,
+      { numCorrect: number; totalQuestions: number }
+    >();
     results.forEach((r) =>
       adaptiveMap.set(r.sectionId, {
         numCorrect: r.numCorrect,
         totalQuestions: r.totalQuestions,
-      })
+      }),
     );
 
     const adaptiveSynthesis = synthesizeAdaptiveTestScores(
       metadata,
       adaptiveMap,
-      itemRecordsBySection
+      itemRecordsBySection,
     );
 
     const scaledSectionScores: Record<string, number> = {};
@@ -62,7 +81,11 @@ const satAdaptiveStrategy: ExamScoringStrategy = ({
 
     return {
       compositeScore: adaptiveSynthesis.compositeScore,
-      percentile: lookupPercentile("SAT", adaptiveSynthesis.compositeScore, formOverrideTable),
+      percentile: lookupPercentile(
+        "SAT",
+        adaptiveSynthesis.compositeScore,
+        formOverrideTable,
+      ),
       scaledSectionScores,
       displayBadge: `${adaptiveSynthesis.compositeScore} / 1600`,
       subscoreDetails: {
@@ -74,7 +97,10 @@ const satAdaptiveStrategy: ExamScoringStrategy = ({
 
   // Non-adaptive linear SAT fallback
   const totalCorrect = results.reduce((acc, r) => acc + r.numCorrect, 0);
-  const scaled = lookupScaledScore(DEFAULT_SAT_CURVE.sectionCurves.English, totalCorrect);
+  const scaled = lookupScaledScore(
+    DEFAULT_SAT_CURVE.sectionCurves.English,
+    totalCorrect,
+  );
 
   return {
     compositeScore: scaled,
@@ -108,7 +134,8 @@ const actConcordanceStrategy: ExamScoringStrategy = ({ metadata, results }) => {
     sectionCount++;
   });
 
-  const compositeScore = sectionCount > 0 ? Math.round(subscoreSum / sectionCount) : 1;
+  const compositeScore =
+    sectionCount > 0 ? Math.round(subscoreSum / sectionCount) : 1;
 
   return {
     compositeScore,
@@ -135,6 +162,7 @@ const apWeightedStrategy: ExamScoringStrategy = ({ metadata, results }) => {
   ];
   const mcMultiplier: number = scoring?.apWeights?.mcMultiplier ?? 1.2;
   const frqMultiplier: number = scoring?.apWeights?.frqMultiplier ?? 1.0;
+  const maxRawPoints: number = scoring?.apWeights?.maxRawPoints ?? 108;
   const cutoffs: APGradeCutoffs = scoring?.apWeights?.gradeCutoffs ?? {
     5: 68,
     4: 54,
@@ -160,7 +188,9 @@ const apWeightedStrategy: ExamScoringStrategy = ({ metadata, results }) => {
     }
   });
 
-  const compositeRaw = Math.round(mcRaw * mcMultiplier + frqRaw * frqMultiplier);
+  const compositeRaw = Math.round(
+    mcRaw * mcMultiplier + frqRaw * frqMultiplier,
+  );
   let apGrade = 1;
   if (compositeRaw >= cutoffs[5]) apGrade = 5;
   else if (compositeRaw >= cutoffs[4]) apGrade = 4;
@@ -171,8 +201,8 @@ const apWeightedStrategy: ExamScoringStrategy = ({ metadata, results }) => {
     compositeScore: apGrade,
     percentile: lookupPercentile(metadata.category, apGrade, formOverrideTable),
     scaledSectionScores,
-    displayBadge: `Score: ${apGrade} / 5 (${compositeRaw}/108 pts)`,
-    subscoreDetails: { compositeRaw, mcRaw, frqRaw },
+    displayBadge: `Score: ${apGrade} / 5 (${compositeRaw}/${maxRawPoints} pts)`,
+    subscoreDetails: { compositeRaw, maxRawPoints, mcRaw, frqRaw },
   };
 };
 
@@ -188,18 +218,21 @@ const greSectionStrategy: ExamScoringStrategy = ({
   const formOverrideTable = scoring?.percentileTable;
 
   if (metadata.isAdaptive && metadata.stages && metadata.stages.length > 0) {
-    const adaptiveMap = new Map<string, { numCorrect: number; totalQuestions: number }>();
+    const adaptiveMap = new Map<
+      string,
+      { numCorrect: number; totalQuestions: number }
+    >();
     results.forEach((r) =>
       adaptiveMap.set(r.sectionId, {
         numCorrect: r.numCorrect,
         totalQuestions: r.totalQuestions,
-      })
+      }),
     );
 
     const adaptiveSynthesis = synthesizeAdaptiveTestScores(
       metadata,
       adaptiveMap,
-      itemRecordsBySection
+      itemRecordsBySection,
     );
     const scaledSectionScores: Record<string, number> = {};
     adaptiveSynthesis.stageSummaries.forEach((s) => {
@@ -208,7 +241,11 @@ const greSectionStrategy: ExamScoringStrategy = ({
 
     return {
       compositeScore: adaptiveSynthesis.compositeScore,
-      percentile: lookupPercentile("GRE", adaptiveSynthesis.compositeScore, formOverrideTable),
+      percentile: lookupPercentile(
+        "GRE",
+        adaptiveSynthesis.compositeScore,
+        formOverrideTable,
+      ),
       scaledSectionScores,
       displayBadge: `GRE Score: ${adaptiveSynthesis.compositeScore}`,
       subscoreDetails: {
@@ -246,9 +283,13 @@ const greSectionStrategy: ExamScoringStrategy = ({
  * Strategy 5: Academic Mastery / Course Diagnostics
  */
 const academicMasteryStrategy: ExamScoringStrategy = ({ results }) => {
-  const totalEarned = results.reduce((acc, r) => acc + (r.rawScore ?? r.numCorrect), 0);
+  const totalEarned = results.reduce(
+    (acc, r) => acc + (r.rawScore ?? r.numCorrect),
+    0,
+  );
   const totalQuestions = results.reduce((acc, r) => acc + r.totalQuestions, 0);
-  const pct = totalQuestions > 0 ? Math.round((totalEarned / totalQuestions) * 100) : 0;
+  const pct =
+    totalQuestions > 0 ? Math.round((totalEarned / totalQuestions) * 100) : 0;
 
   return {
     compositeScore: pct,
@@ -262,7 +303,10 @@ const academicMasteryStrategy: ExamScoringStrategy = ({ results }) => {
 /**
  * Central Strategy Registry — register new standardized exams here without touching core runners.
  */
-const SCORING_STRATEGIES: Record<ExamScoringConfig["scaleType"], ExamScoringStrategy> = {
+const SCORING_STRATEGIES: Record<
+  ExamScoringConfig["scaleType"],
+  ExamScoringStrategy
+> = {
   SAT_ADAPTIVE: satAdaptiveStrategy,
   SAT_LINEAR: satAdaptiveStrategy,
   ACT_CONCORDANCE: actConcordanceStrategy,
@@ -271,17 +315,23 @@ const SCORING_STRATEGIES: Record<ExamScoringConfig["scaleType"], ExamScoringStra
   ACADEMIC_MASTERY: academicMasteryStrategy,
 };
 
-function resolveScaleType(metadata: TestMetadata): ExamScoringConfig["scaleType"] {
-  if (metadata.scoring?.scaleType && SCORING_STRATEGIES[metadata.scoring.scaleType]) {
+function resolveScaleType(
+  metadata: TestMetadata,
+): ExamScoringConfig["scaleType"] {
+  if (
+    metadata.scoring?.scaleType &&
+    SCORING_STRATEGIES[metadata.scoring.scaleType]
+  ) {
     return metadata.scoring.scaleType;
+  }
+  if (isApCategory(metadata.category)) {
+    return "AP_WEIGHTED";
   }
   switch (metadata.category) {
     case "SAT":
       return "SAT_ADAPTIVE";
     case "ACT":
       return "ACT_CONCORDANCE";
-    case "AP_CALC":
-      return "AP_WEIGHTED";
     case "GRE":
       return "GRE_SECTION";
     default:
@@ -292,7 +342,7 @@ function resolveScaleType(metadata: TestMetadata): ExamScoringConfig["scaleType"
 export function calculateSectionScaledScore(
   sectionId: string,
   rawScore: number,
-  metadata: TestMetadata
+  metadata: TestMetadata,
 ): number | null {
   const scoring = metadata.scoring;
 
@@ -310,7 +360,7 @@ export function calculateSectionScaledScore(
     return Math.max(130, Math.min(170, Math.round(130 + ratio * 40)));
   }
 
-  if (metadata.category === "AP_CALC") {
+  if (isApCategory(metadata.category)) {
     return rawScore;
   }
 
@@ -320,7 +370,7 @@ export function calculateSectionScaledScore(
 export function synthesizeExamComposite(
   metadata: TestMetadata,
   results: SectionScoreInput[],
-  itemRecordsBySection?: Map<string, ItemScoringRecord[]>
+  itemRecordsBySection?: Map<string, ItemScoringRecord[]>,
 ): FinalScoreSynthesis {
   const scaleType = resolveScaleType(metadata);
   const strategy = SCORING_STRATEGIES[scaleType] || academicMasteryStrategy;

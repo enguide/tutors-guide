@@ -5,6 +5,7 @@ import React from "react";
 import { QuestionFrontmatter } from "@/types/content";
 import { MarkdownQuestionRenderer } from "@/components/MarkdownQuestionRenderer";
 import { resolveQuestionSubParts } from "@/lib/frq/manifest";
+import { BluebookTextInput } from "./BluebookTextInput";
 
 export type QuestionOptionVariant = "sat" | "ap" | "act" | "gre";
 
@@ -73,7 +74,8 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                 Physical Response Packet Directive
               </h4>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Complete all handwritten work for Question {question.questionNumber} inside your physical response packet:
+                Complete all handwritten work for Question{" "}
+                {question.questionNumber} inside your physical response packet:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-xs">
                 {sheetCards.map((card) => (
@@ -91,12 +93,52 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                 ))}
               </div>
               <p className="text-[11px] text-neutral-500 dark:text-neutral-400 pt-1">
-                Do not stop to upload now. You will be prompted to scan and upload all sheets continuously after completing this section.
+                Do not stop to upload now. You will be prompted to scan and
+                upload all sheets continuously after completing this section.
               </p>
             </div>
           </div>
         </div>
       </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // 1b. Typed Code Free Response (AP CSA — Bluebook Clean Code Box)
+  // -------------------------------------------------------------
+  if (question.questionType === "FRQ_CODE") {
+    return (
+      <div className="pt-3 space-y-4 font-sans">
+        {question.starterCode && (
+          <pre className="font-mono text-[13.5px] leading-[1.65] text-foreground bg-muted rounded-sm px-5 py-4 overflow-x-auto whitespace-pre">
+            <code>{question.starterCode}</code>
+          </pre>
+        )}
+
+        <BluebookTextInput
+          id={`frq-code-${question.id}`}
+          mode="code"
+          value={frqAnswer}
+          onChange={onSetFrqAnswer}
+          onBlur={onCommitFrqAnswer}
+        />
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------
+  // 1c. Typed Prose Free Response (AP CSP — Bluebook Rich-Text Editor)
+  // -------------------------------------------------------------
+  if (question.questionType === "FRQ_PROSE") {
+    return (
+      <BluebookTextInput
+        id={`frq-prose-${question.id}`}
+        mode="prose"
+        value={frqAnswer}
+        maxCharacters={question.maxCharacters}
+        onChange={onSetFrqAnswer}
+        onBlur={onCommitFrqAnswer}
+      />
     );
   }
 
@@ -108,26 +150,26 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
       <div className="pt-4 space-y-3 font-sans">
         <label
           htmlFor="frq-input"
-          className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
+          className="block text-xs font-bold uppercase tracking-wider text-muted-foreground"
         >
           Answer
         </label>
         <div className="max-w-xs">
-          <input
+          <BluebookTextInput
             id="frq-input"
-            type="text"
+            mode="grid-in"
             value={frqAnswer}
-            onChange={(e) => onSetFrqAnswer(e.target.value)}
-            onBlur={() => onCommitFrqAnswer?.()}
+            onChange={onSetFrqAnswer}
+            onBlur={onCommitFrqAnswer}
             placeholder="Enter answer"
-            className="w-full px-4 py-2.5 rounded-sm border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-mono text-base focus:outline-hidden focus:border-neutral-900 dark:focus:border-neutral-100"
           />
         </div>
       </div>
     );
   }
 
-  const optionImageStyles = "[&_img]:max-h-64 [&_img]:w-auto [&_img]:object-contain [&_img]:my-1";
+  const optionImageStyles =
+    "[&_img]:max-h-64 [&_img]:w-auto [&_img]:object-contain [&_img]:my-1";
 
   // -------------------------------------------------------------
   // 3. ACT Presentation: TestNav Native Inline Radio Controls
@@ -137,7 +179,8 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
       <div className="space-y-5 pt-2 act-content-area select-none">
         {question.options?.map((option) => {
           const isSelected = selectedOptionId === option.id;
-          const isEliminated = !isSelected && eliminatedOptions.includes(option.id);
+          const isEliminated =
+            !isSelected && eliminatedOptions.includes(option.id);
 
           return (
             <div key={option.id} className="flex items-center gap-3 group">
@@ -231,7 +274,8 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
     <div className={`space-y-3 pt-2 ${isAcademicSerif ? "" : "font-sans"}`}>
       {question.options?.map((option) => {
         const isSelected = selectedOptionId === option.id;
-        const isEliminated = !isSelected && eliminatedOptions.includes(option.id);
+        const isEliminated =
+          !isSelected && eliminatedOptions.includes(option.id);
 
         return (
           <div key={option.id} className="flex items-center gap-3">
@@ -245,8 +289,8 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                 isSelected
                   ? "border-[#2050c8] ring-2 ring-[#2050c8] bg-white dark:bg-neutral-900 opacity-100"
                   : isEliminated
-                  ? "opacity-40 bg-neutral-50 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800"
-                  : "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600"
+                    ? "opacity-40 bg-neutral-50 dark:bg-neutral-900/40 border-neutral-200 dark:border-neutral-800"
+                    : "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:border-neutral-400 dark:hover:border-neutral-600"
               }`}
             >
               {isEliminated && (
@@ -267,6 +311,8 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
 
                 <div
                   className={`flex-1 min-w-0 text-neutral-900 dark:text-neutral-100 [&:has(.large-op,.op-limits)]:pt-1 ${
+                    isApTheme ? "bluebook-option-code" : ""
+                  } ${
                     isAcademicSerif
                       ? "font-serif text-[15.5px] leading-[1.6] font-normal"
                       : "font-sans text-[15px] leading-normal"

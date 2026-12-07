@@ -64,10 +64,84 @@ $$\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)$$
 `,
 };
 
+export const AP_CSA_JAVA_QUICK_REFERENCE: ReferenceSheetData = {
+  id: "ap-csa-java",
+  title: "AP Computer Science A — Java Quick Reference",
+  subtitle: "Standard library classes and methods available on the exam.",
+  content: `
+### \`String\` Methods
+* \`int length()\` — returns the number of characters in a \`String\`
+* \`String substring(int from, int to)\` — returns substring from \`from\` (inclusive) to \`to\` (exclusive)
+* \`String substring(int from)\` — returns substring from \`from\` to the end of the \`String\`
+* \`int indexOf(String str)\` — returns index of first occurrence of \`str\`, or \`-1\` if not found
+* \`boolean equals(Object other)\` — returns \`true\` if equal to \`other\`, \`false\` otherwise
+* \`int compareTo(String other)\` — returns \`< 0\`, \`0\`, or \`> 0\` in lexicographical order
+
+---
+
+### \`Math\` Class (Static Methods)
+* \`static int abs(int num)\` / \`static double abs(double num)\`
+* \`static double pow(double base, double exponent)\`
+* \`static double sqrt(double x)\`
+* \`static double random()\` — returns a \`double\` in \`[0.0, 1.0)\`
+
+---
+
+### \`ArrayList<E>\` Methods
+* \`int size()\` — returns number of elements in the list
+* \`boolean add(E obj)\` — appends \`obj\` to end and returns \`true\`
+* \`void add(int index, E obj)\` — inserts \`obj\` at \`index\`, shifting elements right
+* \`E get(int index)\` — returns element at \`index\`
+* \`E set(int index, E obj)\` — replaces element at \`index\` and returns previous element
+* \`E remove(int index)\` — removes and returns element at \`index\`, shifting left
+
+---
+
+### Wrapper Classes (\`Integer\` & \`Double\`)
+* \`Integer.MIN_VALUE\`, \`Integer.MAX_VALUE\`
+* \`int intValue()\`, \`double doubleValue()\`
+`,
+};
+
+export const AP_CSP_REFERENCE_SHEET: ReferenceSheetData = {
+  id: "ap-csp-ref",
+  title: "AP Computer Science Principles — Exam Reference Sheet",
+  subtitle:
+    "Pseudocode syntax for assignment, selection, iteration, lists, and procedures.",
+  content: `
+### Assignment & Arithmetic
+* \`a <- expression\` — evaluates \`expression\` and assigns it to variable \`a\`
+* \`a + b\`, \`a - b\`, \`a * b\`, \`a / b\`, \`a MOD b\`
+
+---
+
+### Relational & Boolean Operators
+* \`=\`, \`!=\`, \`>\`, \`<\`, \`>=\`, \`<=\`
+* \`NOT condition\`, \`condition1 AND condition2\`, \`condition1 OR condition2\`
+
+---
+
+### Selection & Iteration
+* \`IF (condition) { <block> }\` and \`IF (condition) { <block1> } ELSE { <block2> }\`
+* \`REPEAT n TIMES { <block> }\`
+* \`REPEAT UNTIL (condition) { <block> }\`
+* \`FOR EACH item IN list { <block> }\`
+
+---
+
+### List Operations (1-Indexed in AP CSP Pseudocode)
+* \`aList[i]\` — accesses element at index \`i\`
+* \`INSERT(aList, i, value)\` / \`APPEND(aList, value)\` / \`REMOVE(aList, i)\`
+* \`LENGTH(aList)\` — returns number of elements in \`aList\`
+`,
+};
+
 // Extensible registry map
 export const FORMULA_SHEETS: Record<string, ReferenceSheetData> = {
   "sat-standard": SAT_FORMULA_SHEET,
   "ap-calc": AP_CALCULUS_SHEET,
+  "ap-csa-java": AP_CSA_JAVA_QUICK_REFERENCE,
+  "ap-csp-ref": AP_CSP_REFERENCE_SHEET,
 };
 
 export function getFormulaSheet(sheetId?: string): ReferenceSheetData | null {

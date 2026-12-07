@@ -70,11 +70,11 @@
   --ring: oklch(0.18 0.04 260);
 
   /* Original chart accent colors */
-  --chart-1: oklch(0.65 0.20 35);    /* Coral/Red */
-  --chart-2: oklch(0.60 0.15 175);   /* Teal */
-  --chart-3: oklch(0.40 0.10 210);   /* Blue */
-  --chart-4: oklch(0.75 0.16 80);    /* Amber */
-  --chart-5: oklch(0.65 0.20 350);   /* Pink */
+  --chart-1: oklch(0.65 0.2 35); /* Coral/Red */
+  --chart-2: oklch(0.6 0.15 175); /* Teal */
+  --chart-3: oklch(0.4 0.1 210); /* Blue */
+  --chart-4: oklch(0.75 0.16 80); /* Amber */
+  --chart-5: oklch(0.65 0.2 350); /* Pink */
 }
 
 .dark {
@@ -98,7 +98,7 @@
   --secondary-foreground: oklch(0.98 0.01 240);
 
   --muted: oklch(0.28 0.04 260);
-  --muted-foreground: oklch(0.70 0.03 250);
+  --muted-foreground: oklch(0.7 0.03 250);
 
   --accent: oklch(0.28 0.04 260);
   --accent-foreground: oklch(0.98 0.01 240);
@@ -111,11 +111,11 @@
   --input: oklch(0.32 0.04 260);
   --ring: oklch(0.85 0.03 250);
 
-  --chart-1: oklch(0.60 0.18 240);   /* Bright Blue */
-  --chart-2: oklch(0.65 0.16 160);   /* Teal */
-  --chart-3: oklch(0.70 0.16 60);    /* Amber */
-  --chart-4: oklch(0.65 0.22 300);   /* Violet */
-  --chart-5: oklch(0.70 0.20 350);   /* Pink */
+  --chart-1: oklch(0.6 0.18 240); /* Bright Blue */
+  --chart-2: oklch(0.65 0.16 160); /* Teal */
+  --chart-3: oklch(0.7 0.16 60); /* Amber */
+  --chart-4: oklch(0.65 0.22 300); /* Violet */
+  --chart-5: oklch(0.7 0.2 350); /* Pink */
 }
 
 @layer base {
@@ -183,17 +183,35 @@
 
 /* 3. Scale down the underscript specifically for text-based operators (lim) */
 /* Targets the .mtight span of the lower limit inside non-symbol operators */
-.katex .op-limits:not(:has(.op-symbol)) > .vlist-t > .vlist-r > .vlist > span:first-child .mtight {
+.katex
+  .op-limits:not(:has(.op-symbol))
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:first-child
+  .mtight {
   font-size: 0.9em !important;
 }
 
 /* Adjust only the top-level outer upper limit container */
-.katex .mop.op-symbol.large-op + .msupsub > .vlist-t > .vlist-r > .vlist > span:last-child {
+.katex
+  .mop.op-symbol.large-op
+  + .msupsub
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:last-child {
   transform: translate(0.1em, -0.3em);
 }
 
 /* Adjust only the top-level outer lower limit container */
-.katex .mop.op-symbol.large-op + .msupsub > .vlist-t > .vlist-r > .vlist > span:first-child {
+.katex
+  .mop.op-symbol.large-op
+  + .msupsub
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:first-child {
   transform: translate(-0.1em, 0.1em);
 }
 
@@ -203,18 +221,40 @@
    ========================================================================== */
 
 /* 1. Scale font size of summation bounds if desired (analogous to your lim rule) */
-.katex .op-limits:has(.op-symbol) > .vlist-t > .vlist-r > .vlist > span:first-child .mtight,
-.katex .op-limits:has(.op-symbol) > .vlist-t > .vlist-r > .vlist > span:last-child .mtight {
+.katex
+  .op-limits:has(.op-symbol)
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:first-child
+  .mtight,
+.katex
+  .op-limits:has(.op-symbol)
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:last-child
+  .mtight {
   font-size: 0.9em !important;
 }
 
 /* 2. Adjust upper bound of summation (shift up/down or left/right) */
-.katex .op-limits:has(.op-symbol) > .vlist-t > .vlist-r > .vlist > span:last-child {
+.katex
+  .op-limits:has(.op-symbol)
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:last-child {
   transform: translate(0em, 0em);
 }
 
 /* 3. Adjust lower bound of summation (shift up/down or left/right) */
-.katex .op-limits:has(.op-symbol) > .vlist-t > .vlist-r > .vlist > span:first-child {
+.katex
+  .op-limits:has(.op-symbol)
+  > .vlist-t
+  > .vlist-r
+  > .vlist
+  > span:first-child {
   transform: translate(0em, 0em);
 }
 /* ==========================================================================
@@ -297,7 +337,13 @@
 .act-content-area .prose p,
 .act-content-area .prose span,
 .act-content-area .prose li {
-  font-family: var(--font-open-sans), "Open Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family:
+    var(--font-open-sans),
+    "Open Sans",
+    "Segoe UI",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif !important;
   font-size: 14px !important;
   line-height: 30px !important;
   letter-spacing: 0 !important;
@@ -312,7 +358,8 @@
 .act-content-area h3,
 .act-content-area strong,
 .act-content-area .prose strong {
-  font-family: var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
+  font-family:
+    var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   color: #111111 !important;
@@ -323,7 +370,10 @@
 /* Ensure math formulas keep KaTeX fonts */
 .act-content-area .katex,
 .act-content-area .katex-display {
-  font-family: KaTeX_Main, Times New Roman, serif !important;
+  font-family:
+    KaTeX_Main,
+    Times New Roman,
+    serif !important;
 }
 
 /* ==========================================================================
@@ -333,70 +383,70 @@
 
 /* 1. Default ACT Theme */
 [data-act-theme="default"] {
-  --act-shell-bg: #ECEFF1;
-  --act-card-bg: #FFFFFF;
-  --act-card-border: #D1D5DB;
-  --act-text-main: #1F2937;
-  --act-text-muted: #4B5563;
-  --act-header-bg: #152B3C;
-  --act-header-fg: #FFFFFF;
-  --act-header-btn-hover-bg: #FFFFFF;
-  --act-header-btn-hover-fg: #152B3C;
-  --act-btn-active-bg: #E5E9EE;
-  --act-btn-active-fg: #152B3C;
-  --act-drawer-bg: #EEF2F5;
-  --act-drawer-item-bg: #FFFFFF;
-  --act-drawer-active-item: #FFF4D4;
-  --act-radio-border: #6B7280;
-  --act-radio-selected: #172B3B;
-  --act-radio-dot: #FFFFFF;
-  --act-highlight-bg: #FFF59D;       /* Classic ACT soft yellow */
+  --act-shell-bg: #eceff1;
+  --act-card-bg: #ffffff;
+  --act-card-border: #d1d5db;
+  --act-text-main: #1f2937;
+  --act-text-muted: #4b5563;
+  --act-header-bg: #152b3c;
+  --act-header-fg: #ffffff;
+  --act-header-btn-hover-bg: #ffffff;
+  --act-header-btn-hover-fg: #152b3c;
+  --act-btn-active-bg: #e5e9ee;
+  --act-btn-active-fg: #152b3c;
+  --act-drawer-bg: #eef2f5;
+  --act-drawer-item-bg: #ffffff;
+  --act-drawer-active-item: #fff4d4;
+  --act-radio-border: #6b7280;
+  --act-radio-selected: #172b3b;
+  --act-radio-dot: #ffffff;
+  --act-highlight-bg: #fff59d; /* Classic ACT soft yellow */
   --act-highlight-fg: #000000;
 }
 
 /* Standard Dark Mode fallback for ACT */
 .dark [data-act-theme="default"] {
-  --act-shell-bg: #0F172A;
-  --act-card-bg: #1E293B;
+  --act-shell-bg: #0f172a;
+  --act-card-bg: #1e293b;
   --act-card-border: #334155;
-  --act-text-main: #F1F5F9;
-  --act-text-muted: #94A3B8;
-  --act-header-bg: #0B132B;
-  --act-header-fg: #FFFFFF;
+  --act-text-main: #f1f5f9;
+  --act-text-muted: #94a3b8;
+  --act-header-bg: #0b132b;
+  --act-header-fg: #ffffff;
   --act-header-btn-hover-bg: #334155;
-  --act-header-btn-hover-fg: #FFFFFF;
+  --act-header-btn-hover-fg: #ffffff;
   --act-btn-active-bg: #334155;
-  --act-btn-active-fg: #FFFFFF;
-  --act-drawer-bg: #0F172A;
-  --act-drawer-item-bg: #1E293B;
-  --act-drawer-active-item: #2D3748;
-  --act-radio-border: #94A3B8;
-  --act-radio-selected: #38BDF8;
-  --act-radio-dot: #0F172A;
-  --act-highlight-bg: #FDE047;       /* Bright readable yellow */
+  --act-btn-active-fg: #ffffff;
+  --act-drawer-bg: #0f172a;
+  --act-drawer-item-bg: #1e293b;
+  --act-drawer-active-item: #2d3748;
+  --act-radio-border: #94a3b8;
+  --act-radio-selected: #38bdf8;
+  --act-radio-dot: #0f172a;
+  --act-highlight-bg: #fde047; /* Bright readable yellow */
   --act-highlight-fg: #000000;
 }
 
 /* 2. Black on Cream (from your reference screenshot) */
 [data-act-theme="black-on-cream"] {
-  --act-shell-bg: #F4EED9;
-  --act-card-bg: #FFFDF0;
-  --act-card-border: #DDD3BA;
+  --act-shell-bg: #f4eed9;
+  --act-card-bg: #fffdf0;
+  --act-card-border: #ddd3ba;
   --act-text-main: #000000;
   --act-text-muted: #333333;
-  --act-header-bg: #2B261D;
-  --act-header-fg: #FFFDF0;
-  --act-header-btn-hover-bg: #FFFDF0;
+  --act-header-bg: #2b261d;
+  --act-header-fg: #fffdf0;
+  --act-header-btn-hover-bg: #fffdf0;
   --act-header-btn-hover-fg: #000000;
-  --act-btn-active-bg: #EADFB8;
+  --act-btn-active-bg: #eadfb8;
   --act-btn-active-fg: #000000;
-  --act-drawer-bg: #EFE8CE;
-  --act-drawer-item-bg: #FFFDF0;
-  --act-drawer-active-item: #E6DCB0;
+  --act-drawer-bg: #efe8ce;
+  --act-drawer-item-bg: #fffdf0;
+  --act-drawer-active-item: #e6dcb0;
   --act-radio-border: #000000;
   --act-radio-selected: #000000;
-  --act-radio-dot: #FFFDF0;
-  --act-highlight-bg: #E2D1A0;       /* Rich golden-tan tone */
+  --act-radio-dot: #fffdf0;
+  --act-highlight-bg: #e2d1a0; /* Rich golden-tan tone */
   --act-highlight-fg: #000000;
 }
 
@@ -404,46 +454,46 @@
 [data-act-theme="white-on-black"] {
   --act-shell-bg: #121212;
   --act-card-bg: #000000;
-  --act-card-border: #FFFFFF;
-  --act-text-main: #FFFFFF;
-  --act-text-muted: #CCCCCC;
+  --act-card-border: #ffffff;
+  --act-text-main: #ffffff;
+  --act-text-muted: #cccccc;
   --act-header-bg: #000000;
-  --act-header-fg: #FFFFFF;
-  --act-header-btn-hover-bg: #FFFFFF;
+  --act-header-fg: #ffffff;
+  --act-header-btn-hover-bg: #ffffff;
   --act-header-btn-hover-fg: #000000;
-  --act-btn-active-bg: #FFFFFF;
+  --act-btn-active-bg: #ffffff;
   --act-btn-active-fg: #000000;
   --act-drawer-bg: #121212;
   --act-drawer-item-bg: #000000;
   --act-drawer-active-item: #333333;
   --act-radio-border: #5f5f5f;
-  --act-radio-selected: #FFFFFF;
+  --act-radio-selected: #ffffff;
   --act-radio-dot: #000000;
-  --act-highlight-fg: #FFFFFF;       /* Inverted solid block */
+  --act-highlight-fg: #ffffff; /* Inverted solid block */
   --act-highlight-bg: #6d6d6d;
 }
 
 /* 4. Light Yellow on Royal Blue */
 [data-act-theme="yellow-on-blue"] {
-  --act-shell-bg: #00127A;
-  --act-card-bg: #0019A8;
-  --act-card-border: #FFFF66;
-  --act-text-main: #FFFF66;
-  --act-text-muted: #EEEE55;
-  --act-header-bg: #000E5C;
-  --act-header-fg: #FFFF66;
-  --act-header-btn-hover-bg: #FFFF66;
-  --act-header-btn-hover-fg: #00127A;
-  --act-btn-active-bg: #FFFF66;
-  --act-btn-active-fg: #00127A;
-  --act-drawer-bg: #00127A;
-  --act-drawer-item-bg: #0019A8;
-  --act-drawer-active-item: #0022DD;
-  --act-radio-border: #FFFF66;
-  --act-radio-selected: #FFFF66;
-  --act-radio-dot: #0019A8;
-  --act-highlight-bg: #410b01;       /* High-visibility yellow badge */
-  --act-highlight-fg: #00127A;       /* Contrasting royal blue text */
+  --act-shell-bg: #00127a;
+  --act-card-bg: #0019a8;
+  --act-card-border: #ffff66;
+  --act-text-main: #ffff66;
+  --act-text-muted: #eeee55;
+  --act-header-bg: #000e5c;
+  --act-header-fg: #ffff66;
+  --act-header-btn-hover-bg: #ffff66;
+  --act-header-btn-hover-fg: #00127a;
+  --act-btn-active-bg: #ffff66;
+  --act-btn-active-fg: #00127a;
+  --act-drawer-bg: #00127a;
+  --act-drawer-item-bg: #0019a8;
+  --act-drawer-active-item: #0022dd;
+  --act-radio-border: #ffff66;
+  --act-radio-selected: #ffff66;
+  --act-radio-dot: #0019a8;
+  --act-highlight-bg: #410b01; /* High-visibility yellow badge */
+  --act-highlight-fg: #00127a; /* Contrasting royal blue text */
 }
 
 /* Content area font styling with dynamic colors */
@@ -452,7 +502,8 @@
 [data-act-theme] .act-content-area .prose p,
 [data-act-theme] .act-content-area .prose span,
 [data-act-theme] .act-content-area .prose li {
-  font-family: var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
+  font-family:
+    var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
   color: var(--act-text-main) !important;
 }
 
@@ -460,7 +511,8 @@
 [data-act-theme] .act-content-area h2,
 [data-act-theme] .act-content-area h3,
 [data-act-theme] .act-content-area strong {
-  font-family: var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
+  font-family:
+    var(--font-open-sans), "Open Sans", "Segoe UI", sans-serif !important;
   color: var(--act-text-main) !important;
 }
 
@@ -482,7 +534,7 @@
 /* Fallback highlight styling when outside of [data-act-theme] */
 mark[data-act-highlight="true"],
 span[data-act-highlight="true"] {
-  background-color: var(--act-highlight-bg, #FFF59D);
+  background-color: var(--act-highlight-bg, #fff59d);
   color: var(--act-highlight-fg, #000000);
   padding: 0 2px;
   border-radius: 2px;
@@ -675,4 +727,68 @@ span[data-rw-ans="true"] {
   border-color: #fbbf24;
   background-color: rgba(251, 191, 36, 0.22);
   color: #fde68a;
+}
+
+/* ==========================================================================
+   Bluebook Digital AP Code Presentation (Inline Pills & Code Blocks)
+   Adapts automatically to light & .dark theme tokens in globals.css
+   ========================================================================== */
+
+/* 1. Inline code tokens (e.g., `Date`, `scores[2]`) */
+.bluebook-code-theme :not(pre) > code {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 0.875em;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%);
+  padding: 0.125rem 0.4rem;
+  border-radius: 4px;
+  border: none;
+  white-space: nowrap;
+}
+
+/* Remove @tailwindcss/typography default backticks around inline <code> */
+.bluebook-code-theme :not(pre) > code::before,
+.bluebook-code-theme :not(pre) > code::after {
+  content: none !important;
+}
+
+/* 2. Multi-line fenced code blocks (<pre><code>) in stimulus, prompts & options */
+.bluebook-code-theme pre {
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%);
+  border: none;
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  box-shadow: none;
+}
+
+.bluebook-code-theme pre code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  white-space: pre;
+}
+
+/* 3. Compact code block sizing inside Multiple-Choice option cards */
+.bluebook-option-code pre {
+  margin: 0.125rem 0;
+  padding: 0.65rem 1rem;
+  font-size: 13px;
+  line-height: 1.55;
+  width: 100%;
 }

@@ -27,10 +27,35 @@ This section covers the post-exam diagnostics experience and interactive data vi
   - `UnifiedAnalyticsDashboard` from `@/components/analytics/UnifiedAnalyticsDashboard`.
   - `ActionableDiagnosticsPanel` from `./ActionableDiagnosticPanel`.
   - `QuestionResultCard` from `@/components/analytics/QuestionResultCard`.
+  - `SectionSelectorBar` from `@/components/analytics/SectionSelectorBar`.
   - `BarChart3`, `Search`, `ChevronRight`, `ChevronLeft`, `RotateCcw`, `Lightbulb`, `X`, `Filter` from `lucide-react`.
 - **Key Logic & Edge Cases:**
-  - **Action Plan Deep-Linking (`flaggedCohort`):** Clicking **Inspect Questions** inside `ActionableDiagnosticsPanel` switches to the `review` tab, resets existing section/attribute filters, and mounts a dismissible focus banner filtering the `Question Navigator` to the targeted question IDs.
+  - **Responsive Sticky Tab Bar:** Mirrors `StudentNavbar`'s responsive navigation behavior—always rendering the icon and full text label for the active tab while hiding inactive tab labels below `lg` (`1024px`) with `title`, `aria-label`, and `aria-pressed` attributes so all three tabs remain accessible on narrow viewports without horizontal scrolling.
+  - **Action Plan Deep-Linking (`flaggedCohort`):** Clicking **Review Questions (`N`)** inside `ActionableDiagnosticPanel` switches to the `review` tab, resets existing section/attribute filters, and mounts a dismissible focus banner filtering the `Question Navigator` to the targeted question IDs.
+  - **Shared Section Filtering (`SectionSelectorBar`):** Delegates section selection in the **Question Review** tab to `SectionSelectorBar` (`prefixLabel="Sections:"`, `allLabel="All Sections"`, `showErrorBadges={true}`), resetting `reviewIndex` to `0` on section changes.
   - **Streamlined Question Review Tab:** Diagnostic summary charts (`TopicSkillAccuracyAccordion` and difficulty accuracy bars) are excluded from the **Question Review** tab so students can move directly from section selector chips and multi-attribute filters (Outcome, Difficulty, Domain, Changed Answer, Used Calculator) into the section-grouped `Question Navigator` and `QuestionResultCard` inspector.
+
+---
+
+### `components/analytics/SectionSelectorBar.tsx`
+
+- **Purpose & Scope:** Shared section-filter bar used across **Study Action Plan** (`ActionableDiagnosticPanel`) and **Question Review** (`TestAnalyticsClient`). Unifies section selection, mobile label abbreviation, missed-question count badges, and `Under Review` FRQ status indicators.
+- **Exports:**
+  - `SectionSelectorBar: React.FC<SectionSelectorBarProps>`
+- **Parameters / Props (`SectionSelectorBarProps`):**
+  - `category`: `string` — Exam category used to determine SAT module shorthand (`RW1`, `RW2`, `M1`, `M2`) vs. general section titles.
+  - `sectionResults`: `SectionResultData[]` — Available exam sections and their metadata/counts.
+  - `responses`: `EnrichedResponseItem[]` — Responses in scope for computing per-section missed counts.
+  - `selectedSectionId`: `string` — Currently selected section ID or `"all"`.
+  - `onSelectSection`: `(sectionId: string) => void` — Selection change handler.
+  - `prefixLabel?`: `string` — Leading uppercase label (defaults to `"Sections:"`).
+  - `allLabel?`: `string` — Desktop/tablet label for the `"all"` option (defaults to `"All Sections"`).
+  - `pendingAuditSectionIds?`: `string[]` — Section IDs awaiting tutor FRQ grading.
+  - `showErrorBadges?`: `boolean` — Toggles missed-question and `Under Review` badges (defaults to `true`).
+- **Key Logic & Edge Cases:**
+  - **Non-Scrolling Wrapped Mobile Chips:** Uses `flex-wrap` (`gap-1.5 sm:gap-2`) rather than horizontal scrolling on mobile so all section options remain visible at once on narrow screens, while preserving `title` attributes with full section names.
+  - **Responsive SAT Shorthand:** Below `sm` (`640px`), renders `"All"` for the combined option and abbreviates SAT sections to `"RW1"`, `"RW2"`, `"M1"`, or `"M2"` (`getCompactSectionLabel`), while rendering full labels on `sm+` viewports.
+  - **Unaudited FRQ Guard:** Suppresses missed-question counts (`0`) and renders an `Under Review` badge when a section is present in `pendingAuditSectionIds`.
 
 ---
 
@@ -110,8 +135,10 @@ This section covers the post-exam diagnostics experience and interactive data vi
 
 ### `components/analytics/ActionableDiagnosticPanel.tsx` & `components/analytics/MissedConceptsChecklist.tsx`
 
-- **Purpose & Scope:** Synthesizes systemic error patterns and renders a domain-grouped study checklist of missed concepts, key formulas (`KaTeX`), heuristics, and action steps inside the **Study Action Plan** tab.
+- **Purpose & Scope:** Synthesizes systemic error patterns via `buildActionableDiagnostics` and renders a domain-grouped study checklist of missed concepts, key formulas (`KaTeX`), heuristics, and action steps inside the **Study Action Plan** tab.
 - **Key Logic & Edge Cases:**
+  - **Unified Scope Bar & Ranked Focus Cards:** Renders `SectionSelectorBar` (`prefixLabel="Reviewing:"`, `allLabel="Graded Sections"`) alongside extended-time and pattern-guard indicators, and displays ranked `ActionableDirective` cards (top 4 by recoverable-miss `impactScore`) with expandable `What the Data Shows` and `Recommended Practice` drawers plus `~X.X questions` estimated recovery readouts.
+  - **Checklist Typography & Inline LaTeX:** `MissedConceptsChecklist` sizes `keyFormulas` KaTeX expressions at `13px` (`[&_.katex]:text-[13px]`) for visual proportion and renders `actionSteps` through `MarkdownQuestionRenderer` (`inline`) so inline LaTeX math and spacing render cleanly.
   - **Database-Backed Optimistic Sync:** `MissedConceptsChecklist` hydrates from `initialSkillReviews` (queried from `SkillReviewProgress` in `app/tests/[category]/[testId]/results/page.tsx`) and updates optimistically via `toggleSkillReviewAction` (single skill) and `toggleDomainSkillsReviewAction` (topic-wide batch toggle), rolling back automatically on server error.
   - **Temporal Completion Badges:** Displays `Reviewed <Date>` on each completed skill and appends `(Initial: <Date>)` whenever `lastCompletedAt` falls on a later calendar day than `firstCompletedAt`, giving both students and tutors longitudinal visibility into review progress.
   - **Read-Only Tutor Inspection (`readOnly={true}`):** Disables checkbox mutations and displays a `Student Progress (Read-Only)` badge when a tutor or site admin inspects a student's results.

@@ -11,7 +11,10 @@ import {
 } from "@/lib/contentLoader";
 import { resolveSectionConfig } from "@/lib/examConfigRegistry";
 import { SupportedExamCategory } from "@/types/examConfig";
-import { ExamClient, ExtendedServerCheckpointData } from "@/components/exam/ExamClient";
+import {
+  ExamClient,
+  ExtendedServerCheckpointData,
+} from "@/components/exam/ExamClient";
 import { NavigationHistoryEntry } from "@/hooks/useTestProgress";
 import { AccommodationSettings } from "@/types/accommodations";
 
@@ -69,7 +72,9 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     userEntitlements.includes(`${examCat}:*`);
 
   if (!hasAccess) {
-    redirect(`/dashboard?error=unauthorized_course&required=${encodeURIComponent(requiredEntitlement)}`);
+    redirect(
+      `/dashboard?error=unauthorized_course&required=${encodeURIComponent(requiredEntitlement)}`,
+    );
   }
 
   const alreadySubmitted = await prisma.result.findUnique({
@@ -89,32 +94,30 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
 
   await ensureTestInDatabase(metadata);
 
-  // Check whether ANY section in this exam uses FRQ_HANDWRITTEN (false for SAT, ACT, GRE, etc.)
+  const isHandwrittenQuestion = (q: { questionType?: string }) =>
+    q.questionType === "FRQ_HANDWRITTEN";
+
   let hasHandwrittenFrqs = section.frontmatter.questions.some(
-    (q) => q.questionType === "FRQ_HANDWRITTEN"
+    isHandwrittenQuestion,
   );
 
   if (!hasHandwrittenFrqs && metadata.sections.length > 1) {
     const otherSections = await Promise.all(
       metadata.sections
         .filter((s) => s.id !== sectionId)
-        .map((s) => getSectionById(category, testId, s.id))
+        .map((s) => getSectionById(category, testId, s.id)),
     );
     hasHandwrittenFrqs = otherSections.some((sec) =>
-      sec?.frontmatter?.questions?.some((q) => q.questionType === "FRQ_HANDWRITTEN")
+      sec?.frontmatter?.questions?.some(isHandwrittenQuestion),
     );
   }
 
   const manifestSection = metadata.sections.find((s) => s.id === sectionId);
 
-  const effectiveConfig = resolveSectionConfig(
-    examCat,
-    metadata.config,
-    {
-      ...(manifestSection?.config || {}),
-      ...(section.frontmatter.config || {}),
-    }
-  );
+  const effectiveConfig = resolveSectionConfig(examCat, metadata.config, {
+    ...(manifestSection?.config || {}),
+    ...(section.frontmatter.config || {}),
+  });
 
   const [
     checkpointRecord,
@@ -166,7 +169,9 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     }),
   ]);
 
-  const isExamAttemptStarted = Boolean(anyCompletedSection || anyPriorCheckpoint || checkpointRecord);
+  const isExamAttemptStarted = Boolean(
+    anyCompletedSection || anyPriorCheckpoint || checkpointRecord,
+  );
 
   const resolvedAccommodations: AccommodationSettings | null =
     (checkpointRecord?.accommodations as unknown as AccommodationSettings) ||
@@ -174,17 +179,18 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     (anyCompletedSection?.accommodations as unknown as AccommodationSettings) ||
     null;
 
-  const formattedCheckpoint: ExtendedServerCheckpointData | null = checkpointRecord
-    ? {
-        timeRemainingSeconds: checkpointRecord.timeRemainingSeconds,
-        lastQuestionIndex: checkpointRecord.lastQuestionIndex,
-        navigationHistory: Array.isArray(checkpointRecord.navigationHistory)
-          ? (checkpointRecord.navigationHistory as unknown as NavigationHistoryEntry[])
-          : null,
-        accommodations: resolvedAccommodations,
-        clientUpdatedAt: checkpointRecord.clientUpdatedAt.toISOString(),
-      }
-    : null;
+  const formattedCheckpoint: ExtendedServerCheckpointData | null =
+    checkpointRecord
+      ? {
+          timeRemainingSeconds: checkpointRecord.timeRemainingSeconds,
+          lastQuestionIndex: checkpointRecord.lastQuestionIndex,
+          navigationHistory: Array.isArray(checkpointRecord.navigationHistory)
+            ? (checkpointRecord.navigationHistory as unknown as NavigationHistoryEntry[])
+            : null,
+          accommodations: resolvedAccommodations,
+          clientUpdatedAt: checkpointRecord.clientUpdatedAt.toISOString(),
+        }
+      : null;
 
   return (
     <ExamClient

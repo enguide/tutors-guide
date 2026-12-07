@@ -55,6 +55,24 @@ export const PRESENTATION_REGISTRY: Record<string, ExamPresentationTheme> = {
     Transition: SATModuleTransition,
   },
 
+  AP_CSA: {
+    Directions: null,
+    autoStartSection: true,
+    Shell: APLayoutAdapter,
+    Review: () => null,
+    Intermission: SATIntermissionScreen,
+    Transition: SATModuleTransition,
+  },
+
+  AP_CSP: {
+    Directions: null,
+    autoStartSection: true,
+    Shell: APLayoutAdapter,
+    Review: () => null,
+    Intermission: SATIntermissionScreen,
+    Transition: SATModuleTransition,
+  },
+
   // GRE (ETS PowerPrep)
   GRE: {
     Directions: SectionDirectionsModal,

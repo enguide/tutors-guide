@@ -38,7 +38,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
 
   const timeSpent = item.timeSpentOnResponse ?? 0;
   const isPacingRisk = timeSpent > targetSeconds * 1.5;
-  const hasStimulus = Boolean(item.passageText && item.passageText.trim().length > 0);
+  const hasStimulus = Boolean(
+    item.passageText && item.passageText.trim().length > 0,
+  );
 
   // Minimal, authentic Bluebook / AP Item Action Bar (Question Number only)
   const renderExamActionBar = () => (
@@ -88,7 +90,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
 
           {/* Skill Tag */}
           <span className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">
-            <span className="text-neutral-400 dark:text-neutral-500 mr-1.5">•</span>
+            <span className="text-neutral-400 dark:text-neutral-500 mr-1.5">
+              •
+            </span>
             {item.skill}
           </span>
         </div>
@@ -181,7 +185,13 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
               </div>
 
               {/* Options */}
-              {renderExamOptions(item, showSolution, isPendingAudit, category, testId)}
+              {renderExamOptions(
+                item,
+                showSolution,
+                isPendingAudit,
+                category,
+                testId,
+              )}
             </div>
           </div>
         ) : (
@@ -199,7 +209,13 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
             </div>
 
             {/* Options */}
-            {renderExamOptions(item, showSolution, isPendingAudit, category, testId)}
+            {renderExamOptions(
+              item,
+              showSolution,
+              isPendingAudit,
+              category,
+              testId,
+            )}
           </div>
         )}
 
@@ -225,7 +241,7 @@ function renderExamOptions(
   showSolution: boolean,
   isPendingAudit: boolean,
   category?: string,
-  testId?: string
+  testId?: string,
 ) {
   // Handwritten Free Response Packet Question
   if ((item.responseType as string) === "FRQ_HANDWRITTEN") {
@@ -239,7 +255,9 @@ function renderExamOptions(
           <div className="p-3.5 rounded-sm border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-medium flex items-center gap-2">
             <Hourglass size={14} className="shrink-0" />
             <span>
-              Your scanned response sheets for this question are currently under tutor rubric review. Scores will update automatically once grading is complete.
+              Your scanned response sheets for this question are currently under
+              tutor rubric review. Scores will update automatically once grading
+              is complete.
             </span>
           </div>
         ) : showSolution ? (
@@ -253,13 +271,58 @@ function renderExamOptions(
           </div>
         ) : (
           <div className="p-3 rounded-sm border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 text-xs text-muted-foreground font-mono">
-            Handwritten FRQ graded. Click &ldquo;Reveal Solution&rdquo; to view rubric breakdown and worked solution.
+            Handwritten FRQ graded. Click &ldquo;Reveal Solution&rdquo; to view
+            rubric breakdown and worked solution.
           </div>
         )}
       </div>
     );
   }
+  // Typed AP CS Code or Prose Free Response
+  const respTypeStr = item.responseType as string;
+  if (respTypeStr === "FRQ_CODE" || respTypeStr === "FRQ_PROSE") {
+    const isCode = respTypeStr === "FRQ_CODE";
+    return (
+      <div className="pt-2 space-y-3 font-sans">
+        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          {isCode ? "Your Code Response" : "Your Written Response"}
+        </label>
 
+        <div className="rounded-sm border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 overflow-hidden">
+          {isCode ? (
+            <pre className="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed text-neutral-900 dark:text-neutral-100 overflow-x-auto whitespace-pre">
+              <code>{item.frqUserAnswer || "[Blank]"}</code>
+            </pre>
+          ) : (
+            <p className="p-3.5 text-xs sm:text-sm leading-relaxed text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap">
+              {item.frqUserAnswer || "[Blank]"}
+            </p>
+          )}
+        </div>
+
+        {isPendingAudit ? (
+          <div className="p-3 rounded-sm border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-medium flex items-center gap-2">
+            <Hourglass size={14} className="shrink-0" />
+            <span>
+              Your response is currently under rubric review. Final score and
+              rubric feedback will appear once grading is complete.
+            </span>
+          </div>
+        ) : showSolution ? (
+          <div className="p-3.5 rounded-sm border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs space-y-1.5">
+            <span className="text-[10px] uppercase font-bold text-neutral-500 block">
+              Rubric Evaluation Summary
+            </span>
+            <p className="font-mono text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+              {item.isCorrect
+                ? "Full Credit Awarded"
+                : "Evaluated via Rubric Checklist"}
+            </p>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   // Free Response / Student-Produced Response
   if (item.responseType === "FR") {
     return (
@@ -295,12 +358,15 @@ function renderExamOptions(
               <span className="text-[10px] uppercase font-bold text-neutral-500 dark:text-neutral-400 block">
                 Correct Key
               </span>
-              <span className="font-mono text-sm font-bold">{item.correctAnswerKey}</span>
+              <span className="font-mono text-sm font-bold">
+                {item.correctAnswerKey}
+              </span>
             </div>
           </div>
         ) : (
           <div className="p-3 rounded-sm border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 text-xs text-muted-foreground font-mono">
-            Free response answer hidden. Click &ldquo;Reveal Solution&rdquo; to compare your answer and the key.
+            Free response answer hidden. Click &ldquo;Reveal Solution&rdquo; to
+            compare your answer and the key.
           </div>
         )}
       </div>
@@ -330,8 +396,7 @@ function renderExamOptions(
           } else if (isSelected && !item.isCorrect) {
             cardStyle =
               "border-[#ff9999] ring-2 ring-[#ff9999] bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
-            discStyle =
-              "bg-[#ff9999] text-white border-transparent font-bold";
+            discStyle = "bg-[#ff9999] text-white border-transparent font-bold";
           }
         }
 

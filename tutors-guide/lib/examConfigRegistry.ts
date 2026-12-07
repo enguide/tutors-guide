@@ -1,7 +1,10 @@
 // lib/examConfigRegistry.ts
 import { SectionExamConfig, SupportedExamCategory } from "@/types/examConfig";
 
-export const DEFAULT_EXAM_CONFIGS: Record<SupportedExamCategory, SectionExamConfig> = {
+export const DEFAULT_EXAM_CONFIGS: Record<
+  SupportedExamCategory,
+  SectionExamConfig
+> = {
   SAT: {
     layout: "split-passage",
     calculator: "desmos-graphing",
@@ -27,6 +30,24 @@ export const DEFAULT_EXAM_CONFIGS: Record<SupportedExamCategory, SectionExamConf
     allowBacktracking: true,
     allowSectionReview: true,
   },
+  AP_CSA: {
+    layout: "split-passage",
+    calculator: "none",
+    hasFormulaSheet: true,
+    formulaSheetId: "ap-csa-java",
+    hasCrossOutMode: true,
+    allowBacktracking: true,
+    allowSectionReview: true,
+  },
+  AP_CSP: {
+    layout: "split-passage",
+    calculator: "none",
+    hasFormulaSheet: true,
+    formulaSheetId: "ap-csp-ref",
+    hasCrossOutMode: true,
+    allowBacktracking: true,
+    allowSectionReview: true,
+  },
   GRE: {
     layout: "single-column",
     calculator: "gre-basic",
@@ -44,9 +65,10 @@ export const DEFAULT_EXAM_CONFIGS: Record<SupportedExamCategory, SectionExamConf
 export function resolveSectionConfig(
   category: SupportedExamCategory,
   examOverrides?: Partial<SectionExamConfig>,
-  sectionOverrides?: Partial<SectionExamConfig>
+  sectionOverrides?: Partial<SectionExamConfig>,
 ): SectionExamConfig {
-  const baseDefaults = DEFAULT_EXAM_CONFIGS[category] || DEFAULT_EXAM_CONFIGS.SAT;
+  const baseDefaults =
+    DEFAULT_EXAM_CONFIGS[category] || DEFAULT_EXAM_CONFIGS.SAT;
   return {
     ...baseDefaults,
     ...(examOverrides || {}),

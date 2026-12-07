@@ -1,0 +1,53 @@
+{
+  "id": "ap-csp-sample-1",
+  "title": "AP Computer Science Principles Sample Test (Abridged)",
+  "status": "published",
+  "category": "AP_CSP",
+  "entitlement": "AP:CSP",
+  "description": "Abridged practice test covering AP CSP multiple-choice and typed Written Responses (2a–2c) with Personalized Project Reference context.",
+  "isAdaptive": false,
+  "config": {
+    "layout": "split-passage",
+    "calculator": "none",
+    "hasFormulaSheet": true,
+    "formulaSheetId": "ap-csp-ref",
+    "hasCrossOutMode": true,
+    "allowBacktracking": true,
+    "allowSectionReview": true
+  },
+  "scoring": {
+    "scaleType": "AP_WEIGHTED",
+    "apWeights": {
+      "mcSectionIds": ["ap-csp-s1-mc"],
+      "mcMultiplier": 1.0,
+      "frqSectionIds": ["ap-csp-s2-wr"],
+      "frqMultiplier": 1.0,
+      "maxRawPoints": 10,
+      "gradeCutoffs": {
+        "5": 8,
+        "4": 6,
+        "3": 4,
+        "2": 2,
+        "1": 0
+      }
+    }
+  },
+  "sections": [
+    {
+      "id": "ap-csp-s1-mc",
+      "file": "s1-mc.md",
+      "order": 1,
+      "title": "Section I: Multiple Choice (Sample)",
+      "timeLimit": 3000,
+      "hasIntermissionAfter": false
+    },
+    {
+      "id": "ap-csp-s2-wr",
+      "file": "s2-wr.md",
+      "order": 2,
+      "title": "Section II: Written Responses (Sample)",
+      "timeLimit": 3000,
+      "hasIntermissionAfter": false
+    }
+  ]
+}

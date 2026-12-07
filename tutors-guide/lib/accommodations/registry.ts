@@ -74,18 +74,26 @@ export const CATEGORY_SUPPORTED_ACCOMMODATIONS: Record<
     "colorInversion",
     "reducedMotion",
   ],
-  GRE: [
+  AP_CSA: [
+    "imageMagnification",
     "timeMultiplier",
     "colorInversion",
     "reducedMotion",
   ],
+  AP_CSP: [
+    "imageMagnification",
+    "timeMultiplier",
+    "colorInversion",
+    "reducedMotion",
+  ],
+  GRE: ["timeMultiplier", "colorInversion", "reducedMotion"],
 };
 
 /**
  * Returns the list of descriptors a student can toggle for a given category.
  */
 export function getAvailableAccommodationsForCategory(
-  category: SupportedExamCategory
+  category: SupportedExamCategory,
 ): AccommodationDescriptor[] {
   const allowedKeys = CATEGORY_SUPPORTED_ACCOMMODATIONS[category] || [];
   return allowedKeys.map((key) => ACCOMMODATION_DESCRIPTORS[key]);

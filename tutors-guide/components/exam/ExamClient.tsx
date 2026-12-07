@@ -1,7 +1,12 @@
 // components/exam/ExamClient.tsx
 "use client";
 
-import React, { useState, useCallback, useMemo, useSyncExternalStore } from "react";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import { useRouter } from "next/navigation";
 import { ParsedSection, TestMetadata } from "@/types/content";
 import { SectionExamConfig, SupportedExamCategory } from "@/types/examConfig";
@@ -66,29 +71,33 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
-    () => false
+    () => false,
   );
 
   const { frontmatter } = section;
   const questions = frontmatter.questions;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const manifestBasePath = (metadata as any).assetBasePath;
-  const examCat = (category.toUpperCase() || metadata.category) as SupportedExamCategory;
+  const examCat = (category.toUpperCase() ||
+    metadata.category) as SupportedExamCategory;
 
   const theme = resolveExamTheme(category);
   const accommodationsKey = `attempt_accommodations_${testId}`;
 
-  const [accommodations, setAccommodations] = useState<AccommodationSettings>(() => {
-    if (serverAccommodations) return serverAccommodations;
-    if (serverCheckpoint?.accommodations) return serverCheckpoint.accommodations;
-    if (typeof window === "undefined") return DEFAULT_ACCOMMODATIONS;
-    try {
-      const stored = localStorage.getItem(accommodationsKey);
-      return stored ? JSON.parse(stored) : DEFAULT_ACCOMMODATIONS;
-    } catch {
-      return DEFAULT_ACCOMMODATIONS;
-    }
-  });
+  const [accommodations, setAccommodations] = useState<AccommodationSettings>(
+    () => {
+      if (serverAccommodations) return serverAccommodations;
+      if (serverCheckpoint?.accommodations)
+        return serverCheckpoint.accommodations;
+      if (typeof window === "undefined") return DEFAULT_ACCOMMODATIONS;
+      try {
+        const stored = localStorage.getItem(accommodationsKey);
+        return stored ? JSON.parse(stored) : DEFAULT_ACCOMMODATIONS;
+      } catch {
+        return DEFAULT_ACCOMMODATIONS;
+      }
+    },
+  );
 
   const [isPreFlightOpen, setIsPreFlightOpen] = useState<boolean>(() => {
     if (isExamAttemptStarted) return false;
@@ -108,7 +117,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   const [isTestCaptureOpen, setIsTestCaptureOpen] = useState(false);
 
   const effectiveTimeLimitSeconds = Math.round(
-    frontmatter.timeLimit * accommodations.timeMultiplier
+    frontmatter.timeLimit * accommodations.timeMultiplier,
   );
 
   const isTimerActuallyRunning =
@@ -132,6 +141,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     setIsFormulaSheetOpen,
     selectOption,
     setFrqAnswer,
+    commitFrqAnswer,
     toggleEliminateOption,
     toggleFlag,
     getFinalizedAnswers,
@@ -155,7 +165,10 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   });
 
   const isResumingThisSection = useMemo(() => {
-    if (serverCheckpoint && serverCheckpoint.timeRemainingSeconds < effectiveTimeLimitSeconds) {
+    if (
+      serverCheckpoint &&
+      serverCheckpoint.timeRemainingSeconds < effectiveTimeLimitSeconds
+    ) {
       return true;
     }
     if (serverResponses.length > 0) {
@@ -163,22 +176,35 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     }
     if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem(`test_progress_${testId}_${frontmatter.sectionId}`);
+        const stored = localStorage.getItem(
+          `test_progress_${testId}_${frontmatter.sectionId}`,
+        );
         if (stored) {
           const parsed = JSON.parse(stored);
-          if (parsed.secondsRemaining && parsed.secondsRemaining < effectiveTimeLimitSeconds) {
+          if (
+            parsed.secondsRemaining &&
+            parsed.secondsRemaining < effectiveTimeLimitSeconds
+          ) {
             return true;
           }
         }
       } catch {}
     }
     return false;
-  }, [serverCheckpoint, serverResponses, testId, frontmatter.sectionId, effectiveTimeLimitSeconds]);
+  }, [
+    serverCheckpoint,
+    serverResponses,
+    testId,
+    frontmatter.sectionId,
+    effectiveTimeLimitSeconds,
+  ]);
 
   useExamNavigationLock({
     enabled: isTimerActuallyRunning,
     onAttemptBack: () => {
-      alert("Browser back navigation is locked during active exam sections. Please use the question navigator or footer controls.");
+      alert(
+        "Browser back navigation is locked during active exam sections. Please use the question navigator or footer controls.",
+      );
     },
   });
 
@@ -188,7 +214,9 @@ export const ExamClient: React.FC<ExamClientProps> = ({
       localStorage.setItem(accommodationsKey, JSON.stringify(selected));
     } catch {}
 
-    const newEffectiveSeconds = Math.round(frontmatter.timeLimit * selected.timeMultiplier);
+    const newEffectiveSeconds = Math.round(
+      frontmatter.timeLimit * selected.timeMultiplier,
+    );
 
     if (!isResumingThisSection) {
       resetTimeLimit(newEffectiveSeconds);
@@ -249,16 +277,22 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           return;
         }
 
-        router.push(`/tests/${metadata.category.toLowerCase()}/${testId}/results`);
+        router.push(
+          `/tests/${metadata.category.toLowerCase()}/${testId}/results`,
+        );
         return;
       }
 
       if (result.isIntermission) {
-        router.push(`/tests/${metadata.category.toLowerCase()}/${testId}/break`);
+        router.push(
+          `/tests/${metadata.category.toLowerCase()}/${testId}/break`,
+        );
         return;
       }
 
-      router.push(`/tests/${metadata.category.toLowerCase()}/${testId}/${result.nextSectionId}`);
+      router.push(
+        `/tests/${metadata.category.toLowerCase()}/${testId}/${result.nextSectionId}`,
+      );
     } catch (error) {
       console.error("Submission failed:", error);
       alert("An unexpected error occurred while finalizing the section.");
@@ -289,12 +323,18 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     } catch (err) {
       console.error("Error rescoring FRQ capture:", err);
     } finally {
-      router.push(`/tests/${metadata.category.toLowerCase()}/${testId}/results`);
+      router.push(
+        `/tests/${metadata.category.toLowerCase()}/${testId}/results`,
+      );
     }
   }, [isSubmitting, testId, metadata.category, router]);
 
-  const { speak, stop, isPlaying: isTTSPlaying, isSupported: isTTSSupported } =
-    useTextToSpeech();
+  const {
+    speak,
+    stop,
+    isPlaying: isTTSPlaying,
+    isSupported: isTTSSupported,
+  } = useTextToSpeech();
 
   const handleToggleTTS = () => {
     if (isTTSPlaying) {
@@ -315,7 +355,10 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         }
       }
 
-      const calculatedTime = Array.from(uniqueOrders.values()).reduce((sum, val) => sum + val, 0);
+      const calculatedTime = Array.from(uniqueOrders.values()).reduce(
+        (sum, val) => sum + val,
+        0,
+      );
 
       return {
         totalDuration: calculatedTime > 0 ? calculatedTime : 8040,
@@ -324,9 +367,13 @@ export const ExamClient: React.FC<ExamClientProps> = ({
       };
     }
 
-    const calculatedTime = sections.reduce((sum, s) => sum + (s.timeLimit || 0), 0);
+    const calculatedTime = sections.reduce(
+      (sum, s) => sum + (s.timeLimit || 0),
+      0,
+    );
     return {
-      totalDuration: calculatedTime > 0 ? calculatedTime : frontmatter.timeLimit,
+      totalDuration:
+        calculatedTime > 0 ? calculatedTime : frontmatter.timeLimit,
       totalModules: sections.length || 1,
       totalQuestions: undefined,
     };
@@ -379,7 +426,9 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         testTitle={metadata.title}
         sectionTitle={frontmatter.sectionTitle}
         questionCount={questions.length}
-        timeLimitSeconds={isResumingThisSection ? secondsRemaining : effectiveTimeLimitSeconds}
+        timeLimitSeconds={
+          isResumingThisSection ? secondsRemaining : effectiveTimeLimitSeconds
+        }
         config={effectiveConfig}
         isResuming={isResumingThisSection}
         onBeginSection={handleBeginSection}
@@ -419,6 +468,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           setCurrentIndex,
           selectOption,
           setFrqAnswer,
+          commitFrqAnswer,
           toggleEliminateOption,
           toggleFlag,
           toggleCrossOut: () => setIsCrossOutMode((prev) => !prev),

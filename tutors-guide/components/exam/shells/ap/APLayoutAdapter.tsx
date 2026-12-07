@@ -49,7 +49,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const questions = frontmatter.questions;
   const isFlagged = Boolean(state.activeAnswer?.flagged);
   const isFreeResponseSection = questions.some(
-    (q) => q.questionType === "FRQ_HANDWRITTEN"
+    (q) => q.questionType === "FRQ_HANDWRITTEN",
   );
 
   // In-canvas review screen state
@@ -71,7 +71,12 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
       if (state.isCalculatorOpen) actions.toggleCalculator();
       if (state.isFormulaSheetOpen) actions.openFormulaSheet();
     }
-  }, [isReviewActive, state.isCalculatorOpen, state.isFormulaSheetOpen, actions]);
+  }, [
+    isReviewActive,
+    state.isCalculatorOpen,
+    state.isFormulaSheetOpen,
+    actions,
+  ]);
 
   // Desktop Horizontal Split Drag
   const handleMouseDownSplitX = useCallback((e: React.MouseEvent) => {
@@ -82,11 +87,14 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
   }, []);
 
   // Mobile Vertical Split Drag
-  const handleStartSplitY = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    isDraggingSplitY.current = true;
-    document.body.style.cursor = "row-resize";
-    document.body.style.userSelect = "none";
-  }, []);
+  const handleStartSplitY = useCallback(
+    (e: React.MouseEvent | React.TouchEvent) => {
+      isDraggingSplitY.current = true;
+      document.body.style.cursor = "row-resize";
+      document.body.style.userSelect = "none";
+    },
+    [],
+  );
 
   useEffect(() => {
     const handleMove = (e: MouseEvent | TouchEvent) => {
@@ -142,8 +150,8 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
     state.activeQuestion?.layout === "split"
       ? true
       : state.activeQuestion?.layout === "single"
-      ? false
-      : effectiveConfig.layout === "split-passage" || Boolean(activeStimulus);
+        ? false
+        : effectiveConfig.layout === "split-passage" || Boolean(activeStimulus);
 
   const renderItemActionBar = () => (
     <div className="flex items-stretch justify-between bg-neutral-100 dark:bg-neutral-800 h-9 select-none overflow-hidden shrink-0">
@@ -161,7 +169,9 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
             isFlagged={isFlagged}
             className="w-3.5 h-4 shrink-0 text-neutral-600 dark:text-neutral-400"
           />
-          <span className={`text-sm ${isFlagged ? "font-bold" : "font-normal"}`}>
+          <span
+            className={`text-sm ${isFlagged ? "font-bold" : "font-normal"}`}
+          >
             Mark for Review
           </span>
         </button>
@@ -190,8 +200,35 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
     </div>
   );
 
+  const renderPprReference = () => {
+    const hasAsset = Boolean(state.activeQuestion?.pprAssetUrl);
+    const hasSnippet = Boolean(state.activeQuestion?.pprCodeSnippet);
+    if (!hasAsset && !hasSnippet) return null;
+
+    return (
+      <div className="space-y-2 rounded-sm bg-muted/50 p-3.5">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          Personalized Project Reference (PPR)
+        </div>
+        {hasAsset && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={state.activeQuestion.pprAssetUrl!}
+            alt="Personalized Project Reference"
+            className="max-h-72 w-auto object-contain rounded-sm bg-card"
+          />
+        )}
+        {hasSnippet && (
+          <pre className="font-mono text-[13.5px] leading-[1.65] text-foreground bg-muted rounded-sm px-5 py-4 overflow-x-auto whitespace-pre">
+            <code>{state.activeQuestion.pprCodeSnippet}</code>
+          </pre>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="flex flex-col h-[100dvh] w-screen overflow-hidden bg-white dark:bg-neutral-950 select-none">
+    <div className="bluebook-code-theme flex flex-col h-[100dvh] w-screen overflow-hidden bg-white dark:bg-neutral-950 select-none">
       {/* 1. Header */}
       <div className="shrink-0">
         <APHeader
@@ -242,7 +279,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                 style={{ width: `${splitRatioX}%` }}
                 className="hidden md:block h-full overflow-y-auto p-6 md:p-10 bg-white dark:bg-neutral-900 shrink-0"
               >
-                <div className="max-w-2xl mx-auto font-serif text-[15.5px] leading-[1.65] font-normal text-neutral-900 dark:text-neutral-100">
+                <div className="max-w-2xl mx-auto font-serif text-[15.5px] leading-[1.65] font-normal text-neutral-900 dark:text-neutral-100 space-y-4">
                   {activeStimulus ? (
                     <MarkdownQuestionRenderer
                       content={activeStimulus}
@@ -253,10 +290,11 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                       className="prose-p:leading-[1.65] prose-p:my-2"
                     />
                   ) : (
-                    <div className="h-full flex items-center justify-center text-neutral-400 font-mono text-xs italic">
+                    <div className="h-24 flex items-center justify-center text-neutral-400 font-mono text-xs italic">
                       No reference stimulus required for this item.
                     </div>
                   )}
+                  {renderPprReference()}
                 </div>
               </div>
 
@@ -279,7 +317,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                 style={{ height: `${splitRatioY}%` }}
                 className="md:hidden w-full shrink-0 overflow-y-auto p-4 sm:p-6 bg-white dark:bg-neutral-900"
               >
-                <div className="font-serif text-[14.5px] sm:text-[15px] leading-[1.65] text-neutral-900 dark:text-neutral-100">
+                <div className="font-serif text-[14.5px] sm:text-[15px] leading-[1.65] text-neutral-900 dark:text-neutral-100 space-y-3">
                   {activeStimulus ? (
                     <MarkdownQuestionRenderer
                       content={activeStimulus}
@@ -290,10 +328,11 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                       className="prose-p:leading-[1.65] prose-p:my-2"
                     />
                   ) : (
-                    <div className="h-full flex items-center justify-center text-neutral-400 font-mono text-xs italic">
+                    <div className="h-16 flex items-center justify-center text-neutral-400 font-mono text-xs italic">
                       No reference stimulus required.
                     </div>
                   )}
+                  {renderPprReference()}
                 </div>
               </div>
 
@@ -348,6 +387,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                     isCrossOutMode={state.isCrossOutMode}
                     onSelectOption={actions.selectOption}
                     onSetFrqAnswer={actions.setFrqAnswer}
+                    onCommitFrqAnswer={actions.commitFrqAnswer}
                     onToggleEliminate={actions.toggleEliminateOption}
                   />
                 </div>
@@ -373,6 +413,8 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   />
                 </div>
 
+                {renderPprReference()}
+
                 <QuestionOptions
                   variant="ap"
                   question={state.activeQuestion}
@@ -386,6 +428,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   isCrossOutMode={state.isCrossOutMode}
                   onSelectOption={actions.selectOption}
                   onSetFrqAnswer={actions.setFrqAnswer}
+                  onCommitFrqAnswer={actions.commitFrqAnswer}
                   onToggleEliminate={actions.toggleEliminateOption}
                 />
               </div>
@@ -424,7 +467,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
               setIsReviewActive(true);
             } else {
               actions.setCurrentIndex((idx) =>
-                Math.min(questions.length - 1, idx + 1)
+                Math.min(questions.length - 1, idx + 1),
               );
             }
           }}

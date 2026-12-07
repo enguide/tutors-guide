@@ -13,7 +13,12 @@ import {
   calculateSectionScaledScore,
   synthesizeExamComposite,
 } from "@/lib/scoring/scoringEngine";
-import { Category, Prisma, QuestionType } from "@prisma/client";
+import {
+  Category,
+  FrqSubmissionStatus,
+  Prisma,
+  QuestionType,
+} from "@prisma/client";
 import { AccommodationSettings } from "@/types/accommodations";
 
 interface CompleteSectionPayload {
@@ -38,6 +43,10 @@ interface CompleteSectionPayload {
   accommodations?: AccommodationSettings;
 }
 
+function isTypedAuditFrq(qType?: string): qType is "FRQ_CODE" | "FRQ_PROSE" {
+  return qType === "FRQ_CODE" || qType === "FRQ_PROSE";
+}
+
 /**
  * Derives the total dwell time spent per question by computing the duration
  * of each interval in navigationHistory up to the final elapsed section time.
@@ -45,7 +54,7 @@ interface CompleteSectionPayload {
 function deriveTimeSpentFromNavigationHistory(
   navHistory: { time: number; qIdx: number }[],
   totalElapsedSeconds: number,
-  totalQuestions: number
+  totalQuestions: number,
 ): number[] {
   const result = new Array(totalQuestions).fill(0);
   if (!navHistory || navHistory.length === 0) return result;
@@ -76,7 +85,8 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
   if (userRole !== "STUDENT") {
     return {
       success: false,
-      error: "Instructional staff accounts are barred from submitting exam attempts.",
+      error:
+        "Instructional staff accounts are barred from submitting exam attempts.",
     };
   }
 
@@ -112,10 +122,12 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
     // 2. Fetch test metadata upfront for scoring and routing
     const metadata = await getTestMetadata(category.toLowerCase(), testId);
     if (!metadata) {
-      throw new Error("Unable to resolve test metadata for scoring and routing.");
+      throw new Error(
+        "Unable to resolve test metadata for scoring and routing.",
+      );
     }
 
-    // 3. Fetch optical FRQ submissions & crops for this student in this section
+    // 3. Fetch existing optical FRQ submissions & crops for this student in this section
     const frqSubmissions = await prisma.frqSubmission.findMany({
       where: {
         profileId,
@@ -142,7 +154,9 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
           : sub.questionId;
 
         const labelText = c.transcription
-          ? `[Part ${c.subPartLabel}]: ${c.transcription}`
+          ? sub.fullSheetUrl
+            ? `[Part ${c.subPartLabel}]: ${c.transcription}`
+            : c.transcription
           : null;
 
         const existing = frqScoreMap.get(targetId);
@@ -161,40 +175,118 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
     }
 
     // 4. Derive question dwell times strictly from navigationHistory timeline
-    const matchedSectionMeta = metadata.sections.find((s) => s.id === sectionId);
+    const matchedSectionMeta = metadata.sections.find(
+      (s) => s.id === sectionId,
+    );
     const baseTimeLimit = matchedSectionMeta?.timeLimit ?? 0;
     const timeMultiplier = accommodations?.timeMultiplier ?? 1.0;
     const effectiveTotalLimit = Math.round(baseTimeLimit * timeMultiplier);
-    const totalElapsedSeconds = Math.max(0, effectiveTotalLimit - timeRemainingSeconds);
+    const totalElapsedSeconds = Math.max(
+      0,
+      effectiveTotalLimit - timeRemainingSeconds,
+    );
 
     const computedDwellTimes = deriveTimeSpentFromNavigationHistory(
       navigationHistory,
       totalElapsedSeconds,
-      questions.length
+      questions.length,
     );
 
-    // 5. Pre-calculate response scores and payloads in memory
+    // 5. Pre-calculate response scores, typed audit payloads, and payloads in memory
     let numCorrect = 0;
     let totalEarnedRawScore = 0;
+
+    const typedAuditItems: {
+      question: QuestionFrontmatter;
+      studentAnswerText: string;
+      pointsPossible: number;
+      subPartLabel: string;
+      rubricPayload: Prisma.InputJsonValue;
+      pprSnapshot: string | null;
+    }[] = [];
 
     const preparedResponses = questions.map((q, idx) => {
       const student = clientAnswers[q.id];
       let isCorrect = false;
 
-      const isHandwrittenFrq =
-        q.questionType === "FRQ_HANDWRITTEN" || frqScoreMap.has(q.id);
+      const isHandwrittenFrq = q.questionType === "FRQ_HANDWRITTEN";
+      const isTypedFrq = isTypedAuditFrq(q.questionType);
+      const hasExistingFrqScore = frqScoreMap.has(q.id);
 
-      if (isHandwrittenFrq && frqScoreMap.has(q.id)) {
+      if ((isHandwrittenFrq || isTypedFrq) && hasExistingFrqScore) {
         const frqData = frqScoreMap.get(q.id)!;
         isCorrect = frqData.earned >= frqData.possible && frqData.possible > 0;
         totalEarnedRawScore += frqData.earned;
         if (isCorrect) numCorrect++;
+      } else if (isTypedFrq) {
+        // Newly submitted typed FRQ enters human audit queue; points possible tracked for re-aggregation
+        const primaryPart = q.subParts?.[0];
+        const criteriaSource =
+          primaryPart?.criteria && primaryPart.criteria.length > 0
+            ? primaryPart.criteria
+            : [
+                {
+                  id: `${q.id}-rubric-1`,
+                  description:
+                    primaryPart?.rubricNotes ||
+                    (q.questionType === "FRQ_CODE"
+                      ? "Code logic, correctness, and edge cases meet rubric requirements"
+                      : "Written explanation accurately addresses prompt and references code"),
+                  points: q.points ?? primaryPart?.points ?? 1,
+                },
+              ];
+
+        const criteriaTotal = criteriaSource.reduce(
+          (sum, c) => sum + (c.points || 1),
+          0,
+        );
+        const pointsPossible =
+          q.points ?? primaryPart?.points ?? criteriaTotal ?? 1;
+        const subPartLabel = q.subPartLabel || primaryPart?.label || "Response";
+        const trimmedAnswer = (student?.frqUserAnswer ?? "").trim();
+        const studentAnswerText =
+          trimmedAnswer.length > 0 ? student!.frqUserAnswer! : "[Blank]";
+
+        const rubricPayload: Prisma.InputJsonValue = {
+          stage: "STAGE_1_HUMAN_GRADING",
+          questionNumber: q.questionNumber,
+          questionType: q.questionType,
+          questionPrompt: q.prompt,
+          subPartNotes: primaryPart?.rubricNotes || "",
+          criteria: criteriaSource.map((c) => ({
+            id: c.id,
+            criterion: c.description,
+            earned: false,
+            points: 0,
+            pointsPossible: c.points || 1,
+            reason: "Pending grader review",
+          })),
+        };
+
+        const pprSnapshot = q.pprCodeSnippet || q.pprAssetUrl || null;
+
+        typedAuditItems.push({
+          question: q,
+          studentAnswerText,
+          pointsPossible,
+          subPartLabel,
+          rubricPayload,
+          pprSnapshot,
+        });
+
+        frqScoreMap.set(q.id, {
+          earned: 0,
+          possible: pointsPossible,
+          transcriptions: [studentAnswerText],
+        });
       } else if (!isHandwrittenFrq) {
         const standardType = q.questionType === "MC" ? "MC" : "FR";
         isCorrect = evaluateAnswer(
           standardType,
-          q.questionType === "MC" ? student?.selectedOptionId : student?.frqUserAnswer,
-          q.correctAnswer
+          q.questionType === "MC"
+            ? student?.selectedOptionId
+            : student?.frqUserAnswer,
+          q.correctAnswer,
         );
         if (isCorrect) {
           numCorrect++;
@@ -205,15 +297,17 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
       const frqData = frqScoreMap.get(q.id);
       const aggregatedTranscription =
         frqData && frqData.transcriptions.length > 0
-          ? frqData.transcriptions.join(" | ")
+          ? isHandwrittenFrq
+            ? frqData.transcriptions.join(" | ")
+            : frqData.transcriptions[0]
           : null;
 
       const resolvedFrqAnswer =
         aggregatedTranscription ?? student?.frqUserAnswer ?? null;
 
-      const resolvedResponseType: QuestionType = isHandwrittenFrq
-        ? QuestionType.FRQ_HANDWRITTEN
-        : (q.questionType as unknown as QuestionType);
+      const resolvedResponseType: QuestionType =
+        (q.questionType as unknown as QuestionType) ||
+        (isHandwrittenFrq ? QuestionType.FRQ_HANDWRITTEN : QuestionType.FR);
 
       const normalizedCorrectAnswerKey = String(q.correctAnswer ?? "").trim();
       const finalTimeSpent = computedDwellTimes[idx] ?? 0;
@@ -234,7 +328,11 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
 
     // 6. Calculate section-level scaled score via the Scoring Engine
     const roundedRawScore = Math.round(totalEarnedRawScore);
-    const scaledScore = calculateSectionScaledScore(sectionId, roundedRawScore, metadata);
+    const scaledScore = calculateSectionScaledScore(
+      sectionId,
+      roundedRawScore,
+      metadata,
+    );
     const totalQuestions = questions.length;
 
     // 7. Atomic batched transaction pipeline
@@ -250,7 +348,8 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
           rawScore: roundedRawScore,
           scaledScore,
           timeRemainingSeconds,
-          navigationHistory: navigationHistory as unknown as Prisma.InputJsonValue,
+          navigationHistory:
+            navigationHistory as unknown as Prisma.InputJsonValue,
           accommodations: accommodations
             ? (accommodations as unknown as Prisma.InputJsonValue)
             : Prisma.JsonNull,
@@ -299,13 +398,80 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
             usedCalculator: res.usedCalculator || undefined,
             changedAnswer: res.changedAnswer || undefined,
           },
-        })
+        }),
       ),
     ];
 
     await prisma.$transaction(transactionBatch);
 
-    // 8. Resolve next exam route (linear or adaptive branching)
+    // 8. Create/update typed FRQ audit submissions & crops for human grading
+    for (const item of typedAuditItems) {
+      const submission = await prisma.frqSubmission.upsert({
+        where: {
+          profileId_testId_sectionId_questionId_pageNumber: {
+            profileId,
+            testId,
+            sectionId,
+            questionId: item.question.id,
+            pageNumber: 0,
+          },
+        },
+        create: {
+          profileId,
+          testId,
+          sectionId,
+          questionId: item.question.id,
+          pageNumber: 0,
+          status: FrqSubmissionStatus.PENDING_AUDIT,
+          pprSnapshot: item.pprSnapshot,
+        },
+        update: {
+          status: FrqSubmissionStatus.PENDING_AUDIT,
+          pprSnapshot: item.pprSnapshot,
+        },
+      });
+
+      const existingCrop = await prisma.frqSubCrop.findFirst({
+        where: {
+          frqSubmissionId: submission.id,
+          subPartLabel: item.subPartLabel,
+        },
+        select: { id: true },
+      });
+
+      if (existingCrop) {
+        await prisma.frqSubCrop.update({
+          where: { id: existingCrop.id },
+          data: {
+            transcription: item.studentAnswerText,
+            pointsAwarded: 0,
+            pointsPossible: item.pointsPossible,
+            rubricBreakdown: item.rubricPayload,
+            needsHumanAudit: true,
+            auditReason: "TYPED_FRQ_GRADING",
+            reviewedAt: null,
+            reviewedById: null,
+          },
+        });
+      } else {
+        await prisma.frqSubCrop.create({
+          data: {
+            frqSubmissionId: submission.id,
+            subPartLabel: item.subPartLabel,
+            cropUrl: null,
+            storageKey: null,
+            transcription: item.studentAnswerText,
+            pointsAwarded: 0,
+            pointsPossible: item.pointsPossible,
+            rubricBreakdown: item.rubricPayload,
+            needsHumanAudit: true,
+            auditReason: "TYPED_FRQ_GRADING",
+          },
+        });
+      }
+    }
+
+    // 9. Resolve next exam route (linear or adaptive branching)
     const submittedResults = await prisma.result.findMany({
       where: { testId, profileId },
       select: {
@@ -322,10 +488,10 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
       metadata,
       sectionId,
       numCorrect,
-      submittedSectionIds
+      submittedSectionIds,
     );
 
-    // 9. If an intermission follows this section, set the HTTP-only server cookie
+    // 10. If an intermission follows this section, set the HTTP-only server cookie
     if (routingDecision.isIntermission) {
       const duration = routingDecision.intermissionDuration || 600;
       const breakEndsAt = Date.now() + duration * 1000;
@@ -339,12 +505,15 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
       });
     }
 
-    // 10. Synthesize full exam composite score if complete across all stages
+    // 11. Synthesize full exam composite score if complete across all stages
     if (routingDecision.isTestComplete) {
       let itemRecordsBySection: Map<string, ItemScoringRecord[]> | undefined;
 
       if (metadata.isAdaptive) {
-        const questionMetaMap = new Map<string, { difficulty?: string; domain?: string }>();
+        const questionMetaMap = new Map<
+          string,
+          { difficulty?: string; domain?: string }
+        >();
 
         for (const q of questions) {
           questionMetaMap.set(q.id, {
@@ -353,10 +522,16 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
           });
         }
 
-        const priorSectionIds = submittedSectionIds.filter((id) => id !== sectionId);
+        const priorSectionIds = submittedSectionIds.filter(
+          (id) => id !== sectionId,
+        );
         await Promise.all(
           priorSectionIds.map(async (secId) => {
-            const parsed = await getSectionById(category.toLowerCase(), testId, secId);
+            const parsed = await getSectionById(
+              category.toLowerCase(),
+              testId,
+              secId,
+            );
             if (parsed?.frontmatter?.questions) {
               for (const q of parsed.frontmatter.questions) {
                 questionMetaMap.set(q.id, {
@@ -365,7 +540,7 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
                 });
               }
             }
-          })
+          }),
         );
 
         const allResponses = await prisma.response.findMany({
@@ -395,7 +570,7 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
       const synthesis = synthesizeExamComposite(
         metadata,
         submittedResults,
-        itemRecordsBySection
+        itemRecordsBySection,
       );
 
       await prisma.testSummary.upsert({

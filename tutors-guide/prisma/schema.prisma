@@ -29,6 +29,8 @@ enum Category {
   SAT
   ACT
   AP_CALC
+  AP_CSA
+  AP_CSP
   GRE
   ACADEMIC
 }
@@ -37,6 +39,8 @@ enum QuestionType {
   MC
   FR
   FRQ_HANDWRITTEN
+  FRQ_CODE
+  FRQ_PROSE
 }
 
 enum EnrollmentStatus {
@@ -92,47 +96,47 @@ model School {
 }
 
 model Profile {
-  id                     String         @id @default(cuid())
-  firstName              String
-  lastName               String
-  email                  String         @unique
-  password               String
-  classYear              ClassYear
-  role                   Role           @default(STUDENT)
-  school                 School?        @relation("SchoolProfiles", fields: [schoolId], references: [id])
-  schoolId               String?
-  org                    Organization?  @relation("OrgProfiles", fields: [orgId], references: [id])
-  orgId                  String?
-  
-  // Directly purchased pools
-  ownedLicensePools      LicensePool[]  @relation("PurchaserLicensePools")
-  
-  // Active entitlements
-  enrollments            Enrollment[]   @relation("ProfileEnrollments")
+  id        String        @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String        @unique
+  password  String
+  classYear ClassYear
+  role      Role          @default(STUDENT)
+  school    School?       @relation("SchoolProfiles", fields: [schoolId], references: [id])
+  schoolId  String?
+  org       Organization? @relation("OrgProfiles", fields: [orgId], references: [id])
+  orgId     String?
 
-  responses              Response[]     @relation("ProfileResponses")
-  results                Result[]       @relation("ProfileResults")
-  summaries              TestSummary[]  @relation("ProfileSummaries")
+  // Directly purchased pools
+  ownedLicensePools LicensePool[] @relation("PurchaserLicensePools")
+
+  // Active entitlements
+  enrollments Enrollment[] @relation("ProfileEnrollments")
+
+  responses Response[]    @relation("ProfileResponses")
+  results   Result[]      @relation("ProfileResults")
+  summaries TestSummary[] @relation("ProfileSummaries")
 
   // Live in-flight section checkpoints (draft state before completion)
-  checkpoints            SectionCheckpoint[] @relation("ProfileCheckpoints")
+  checkpoints SectionCheckpoint[] @relation("ProfileCheckpoints")
 
   // Study Action Plan skill review completion tracking
-  skillReviews           SkillReviewProgress[] @relation("ProfileSkillReviews")
+  skillReviews SkillReviewProgress[] @relation("ProfileSkillReviews")
 
   // Epic 13: Mentorship delegation relations
-  tutoredStudents        TutorStudentLink[] @relation("TutorLinks")
-  studentTutors          TutorStudentLink[] @relation("StudentLinks")
+  tutoredStudents TutorStudentLink[] @relation("TutorLinks")
+  studentTutors   TutorStudentLink[] @relation("StudentLinks")
 
   // Epic 16: FRQ handwritten submissions, capture sessions, and audit assignments
-  frqSubmissions         FrqSubmission[]    @relation("ProfileFrqSubmissions")
-  captureSessions        CaptureSession[]   @relation("ProfileCaptureSessions")
-  auditedFrqSubCrops     FrqSubCrop[]       @relation("StaffAuditedCrops")
+  frqSubmissions     FrqSubmission[]  @relation("ProfileFrqSubmissions")
+  captureSessions    CaptureSession[] @relation("ProfileCaptureSessions")
+  auditedFrqSubCrops FrqSubCrop[]     @relation("StaffAuditedCrops")
 
   twoFactorAuthSecret    String?
   twoFactorAuthActivated Boolean?
-  createdAt              DateTime       @default(now())
-  updatedAt              DateTime       @updatedAt
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   @@index([email])
   @@index([orgId])
@@ -140,19 +144,19 @@ model Profile {
 }
 
 model TutorStudentLink {
-  id          String     @id @default(cuid())
-  status      LinkStatus @default(PENDING)
+  id     String     @id @default(cuid())
+  status LinkStatus @default(PENDING)
 
   // The Tutor receiving observation rights
-  tutorId     String
-  tutor       Profile    @relation("TutorLinks", fields: [tutorId], references: [id], onDelete: Cascade)
+  tutorId String
+  tutor   Profile @relation("TutorLinks", fields: [tutorId], references: [id], onDelete: Cascade)
 
   // The Student granting telemetry access
-  studentId   String
-  student     Profile    @relation("StudentLinks", fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Profile @relation("StudentLinks", fields: [studentId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([tutorId, studentId])
   @@index([tutorId])
@@ -165,25 +169,25 @@ model TutorStudentLink {
 // -------------------------------------------------------------
 
 model LicensePool {
-  id                   String        @id @default(cuid())
+  id                   String   @id @default(cuid())
   name                 String
-  stripeSessionId      String?       @unique
+  stripeSessionId      String?  @unique
   stripeSubscriptionId String?
-  seatLimit            Int           @default(1)
-  categories           String[]      // Changed from Category[] to String[]
-  startsAt             DateTime      @default(now())
+  seatLimit            Int      @default(1)
+  categories           String[] // Changed from Category[] to String[]
+  startsAt             DateTime @default(now())
   expiresAt            DateTime
-  
-  purchaserId          String?
-  purchaser            Profile?      @relation("PurchaserLicensePools", fields: [purchaserId], references: [id], onDelete: SetNull)
-  orgId                String?
-  org                  Organization? @relation("OrgLicensePools", fields: [orgId], references: [id], onDelete: Cascade)
 
-  enrollments          Enrollment[]  @relation("PoolEnrollments")
-  inviteCode           String?       @unique
+  purchaserId String?
+  purchaser   Profile?      @relation("PurchaserLicensePools", fields: [purchaserId], references: [id], onDelete: SetNull)
+  orgId       String?
+  org         Organization? @relation("OrgLicensePools", fields: [orgId], references: [id], onDelete: Cascade)
 
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  enrollments Enrollment[] @relation("PoolEnrollments")
+  inviteCode  String?      @unique
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([purchaserId])
   @@index([orgId])
@@ -192,18 +196,18 @@ model LicensePool {
 }
 
 model Enrollment {
-  id              String           @id @default(cuid())
-  status          EnrollmentStatus @default(ACTIVE)
-  
-  profileId       String
-  profile         Profile          @relation("ProfileEnrollments", fields: [profileId], references: [id], onDelete: Cascade)
-  
-  licensePoolId   String
-  licensePool     LicensePool      @relation("PoolEnrollments", fields: [licensePoolId], references: [id], onDelete: Cascade)
-  
+  id     String           @id @default(cuid())
+  status EnrollmentStatus @default(ACTIVE)
+
+  profileId String
+  profile   Profile @relation("ProfileEnrollments", fields: [profileId], references: [id], onDelete: Cascade)
+
+  licensePoolId String
+  licensePool   LicensePool @relation("PoolEnrollments", fields: [licensePoolId], references: [id], onDelete: Cascade)
+
   firstAccessedAt DateTime?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@unique([profileId, licensePoolId])
   @@index([profileId])
@@ -250,7 +254,7 @@ model Response {
   responseOrder       Int
   sectionOrder        Int
   timeSpentOnResponse Int?         @default(0)
-  questionId          String       
+  questionId          String
   responseType        QuestionType @default(MC)
   selectedOptionId    String?
   frqUserAnswer       String?
@@ -278,17 +282,17 @@ model SectionCheckpoint {
   timeRemainingSeconds Int
   lastQuestionIndex    Int      @default(0)
   navigationHistory    Json?
-  accommodations       Json?    // Mirror Result schema
+  accommodations       Json? // Mirror Result schema
   clientUpdatedAt      DateTime @default(now())
 
-  profileId            String
-  profile              Profile  @relation("ProfileCheckpoints", fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile @relation("ProfileCheckpoints", fields: [profileId], references: [id], onDelete: Cascade)
 
-  testId               String
-  sectionId            String
+  testId    String
+  sectionId String
 
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([profileId, testId, sectionId])
   @@index([profileId])
@@ -300,17 +304,17 @@ model SectionCheckpoint {
 // -------------------------------------------------------------
 
 model SkillReviewProgress {
-  id               String   @id @default(cuid())
-  profileId        String
-  profile          Profile  @relation("ProfileSkillReviews", fields: [profileId], references: [id], onDelete: Cascade)
+  id        String  @id @default(cuid())
+  profileId String
+  profile   Profile @relation("ProfileSkillReviews", fields: [profileId], references: [id], onDelete: Cascade)
 
-  testId           String
-  test             Test     @relation("TestSkillReviews", fields: [testId], references: [id], onDelete: Cascade)
+  testId String
+  test   Test   @relation("TestSkillReviews", fields: [testId], references: [id], onDelete: Cascade)
 
   // Composite key matching "${domainName}|||${skillName}"
-  skillKey         String
-  domainName       String
-  skillName        String
+  skillKey   String
+  domainName String
+  skillName  String
 
   isReviewed       Boolean  @default(true)
   firstCompletedAt DateTime @default(now())
@@ -331,19 +335,19 @@ model Result {
   numCorrect           Int      @default(0)
   totalQuestions       Int      @default(0)
   rawScore             Int      @default(0)
-  scaledScore          Int?     
+  scaledScore          Int?
   timeRemainingSeconds Int      @default(0)
-  navigationHistory    Json?    
-  accommodations       Json?    
+  navigationHistory    Json?
+  accommodations       Json?
   testTitle            String
   completedAt          DateTime @default(now())
 
-  profileId            String
-  profile              Profile  @relation("ProfileResults", fields: [profileId], references: [id], onDelete: Cascade)
-  testId               String
-  test                 Test     @relation("ResultTests", fields: [testId], references: [id], onDelete: Cascade)
-  sectionId            String
-  section              Section  @relation("ResultSections", fields: [sectionId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile @relation("ProfileResults", fields: [profileId], references: [id], onDelete: Cascade)
+  testId    String
+  test      Test    @relation("ResultTests", fields: [testId], references: [id], onDelete: Cascade)
+  sectionId String
+  section   Section @relation("ResultSections", fields: [sectionId], references: [id], onDelete: Cascade)
 
   @@unique([testId, profileId, sectionId])
   @@index([profileId])
@@ -351,16 +355,16 @@ model Result {
 }
 
 model TestSummary {
-  id             String    @id @default(cuid())
+  id             String   @id @default(cuid())
   testId         String
-  test           Test      @relation("TestSummaries", fields: [testId], references: [id], onDelete: Cascade)
+  test           Test     @relation("TestSummaries", fields: [testId], references: [id], onDelete: Cascade)
   profileId      String
-  profile        Profile   @relation("ProfileSummaries", fields: [profileId], references: [id], onDelete: Cascade)
+  profile        Profile  @relation("ProfileSummaries", fields: [profileId], references: [id], onDelete: Cascade)
   testTitle      String
-  category       Category  @default(NONE)
+  category       Category @default(NONE)
   compositeScore Int?
-  percentile     String?   
-  completedAt    DateTime  @default(now())
+  percentile     String?
+  completedAt    DateTime @default(now())
 
   @@unique([testId, profileId])
   @@index([profileId])
@@ -382,44 +386,45 @@ model PasswordResetToken {
 // -------------------------------------------------------------
 
 model FrqSubmission {
-  id               String              @id @default(cuid())
-  status           FrqSubmissionStatus @default(PENDING_INGESTION)
+  id     String              @id @default(cuid())
+  status FrqSubmissionStatus @default(PENDING_INGESTION)
 
-  // Storage pointer for full uncropped high-res scan
+  // Storage pointer for full uncropped high-res scan (optional for typed AP CS FRQs)
   fullSheetUrl     String?
   storageKey       String?
   mimeType         String?
   fileSizeBytes    Int?
   deskewedSheetUrl String?
   processingError  String?
+  pprSnapshot      String?
 
   // Physical document geometry from APCalculusABFRQPDF.tex
   // pageNumber: 1 = Parts A & B; 2 = Parts C & D
-  pageNumber       Int                 @default(1)
+  pageNumber       Int     @default(1)
   detectedExamCode String?
   detectedQuestion Int?
 
   // Scoped student & exam references
-  profileId        String
-  profile          Profile             @relation("ProfileFrqSubmissions", fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile @relation("ProfileFrqSubmissions", fields: [profileId], references: [id], onDelete: Cascade)
 
-  testId           String
-  test             Test                @relation("TestFrqSubmissions", fields: [testId], references: [id], onDelete: Cascade)
+  testId String
+  test   Test   @relation("TestFrqSubmissions", fields: [testId], references: [id], onDelete: Cascade)
 
-  sectionId        String
-  section          Section             @relation("SectionFrqSubmissions", fields: [sectionId], references: [id], onDelete: Cascade)
+  sectionId String
+  section   Section @relation("SectionFrqSubmissions", fields: [sectionId], references: [id], onDelete: Cascade)
 
-  questionId       String
+  questionId String
 
   // Links to the section batch capture session
   captureSessionId String?
-  captureSession   CaptureSession?     @relation("SessionSubmissions", fields: [captureSessionId], references: [id], onDelete: SetNull)
+  captureSession   CaptureSession? @relation("SessionSubmissions", fields: [captureSessionId], references: [id], onDelete: SetNull)
 
-  crops            FrqSubCrop[]        @relation("SubmissionCrops")
+  crops FrqSubCrop[] @relation("SubmissionCrops")
 
-  capturedAt       DateTime            @default(now())
-  createdAt        DateTime            @default(now())
-  updatedAt        DateTime            @updatedAt
+  capturedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@unique([profileId, testId, sectionId, questionId, pageNumber])
   @@index([profileId, testId, sectionId])
@@ -429,35 +434,35 @@ model FrqSubmission {
 }
 
 model FrqSubCrop {
-  id              String        @id @default(cuid())
-  subPartLabel    String
-  cropUrl         String
-  storageKey      String
+  id           String  @id @default(cuid())
+  subPartLabel String
+  cropUrl      String?
+  storageKey   String?
 
   // Bounding rect relative to normalized sheet (0.0 - 1.0)
-  bbox            Json?
+  bbox Json?
 
-  // Transcription & Grading Telemetry
+  // Transcription / Typed Response & Grading Telemetry
   transcription   String?
-  pointsAwarded   Float?        @default(0)
-  pointsPossible  Float         @default(1.0)
+  pointsAwarded   Float?  @default(0)
+  pointsPossible  Float   @default(1.0)
   rubricBreakdown Json?
 
   // Human-in-the-loop audit flag
-  needsHumanAudit Boolean       @default(false)
+  needsHumanAudit Boolean @default(false)
   auditReason     String?
 
   // Teacher/Admin resolution
-  reviewedById    String?
-  reviewedBy      Profile?      @relation("StaffAuditedCrops", fields: [reviewedById], references: [id], onDelete: SetNull)
-  reviewedAt      DateTime?
-  reviewerNotes   String?
+  reviewedById  String?
+  reviewedBy    Profile?  @relation("StaffAuditedCrops", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt    DateTime?
+  reviewerNotes String?
 
   frqSubmissionId String
   frqSubmission   FrqSubmission @relation("SubmissionCrops", fields: [frqSubmissionId], references: [id], onDelete: Cascade)
 
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([frqSubmissionId])
   @@index([needsHumanAudit])
@@ -471,18 +476,18 @@ model CaptureSession {
   status           CaptureSessionStatus @default(ACTIVE)
   manifestSnapshot Json?
 
-  profileId        String
-  profile          Profile              @relation("ProfileCaptureSessions", fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   Profile @relation("ProfileCaptureSessions", fields: [profileId], references: [id], onDelete: Cascade)
 
-  testId           String
-  sectionId        String?              // Nullable: null = test-wide capture across all FRQ sections
-  questionId       String?              // Optional: session can cover the entire test or section
+  testId     String
+  sectionId  String? // Nullable: null = test-wide capture across all FRQ sections
+  questionId String? // Optional: session can cover the entire test or section
 
-  frqSubmissions   FrqSubmission[]      @relation("SessionSubmissions")
+  frqSubmissions FrqSubmission[] @relation("SessionSubmissions")
 
-  expiresAt        DateTime
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([sessionToken])
   @@index([profileId, testId, sectionId])

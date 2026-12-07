@@ -52,7 +52,9 @@ const OUTCOME_COLORS = {
 
 const DESKTOP_INITIAL_DIMENSION = { width: 960, height: 300 };
 
-function formatOrdinalPercentile(percentile?: number | string | null): string | null {
+function formatOrdinalPercentile(
+  percentile?: number | string | null,
+): string | null {
   if (percentile === null || percentile === undefined) {
     return null;
   }
@@ -151,15 +153,21 @@ export default function UnifiedAnalyticsDashboard({
   const { isLg, mounted } = useDesktopBreakpoint();
   const [chartMode, setChartMode] = React.useState<PacingChartMode>("bars");
 
-  const isSatCategory = metadata.category.toUpperCase() === "SAT";
-  const isApCalcCategory = metadata.category.toUpperCase() === "AP_CALC";
+  const upperCategory = metadata.category.toUpperCase();
+  const isSatCategory = upperCategory === "SAT";
+  const isApCategory =
+    upperCategory === "AP_CALC" ||
+    upperCategory === "AP_CSA" ||
+    upperCategory === "AP_CSP" ||
+    upperCategory.startsWith("AP_");
+  const isApCalcCategory = upperCategory === "AP_CALC";
   const isAcademicCategory =
-    metadata.category.toUpperCase() === "ACADEMIC" ||
+    upperCategory === "ACADEMIC" ||
     (metadata.scoring as any)?.scaleType === "ACADEMIC_PERCENTAGE";
 
   const rawPendingAuditSet = React.useMemo(
     () => new Set(pendingAuditSectionIds),
-    [pendingAuditSectionIds]
+    [pendingAuditSectionIds],
   );
 
   // For AP_CALC: combine Part A + Part B into "Section I (Multiple Choice)" and "Section II (Free Response)"
@@ -180,10 +188,10 @@ export default function UnifiedAnalyticsDashboard({
 
     const apWeights = (metadata.scoring as any)?.apWeights;
     const mcIds = new Set<string>(
-      apWeights?.mcSectionIds || ["ap-calc-ab-t1-s1a", "ap-calc-ab-t1-s1b"]
+      apWeights?.mcSectionIds || ["ap-calc-ab-t1-s1a", "ap-calc-ab-t1-s1b"],
     );
     const frqIds = new Set<string>(
-      apWeights?.frqSectionIds || ["ap-calc-ab-t1-s2a", "ap-calc-ab-t1-s2b"]
+      apWeights?.frqSectionIds || ["ap-calc-ab-t1-s2a", "ap-calc-ab-t1-s2b"],
     );
 
     const isMcSection = (sr: SectionResultData) =>
@@ -221,7 +229,7 @@ export default function UnifiedAnalyticsDashboard({
       groupId: string,
       groupTitle: string,
       groupOrder: number,
-      groupSections: SectionResultData[]
+      groupSections: SectionResultData[],
     ) => {
       if (groupSections.length === 0) return;
 
@@ -237,7 +245,7 @@ export default function UnifiedAnalyticsDashboard({
       const mergedNavHistory: { time: number; qIdx: number }[] = [];
 
       const groupHasPending = groupSections.some((sr) =>
-        rawPendingAuditSet.has(sr.sectionId)
+        rawPendingAuditSet.has(sr.sectionId),
       );
       if (groupHasPending) {
         combinedPendingSet.add(groupId);
@@ -252,11 +260,16 @@ export default function UnifiedAnalyticsDashboard({
           hasScaledScore = true;
         }
 
-        const manifestSec = metadata.sections?.find((s) => s.id === sr.sectionId);
+        const manifestSec = metadata.sections?.find(
+          (s) => s.id === sr.sectionId,
+        );
         const secLimit = manifestSec?.timeLimit || sr.section.timeLimit || 0;
         const multiplier = (sr.accommodations as any)?.timeMultiplier ?? 1.0;
         const allottedSec = Math.round(secLimit * multiplier);
-        const elapsedSec = Math.max(0, allottedSec - (sr.timeRemainingSeconds || 0));
+        const elapsedSec = Math.max(
+          0,
+          allottedSec - (sr.timeRemainingSeconds || 0),
+        );
 
         totalTimeLimit += secLimit;
         totalTimeRemaining += sr.timeRemainingSeconds || 0;
@@ -297,7 +310,8 @@ export default function UnifiedAnalyticsDashboard({
         rawScore: totalRawScore,
         scaledScore: hasScaledScore ? totalScaledScore : null,
         timeRemainingSeconds: totalTimeRemaining,
-        navigationHistory: mergedNavHistory.length > 0 ? mergedNavHistory : null,
+        navigationHistory:
+          mergedNavHistory.length > 0 ? mergedNavHistory : null,
         section: {
           id: groupId,
           title: groupTitle,
@@ -316,8 +330,18 @@ export default function UnifiedAnalyticsDashboard({
       });
     };
 
-    mergeGroup("ap-calc-combined-s1", "Section I: Multiple Choice", 1, mcSections);
-    mergeGroup("ap-calc-combined-s2", "Section II: Free Response", 2, frqSections);
+    mergeGroup(
+      "ap-calc-combined-s1",
+      "Section I: Multiple Choice",
+      1,
+      mcSections,
+    );
+    mergeGroup(
+      "ap-calc-combined-s2",
+      "Section II: Free Response",
+      2,
+      frqSections,
+    );
 
     return {
       displaySectionResults: combinedSections,
@@ -328,18 +352,26 @@ export default function UnifiedAnalyticsDashboard({
         sections: virtualManifestSections,
       },
     };
-  }, [isApCalcCategory, sectionResults, responses, rawPendingAuditSet, metadata]);
+  }, [
+    isApCalcCategory,
+    sectionResults,
+    responses,
+    rawPendingAuditSet,
+    metadata,
+  ]);
 
   const effectivePendingAuditIds = React.useMemo(
     () => Array.from(effectivePendingAuditSet),
-    [effectivePendingAuditSet]
+    [effectivePendingAuditSet],
   );
 
   const availableSections = React.useMemo(() => {
     return displaySectionResults.map((sr) => sr.sectionId);
   }, [displaySectionResults]);
 
-  const [selectedSectionId, setSelectedSectionId] = React.useState<string | null>(null);
+  const [selectedSectionId, setSelectedSectionId] = React.useState<
+    string | null
+  >(null);
 
   const activeSectionId =
     selectedSectionId && availableSections.includes(selectedSectionId)
@@ -356,7 +388,8 @@ export default function UnifiedAnalyticsDashboard({
       .sort((a, b) => a.responseOrder - b.responseOrder);
   }, [displayResponses, activeSectionId]);
 
-  const isActiveSectionPendingAudit = effectivePendingAuditSet.has(activeSectionId);
+  const isActiveSectionPendingAudit =
+    effectivePendingAuditSet.has(activeSectionId);
 
   // Dynamically compute target pacing per question (with accommodation multiplier)
   const targetPacingSeconds = React.useMemo(() => {
@@ -367,7 +400,7 @@ export default function UnifiedAnalyticsDashboard({
     if (questionCount === 0) return null;
 
     const manifestSection = effectiveMetadata.sections?.find(
-      (s) => s.id === activeSectionId
+      (s) => s.id === activeSectionId,
     );
     const baseTimeLimit =
       manifestSection?.timeLimit ||
@@ -388,14 +421,15 @@ export default function UnifiedAnalyticsDashboard({
     activeSectionId,
   ]);
 
-  const { rushedFloorSec, timeSinkCeilingSec, timeAxisCap } = React.useMemo(() => {
-    const baseTarget = targetPacingSeconds ?? 80;
-    return {
-      rushedFloorSec: Math.round(baseTarget * 0.65),
-      timeSinkCeilingSec: Math.round(baseTarget * 1.5),
-      timeAxisCap: Math.max(60, Math.round((baseTarget * 2.5) / 10) * 10),
-    };
-  }, [targetPacingSeconds]);
+  const { rushedFloorSec, timeSinkCeilingSec, timeAxisCap } =
+    React.useMemo(() => {
+      const baseTarget = targetPacingSeconds ?? 80;
+      return {
+        rushedFloorSec: Math.round(baseTarget * 0.65),
+        timeSinkCeilingSec: Math.round(baseTarget * 1.5),
+        timeAxisCap: Math.max(60, Math.round((baseTarget * 2.5) / 10) * 10),
+      };
+    }, [targetPacingSeconds]);
 
   const topChartData = React.useMemo(() => {
     return activeResponses.map((r, index) => {
@@ -404,8 +438,8 @@ export default function UnifiedAnalyticsDashboard({
       const fill = isActiveSectionPendingAudit
         ? OUTCOME_COLORS.pending
         : r.isCorrect
-        ? OUTCOME_COLORS.correct
-        : OUTCOME_COLORS.incorrect;
+          ? OUTCOME_COLORS.correct
+          : OUTCOME_COLORS.incorrect;
 
       return {
         question: `${index + 1}`,
@@ -421,12 +455,12 @@ export default function UnifiedAnalyticsDashboard({
 
   const clampedBarCount = React.useMemo(
     () => topChartData.filter((d) => d.isClamped).length,
-    [topChartData]
+    [topChartData],
   );
 
   const mobileBarHeight = React.useMemo(
     () => Math.max(150, topChartData.length * 30),
-    [topChartData.length]
+    [topChartData.length],
   );
 
   const mobileBarStyle = React.useMemo(
@@ -434,12 +468,12 @@ export default function UnifiedAnalyticsDashboard({
       height: `${mobileBarHeight}px`,
       minHeight: "150px",
     }),
-    [mobileBarHeight]
+    [mobileBarHeight],
   );
 
   const mobileBarInitialDimension = React.useMemo(
     () => ({ width: 360, height: mobileBarHeight }),
-    [mobileBarHeight]
+    [mobileBarHeight],
   );
 
   const sectionStats = React.useMemo(() => {
@@ -449,10 +483,12 @@ export default function UnifiedAnalyticsDashboard({
     > = {};
 
     displaySectionResults.forEach((sr) => {
-      const secResps = displayResponses.filter((r) => r.sectionId === sr.sectionId);
+      const secResps = displayResponses.filter(
+        (r) => r.sectionId === sr.sectionId,
+      );
       const totalSeconds = secResps.reduce(
         (sum, r) => sum + (r.timeSpentOnResponse || 0),
-        0
+        0,
       );
       const percentage =
         sr.totalQuestions > 0 ? (sr.numCorrect / sr.totalQuestions) * 100 : 0;
@@ -478,10 +514,20 @@ export default function UnifiedAnalyticsDashboard({
     const category = metadata.category.toUpperCase();
     const percentileLabel = formatOrdinalPercentile(testSummary?.percentile);
 
-    if (category === "ACADEMIC" || (metadata.scoring as any)?.scaleType === "ACADEMIC_PERCENTAGE") {
-      const totalEarned = sectionResults.reduce((acc, sr) => acc + (sr.rawScore || 0), 0);
-      const totalPossible = sectionResults.reduce((acc, sr) => acc + (sr.totalQuestions || 0), 0);
-      const calcPct = totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 0;
+    if (
+      category === "ACADEMIC" ||
+      (metadata.scoring as any)?.scaleType === "ACADEMIC_PERCENTAGE"
+    ) {
+      const totalEarned = sectionResults.reduce(
+        (acc, sr) => acc + (sr.rawScore || 0),
+        0,
+      );
+      const totalPossible = sectionResults.reduce(
+        (acc, sr) => acc + (sr.totalQuestions || 0),
+        0,
+      );
+      const calcPct =
+        totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 0;
       const displayScore = testSummary?.compositeScore ?? calcPct;
       const ptsText = `${totalEarned}/${totalPossible} pts earned`;
 
@@ -505,23 +551,32 @@ export default function UnifiedAnalyticsDashboard({
         };
       }
 
-      const erSections = sectionResults.filter((sr) =>
-        sr.section.title.toLowerCase().includes("reading") ||
-        sr.section.title.toLowerCase().includes("writing") ||
-        sr.sectionId.includes("rw") ||
-        sr.sectionId.includes("s1") ||
-        sr.sectionId.includes("s2")
+      const erSections = sectionResults.filter(
+        (sr) =>
+          sr.section.title.toLowerCase().includes("reading") ||
+          sr.section.title.toLowerCase().includes("writing") ||
+          sr.sectionId.includes("rw") ||
+          sr.sectionId.includes("s1") ||
+          sr.sectionId.includes("s2"),
       );
-      const mathSections = sectionResults.filter((sr) =>
-        sr.section.title.toLowerCase().includes("math") ||
-        sr.sectionId.includes("math") ||
-        sr.sectionId.includes("s3") ||
-        sr.sectionId.includes("s4")
+      const mathSections = sectionResults.filter(
+        (sr) =>
+          sr.section.title.toLowerCase().includes("math") ||
+          sr.sectionId.includes("math") ||
+          sr.sectionId.includes("s3") ||
+          sr.sectionId.includes("s4"),
       );
 
-      const erScore = erSections.reduce((sum, s) => sum + (s.scaledScore || 0), 0);
-      const mathScore = mathSections.reduce((sum, s) => sum + (s.scaledScore || 0), 0);
-      const totalScore = testSummary?.compositeScore ?? (erScore + mathScore || null);
+      const erScore = erSections.reduce(
+        (sum, s) => sum + (s.scaledScore || 0),
+        0,
+      );
+      const mathScore = mathSections.reduce(
+        (sum, s) => sum + (s.scaledScore || 0),
+        0,
+      );
+      const totalScore =
+        testSummary?.compositeScore ?? (erScore + mathScore || null);
 
       return {
         label: "Total Score",
@@ -542,26 +597,27 @@ export default function UnifiedAnalyticsDashboard({
       };
     }
 
-    if (category === "AP_CALC") {
+    if (isApCategory) {
+      const apWeights = (metadata.scoring as any)?.apWeights;
+      const maxRawPoints = apWeights?.maxRawPoints ?? 108;
       const hasPendingFrqAudit = sectionResults.some((sr) =>
-        rawPendingAuditSet.has(sr.sectionId)
+        rawPendingAuditSet.has(sr.sectionId),
       );
 
       if (hasPendingFrqAudit) {
         const mcSections = sectionResults.filter(
-          (sr) => !rawPendingAuditSet.has(sr.sectionId)
+          (sr) => !rawPendingAuditSet.has(sr.sectionId),
         );
         const mcCorrect = mcSections.reduce(
           (acc, sr) => acc + (sr.numCorrect || 0),
-          0
+          0,
         );
         const mcTotal = mcSections.reduce(
           (acc, sr) => acc + (sr.totalQuestions || 0),
-          0
+          0,
         );
         const mcAccuracy = mcTotal > 0 ? mcCorrect / mcTotal : 0;
 
-        const apWeights = (metadata.scoring as any)?.apWeights;
         const mcMultiplier = apWeights?.mcMultiplier ?? 1.2;
         const frqMultiplier = apWeights?.frqMultiplier ?? 1.0;
         const cutoffs: Record<string, number> = apWeights?.gradeCutoffs ?? {
@@ -572,7 +628,7 @@ export default function UnifiedAnalyticsDashboard({
           "1": 0,
         };
 
-        const projectedFrqRaw = Math.round(mcAccuracy * 54);
+        const projectedFrqRaw = Math.round(mcAccuracy * (maxRawPoints * 0.5));
         const projectedCompositeRaw =
           mcCorrect * mcMultiplier + projectedFrqRaw * frqMultiplier;
 
@@ -594,8 +650,11 @@ export default function UnifiedAnalyticsDashboard({
         };
       }
 
-      const compositeRaw = sectionResults.reduce((acc, sr) => acc + (sr.rawScore || 0), 0);
-      const ptsText = `${compositeRaw}/108 pts`;
+      const compositeRaw = sectionResults.reduce(
+        (acc, sr) => acc + (sr.rawScore || 0),
+        0,
+      );
+      const ptsText = `${compositeRaw}/${maxRawPoints} pts`;
       return {
         label: "AP Score",
         score: testSummary?.compositeScore ?? null,
@@ -622,7 +681,14 @@ export default function UnifiedAnalyticsDashboard({
       subtext: percentileLabel,
       isPendingAudit: false,
     };
-  }, [metadata, sectionResults, testSummary, adaptiveTrajectory, rawPendingAuditSet]);
+  }, [
+    metadata,
+    sectionResults,
+    testSummary,
+    adaptiveTrajectory,
+    rawPendingAuditSet,
+    isApCategory,
+  ]);
 
   const formatNavTime = (seconds: number | string) => {
     const totalSeconds =
@@ -642,7 +708,7 @@ export default function UnifiedAnalyticsDashboard({
       activeSectionResult?.totalQuestions || activeResponses.length || 0;
     const maxVisitedIdx = navData.reduce(
       (max, entry) => Math.max(max, entry.qIdx),
-      0
+      0,
     );
     return Math.max(totalQuestions > 0 ? totalQuestions - 1 : 0, maxVisitedIdx);
   }, [activeSectionResult?.totalQuestions, activeResponses.length, navData]);
@@ -659,7 +725,10 @@ export default function UnifiedAnalyticsDashboard({
 
   const hasAdaptiveScores =
     isSatCategory &&
-    Boolean(adaptiveTrajectory?.stageSummaries && adaptiveTrajectory.stageSummaries.length > 0);
+    Boolean(
+      adaptiveTrajectory?.stageSummaries &&
+      adaptiveTrajectory.stageSummaries.length > 0,
+    );
 
   const getSatModuleAbbreviation = (sr: SectionResultData, index: number) => {
     const id = (sr.sectionId || "").toLowerCase();
@@ -687,9 +756,7 @@ export default function UnifiedAnalyticsDashboard({
       orderIndex === 3;
 
     const isMath =
-      title.includes("math") ||
-      id.includes("math") ||
-      orderIndex >= 2;
+      title.includes("math") || id.includes("math") || orderIndex >= 2;
 
     if (isMath) {
       return isModule2 ? "M2" : "M1";
@@ -721,21 +788,23 @@ export default function UnifiedAnalyticsDashboard({
               {displaySectionResults.map((sr, idx) => {
                 const stats = sectionStats[sr.sectionId];
                 const isCurrent = activeSectionId === sr.sectionId;
-                const isSectionPendingAudit = effectivePendingAuditSet.has(sr.sectionId);
+                const isSectionPendingAudit = effectivePendingAuditSet.has(
+                  sr.sectionId,
+                );
 
                 const displayScore = isSectionPendingAudit
                   ? "Under Review"
                   : isAcademicCategory
-                  ? stats
-                    ? `${stats.percentage.toFixed(0)}%`
-                    : "0%"
-                  : isApCalcCategory
-                  ? `${sr.numCorrect}/${sr.totalQuestions}`
-                  : sr.scaledScore !== null && sr.scaledScore !== undefined
-                  ? sr.scaledScore
-                  : stats
-                  ? `${stats.percentage.toFixed(0)}%`
-                  : "0%";
+                    ? stats
+                      ? `${stats.percentage.toFixed(0)}%`
+                      : "0%"
+                    : isApCalcCategory
+                      ? `${sr.numCorrect}/${sr.totalQuestions}`
+                      : sr.scaledScore !== null && sr.scaledScore !== undefined
+                        ? sr.scaledScore
+                        : stats
+                          ? `${stats.percentage.toFixed(0)}%`
+                          : "0%";
 
                 const sectionTitle = isSatCategory
                   ? getSatModuleAbbreviation(sr, idx)
@@ -773,9 +842,9 @@ export default function UnifiedAnalyticsDashboard({
                           {stats.percentage.toFixed(0)}%
                         </span>
                       )}
-                      {!isSectionPendingAudit && isApCalcCategory && stats?.formattedTime && (
-                        <span>•</span>
-                      )}
+                      {!isSectionPendingAudit &&
+                        isApCalcCategory &&
+                        stats?.formattedTime && <span>•</span>}
                       {stats?.formattedTime && (
                         <span className="flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
@@ -793,9 +862,13 @@ export default function UnifiedAnalyticsDashboard({
               <div className="flex flex-row border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 bg-muted/20">
                 {adaptiveTrajectory!.stageSummaries.map((summary) => {
                   const domainTitle =
-                    summary.stageIndex === 1 ? "Reading & Writing" : "Mathematics";
+                    summary.stageIndex === 1
+                      ? "Reading & Writing"
+                      : "Mathematics";
                   const tierLabel =
-                    summary.routedTier === "easy" ? "Standard Module" : "Higher-Difficulty Module";
+                    summary.routedTier === "easy"
+                      ? "Standard Module"
+                      : "Higher-Difficulty Module";
 
                   return (
                     <div
@@ -824,9 +897,7 @@ export default function UnifiedAnalyticsDashboard({
             {scoreCard.score !== null && (
               <div
                 className={`flex flex-col gap-1 justify-center items-center px-4 sm:px-6 py-2.5 text-center border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 md:min-w-36 lg:min-w-44 shrink-0 ${
-                  scoreCard.isPendingAudit
-                    ? "bg-amber-500/10"
-                    : "bg-primary/5"
+                  scoreCard.isPendingAudit ? "bg-amber-500/10" : "bg-primary/5"
                 }`}
               >
                 <span
@@ -967,7 +1038,9 @@ export default function UnifiedAnalyticsDashboard({
                         orientation="top"
                         height={40}
                         domain={[0, timeAxisCap]}
-                        tickFormatter={(v) => (v === timeAxisCap ? `${v}s+` : `${v}s`)}
+                        tickFormatter={(v) =>
+                          v === timeAxisCap ? `${v}s+` : `${v}s`
+                        }
                         label={{
                           value: "Time Spent (s)",
                           fontSize: 10,
@@ -997,7 +1070,9 @@ export default function UnifiedAnalyticsDashboard({
                               return (
                                 <span className="font-mono text-xs">
                                   <strong>{payload.trueTime}s</strong>
-                                  {payload.isClamped ? ` (capped at ${timeAxisCap}s+)` : ""}
+                                  {payload.isClamped
+                                    ? ` (capped at ${timeAxisCap}s+)`
+                                    : ""}
                                 </span>
                               );
                             }}
@@ -1073,7 +1148,9 @@ export default function UnifiedAnalyticsDashboard({
                         fontSize={12}
                         axisLine={false}
                         domain={[0, timeAxisCap]}
-                        tickFormatter={(v) => (v === timeAxisCap ? `${v}s+` : `${v}s`)}
+                        tickFormatter={(v) =>
+                          v === timeAxisCap ? `${v}s+` : `${v}s`
+                        }
                         label={{
                           value: "Time (s)",
                           angle: -90,
@@ -1094,7 +1171,9 @@ export default function UnifiedAnalyticsDashboard({
                               return (
                                 <span className="font-mono text-xs">
                                   Time: <strong>{payload.trueTime}s</strong>
-                                  {payload.isClamped ? ` (${timeAxisCap}s+ cap)` : ""}
+                                  {payload.isClamped
+                                    ? ` (${timeAxisCap}s+ cap)`
+                                    : ""}
                                 </span>
                               );
                             }}
@@ -1178,7 +1257,8 @@ export default function UnifiedAnalyticsDashboard({
 
                 {clampedBarCount > 0 && (
                   <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400">
-                    {clampedBarCount} capped at {timeAxisCap}s+ (hover for exact time)
+                    {clampedBarCount} capped at {timeAxisCap}s+ (hover for exact
+                    time)
                   </span>
                 )}
               </div>
@@ -1263,8 +1343,12 @@ export default function UnifiedAnalyticsDashboard({
                       />
                       <Tooltip
                         content={<ChartTooltipContent hideLabel />}
-                        formatter={(value: any) => [`Question ${Number(value) + 1}`]}
-                        labelFormatter={(label) => `At ${formatNavTime(Number(label))}`}
+                        formatter={(value: any) => [
+                          `Question ${Number(value) + 1}`,
+                        ]}
+                        labelFormatter={(label) =>
+                          `At ${formatNavTime(Number(label))}`
+                        }
                       />
                       <Line
                         type="stepAfter"
@@ -1286,7 +1370,11 @@ export default function UnifiedAnalyticsDashboard({
           </div>
         )}
 
-        <div className={activeSectionResult ? "w-full lg:w-2/3 min-w-0" : "w-full min-w-0"}>
+        <div
+          className={
+            activeSectionResult ? "w-full lg:w-2/3 min-w-0" : "w-full min-w-0"
+          }
+        >
           <TopicSkillAccuracyAccordion
             responses={activeResponses}
             pendingAuditSectionIds={effectivePendingAuditIds}
