@@ -12,7 +12,7 @@ import { FrqSubmissionStatus } from "@prisma/client";
 export interface CropSummary {
   id: string;
   subPartLabel: string;
-  cropUrl: string;
+  cropUrl: string | null;
   pointsPossible: number;
   pointsAwarded?: number | null;
 }
@@ -51,7 +51,9 @@ export function useCaptureSync({
 }) {
   const [token, setToken] = useState<string | null>(null);
   const [manifest, setManifest] = useState<SectionFrqManifest | null>(null);
-  const [submissions, setSubmissions] = useState<CaptureSubmissionSummary[]>([]);
+  const [submissions, setSubmissions] = useState<CaptureSubmissionSummary[]>(
+    [],
+  );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState<number>(0);
@@ -72,7 +74,11 @@ export function useCaptureSync({
     async function initSession() {
       setIsLoading(true);
       try {
-        const res = await getOrCreateCaptureSession({ testId, sectionId, questionId });
+        const res = await getOrCreateCaptureSession({
+          testId,
+          sectionId,
+          questionId,
+        });
         if (isCancelled) return;
 
         if (!res.success || !res.sessionToken) {
@@ -81,23 +87,26 @@ export function useCaptureSync({
           return;
         }
 
-        const resolvedManifest = (res.manifest as SectionFrqManifest | null) ?? null;
+        const resolvedManifest =
+          (res.manifest as SectionFrqManifest | null) ?? null;
         manifestRef.current = resolvedManifest;
         setManifest(resolvedManifest);
         setToken(res.sessionToken);
 
         if (Array.isArray(res.submissions)) {
-          const mapped: CaptureSubmissionSummary[] = res.submissions.map((sub) => ({
-            id: sub.id,
-            sectionId: sub.sectionId,
-            questionId: sub.questionId,
-            pageNumber: sub.pageNumber,
-            status: sub.status,
-            fullSheetUrl: sub.fullSheetUrl,
-            deskewedSheetUrl: sub.deskewedSheetUrl,
-            processingError: sub.processingError,
-            crops: sub.crops || [],
-          }));
+          const mapped: CaptureSubmissionSummary[] = res.submissions.map(
+            (sub) => ({
+              id: sub.id,
+              sectionId: sub.sectionId,
+              questionId: sub.questionId,
+              pageNumber: sub.pageNumber,
+              status: sub.status,
+              fullSheetUrl: sub.fullSheetUrl,
+              deskewedSheetUrl: sub.deskewedSheetUrl,
+              processingError: sub.processingError,
+              crops: sub.crops || [],
+            }),
+          );
           setSubmissions(mapped);
         }
         setIsLoading(false);
@@ -136,28 +145,33 @@ export function useCaptureSync({
 
         if (data.success) {
           if (data.isExpired) {
-            setError("Capture session expired. Refresh to generate a new QR code.");
+            setError(
+              "Capture session expired. Refresh to generate a new QR code.",
+            );
             return;
           }
 
           if (data.manifest && !manifestRef.current) {
-            const parsedManifest = data.manifest as unknown as SectionFrqManifest;
+            const parsedManifest =
+              data.manifest as unknown as SectionFrqManifest;
             manifestRef.current = parsedManifest;
             setManifest(parsedManifest);
           }
 
           if (Array.isArray(data.submissions)) {
-            const incoming: CaptureSubmissionSummary[] = data.submissions.map((sub) => ({
-              id: sub.id,
-              sectionId: sub.sectionId,
-              questionId: sub.questionId,
-              pageNumber: sub.pageNumber,
-              status: sub.status,
-              fullSheetUrl: sub.fullSheetUrl,
-              deskewedSheetUrl: sub.deskewedSheetUrl,
-              processingError: sub.processingError,
-              crops: sub.crops || [],
-            }));
+            const incoming: CaptureSubmissionSummary[] = data.submissions.map(
+              (sub) => ({
+                id: sub.id,
+                sectionId: sub.sectionId,
+                questionId: sub.questionId,
+                pageNumber: sub.pageNumber,
+                status: sub.status,
+                fullSheetUrl: sub.fullSheetUrl,
+                deskewedSheetUrl: sub.deskewedSheetUrl,
+                processingError: sub.processingError,
+                crops: sub.crops || [],
+              }),
+            );
             setSubmissions(incoming);
 
             for (const sub of incoming) {
@@ -175,16 +189,18 @@ export function useCaptureSync({
               manifestRef.current?.totalSheets ??
               0;
             const completedCount = incoming.filter((s) =>
-              TERMINAL_STATUSES.has(s.status)
+              TERMINAL_STATUSES.has(s.status),
             ).length;
             const hasInFlight = incoming.some(
               (s) =>
                 s.status === FrqSubmissionStatus.UPLOADED ||
-                s.status === FrqSubmissionStatus.PROCESSING
+                s.status === FrqSubmissionStatus.PROCESSING,
             );
 
             const baseDelay =
-              expectedCount > 0 && completedCount >= expectedCount && !hasInFlight
+              expectedCount > 0 &&
+              completedCount >= expectedCount &&
+              !hasInFlight
                 ? 8000
                 : 2000 + Math.floor(Math.random() * 800);
 
@@ -230,12 +246,12 @@ export function useCaptureSync({
               s.sectionId === incoming.sectionId &&
               s.questionId === incoming.questionId &&
               s.pageNumber === incoming.pageNumber
-            )
+            ),
         );
         return [...filtered, incoming];
       });
     },
-    []
+    [],
   );
 
   const refreshSession = useCallback(() => {
