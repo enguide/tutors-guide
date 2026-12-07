@@ -57,24 +57,26 @@ async function handleSignOut() {
 function AnalyticsLoadingSkeleton({
   testTitle,
   stickyTopClass = "top-16",
+  initialTab = "analytics",
 }: {
   testTitle?: string;
   stickyTopClass?: string;
+  initialTab?: "analytics" | "action-plan" | "review";
 }) {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 pb-28 animate-pulse min-h-[140vh]">
-      {/* Sticky Tab Bar Skeleton (aligned directly beneath top navigation bar)[cite: 16] */}
+      {/* Sticky Tab Bar Skeleton */}
       <div
-        className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
+        className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
       >
-        <div className="max-w-[1350px] mx-auto px-3 sm:px-8 flex items-center justify-between h-14">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="h-6 w-32 sm:w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
-            <div className="h-6 w-28 sm:w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
-            <div className="h-6 w-32 sm:w-36 bg-slate-200 dark:bg-slate-800 rounded-none hidden xs:block sm:block" />
+        <div className="max-w-337.5 mx-auto px-3 sm:px-8 flex items-center justify-between gap-2 h-14">
+          <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
+            <div className="h-9 w-36 sm:w-44 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
+            <div className="h-9 w-28 sm:w-36 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
+            <div className="h-9 w-28 sm:w-36 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
           </div>
           {testTitle ? (
-            <span className="text-xs font-medium text-muted-foreground hidden md:inline-block">
+            <span className="text-xs font-medium text-muted-foreground hidden md:inline-block truncate max-w-xs lg:max-w-md">
               {testTitle}
             </span>
           ) : (
@@ -83,65 +85,192 @@ function AnalyticsLoadingSkeleton({
         </div>
       </div>
 
-      {/* Main Analytics Canvas Skeleton[cite: 16] */}
-      <div className="max-w-[1350px] mx-auto px-4 sm:px-8 space-y-6">
-        {/* Top Pacing / Score Card[cite: 16] */}
-        <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 shadow-sm space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-4">
-            <div className="space-y-2">
-              <div className="h-6 w-64 bg-slate-200 dark:bg-slate-800 rounded-none" />
-              <div className="h-3 w-40 bg-slate-200 dark:bg-slate-800 rounded-none" />
+      {/* Main Analytics Canvas Skeleton */}
+      <div className="max-w-337.5 mx-auto px-4 sm:px-8 space-y-6">
+        {initialTab === "action-plan" ? (
+          <div className="space-y-6">
+            {/* Scope Filter Bar */}
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 overflow-hidden">
+                <div className="h-9 w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-9 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-9 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              </div>
+              <div className="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-10 w-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
-              <div className="h-10 w-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
-              <div className="h-10 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+
+            {/* Focus Cards */}
+            <div className="space-y-2.5">
+              <div className="h-5 w-64 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-20 w-full bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4" />
+              <div className="h-20 w-full bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4" />
             </div>
-          </div>
-          {/* Chart bar placeholders[cite: 16] */}
-          <div className="h-40 w-full flex items-end gap-2 pt-4">
-            {Array.from({ length: 24 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-slate-200 dark:bg-slate-800 rounded-none"
-                style={{ height: `${Math.max(25, (i * 21) % 100)}%` }}
-              />
-            ))}
-          </div>
-        </div>
 
-        {/* Section Navigation Chart Card[cite: 16] */}
-        <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="h-5 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
-            <div className="h-6 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
-          </div>
-          <div className="h-64 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none flex items-center justify-center">
-            <div className="h-4 w-52 bg-slate-200 dark:bg-slate-800 rounded-none" />
-          </div>
-        </div>
-
-        {/* Accuracy & Breakdown Dual Column[cite: 16] */}
-        <div className="flex flex-col lg:flex-row gap-4">
-          {/* Left: Topics and Skills Accordion[cite: 16] */}
-          <div className="w-full lg:w-2/3 bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 space-y-4">
-            <div className="h-5 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
-            <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
-            <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
-            <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
-            <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none" />
-          </div>
-
-          {/* Right: Difficulty Bar Chart[cite: 16] */}
-          <div className="w-full lg:w-1/3 bg-card border border-slate-200 dark:border-slate-800 rounded-none p-6 space-y-4">
-            <div className="h-5 w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
-            <div className="h-56 w-full bg-slate-100 dark:bg-slate-900 border border-border/40 rounded-none flex flex-col justify-around p-4">
-              <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-none" />
-              <div className="h-4 w-1/2 bg-slate-200 dark:bg-slate-800 rounded-none" />
-              <div className="h-4 w-5/6 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            {/* Checklist Card */}
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 space-y-3">
+              <div className="h-5 w-72 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-14 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-14 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-14 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
             </div>
           </div>
-        </div>
+        ) : initialTab === "review" ? (
+          <div className="space-y-6">
+            {/* Filter Bar & Navigator */}
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 h-24" />
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 h-28" />
+            {/* Question Inspector Card */}
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none overflow-hidden">
+              <div className="h-12 border-b border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60" />
+              <div className="p-6 sm:p-8 space-y-4">
+                <div className="h-9 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+                <div className="h-24 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+                <div className="space-y-3 pt-2">
+                  <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 rounded-xl" />
+                  <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 rounded-xl" />
+                  <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 rounded-xl" />
+                  <div className="h-12 w-full bg-slate-100 dark:bg-slate-900 rounded-xl" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-4 w-full min-w-0">
+            {/* TOP CARD: Scorecard Header + Sub-Bar + Pacing Chart + Legend */}
+            <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none w-full shadow-sm min-w-0">
+              <div className="flex flex-col md:flex-row items-stretch justify-between border-b border-slate-200 dark:border-slate-800">
+                <div className="flex flex-col justify-center gap-2 px-4 py-3">
+                  <div className="h-5 w-56 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                  <div className="h-3.5 w-64 bg-slate-100 dark:bg-slate-900 rounded-none hidden md:block" />
+                </div>
+
+                <div className="flex flex-row overflow-x-auto no-scrollbar">
+                  <div className="h-16 md:h-20 w-20 lg:w-24 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-8 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-20 lg:w-24 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-8 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-20 lg:w-24 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-8 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-20 lg:w-24 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-8 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-32 lg:w-36 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-20 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-6 w-14 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-24 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-32 lg:w-36 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 px-3 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-6 w-14 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-24 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                  <div className="h-16 md:h-20 w-36 lg:w-44 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 bg-primary/5 px-4 py-2 flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <div className="h-2.5 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-7 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-20 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Sub-bar Skeleton */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-border bg-muted/15">
+                <div className="flex items-center gap-3">
+                  <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                  <div className="h-4 w-48 bg-slate-100 dark:bg-slate-900 rounded-none hidden sm:block" />
+                </div>
+                <div className="h-7 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              </div>
+
+              {/* Chart & Legend Skeleton */}
+              <div className="px-2 sm:p-6 space-y-4">
+                <div className="h-[300px] w-full flex items-end gap-2 sm:gap-3 px-4 pt-4">
+                  {Array.from({ length: 27 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex-1 bg-slate-200 dark:bg-slate-800 rounded-t-[4px]"
+                      style={{ height: `${Math.max(14, (i * 19 + 25) % 88)}%` }}
+                    />
+                  ))}
+                </div>
+                <div className="h-10 w-full bg-muted/20 border border-border/60 px-3 flex items-center gap-4">
+                  <div className="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                  <div className="h-3 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                </div>
+              </div>
+            </div>
+
+            {/* BOTTOM ROW: Question Navigation Timeline (1/3) + Accuracy by Topic & Skill (2/3) */}
+            <div className="flex flex-col lg:flex-row gap-4 w-full min-w-0">
+              {/* Left 1/3: Question Navigation Timeline */}
+              <div className="w-full lg:w-1/3 min-w-0">
+                <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none shadow-sm">
+                  <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 min-h-16 px-4 py-3">
+                    <div className="space-y-1.5">
+                      <div className="h-4 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                      <div className="h-3 w-52 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                    </div>
+                    <div className="h-7 w-16 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
+                  </div>
+                  <div className="pt-6 px-3 sm:px-5 pb-6">
+                    <div className="h-64 w-full bg-slate-100/80 dark:bg-slate-900/60 border border-border/40 rounded-none" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right 2/3: Accuracy by Topic & Skill */}
+              <div className="w-full lg:w-2/3 min-w-0">
+                <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none shadow-sm">
+                  <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                      <div className="h-3 w-64 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                    </div>
+                    <div className="h-7 w-40 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
+                  </div>
+
+                  <div className="flex items-center justify-between px-5 py-2 bg-muted/30 border-b border-slate-200 dark:border-slate-800">
+                    <div className="h-2.5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                    <div className="h-2.5 w-14 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                  </div>
+
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {Array.from({ length: 4 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between px-5 py-3.5 gap-4"
+                      >
+                        <div className="h-4 w-40 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="flex items-center gap-1">
+                            {Array.from({ length: 7 }).map((__, pIdx) => (
+                              <div
+                                key={pIdx}
+                                className="w-2.5 h-2.5 bg-slate-200 dark:bg-slate-800 rounded-[1px]"
+                              />
+                            ))}
+                          </div>
+                          <div className="h-4 w-8 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                          <div className="h-4 w-4 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

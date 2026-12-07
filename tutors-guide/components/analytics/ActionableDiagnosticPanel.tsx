@@ -10,6 +10,7 @@ import {
 } from "@/lib/analytics/actionableDiagnostics";
 import { SkillReviewRecord } from "@/actions/skillReview";
 import { MissedConceptsChecklist } from "./MissedConceptsChecklist";
+import { SectionSelectorBar } from "./SectionSelectorBar";
 import {
   ShieldCheck,
   ArrowRight,
@@ -41,16 +42,13 @@ export const ActionableDiagnosticsPanel: React.FC<
   onInspectQuestions,
 }) => {
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all");
-  // All cards start collapsed by default for clean top-down scanning[cite: 18]
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const pendingAuditSet = useMemo(
-    () => new Set(pendingAuditSectionIds),
+    () => new Set(pendingAuditSectionIds.map(String)),
     [pendingAuditSectionIds],
   );
 
-  // Exclude responses from sections still awaiting tutor FRQ review so unaudited 0s
-  // are never treated as missed questions or systemic weaknesses[cite: 18]
   const gradedResponses = useMemo(
     () => responses.filter((r) => !pendingAuditSet.has(String(r.sectionId))),
     [responses, pendingAuditSet],
@@ -105,84 +103,20 @@ export const ActionableDiagnosticsPanel: React.FC<
 
   return (
     <div className="space-y-6">
-      {/* Scope Filter Bar[cite: 18] */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border border-border p-3.5 sm:p-4 rounded-none">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 flex-1">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mr-1 shrink-0">
-            Reviewing:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedSectionId("all")}
-            className={`min-h-10 px-3 py-1.5 rounded-none text-xs font-bold transition-all whitespace-nowrap border ${
-              selectedSectionId === "all"
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-background text-muted-foreground border-border hover:bg-muted"
-            }`}
-          >
-            Graded Sections ({gradedResponses.length})
-          </button>
-          {sectionResults.map((sr) => {
-            const secIdStr = String(sr.sectionId);
-            const isActive = selectedSectionId === secIdStr;
-            const isPending = pendingAuditSet.has(secIdStr);
-            return (
-              <button
-                key={sr.sectionId}
-                type="button"
-                onClick={() => setSelectedSectionId(secIdStr)}
-                className={`min-h-10 px-3 py-1.5 rounded-none text-xs font-bold inline-flex items-center gap-1.5 transition-all whitespace-nowrap border ${
-                  isActive
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                <span>{sr.section.title}</span>
-                {isPending && (
-                  <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
-                    }`}
-                  >
-                    Under Review
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-[11px] font-mono text-muted-foreground shrink-0">
-          {report.hasExtendedTime && (
-            <span className="px-2 py-0.5 bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-400 font-semibold">
-              {report.maxTimeMultiplier}× Extended Time Applied
-            </span>
-          )}
-          <span
-            title={`Pattern guard active${
-              report.suppressedLowSampleCount > 0
-                ? ` (${report.suppressedLowSampleCount} isolated miss${
-                    report.suppressedLowSampleCount === 1 ? "" : "es"
-                  } excluded)`
-                : ""
-            }`}
-            aria-label={`Pattern guard active${
-              report.suppressedLowSampleCount > 0
-                ? ` (${report.suppressedLowSampleCount} isolated miss${
-                    report.suppressedLowSampleCount === 1 ? "" : "es"
-                  } excluded)`
-                : ""
-            }`}
-            className="w-8 h-8 inline-flex items-center justify-center bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 cursor-help"
-          >
-            <ShieldCheck size={15} />
-          </span>
-        </div>
+      <div className="min-w-0 flex-1">
+        <SectionSelectorBar
+          category={metadata.category}
+          sectionResults={sectionResults}
+          responses={gradedResponses}
+          selectedSectionId={selectedSectionId}
+          onSelectSection={setSelectedSectionId}
+          prefixLabel="Reviewing:"
+          allLabel="Graded Sections"
+          pendingAuditSectionIds={pendingAuditSectionIds}
+          showErrorBadges={true}
+        />
       </div>
 
-      {/* Pending FRQ Section Notice[cite: 18] */}
       {isSelectedSectionPending ? (
         <div className="bg-amber-500/10 border border-amber-500/30 border-l-[3px] border-l-amber-500 p-6 rounded-none space-y-2 shadow-xs">
           <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 font-bold text-sm">
@@ -198,7 +132,6 @@ export const ActionableDiagnosticsPanel: React.FC<
         </div>
       ) : (
         <>
-          {/* Full-Width Study & Test-Taking Recommendations */}
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
@@ -232,8 +165,7 @@ export const ActionableDiagnosticsPanel: React.FC<
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   The questions you missed in this section are isolated rather
-                  than part of a recurring topic gap or pacing habit. Review
-                  the{" "}
+                  than part of a recurring topic gap or pacing habit. Review the{" "}
                   <strong className="text-foreground">
                     Missed Concepts Checklist
                   </strong>{" "}
@@ -260,7 +192,6 @@ export const ActionableDiagnosticsPanel: React.FC<
                               : "bg-card border-border/90 border-l-slate-400 dark:border-l-slate-600 hover:border-blue-600/40 hover:border-l-blue-600"
                         }`}
                       >
-                        {/* Above-the-Fold Row with Non-Nested Sibling Buttons */}
                         <div
                           className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 transition-colors ${
                             isTopPriority && !isExpanded
@@ -268,7 +199,6 @@ export const ActionableDiagnosticsPanel: React.FC<
                               : ""
                           }`}
                         >
-                          {/* Primary Accordion Toggle Button */}
                           <button
                             type="button"
                             aria-expanded={isExpanded}
@@ -318,7 +248,6 @@ export const ActionableDiagnosticsPanel: React.FC<
                             </span>
                           </button>
 
-                          {/* Sibling Action Button + Desktop Chevron */}
                           <div className="flex items-center justify-between sm:justify-end gap-2 px-3.5 pb-3.5 sm:px-0 sm:pb-0 sm:pr-4 pl-12.5 sm:pl-0 shrink-0">
                             <button
                               type="button"
@@ -359,9 +288,18 @@ export const ActionableDiagnosticsPanel: React.FC<
                           </div>
                         </div>
 
-                        {/* Expandable Detail Drawer: Observation & Study Strategy[cite: 18] */}
                         {isExpanded && (
                           <div className="px-4 pb-4 pt-3 border-t border-border bg-muted/20 space-y-3 animate-in fade-in duration-150">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
+                              <span>
+                                Estimated recovery: ~
+                                {directive.impactScore.toFixed(1)}{" "}
+                                {directive.impactScore === 1
+                                  ? "question"
+                                  : "questions"}
+                              </span>
+                            </div>
+
                             <p className="text-xs text-muted-foreground leading-relaxed">
                               <strong className="text-foreground font-semibold">
                                 What the Data Shows:{" "}
@@ -385,7 +323,6 @@ export const ActionableDiagnosticsPanel: React.FC<
             )}
           </div>
 
-          {/* Consolidated Missed Concepts, Rules & Study Checklist[cite: 18] */}
           <MissedConceptsChecklist
             responses={scopedGradedResponses}
             category={metadata.category}

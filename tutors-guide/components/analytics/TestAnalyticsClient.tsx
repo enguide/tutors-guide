@@ -13,6 +13,7 @@ import {
 import { SkillReviewRecord } from "@/actions/skillReview";
 import UnifiedAnalyticsDashboard from "@/components/analytics/UnifiedAnalyticsDashboard";
 import { QuestionResultCard } from "@/components/analytics/QuestionResultCard";
+import { SectionSelectorBar } from "@/components/analytics/SectionSelectorBar";
 import {
   BarChart3,
   Search,
@@ -63,7 +64,6 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Derive activeTab directly from URL searchParams (single source of truth; no useEffect sync needed)
   const activeTab: AnalyticsTab =
     parseTabParam(searchParams.get("tab")) ?? initialTab;
 
@@ -76,23 +76,23 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
     }
 
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   };
 
   const [selectedSectionId, setSelectedSectionId] = useState<string>("all");
 
   const pendingAuditSet = useMemo(
-    () => new Set(pendingAuditSectionIds),
-    [pendingAuditSectionIds]
+    () => new Set(pendingAuditSectionIds.map(String)),
+    [pendingAuditSectionIds],
   );
 
-  // Filter injected when jumping from Study Action Plan -> Question Review[cite: 17]
   const [flaggedCohort, setFlaggedCohort] = useState<{
     ids: Set<string>;
     label: string;
   } | null>(null);
 
-  // Filters for the question review tab[cite: 17]
   const [statusFilter, setStatusFilter] = useState<
     "All" | "Correct" | "Incorrect"
   >("All");
@@ -106,7 +106,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
 
   const currentSectionResponses = useMemo(() => {
     if (selectedSectionId === "all") return responses;
-    return responses.filter((r) => r.sectionId === selectedSectionId);
+    return responses.filter((r) => String(r.sectionId) === selectedSectionId);
   }, [responses, selectedSectionId]);
 
   const domainOptions = useMemo(() => {
@@ -120,7 +120,8 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
   const filteredReviewItems = useMemo(() => {
     return currentSectionResponses.filter((item) => {
       const isPendingAudit = pendingAuditSet.has(String(item.sectionId));
-      if (flaggedCohort && !flaggedCohort.ids.has(item.questionId)) return false;
+      if (flaggedCohort && !flaggedCohort.ids.has(item.questionId))
+        return false;
       if (statusFilter === "Correct" && (isPendingAudit || !item.isCorrect))
         return false;
       if (statusFilter === "Incorrect" && (isPendingAudit || item.isCorrect))
@@ -162,51 +163,80 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 text-foreground pb-20">
-      {/* Top Controller Bar (Docks directly below StudentNavbar or StaffInspectionBar)[cite: 17] */}
       <div
         className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
       >
         <div className="max-w-337.5 mx-auto px-3 sm:px-8 flex items-center justify-between gap-2 h-14">
-          <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+          <nav
+            aria-label="Results Sections"
+            className="flex items-center gap-1 sm:gap-2 shrink-0"
+          >
             <button
               type="button"
+              title="Score & Pacing Overview"
+              aria-label="Score & Pacing Overview"
+              aria-pressed={activeTab === "analytics"}
               onClick={() => handleSelectTab("analytics")}
-              className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
+              className={`min-h-11 min-w-11 flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
                 activeTab === "analytics"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <BarChart3 size={15} className="shrink-0" />
-              <span>Score &amp; Pacing Overview</span>
+              <BarChart3 size={16} className="shrink-0" />
+              <span
+                className={
+                  activeTab === "analytics" ? "inline" : "hidden lg:inline"
+                }
+              >
+                Score &amp; Pacing Overview
+              </span>
             </button>
 
             <button
               type="button"
+              title="Study Action Plan"
+              aria-label="Study Action Plan"
+              aria-pressed={activeTab === "action-plan"}
               onClick={() => handleSelectTab("action-plan")}
-              className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
+              className={`min-h-11 min-w-11 flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
                 activeTab === "action-plan"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Lightbulb size={15} className="shrink-0" />
-              <span>Study Action Plan</span>
+              <Lightbulb size={16} className="shrink-0" />
+              <span
+                className={
+                  activeTab === "action-plan" ? "inline" : "hidden lg:inline"
+                }
+              >
+                Study Action Plan
+              </span>
             </button>
 
             <button
               type="button"
+              title="Question Review"
+              aria-label="Question Review"
+              aria-pressed={activeTab === "review"}
               onClick={() => handleSelectTab("review")}
-              className={`min-h-11 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap ${
+              className={`min-h-11 min-w-11 flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
                 activeTab === "review"
                   ? "border-blue-600 text-blue-600 dark:text-blue-400"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              <Search size={15} className="shrink-0" />
-              <span>Question Review</span>
+              <Search size={16} className="shrink-0" />
+              <span
+                className={
+                  activeTab === "review" ? "inline" : "hidden lg:inline"
+                }
+              >
+                Question Review
+              </span>
             </button>
-          </div>
+          </nav>
 
           <span className="text-xs font-medium text-muted-foreground hidden md:inline-block truncate max-w-xs lg:max-w-md">
             {metadata.title}
@@ -214,9 +244,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
         </div>
       </div>
 
-      {/* Main Container[cite: 17] */}
       <div className="max-w-337.5 mx-auto px-4 sm:px-8">
-        {/* TAB 1: Score & Pacing Overview[cite: 17] */}
         {activeTab === "analytics" && (
           <div className="animate-in fade-in duration-200">
             <UnifiedAnalyticsDashboard
@@ -230,7 +258,6 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
           </div>
         )}
 
-        {/* TAB 2: Study Action Plan[cite: 17] */}
         {activeTab === "action-plan" && (
           <div className="animate-in fade-in duration-200">
             <ActionableDiagnosticsPanel
@@ -252,13 +279,11 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
           </div>
         )}
 
-        {/* TAB 3: Question Review[cite: 17] */}
         {activeTab === "review" && (
           <div
             ref={reviewContainerRef}
             className="space-y-6 animate-in fade-in duration-200"
           >
-            {/* Active Action-Plan Focus Banner (shown when deep-linked from Study Action Plan)[cite: 17] */}
             {flaggedCohort && (
               <div className="bg-primary/10 border border-primary/30 px-4 py-3 rounded-none flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-xs">
@@ -291,73 +316,21 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             )}
 
-            {/* Section Selector Chips[cite: 17] */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mr-1 shrink-0">
-                Sections:
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSectionId("all");
-                  setReviewIndex(0);
-                }}
-                className={`min-h-9 px-3 py-1.5 rounded-none text-xs font-bold transition-all whitespace-nowrap border ${
-                  selectedSectionId === "all"
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-card text-muted-foreground border-border hover:bg-muted"
-                }`}
-              >
-                All Sections ({responses.length})
-              </button>
-              {sectionResults.map((sr) => {
-                const isSectionPendingAudit = pendingAuditSet.has(sr.sectionId);
-                const incorrectCount = sr.totalQuestions - sr.numCorrect;
-                const isActive = selectedSectionId === sr.sectionId;
-                return (
-                  <button
-                    key={sr.sectionId}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSectionId(sr.sectionId);
-                      setReviewIndex(0);
-                    }}
-                    className={`min-h-9 px-3 py-1.5 rounded-none text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap border ${
-                      isActive
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-card text-muted-foreground border-border hover:bg-muted"
-                    }`}
-                  >
-                    <span>{sr.section.title}</span>
-                    {isSectionPendingAudit ? (
-                      <span
-                        className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                          isActive
-                            ? "bg-white/20 text-white"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
-                        }`}
-                      >
-                        Under Review
-                      </span>
-                    ) : (
-                      incorrectCount > 0 && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                            isActive
-                              ? "bg-white/20 text-white"
-                              : "bg-[#ff9999]/20 text-[#ff9999] border border-[#ff9999]/40"
-                          }`}
-                        >
-                          {incorrectCount}
-                        </span>
-                      )
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <SectionSelectorBar
+              category={metadata.category}
+              sectionResults={sectionResults}
+              responses={responses}
+              selectedSectionId={selectedSectionId}
+              onSelectSection={(nextSecId) => {
+                setSelectedSectionId(nextSecId);
+                setReviewIndex(0);
+              }}
+              prefixLabel="Sections:"
+              allLabel="All Sections"
+              pendingAuditSectionIds={pendingAuditSectionIds}
+              showErrorBadges={true}
+            />
 
-            {/* Filter Drawer[cite: 17] */}
             <div className="bg-card border border-border rounded-none p-4 shadow-xs space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end gap-3 sm:gap-4">
                 <div className="flex flex-col gap-1">
@@ -368,7 +341,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                     value={statusFilter}
                     onChange={(e) => {
                       setStatusFilter(
-                        e.target.value as "All" | "Correct" | "Incorrect"
+                        e.target.value as "All" | "Correct" | "Incorrect",
                       );
                       setReviewIndex(0);
                     }}
@@ -462,7 +435,6 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             </div>
 
-            {/* QUESTION INDEX NAVIGATOR[cite: 17] */}
             {filteredReviewItems.length > 0 && (
               <div className="bg-card border border-border rounded-none p-4 shadow-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/60">
@@ -470,7 +442,6 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                     Question Navigator ({filteredReviewItems.length} shown)
                   </span>
 
-                  {/* Micro Legend[cite: 17] */}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground select-none">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 border-2 border-slate-700 dark:border-slate-300 inline-block" />
@@ -493,18 +464,17 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                   </div>
                 </div>
 
-                {/* Question Boxes Grouped by Section[cite: 17] */}
                 <div className="space-y-3 pt-1">
                   {Array.from(
-                    new Set(filteredReviewItems.map((item) => item.sectionId))
+                    new Set(filteredReviewItems.map((item) => item.sectionId)),
                   ).map((sectionId) => {
                     const sectionMeta = sectionResults.find(
-                      (s) => s.sectionId === sectionId
+                      (s) => s.sectionId === sectionId,
                     );
                     const sectionTitle =
                       sectionMeta?.section.title || "Section";
                     const isSectionPendingAudit = pendingAuditSet.has(
-                      String(sectionId)
+                      String(sectionId),
                     );
 
                     const sectionQuestions = filteredReviewItems
@@ -546,8 +516,8 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                             const statusLabel = isSectionPendingAudit
                               ? "Under Review"
                               : isCorrect
-                              ? "Correct"
-                              : "Missed";
+                                ? "Correct"
+                                : "Missed";
 
                             return (
                               <button
@@ -569,7 +539,6 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               </div>
             )}
 
-            {/* Question Inspector Card Display[cite: 17] */}
             {currentReviewQuestion ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -592,7 +561,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                       disabled={reviewIndex >= filteredReviewItems.length - 1}
                       onClick={() =>
                         setReviewIndex((i) =>
-                          Math.min(filteredReviewItems.length - 1, i + 1)
+                          Math.min(filteredReviewItems.length - 1, i + 1),
                         )
                       }
                       className="min-h-10 min-w-10 flex items-center justify-center p-2 rounded-none border border-border bg-card hover:bg-accent disabled:opacity-30"
@@ -608,7 +577,7 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
                   category={metadata.category}
                   testId={metadata.id}
                   isPendingAudit={pendingAuditSet.has(
-                    String(currentReviewQuestion.sectionId)
+                    String(currentReviewQuestion.sectionId),
                   )}
                 />
               </div>

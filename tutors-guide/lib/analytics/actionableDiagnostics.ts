@@ -8,8 +8,10 @@ export type DiagnosticSignalCategory =
   | "RUSHED_ERRORS"
   | "VISUAL_STIMULUS_PENALTY"
   | "END_OF_MODULE_FATIGUE"
-  | "REVISION_TRAP"
-  | "FOUNDATIONAL_ACCURACY";
+  | "FOUNDATIONAL_ACCURACY"
+  | "MEDIUM_STRETCH_BOTTLENECK"
+  | "CALCULATOR_RELIANCE"
+  | "REVISION_TRAP";
 
 export interface ActionableDirective {
   id: string;
@@ -22,6 +24,7 @@ export interface ActionableDirective {
   confidenceLabel: "Strong Pattern" | "Emerging Pattern";
   actionStep: string;
   matchingQuestionIds: string[];
+  /** Estimated recoverable missed questions (confidence-adjusted) used for ranking */
   impactScore: number;
 }
 
@@ -31,7 +34,7 @@ export interface QuadrantPoint {
   sectionTitle: string;
   label: string;
   responseOrder: number;
-  paceRatio: number; // e.g., 1.0 = 100% of allotted seconds/question (accommodation-adjusted)
+  paceRatio: number;
   timeSpent: number;
   targetSeconds: number;
   isCorrect: boolean;
@@ -66,12 +69,11 @@ export interface DiagnosticsReport {
 }
 
 /**
- * Wilson Score Interval Lower Bound for an error proportion (z = 1.645 for 90% one-sided guard).
- * Penalizes tiny denominators automatically to prevent false alarms from isolated misses.
+ * Wilson Score Interval Lower Bound for a proportion (z = 1.645 for 90% one-sided guard).
  */
-function wilsonLowerBound(errors: number, total: number, z = 1.645): number {
+function wilsonLowerBound(successes: number, total: number, z = 1.645): number {
   if (total <= 0) return 0;
-  const p = errors / total;
+  const p = Math.max(0, Math.min(1, successes / total));
   const z2 = z * z;
   const denominator = 1 + z2 / total;
   const center = p + z2 / (2 * total);
@@ -80,8 +82,35 @@ function wilsonLowerBound(errors: number, total: number, z = 1.645): number {
 }
 
 /**
- * Resolves the student's approved timing multiplier for a section (1.0 = standard, 1.5 = time-and-a-half, etc.).
+ * Converts an observed miss count, sample size, and baseline miss rate into an
+ * estimated "recoverable missed questions" score adjusted by statistical confidence.
  */
+function estimateRecoverableMisses(params: {
+  misses: number;
+  total: number;
+  baselineMissRate: number;
+  confidenceWeight?: number;
+}): number {
+  const { misses, total, baselineMissRate, confidenceWeight = 0.35 } = params;
+  if (total <= 0 || misses <= 0) return 0;
+
+  const expectedMisses = total * Math.max(0, Math.min(1, baselineMissRate));
+  const excessMisses = Math.max(0, misses - expectedMisses);
+  const wilsonFloor = wilsonLowerBound(misses, total);
+
+  // Combines excess misses above baseline with Wilson-weighted misses
+  const rawEstimate =
+    excessMisses * 0.65 +
+    misses * wilsonFloor * confidenceWeight +
+    excessMisses * 0.35;
+
+  return Number(rawEstimate.toFixed(2));
+}
+
+function uniqueQuestionIds(items: { questionId: string | number }[]): string[] {
+  return Array.from(new Set(items.map((i) => String(i.questionId))));
+}
+
 function resolveTimeMultiplier(sr: SectionResultData): number {
   const acc = sr.accommodations;
   if (!acc || typeof acc !== "object") return 1.0;
@@ -110,23 +139,34 @@ function normalizeDifficultyBucket(raw?: string): "Easy" | "Medium" | "Hard" {
   return "Medium";
 }
 
+function safeSeconds(val?: number | null): number {
+  if (typeof val !== "number" || !Number.isFinite(val) || val < 0) return 0;
+  return val;
+}
+
 export function buildActionableDiagnostics(params: {
   responses: EnrichedResponseItem[];
   sectionResults: SectionResultData[];
   metadata: TestMetadata;
   selectedSectionId?: string;
 }): DiagnosticsReport {
-  const { responses, sectionResults, metadata, selectedSectionId = "all" } = params;
+  const {
+    responses,
+    sectionResults,
+    metadata,
+    selectedSectionId = "all",
+  } = params;
 
   const scopedResponses =
     selectedSectionId === "all"
       ? responses
       : responses.filter((r) => String(r.sectionId) === selectedSectionId);
 
-  // Map per-section target seconds per question (explicitly adjusted for accommodations)
   const sectionTargetSeconds = new Map<string, number>();
   const sectionMultipliers = new Map<string, number>();
   const sectionTitles = new Map<string, string>();
+  const sectionTotalTimeSec = new Map<string, number>();
+  const sectionRemainingTimeSec = new Map<string, number>();
   let maxTimeMultiplier = 1.0;
 
   for (const sr of sectionResults) {
@@ -135,7 +175,9 @@ export function buildActionableDiagnostics(params: {
     const qCount = secResps.length || sr.totalQuestions || 1;
     sectionTitles.set(srSecId, sr.section.title);
 
-    const manifestSec = metadata.sections?.find((s) => String(s.id) === srSecId);
+    const manifestSec = metadata.sections?.find(
+      (s) => String(s.id) === srSecId,
+    );
     const baseLimit = manifestSec?.timeLimit || sr.section.timeLimit || 0;
     const multiplier = resolveTimeMultiplier(sr);
     sectionMultipliers.set(srSecId, multiplier);
@@ -147,6 +189,11 @@ export function buildActionableDiagnostics(params: {
       maxTimeMultiplier = multiplier;
     }
 
+    const totalSec =
+      baseLimit > 0 ? Math.round(baseLimit * multiplier) : qCount * 80;
+    sectionTotalTimeSec.set(srSecId, totalSec);
+    sectionRemainingTimeSec.set(srSecId, safeSeconds(sr.timeRemainingSeconds));
+
     const baseTarget = baseLimit > 0 ? baseLimit / qCount : 80;
     const adjustedTargetSec = Math.round(baseTarget * multiplier);
     sectionTargetSeconds.set(srSecId, Math.max(20, adjustedTargetSec));
@@ -154,7 +201,6 @@ export function buildActionableDiagnostics(params: {
 
   const hasExtendedTime = maxTimeMultiplier > 1.0;
 
-  // Build Quadrant Points & Answer-Change Summary
   const quadrantPoints: QuadrantPoint[] = [];
   const quadrantCounts = {
     mastery: 0,
@@ -172,7 +218,7 @@ export function buildActionableDiagnostics(params: {
   for (const item of scopedResponses) {
     const secId = String(item.sectionId);
     const targetSec = sectionTargetSeconds.get(secId) ?? 80;
-    const spent = item.timeSpentOnResponse ?? 0;
+    const spent = safeSeconds(item.timeSpentOnResponse);
     const paceRatio = Number((spent / targetSec).toFixed(2));
 
     let quadrant: QuadrantPoint["quadrant"] = "MASTERY";
@@ -222,10 +268,10 @@ export function buildActionableDiagnostics(params: {
   const candidates: ActionableDirective[] = [];
   let suppressedLowSampleCount = 0;
 
-  const baselineAccuracy =
-    scopedResponses.length > 0
-      ? scopedResponses.filter((r) => r.isCorrect).length / scopedResponses.length
-      : 0;
+  const totalAnalyzed = scopedResponses.length;
+  const totalIncorrect = scopedResponses.filter((r) => !r.isCorrect).length;
+  const baselineMissRate =
+    totalAnalyzed > 0 ? totalIncorrect / totalAnalyzed : 0;
 
   // ---------------------------------------------------------------------------
   // 1. Recurring Topic & Skill Gaps (n >= 3, errors >= 2)
@@ -253,6 +299,12 @@ export function buildActionableDiagnostics(params: {
 
     if (errorRate >= 0.45 && wilsonFloor >= 0.28) {
       const pctError = Math.round(errorRate * 100);
+      const impactScore = estimateRecoverableMisses({
+        misses: misses.length,
+        total: items.length,
+        baselineMissRate,
+      });
+
       candidates.push({
         id: `skill-${domain}-${skill}`,
         rank: 0,
@@ -260,13 +312,14 @@ export function buildActionableDiagnostics(params: {
         badge: "Topic to Review",
         title: `Focus on ${skill} (${domain})`,
         evidenceSummary: `You missed ${misses.length} of ${items.length} questions in this topic (${pctError}% miss rate), compared to your ${Math.round(
-          (1 - baselineAccuracy) * 100
+          baselineMissRate * 100,
         )}% miss rate across the rest of this section.`,
         sampleLabel: `${misses.length} of ${items.length} missed`,
-        confidenceLabel: items.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
+        confidenceLabel:
+          items.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
         actionStep: `Work through a focused set of 10–15 untimed practice questions on ${skill}. Write out the core rule or setup step for each problem before checking the solution.`,
-        matchingQuestionIds: misses.map((m) => String(m.questionId)),
-        impactScore: wilsonFloor * 100 + misses.length * 6,
+        matchingQuestionIds: uniqueQuestionIds(misses),
+        impactScore,
       });
     }
   }
@@ -279,17 +332,24 @@ export function buildActionableDiagnostics(params: {
     const incorrectSinks = timeSinks.filter((p) => !p.isCorrect);
     const totalExcessSec = timeSinks.reduce(
       (sum, p) => sum + Math.max(0, p.timeSpent - p.targetSeconds),
-      0
+      0,
     );
     const excessMins = (totalExcessSec / 60).toFixed(1);
 
-    // Compute dynamic 1.25x checkpoint tailored to this exam & accommodation multiplier
     const avgTargetSec =
       timeSinks.reduce((sum, p) => sum + p.targetSeconds, 0) / timeSinks.length;
     const dynamicBailoutSec = Math.round(avgTargetSec * 1.25);
     const accommodationNote = hasExtendedTime
       ? ` (adjusted for your ${maxTimeMultiplier}× extended-time pacing)`
       : "";
+
+    // Missed time-sinks are direct recoverable points; answered time-sinks get partial credit
+    const impactScore = Number(
+      (
+        incorrectSinks.length * 0.85 +
+        (timeSinks.length - incorrectSinks.length) * 0.25
+      ).toFixed(2),
+    );
 
     candidates.push({
       id: "pacing-drain",
@@ -299,10 +359,13 @@ export function buildActionableDiagnostics(params: {
       title: `Set a ~${dynamicBailoutSec}s Checkpoint on Tough Questions`,
       evidenceSummary: `${timeSinks.length} questions took more than 1.5× your target pace${accommodationNote}, costing ${excessMins} extra minutes (${incorrectSinks.length} of which were still missed).`,
       sampleLabel: `${timeSinks.length} over-time questions (${excessMins}m extra)`,
-      confidenceLabel: timeSinks.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
+      confidenceLabel:
+        timeSinks.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
       actionStep: `Use a ${dynamicBailoutSec}-second checkpoint: if you do not have a clear path to the answer by 1.25× target time, flag the question, enter your best educated guess, and move forward to protect time for later problems.`,
-      matchingQuestionIds: timeSinks.map((p) => p.questionId),
-      impactScore: timeSinks.length * 8 + incorrectSinks.length * 6,
+      matchingQuestionIds: uniqueQuestionIds(
+        incorrectSinks.length > 0 ? incorrectSinks : timeSinks,
+      ),
+      impactScore,
     });
   } else if (timeSinks.length > 0) {
     suppressedLowSampleCount++;
@@ -312,7 +375,7 @@ export function buildActionableDiagnostics(params: {
   // 3. Straightforward Point Recovery (Easy-tier unforced errors, n >= 3, >= 35% miss)
   // ---------------------------------------------------------------------------
   const easyItems = scopedResponses.filter(
-    (r) => normalizeDifficultyBucket(r.difficulty) === "Easy"
+    (r) => normalizeDifficultyBucket(r.difficulty) === "Easy",
   );
   const easyMisses = easyItems.filter((r) => !r.isCorrect);
 
@@ -322,6 +385,13 @@ export function buildActionableDiagnostics(params: {
 
     if (easyErrorRate >= 0.35 && easyWilson >= 0.22) {
       const pctEasyError = Math.round(easyErrorRate * 100);
+      const impactScore = estimateRecoverableMisses({
+        misses: easyMisses.length,
+        total: easyItems.length,
+        baselineMissRate: Math.min(baselineMissRate, 0.15),
+        confidenceWeight: 0.45,
+      });
+
       candidates.push({
         id: "foundational-accuracy",
         rank: 0,
@@ -330,10 +400,11 @@ export function buildActionableDiagnostics(params: {
         title: `Lock In Points on Straightforward Questions`,
         evidenceSummary: `You missed ${easyMisses.length} of ${easyItems.length} Easy-tier questions (${pctEasyError}% miss rate)—points that are well within your reach.`,
         sampleLabel: `${easyMisses.length} of ${easyItems.length} Easy questions missed`,
-        confidenceLabel: easyItems.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
+        confidenceLabel:
+          easyItems.length >= 5 ? "Strong Pattern" : "Emerging Pattern",
         actionStep: `Treat early and straightforward questions as must-get points: double-check signs, units, and what the final question is actually asking before confirming your choice.`,
-        matchingQuestionIds: easyMisses.map((m) => String(m.questionId)),
-        impactScore: easyWilson * 105 + easyMisses.length * 8,
+        matchingQuestionIds: uniqueQuestionIds(easyMisses),
+        impactScore,
       });
     }
   } else if (easyMisses.length > 0) {
@@ -341,13 +412,65 @@ export function buildActionableDiagnostics(params: {
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Hurried / Premature Misses (< 0.65x target pace, n >= 3)
+  // 4. Medium-Tier Conversion (Medium items with elevated miss rate, n >= 4, >= 3)
   // ---------------------------------------------------------------------------
-  const rushedMisses = quadrantPoints.filter((p) => p.quadrant === "RUSHED_MISS");
+  const mediumItems = scopedResponses.filter(
+    (r) => normalizeDifficultyBucket(r.difficulty) === "Medium",
+  );
+  const mediumMisses = mediumItems.filter((r) => !r.isCorrect);
+
+  if (mediumItems.length >= 4 && mediumMisses.length >= 3) {
+    const mediumErrorRate = mediumMisses.length / mediumItems.length;
+    const mediumWilson = wilsonLowerBound(
+      mediumMisses.length,
+      mediumItems.length,
+    );
+
+    if (mediumErrorRate >= 0.4 && mediumWilson >= 0.25) {
+      const impactScore = estimateRecoverableMisses({
+        misses: mediumMisses.length,
+        total: mediumItems.length,
+        baselineMissRate,
+        confidenceWeight: 0.35,
+      });
+
+      candidates.push({
+        id: "medium-stretch-bottleneck",
+        rank: 0,
+        category: "MEDIUM_STRETCH_BOTTLENECK",
+        badge: "Core Question Conversion",
+        title: `Convert More Medium-Difficulty Questions`,
+        evidenceSummary: `You missed ${mediumMisses.length} of ${mediumItems.length} Medium-tier questions (${Math.round(
+          mediumErrorRate * 100,
+        )}% miss rate), which make up a core share of scoring gains.`,
+        sampleLabel: `${mediumMisses.length} of ${mediumItems.length} Medium questions missed`,
+        confidenceLabel:
+          mediumItems.length >= 8 ? "Strong Pattern" : "Emerging Pattern",
+        actionStep: `Slow down on multi-step Medium questions: map out what is given, what is requested, and test edge values or plug-in checks before committing.`,
+        matchingQuestionIds: uniqueQuestionIds(mediumMisses),
+        impactScore,
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Hurried / Premature Misses (< 0.65x target pace, n >= 3)
+  // ---------------------------------------------------------------------------
+  const rushedMisses = quadrantPoints.filter(
+    (p) => p.quadrant === "RUSHED_MISS",
+  );
   if (rushedMisses.length >= 3) {
     const avgRushedSec = Math.round(
-      rushedMisses.reduce((sum, p) => sum + p.timeSpent, 0) / rushedMisses.length
+      rushedMisses.reduce((sum, p) => sum + p.timeSpent, 0) /
+        rushedMisses.length,
     );
+
+    // Weight non-Hard hurried misses higher than Hard hurried guesses
+    const weightedRushed = rushedMisses.reduce((sum, p) => {
+      const bucket = normalizeDifficultyBucket(p.difficulty);
+      return sum + (bucket === "Hard" ? 0.5 : 1.0);
+    }, 0);
+    const impactScore = Number((weightedRushed * 0.75).toFixed(2));
 
     candidates.push({
       id: "rushed-misses",
@@ -357,34 +480,40 @@ export function buildActionableDiagnostics(params: {
       title: `Take an Extra Beat Before Submitting Fast Answers`,
       evidenceSummary: `${rushedMisses.length} missed questions were answered in under 65% of your target time (averaging ${avgRushedSec}s per question).`,
       sampleLabel: `${rushedMisses.length} hurried misses`,
-      confidenceLabel: rushedMisses.length >= 4 ? "Strong Pattern" : "Emerging Pattern",
+      confidenceLabel:
+        rushedMisses.length >= 4 ? "Strong Pattern" : "Emerging Pattern",
       actionStep: `Build in a quick 5-second check before advancing—re-read the question stem for qualifiers like "NOT," "LEAST," or specific unit conversions.`,
-      matchingQuestionIds: rushedMisses.map((p) => p.questionId),
-      impactScore: rushedMisses.length * 10,
+      matchingQuestionIds: uniqueQuestionIds(rushedMisses),
+      impactScore,
     });
   } else if (rushedMisses.length > 0) {
     suppressedLowSampleCount++;
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Reading Graphs, Charts & Figures (n >= 4 each)
+  // 6. Reading Graphs, Charts & Figures (n >= 4 each)
   // ---------------------------------------------------------------------------
-  const visualItems = scopedResponses.filter(
-    (r) => Boolean(r.containsGraph || r.containsChart || r.containsDiagram)
+  const visualItems = scopedResponses.filter((r) =>
+    Boolean(r.containsGraph || r.containsChart || r.containsDiagram),
   );
   const textOnlyItems = scopedResponses.filter(
-    (r) => !r.containsGraph && !r.containsChart && !r.containsDiagram
+    (r) => !r.containsGraph && !r.containsChart && !r.containsDiagram,
   );
 
   if (visualItems.length >= 4 && textOnlyItems.length >= 4) {
+    const visualMisses = visualItems.filter((r) => !r.isCorrect);
     const visualAcc =
-      visualItems.filter((r) => r.isCorrect).length / visualItems.length;
+      (visualItems.length - visualMisses.length) / visualItems.length;
     const textAcc =
       textOnlyItems.filter((r) => r.isCorrect).length / textOnlyItems.length;
     const accDrop = textAcc - visualAcc;
 
-    if (accDrop >= 0.18) {
-      const visualMisses = visualItems.filter((r) => !r.isCorrect);
+    if (accDrop >= 0.18 && visualMisses.length >= 2) {
+      const expectedVisualMisses = visualItems.length * (1 - textAcc);
+      const impactScore = Number(
+        Math.max(0, visualMisses.length - expectedVisualMisses).toFixed(2),
+      );
+
       candidates.push({
         id: "visual-stimulus-penalty",
         rank: 0,
@@ -392,15 +521,16 @@ export function buildActionableDiagnostics(params: {
         badge: "Reading Graphs & Figures",
         title: `Read Axes, Units & Legends Before Answer Choices`,
         evidenceSummary: `Your accuracy on questions with graphs, charts, or diagrams was ${Math.round(
-          visualAcc * 100
+          visualAcc * 100,
         )}% (${visualItems.length - visualMisses.length}/${
           visualItems.length
         }), compared to ${Math.round(textAcc * 100)}% on text-only questions.`,
         sampleLabel: `${visualMisses.length} of ${visualItems.length} figure questions missed`,
-        confidenceLabel: visualItems.length >= 6 ? "Strong Pattern" : "Emerging Pattern",
+        confidenceLabel:
+          visualItems.length >= 6 ? "Strong Pattern" : "Emerging Pattern",
         actionStep: `Before looking at the answer choices on any figure-based question, underline the axis labels, check the scale intervals, and verify what each line or bar represents.`,
-        matchingQuestionIds: visualMisses.map((m) => String(m.questionId)),
-        impactScore: accDrop * 100 + visualMisses.length * 5,
+        matchingQuestionIds: uniqueQuestionIds(visualMisses),
+        impactScore,
       });
     }
   } else if (visualItems.length > 0) {
@@ -408,79 +538,129 @@ export function buildActionableDiagnostics(params: {
   }
 
   // ---------------------------------------------------------------------------
-  // 6. Late-Section Pacing & Stamina (Final 25% of section)
+  // 7. Calculator Misses / Over-Reliance (n >= 4 calculator-used items, >= 2 misses)
   // ---------------------------------------------------------------------------
-  const lateItems: EnrichedResponseItem[] = [];
-  const earlyItems: EnrichedResponseItem[] = [];
+  const calcItems = scopedResponses.filter((r) => Boolean(r.usedCalculator));
+  const calcMisses = calcItems.filter((r) => !r.isCorrect);
+
+  if (calcItems.length >= 4 && calcMisses.length >= 2) {
+    const calcMissRate = calcMisses.length / calcItems.length;
+    const calcWilson = wilsonLowerBound(calcMisses.length, calcItems.length);
+
+    if (calcMissRate >= 0.45 && calcWilson >= 0.25) {
+      const impactScore = estimateRecoverableMisses({
+        misses: calcMisses.length,
+        total: calcItems.length,
+        baselineMissRate,
+        confidenceWeight: 0.3,
+      });
+
+      candidates.push({
+        id: "calculator-reliance",
+        rank: 0,
+        category: "CALCULATOR_RELIANCE",
+        badge: "Tool Accuracy",
+        title: `Verify Setup Before Typing Into the Calculator`,
+        evidenceSummary: `You missed ${calcMisses.length} of ${calcItems.length} questions where you opened the calculator (${Math.round(
+          calcMissRate * 100,
+        )}% miss rate).`,
+        sampleLabel: `${calcMisses.length} of ${calcItems.length} calculator items missed`,
+        confidenceLabel:
+          calcItems.length >= 6 ? "Strong Pattern" : "Emerging Pattern",
+        actionStep: `Write down the equation or target quantity first so you don't enter the wrong expression or solve for an intermediate variable by mistake.`,
+        matchingQuestionIds: uniqueQuestionIds(calcMisses),
+        impactScore,
+      });
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Late-Section Pacing & Stamina (Evaluated per section + time-remaining guard)
+  // ---------------------------------------------------------------------------
+  const qualifyingLateMisses: EnrichedResponseItem[] = [];
+  let totalEarlyCount = 0;
+  let totalEarlyCorrect = 0;
+  let totalLateCount = 0;
+  let totalLateCorrect = 0;
+  let qualifyingSections = 0;
 
   for (const sr of sectionResults) {
     const srSecId = String(sr.sectionId);
     if (selectedSectionId !== "all" && srSecId !== selectedSectionId) continue;
+
     const secItems = scopedResponses
       .filter((r) => String(r.sectionId) === srSecId)
       .sort((a, b) => a.responseOrder - b.responseOrder);
 
     if (secItems.length < 8) continue;
+
+    // Skip sections finished with abundant spare time remaining so early submissions
+    // with low end-of-section accuracy aren't misdiagnosed as time pressure.
+    const totalSec = sectionTotalTimeSec.get(srSecId) ?? 0;
+    const remainingSec = sectionRemainingTimeSec.get(srSecId) ?? 0;
+    const remainingRatio = totalSec > 0 ? remainingSec / totalSec : 0;
+    const hadPlentyOfTimeLeft =
+      totalSec > 0 && (remainingSec >= 120 || remainingRatio >= 0.15);
+    if (hadPlentyOfTimeLeft) continue;
+
     const cutoff = Math.floor(secItems.length * 0.75);
-    earlyItems.push(...secItems.slice(0, cutoff));
-    lateItems.push(...secItems.slice(cutoff));
+    const secEarly = secItems.slice(0, cutoff);
+    const secLate = secItems.slice(cutoff);
+
+    const secEarlyAcc =
+      secEarly.filter((r) => r.isCorrect).length / secEarly.length;
+    const secLateAcc =
+      secLate.filter((r) => r.isCorrect).length / secLate.length;
+
+    if (secEarlyAcc - secLateAcc >= 0.2) {
+      qualifyingSections++;
+      totalEarlyCount += secEarly.length;
+      totalEarlyCorrect += secEarly.filter((r) => r.isCorrect).length;
+      totalLateCount += secLate.length;
+      totalLateCorrect += secLate.filter((r) => r.isCorrect).length;
+      qualifyingLateMisses.push(...secLate.filter((r) => !r.isCorrect));
+    }
   }
 
-  if (lateItems.length >= 4 && earlyItems.length >= 8) {
-    const earlyAcc = earlyItems.filter((r) => r.isCorrect).length / earlyItems.length;
-    const lateAcc = lateItems.filter((r) => r.isCorrect).length / lateItems.length;
-    const fatigueDrop = earlyAcc - lateAcc;
+  if (
+    qualifyingSections > 0 &&
+    qualifyingLateMisses.length >= 2 &&
+    totalLateCount >= 3
+  ) {
+    const overallEarlyAcc = totalEarlyCorrect / Math.max(1, totalEarlyCount);
+    const overallLateAcc = totalLateCorrect / Math.max(1, totalLateCount);
+    const expectedLateMisses = totalLateCount * (1 - overallEarlyAcc);
+    const impactScore = Number(
+      Math.max(0, qualifyingLateMisses.length - expectedLateMisses).toFixed(2),
+    );
 
-    if (fatigueDrop >= 0.2) {
-      const lateMisses = lateItems.filter((r) => !r.isCorrect);
+    if (impactScore > 0) {
       candidates.push({
         id: "end-of-module-fatigue",
         rank: 0,
         category: "END_OF_MODULE_FATIGUE",
         badge: "End-of-Section Pacing",
         title: `Save Enough Time for the Final Quarter of the Section`,
-        evidenceSummary: `Your accuracy dipped from ${Math.round(
-          earlyAcc * 100
-        )}% in the first three-quarters of the section to ${Math.round(
-          lateAcc * 100
+        evidenceSummary: `Across ${qualifyingSections} section${
+          qualifyingSections === 1 ? "" : "s"
+        } that finished without ample spare time, accuracy shifted from ${Math.round(
+          overallEarlyAcc * 100,
+        )}% in the first three-quarters to ${Math.round(
+          overallLateAcc * 100,
         )}% in the final quarter.`,
-        sampleLabel: `${lateMisses.length} of ${lateItems.length} closing questions missed`,
-        confidenceLabel: lateItems.length >= 8 ? "Strong Pattern" : "Emerging Pattern",
-        actionStep: `Glance at the clock when you reach the halfway question—aim to have at least half your time remaining so the closing questions never feel rushed.`,
-        matchingQuestionIds: lateMisses.map((m) => String(m.questionId)),
-        impactScore: fatigueDrop * 95 + lateMisses.length * 4,
+        sampleLabel: `${qualifyingLateMisses.length} of ${totalLateCount} closing questions missed`,
+        confidenceLabel:
+          totalLateCount >= 6 ? "Strong Pattern" : "Emerging Pattern",
+        actionStep: `Glance at the clock when you reach the halfway question—aim to have at least half your time remaining so the closing questions aren't squeezed.`,
+        matchingQuestionIds: uniqueQuestionIds(qualifyingLateMisses),
+        impactScore,
       });
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // 7. Second-Guessing Habit (n >= 4 answer changes, net loss <= -2)
-  // ---------------------------------------------------------------------------
-  if (totalSwitches >= 4 && netGain <= -2) {
-    const switchedMisses = scopedResponses.filter(
-      (r) => r.changedAnswer && !r.isCorrect
-    );
-    candidates.push({
-      id: "revision-trap",
-      rank: 0,
-      category: "REVISION_TRAP",
-      badge: "Second-Guessing Habit",
-      title: `Trust Your First Instinct Unless You Find Concrete Proof`,
-      evidenceSummary: `Across ${totalSwitches} answer changes, ${rightToWrong} switched away from the right answer while ${wrongToRight} switched to the right answer (a net loss of ${Math.abs(
-        netGain
-      )} points).`,
-      sampleLabel: `${totalSwitches} answer changes (${netGain} net)`,
-      confidenceLabel: totalSwitches >= 6 ? "Strong Pattern" : "Emerging Pattern",
-      actionStep: `During end-of-section review, keep your initial choice unless you spot a clear misread in the prompt or a specific calculation mistake.`,
-      matchingQuestionIds: switchedMisses.map((m) => String(m.questionId)),
-      impactScore: Math.abs(netGain) * 11,
-    });
-  } else if (totalSwitches > 0 && totalSwitches < 4) {
-    suppressedLowSampleCount++;
-  }
-
-  // Sort by highest expected point recovery and cap at top 4 focus areas
+  // Filter out zero-impact noise, sort by estimated recoverable misses, and take top 4
   const directives = candidates
+    .filter((item) => item.impactScore > 0)
     .sort((a, b) => b.impactScore - a.impactScore)
     .slice(0, 4)
     .map((item, idx) => ({
@@ -489,8 +669,8 @@ export function buildActionableDiagnostics(params: {
     }));
 
   return {
-    totalAnalyzed: scopedResponses.length,
-    totalIncorrect: scopedResponses.filter((r) => !r.isCorrect).length,
+    totalAnalyzed,
+    totalIncorrect,
     suppressedLowSampleCount,
     hasExtendedTime,
     maxTimeMultiplier,
