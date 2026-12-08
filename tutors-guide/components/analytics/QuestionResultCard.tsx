@@ -28,32 +28,9 @@ interface QuestionResultCardProps {
   isPendingAudit?: boolean;
 }
 
-/**
- * Cleans stray literal backticks around short inline tokens while preserving
- * all $...$ and $$...$$ LaTeX math expressions untouched.
- */
-function sanitizeInlineBackticksPreservingMath(text: string): string {
-  if (!text || !text.includes("`")) return text;
-
-  const mathTokens: string[] = [];
-  const shielded = text.replace(
-    /(\$\$[\s\S]*?\$\$|\$(?!\$)[^$\n]+?\$)/g,
-    (match) => {
-      mathTokens.push(match);
-      return `XKMATHPROTECTTOKEN${mathTokens.length - 1}ENDX`;
-    },
-  );
-
-  // Convert `token` into `<code>token</code>` when matched as a pair, then strip any lone stray `
-  const withCodeTags = shielded.replace(
-    /`([^`\n]+?)`/g,
-    (_, inner) => `<code>${inner}</code>`,
-  );
-  const withoutStrayTicks = withCodeTags.replace(/`/g, "");
-
-  return withoutStrayTicks.replace(/XKMATHPROTECTTOKEN(\d+)ENDX/g, (_, idx) => {
-    return mathTokens[Number(idx)] ?? "";
-  });
+function isApCsaCategory(category?: string): boolean {
+  const normalized = category?.trim().toLowerCase().replace(/-/g, "_");
+  return normalized === "ap_csa" || normalized === "ap_cs_a";
 }
 
 export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
@@ -65,19 +42,12 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
 }) => {
   const [showSolution, setShowSolution] = useState(false);
 
-  const normalizedCategory = category?.trim().toUpperCase();
-  const isApCsa =
-    normalizedCategory === "AP_CSA" || normalizedCategory === "AP_CS_A";
-
+  const isApCsa = isApCsaCategory(category);
   const timeSpent = item.timeSpentOnResponse ?? 0;
   const isPacingRisk = timeSpent > targetSeconds * 1.5;
   const hasStimulus = Boolean(
     item.passageText && item.passageText.trim().length > 0,
   );
-
-  const csaCodeWrapClass = isApCsa
-    ? "[&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre_code]:whitespace-pre-wrap [&_pre_code]:break-words"
-    : "";
 
   const renderExamActionBar = () => (
     <div className="flex items-stretch bg-neutral-100 dark:bg-neutral-800 h-9 select-none overflow-hidden rounded-sm w-full">
@@ -90,11 +60,15 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
   );
 
   return (
-    <div className="rounded-none border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden">
+    <div
+      className={`${
+        isApCsa ? "bluebook-code-theme " : ""
+      }rounded-none border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden`}
+    >
       <div className="px-4 sm:px-5 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2 flex-wrap">
           {isPendingAudit ? (
-            <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35">
               <Hourglass size={12} /> Under Review
             </span>
           ) : (
@@ -104,7 +78,7 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
                 <CheckCircle2 size={13} /> Correct
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-[#ff9999]/20 text-[#ff9999] border border-[#ff9999]">
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-rose-500/15 text-rose-700 border border-rose-500/40 dark:bg-[#ff9999]/20 dark:text-[#ff9999] dark:border-[#ff9999]">
                 <XCircle size={13} /> Incorrect
               </span>
             ))
@@ -150,7 +124,7 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
           <span
             className={`flex items-center gap-1 text-xs font-mono font-medium px-2 py-0.5 rounded-sm border ${
               isPacingRisk
-                ? "bg-[#ff9999]/20 text-[#ff9999] font-bold border-[#ff9999]"
+                ? "bg-rose-500/15 text-rose-700 font-bold border-rose-500/40 dark:bg-[#ff9999]/20 dark:text-[#ff9999] dark:border-[#ff9999]"
                 : "bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700"
             }`}
           >
@@ -195,17 +169,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
                   </>
                 )}
               </div>
-              <div
-                className={`${
-                  isApCsa ? "font-sans" : "font-serif"
-                } text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 max-h-[600px] overflow-y-auto pr-1 sm:pr-2 ${csaCodeWrapClass}`}
-              >
+              <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 max-h-[600px] overflow-y-auto pr-1 sm:pr-2">
                 <MarkdownQuestionRenderer
-                  content={
-                    isApCsa
-                      ? sanitizeInlineBackticksPreservingMath(item.passageText!)
-                      : item.passageText!
-                  }
+                  content={item.passageText!}
                   category={category}
                   testId={testId}
                 />
@@ -215,17 +181,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
             <div className="pl-0 lg:pl-6 space-y-4 min-w-0">
               {renderExamActionBar()}
 
-              <div
-                className={`${
-                  isApCsa ? "font-sans" : "font-serif"
-                } text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 ${csaCodeWrapClass}`}
-              >
+              <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100">
                 <MarkdownQuestionRenderer
-                  content={
-                    isApCsa
-                      ? sanitizeInlineBackticksPreservingMath(item.prompt)
-                      : item.prompt
-                  }
+                  content={item.prompt}
                   category={category}
                   testId={testId}
                 />
@@ -245,17 +203,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
           <div className="max-w-2xl mx-auto space-y-6">
             {renderExamActionBar()}
 
-            <div
-              className={`${
-                isApCsa ? "font-sans" : "font-serif"
-              } text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 ${csaCodeWrapClass}`}
-            >
+            <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100">
               <MarkdownQuestionRenderer
-                content={
-                  isApCsa
-                    ? sanitizeInlineBackticksPreservingMath(item.prompt)
-                    : item.prompt
-                }
+                content={item.prompt}
                 category={category}
                 testId={testId}
               />
@@ -296,9 +246,6 @@ function renderExamOptions(
   testId?: string,
   isApCsa = false,
 ) {
-  const csaCodeWrapClass = isApCsa
-    ? "[&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre_code]:whitespace-pre-wrap [&_pre_code]:break-words"
-    : "";
   if ((item.responseType as string) === "FRQ_HANDWRITTEN") {
     return (
       <div className="pt-2 space-y-3 font-sans">
@@ -391,7 +338,7 @@ function renderExamOptions(
             <div
               className={`p-3 border rounded-sm bg-neutral-50 dark:bg-neutral-900 min-w-32 sm:min-w-36 ${
                 !item.isCorrect
-                  ? "border-[#ff9999] ring-2 ring-[#ff9999]"
+                  ? "border-rose-500/60 ring-2 ring-rose-500/40 dark:border-[#ff9999] dark:ring-[#ff9999]"
                   : "border-neutral-300 dark:border-neutral-700"
               }`}
             >
@@ -402,7 +349,7 @@ function renderExamOptions(
                 className={`font-mono text-sm font-bold ${
                   item.isCorrect
                     ? "text-neutral-900 dark:text-neutral-100"
-                    : "text-[#ff9999]"
+                    : "text-rose-700 dark:text-[#ff9999]"
                 }`}
               >
                 {item.frqUserAnswer || "(Blank / Omitted)"}
@@ -433,9 +380,6 @@ function renderExamOptions(
       {item.options?.map((option) => {
         const isSelected = showSolution && item.selectedOptionId === option.id;
         const isAnswerKey = item.correctAnswerKey === option.id;
-        const optionContent = isApCsa
-          ? sanitizeInlineBackticksPreservingMath(option.text)
-          : option.text;
 
         let cardStyle =
           "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
@@ -450,8 +394,9 @@ function renderExamOptions(
               "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-bold border-transparent";
           } else if (isSelected && !item.isCorrect) {
             cardStyle =
-              "border-[#ff9999] ring-2 ring-[#ff9999] bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
-            discStyle = "bg-[#ff9999] text-white border-transparent font-bold";
+              "border-rose-500/60 ring-2 ring-rose-500/35 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 dark:border-[#ff9999] dark:ring-[#ff9999]";
+            discStyle =
+              "bg-rose-600 dark:bg-[#ff9999] text-white border-transparent font-bold";
           }
         }
 
@@ -468,12 +413,12 @@ function renderExamOptions(
               </div>
 
               <div
-                className={`flex-1 min-w-0 ${
-                  isApCsa ? "font-sans" : "font-serif"
-                } text-[15px] sm:text-[15.5px] leading-[1.6] ${csaCodeWrapClass}`}
+                className={`flex-1 min-w-0 font-serif text-[15px] sm:text-[15.5px] leading-[1.6] ${
+                  isApCsa ? "bluebook-option-code" : ""
+                }`}
               >
                 <MarkdownQuestionRenderer
-                  content={optionContent}
+                  content={option.text}
                   category={category}
                   testId={testId}
                   disableFigureViewer
@@ -487,7 +432,7 @@ function renderExamOptions(
                 </span>
               )}
               {showSolution && isSelected && !isAnswerKey && (
-                <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-sans font-bold px-2 py-0.5 rounded-sm bg-[#ff9999] text-white shrink-0 ml-auto">
+                <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-sans font-bold px-2 py-0.5 rounded-sm bg-rose-600 dark:bg-[#ff9999] text-white shrink-0 ml-auto">
                   <X size={12} strokeWidth={3} /> Your Answer
                 </span>
               )}
