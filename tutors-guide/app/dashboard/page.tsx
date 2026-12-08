@@ -1,5 +1,5 @@
 // app/dashboard/page.tsx
-/* eslint-disable @typescript-eslint/no-explicit-any */
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -36,7 +36,7 @@ interface DashboardPageProps {
 
 function resolveActiveCategory(
   userEntitlements: string[],
-  paramProgram?: string
+  paramProgram?: string,
 ): Category {
   if (paramProgram) {
     const normalized = paramProgram.trim().toUpperCase();
@@ -55,7 +55,10 @@ function resolveActiveCategory(
   return Category.SAT;
 }
 
-function projectApScoreFromMcAccuracy(mcCorrect: number, mcTotal: number): number {
+function projectApScoreFromMcAccuracy(
+  mcCorrect: number,
+  mcTotal: number,
+): number {
   const mcAccuracy = mcTotal > 0 ? mcCorrect / mcTotal : 0;
   const projectedFrqRaw = Math.round(mcAccuracy * 54);
   const projectedCompositeRaw = mcCorrect * 1.2 + projectedFrqRaw;
@@ -87,8 +90,8 @@ async function DashboardOverviewContent({
         return Object.values(Category).includes(prefix as Category)
           ? (prefix as Category)
           : Category.ACADEMIC;
-      })
-    )
+      }),
+    ),
   );
 
   if (!rawProgram && availableCategoryTabs.length > 0) {
@@ -132,7 +135,10 @@ async function DashboardOverviewContent({
           _count: { id: true },
           _sum: { timeSpentOnResponse: true },
         })
-      : Promise.resolve({ _count: { id: 0 }, _sum: { timeSpentOnResponse: 0 } }),
+      : Promise.resolve({
+          _count: { id: 0 },
+          _sum: { timeSpentOnResponse: 0 },
+        }),
     session?.user?.id
       ? prisma.result.findMany({
           where: { profileId: session.user.id },
@@ -207,7 +213,9 @@ async function DashboardOverviewContent({
       };
     }
 
-    const pendingSections = pendingAuditSectionsByTest.get(recentSummary.testId);
+    const pendingSections = pendingAuditSectionsByTest.get(
+      recentSummary.testId,
+    );
     const isPendingAudit = Boolean(pendingSections && pendingSections.size > 0);
 
     if (!isPendingAudit) {
@@ -220,7 +228,7 @@ async function DashboardOverviewContent({
 
     const testSections = userSectionResults.filter(
       (r) =>
-        r.testId === recentSummary.testId && !pendingSections!.has(r.sectionId)
+        r.testId === recentSummary.testId && !pendingSections!.has(r.sectionId),
     );
     const mcCorrect = testSections.reduce((sum, s) => sum + s.numCorrect, 0);
     const mcTotal = testSections.reduce((sum, s) => sum + s.totalQuestions, 0);
@@ -291,19 +299,19 @@ async function DashboardOverviewContent({
       ]);
 
       const gradedMisses = incorrectResponses.filter(
-        (r) => !pendingSections.has(r.sectionId)
+        (r) => !pendingSections.has(r.sectionId),
       );
       if (gradedMisses.length === 0) return null;
 
       const uniqueSectionIds = Array.from(
-        new Set(gradedMisses.map((r) => r.sectionId))
+        new Set(gradedMisses.map((r) => r.sectionId)),
       );
       const catSlug = recentSummary.category.toLowerCase();
 
       const sectionDocs = await Promise.all(
         uniqueSectionIds.map((secId) =>
-          getSectionById(catSlug, recentSummary.testId, secId)
-        )
+          getSectionById(catSlug, recentSummary.testId, secId),
+        ),
       );
 
       const questionSkillMap = new Map<string, string>();
@@ -318,12 +326,12 @@ async function DashboardOverviewContent({
       const missedSkillKeySet = new Set<string>();
       for (const miss of gradedMisses) {
         missedSkillKeySet.add(
-          questionSkillMap.get(miss.questionId) ?? "General|||General"
+          questionSkillMap.get(miss.questionId) ?? "General|||General",
         );
       }
 
       const matchingReviews = reviewedRows.filter((row) =>
-        missedSkillKeySet.has(row.skillKey)
+        missedSkillKeySet.has(row.skillKey),
       );
 
       const latestReviewDate = matchingReviews.reduce<Date | null>(
@@ -333,7 +341,7 @@ async function DashboardOverviewContent({
           }
           return latest;
         },
-        null
+        null,
       );
 
       return {
@@ -377,7 +385,7 @@ async function DashboardOverviewContent({
       if (finishedSections.size > 0 || activeDraftSectionId) {
         const meta = await getTestMetadata(
           activeProgram.toLowerCase(),
-          t.testId
+          t.testId,
         );
         if (meta && meta.sections) {
           const resumeSection =
@@ -427,7 +435,8 @@ async function DashboardOverviewContent({
             Welcome back, {session?.user?.name || "Student"}
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Track exam readiness, inspect adaptive module telemetry, and launch your next diagnostic.
+            Track exam readiness, inspect adaptive module telemetry, and launch
+            your next diagnostic.
           </p>
         </div>
 

@@ -34,6 +34,8 @@ const PRESET_DATES: Record<string, { label: string; date: string }[]> = {
     { label: "Dec 2026", date: "2026-12-15" },
     { label: "Mar 2027", date: "2027-03-01" },
   ],
+  AP_CALC: [{ label: "May 2027", date: "2027-05-10" }],
+  AP_CSA: [{ label: "May 2027", date: "2027-05-12" }],
 };
 
 function subscribeToStorage(callback: () => void) {
