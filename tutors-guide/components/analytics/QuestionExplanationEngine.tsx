@@ -17,11 +17,25 @@ import {
   AlgebraicDerivationRail,
   DerivationStep,
 } from "@/components/analytics/AlgebraicDerivationRail";
+import {
+  CodeTraceRail,
+  CodeTraceStep,
+} from "@/components/analytics/CodeTraceRail";
 import { resolveTestAssetUrl } from "@/lib/contentPaths";
-import { Compass, Workflow, Sparkles, Calculator } from "lucide-react";
+import {
+  Compass,
+  Workflow,
+  Sparkles,
+  Calculator,
+  FileCode2,
+  Copy,
+  Check,
+} from "lucide-react";
+import { ReferenceCodeBlock } from "./ReferenceCodeBlock";
 
 interface QuestionExplanationEngineProps {
   explanation: string;
+  sampleSolution?: string;
   category?: string;
   testId?: string;
   manifestBasePath?: string;
@@ -34,6 +48,31 @@ interface SolutionTab {
   id: string;
   title: string;
   content: string;
+}
+
+/**
+ * Normalizes fenced ```lang ... ``` strings or raw code strings so the Reference
+ * Solution tab renders raw, complete code cleanly with .bluebook-code-theme styling.
+ */
+function normalizeReferenceSolutionMarkdown(rawSampleSolution: string): string {
+  const trimmed = rawSampleSolution.trim();
+  const fencedMatch = trimmed.match(
+    /^```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)\r?\n```$/,
+  );
+  if (fencedMatch) {
+    const lang = fencedMatch[1] || "java";
+    const codeBody = fencedMatch[2];
+    return `\`\`\`${lang}\n${codeBody}\n\`\`\``;
+  }
+  return `\`\`\`java\n${trimmed}\n\`\`\``;
+}
+
+function extractRawCodeFromSampleSolution(rawSampleSolution: string): string {
+  const trimmed = rawSampleSolution.trim();
+  const fencedMatch = trimmed.match(
+    /^```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)\r?\n```$/,
+  );
+  return fencedMatch ? fencedMatch[1] : trimmed;
 }
 
 /**
@@ -143,7 +182,7 @@ function extractDesmosBlocks(content: string) {
 }
 
 /**
- * 2. Safely extracts :::derivation ... ::: blocks into HTML placeholders
+ * 2a. Safely extracts :::derivation ... ::: blocks into HTML placeholders
  */
 function extractDerivationBlocks(content: string) {
   const derivationMap: Record<string, DerivationStep[]> = {};
@@ -191,35 +230,88 @@ function extractDerivationBlocks(content: string) {
 }
 
 /**
+ * 2b. Safely extracts :::trace ... ::: blocks into HTML placeholders
+ */
+function extractTraceBlocks(content: string) {
+  const traceMap: Record<string, CodeTraceStep[]> = {};
+
+  const processed = content.replace(/:::trace\s*([\s\S]*?):::/g, (_, body) => {
+    const rawSteps = body.split(/(?=== step:)/g);
+    const steps: CodeTraceStep[] = [];
+
+    rawSteps.forEach((raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed.startsWith("== step:")) return;
+
+      const lines = trimmed.split("\n");
+      const title = lines[0].replace("== step:", "").trim();
+
+      let stateSummary = "";
+      let why = "";
+      const traceLines: string[] = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith("-- state:")) {
+          stateSummary = trimmedLine.replace("-- state:", "").trim();
+        } else if (trimmedLine.startsWith("-- why:")) {
+          why = trimmedLine.replace("-- why:", "").trim();
+        } else {
+          traceLines.push(line);
+        }
+      }
+
+      steps.push({
+        stepNumber: steps.length + 1,
+        title,
+        stateSummary: stateSummary || undefined,
+        why: why || undefined,
+        codeOrTraceContent: preprocessSemanticTokens(
+          traceLines.join("\n").trim(),
+        ),
+      });
+    });
+
+    const placeholderId = `trace-${Math.random().toString(36).substring(2, 9)}`;
+    traceMap[placeholderId] = steps;
+    return `<div data-trace-id="${placeholderId}"></div>`;
+  });
+
+  return { processed, traceMap };
+}
+
+/**
  * 3. Pre-extracts custom containers before tab regex matching
  */
 function extractTabsAndBlocks(rawContent: string) {
-  // Step A: Extract Desmos and Derivation blocks first to prevent inner ":::" collisions
   const { processed: contentWithDesmos, desmosConfigs } =
     extractDesmosBlocks(rawContent);
-  const { processed: contentWithBoth, derivationMap } =
+  const { processed: contentWithDeriv, derivationMap } =
     extractDerivationBlocks(contentWithDesmos);
+  const { processed: contentWithAllBlocks, traceMap } =
+    extractTraceBlocks(contentWithDeriv);
 
-  // Step B: Match :::tabs ... :::
   const tabBlockRegex = /:::tabs([\s\S]*?):::(?:tabs)?/;
-  const match = contentWithBoth.match(tabBlockRegex);
+  const match = contentWithAllBlocks.match(tabBlockRegex);
 
   if (!match) {
     return {
       hasTabs: false,
-      preface: preprocessSemanticTokens(contentWithBoth),
+      preface: preprocessSemanticTokens(contentWithAllBlocks),
       tabs: [] as SolutionTab[],
       postface: "",
       desmosConfigs,
       derivationMap,
+      traceMap,
     };
   }
 
   const preface = preprocessSemanticTokens(
-    contentWithBoth.substring(0, match.index).trim(),
+    contentWithAllBlocks.substring(0, match.index).trim(),
   );
   const postface = preprocessSemanticTokens(
-    contentWithBoth.substring(match.index! + match[0].length).trim(),
+    contentWithAllBlocks.substring(match.index! + match[0].length).trim(),
   );
   const rawTabsBody = match[1];
 
@@ -259,19 +351,74 @@ function extractTabsAndBlocks(rawContent: string) {
     postface,
     desmosConfigs,
     derivationMap,
+    traceMap,
   };
+}
+
+function getCalibrationBadgeLabel(category?: string): string {
+  const normalized = category?.trim().toUpperCase();
+  if (normalized === "AP_CSA") return "AP Computer Science A";
+  if (normalized === "AP_CSP") return "AP Computer Science Principles";
+  if (normalized === "AP_CALC") return "AP Calculus";
+  if (normalized?.startsWith("AP_")) return normalized.replace("_", " ");
+  return "dSAT Calibrated";
 }
 
 export const QuestionExplanationEngine: React.FC<
   QuestionExplanationEngineProps
-> = ({ explanation, category, testId, manifestBasePath, domain, skill }) => {
+> = ({
+  explanation,
+  sampleSolution,
+  category,
+  testId,
+  manifestBasePath,
+  domain,
+  skill,
+}) => {
   const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [panelMode, setPanelMode] = useState<"explanation" | "reference">(
+    "explanation",
+  );
+  const [copiedSolution, setCopiedSolution] = useState(false);
 
-  const { hasTabs, preface, tabs, postface, desmosConfigs, derivationMap } =
-    useMemo(() => extractTabsAndBlocks(explanation), [explanation]);
+  const hasSampleSolution = Boolean(
+    sampleSolution && sampleSolution.trim().length > 0,
+  );
+
+  const {
+    hasTabs,
+    preface,
+    tabs,
+    postface,
+    desmosConfigs,
+    derivationMap,
+    traceMap,
+  } = useMemo(() => extractTabsAndBlocks(explanation), [explanation]);
 
   const activeTab =
     hasTabs && tabs.length > 0 ? tabs[activeTabIdx] || tabs[0] : null;
+
+  const badgeLabel = useMemo(
+    () => getCalibrationBadgeLabel(category),
+    [category],
+  );
+
+  const formattedSampleSolutionMarkdown = useMemo(() => {
+    if (!hasSampleSolution || !sampleSolution) return "";
+    return normalizeReferenceSolutionMarkdown(sampleSolution);
+  }, [hasSampleSolution, sampleSolution]);
+
+  const handleCopySampleSolution = async () => {
+    if (!sampleSolution) return;
+    const rawCode = extractRawCodeFromSampleSolution(sampleSolution);
+    try {
+      await navigator.clipboard.writeText(rawCode);
+      setCopiedSolution(true);
+      setTimeout(() => setCopiedSolution(false), 1800);
+    } catch (err) {
+      console.error("Failed to copy reference solution:", err);
+    }
+  };
 
   const markdownComponents = useMemo(
     () => ({
@@ -382,6 +529,18 @@ export const QuestionExplanationEngine: React.FC<
           return (
             <AlgebraicDerivationRail
               steps={derivationMap[derivId]}
+              category={category}
+              testId={testId}
+              manifestBasePath={manifestBasePath}
+            />
+          );
+        }
+
+        const traceId = props["data-trace-id"];
+        if (traceId && traceMap[traceId]) {
+          return (
+            <CodeTraceRail
+              steps={traceMap[traceId]}
               category={category}
               testId={testId}
               manifestBasePath={manifestBasePath}
@@ -531,11 +690,18 @@ export const QuestionExplanationEngine: React.FC<
         <hr className="my-5 border-neutral-200 dark:border-neutral-800" />
       ),
     }),
-    [desmosConfigs, derivationMap, category, testId, manifestBasePath],
+    [
+      desmosConfigs,
+      derivationMap,
+      traceMap,
+      category,
+      testId,
+      manifestBasePath,
+    ],
   );
 
   return (
-    <div className="mt-4 sm:mt-6 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden font-sans">
+    <div className="mt-4 sm:mt-6 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden font-sans bluebook-code-theme">
       {/* Header Banner */}
       <div className="px-4 sm:px-5 py-3.5 bg-linear-to-r from-blue-50 via-slate-50 to-white dark:from-blue-950/40 dark:via-neutral-900 dark:to-neutral-900 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -555,119 +721,151 @@ export const QuestionExplanationEngine: React.FC<
 
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-300">
-            <Sparkles className="w-3 h-3" /> dSAT Calibrated
+            <Sparkles className="w-3 h-3" /> {badgeLabel}
           </span>
         </div>
       </div>
 
+      {/* Mode Switcher Tabs (Displayed when sampleSolution is present) */}
+      {hasSampleSolution && (
+        <div className="flex items-center border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-950/60 px-3 sm:px-6 pt-2 gap-1">
+          <button
+            type="button"
+            onClick={() => setPanelMode("explanation")}
+            className={`min-h-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 rounded-t-sm whitespace-nowrap cursor-pointer ${
+              panelMode === "explanation"
+                ? "border-blue-600 bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-2xs"
+                : "border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
+            }`}
+          >
+            <Workflow className="w-3.5 h-3.5 shrink-0" />
+            <span>Explanation &amp; Walkthrough</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPanelMode("reference")}
+            className={`min-h-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 rounded-t-sm whitespace-nowrap cursor-pointer ${
+              panelMode === "reference"
+                ? "border-blue-600 bg-white dark:bg-neutral-900 text-blue-600 dark:text-blue-400 shadow-2xs"
+                : "border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
+            }`}
+          >
+            <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+            <span>Reference Solution</span>
+          </button>
+        </div>
+      )}
+
       {/* Main Body */}
-      <div className="p-4 sm:p-6 md:p-8">
-        {/* Preface */}
-        {preface && (
-          <div className="prose prose-neutral dark:prose-invert max-w-none text-neutral-900 dark:text-neutral-100 font-sans">
-            <ReactMarkdown
-              remarkPlugins={[remarkMath, remarkGfm]}
-              rehypePlugins={[
-                rehypeRaw,
-                [
-                  rehypeKatex,
-                  {
-                    output: "htmlAndMathml",
-                    strict: false,
-                    trust: true,
-                    throwOnError: false,
-                  },
-                ],
-              ]}
-              components={markdownComponents}
-            >
-              {preface}
-            </ReactMarkdown>
-          </div>
-        )}
-
-        {/* Tabbed Solutions */}
-        {hasTabs && tabs.length > 0 && (
-          <div className="my-6 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden bg-neutral-50/50 dark:bg-neutral-950/40">
-            {/* Tab Headers */}
-            <div className="flex items-center border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900 px-2 sm:px-3 pt-2 gap-1 overflow-x-auto no-scrollbar">
-              {tabs.map((tab, idx) => {
-                const isActive = activeTabIdx === idx;
-                const isDesmos = tab.title.toLowerCase().includes("desmos");
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveTabIdx(idx)}
-                    className={`min-h-10 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 rounded-t-sm whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? "border-blue-600 bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 shadow-xs"
-                        : "border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
-                    }`}
-                  >
-                    {isDesmos ? (
-                      <Calculator className="w-3.5 h-3.5 shrink-0" />
-                    ) : (
-                      <Workflow className="w-3.5 h-3.5 shrink-0" />
-                    )}
-                    {tab.title}
-                  </button>
-                );
-              })}
+      {hasSampleSolution && panelMode === "reference" ? (
+        <div className="p-4 sm:p-6 md:p-8">
+          <ReferenceCodeBlock code={sampleSolution!} language="Java" />
+        </div>
+      ) : (
+        <div className="p-4 sm:p-6 md:p-8">
+          {preface && (
+            <div className="prose prose-neutral dark:prose-invert max-w-none text-neutral-900 dark:text-neutral-100 font-sans">
+              <ReactMarkdown
+                remarkPlugins={[remarkMath, remarkGfm]}
+                rehypePlugins={[
+                  rehypeRaw,
+                  [
+                    rehypeKatex,
+                    {
+                      output: "htmlAndMathml",
+                      strict: false,
+                      trust: true,
+                      throwOnError: false,
+                    },
+                  ],
+                ]}
+                components={markdownComponents}
+              >
+                {preface}
+              </ReactMarkdown>
             </div>
+          )}
 
-            {/* Tab Body */}
-            <div className="p-4 sm:p-5 md:p-6 bg-white dark:bg-neutral-900">
-              {activeTab && (
-                <div className="prose prose-neutral dark:prose-invert max-w-none font-sans">
-                  <ReactMarkdown
-                    remarkPlugins={[remarkMath, remarkGfm]}
-                    rehypePlugins={[
-                      rehypeRaw,
-                      [
-                        rehypeKatex,
-                        {
-                          output: "htmlAndMathml",
-                          strict: false,
-                          trust: true,
-                          throwOnError: false,
-                        },
-                      ],
-                    ]}
-                    components={markdownComponents}
-                  >
-                    {activeTab.content}
-                  </ReactMarkdown>
-                </div>
-              )}
+          {hasTabs && tabs.length > 0 && (
+            <div className="my-6 border border-neutral-200 dark:border-neutral-800 rounded-lg overflow-hidden bg-neutral-50/50 dark:bg-neutral-950/40">
+              <div className="flex items-center border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900 px-2 sm:px-3 pt-2 gap-1 overflow-x-auto no-scrollbar">
+                {tabs.map((tab, idx) => {
+                  const isActive = activeTabIdx === idx;
+                  const isDesmos = tab.title.toLowerCase().includes("desmos");
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTabIdx(idx)}
+                      className={`min-h-10 flex items-center gap-2 px-3 sm:px-4 py-2 text-xs font-bold transition-all border-b-2 rounded-t-sm whitespace-nowrap cursor-pointer ${
+                        isActive
+                          ? "border-blue-600 bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 shadow-xs"
+                          : "border-transparent text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100"
+                      }`}
+                    >
+                      {isDesmos ? (
+                        <Calculator className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <Workflow className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      {tab.title}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="p-4 sm:p-5 md:p-6 bg-white dark:bg-neutral-900">
+                {activeTab && (
+                  <div className="prose prose-neutral dark:prose-invert max-w-none font-sans">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkMath, remarkGfm]}
+                      rehypePlugins={[
+                        rehypeRaw,
+                        [
+                          rehypeKatex,
+                          {
+                            output: "htmlAndMathml",
+                            strict: false,
+                            trust: true,
+                            throwOnError: false,
+                          },
+                        ],
+                      ]}
+                      components={markdownComponents}
+                    >
+                      {activeTab.content}
+                    </ReactMarkdown>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Postface */}
-        {postface && (
-          <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-800 prose prose-neutral dark:prose-invert max-w-none font-sans">
-            <ReactMarkdown
-              remarkPlugins={[remarkMath, remarkGfm]}
-              rehypePlugins={[
-                rehypeRaw,
-                [
-                  rehypeKatex,
-                  {
-                    output: "htmlAndMathml",
-                    strict: false,
-                    trust: true,
-                    throwOnError: false,
-                  },
-                ],
-              ]}
-              components={markdownComponents}
-            >
-              {postface}
-            </ReactMarkdown>
-          </div>
-        )}
-      </div>
+          {postface && (
+            <div className="mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-800 prose prose-neutral dark:prose-invert max-w-none font-sans">
+              <ReactMarkdown
+                remarkPlugins={[remarkMath, remarkGfm]}
+                rehypePlugins={[
+                  rehypeRaw,
+                  [
+                    rehypeKatex,
+                    {
+                      output: "htmlAndMathml",
+                      strict: false,
+                      trust: true,
+                      throwOnError: false,
+                    },
+                  ],
+                ]}
+                components={markdownComponents}
+              >
+                {postface}
+              </ReactMarkdown>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

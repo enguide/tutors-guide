@@ -42,24 +42,19 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
     item.passageText && item.passageText.trim().length > 0,
   );
 
-  // Minimal, authentic Bluebook / AP Item Action Bar (Question Number only)
   const renderExamActionBar = () => (
     <div className="flex items-stretch bg-neutral-100 dark:bg-neutral-800 h-9 select-none overflow-hidden rounded-sm w-full">
-      {/* Left: Stout Question Number Box */}
       <div className="w-9 h-full flex items-center justify-center bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-base font-sans font-bold shrink-0">
         {item.responseOrder}
       </div>
 
-      {/* Lighter strip filling the rest of the bar */}
       <div className="flex-1 bg-neutral-100 dark:bg-neutral-800" />
     </div>
   );
 
   return (
     <div className="rounded-none border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden">
-      {/* Top Review Header: Topic, Difficulty, Skill + Telemetry Badges + Reveal Button */}
       <div className="px-4 sm:px-5 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 flex items-center justify-between flex-wrap gap-3">
-        {/* Left Side: Outcome Status + Metadata Chips */}
         <div className="flex items-center gap-2 flex-wrap">
           {isPendingAudit ? (
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
@@ -78,17 +73,14 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
             ))
           )}
 
-          {/* Topic / Domain Chip */}
           <span className="text-xs font-semibold px-2 py-0.5 rounded-sm bg-neutral-200/80 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700">
             {item.domain}
           </span>
 
-          {/* Difficulty Chip */}
           <span className="text-xs px-2 py-0.5 rounded-sm bg-neutral-100 dark:bg-neutral-800/60 text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700">
             {item.difficulty}
           </span>
 
-          {/* Skill Tag */}
           <span className="text-xs text-neutral-600 dark:text-neutral-400 font-medium">
             <span className="text-neutral-400 dark:text-neutral-500 mr-1.5">
               •
@@ -97,7 +89,6 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
           </span>
         </div>
 
-        {/* Right Side: Telemetry Badges (Calculator, Revised, Time) + Solution Toggle */}
         <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
           {item.usedCalculator && (
             <span
@@ -152,12 +143,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
         </div>
       </div>
 
-      {/* Main Question Body Rendered in AP/SAT Test Shell Layout */}
       <div className="p-4 sm:p-6 md:p-8">
         {hasStimulus ? (
-          /* Split-Screen Layout (Reading / Writing / Stimulus-based) */
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:divide-x lg:divide-neutral-200 dark:lg:divide-neutral-800">
-            {/* Left Column: Stimulus / Reading Passage */}
             <div className="pr-0 lg:pr-6 space-y-3 min-w-0">
               <div className="flex items-center gap-1.5 text-xs font-bold text-neutral-500 uppercase tracking-wider pb-1 border-b border-neutral-200 dark:border-neutral-800">
                 <BookOpen size={13} /> Stimulus / Reading Passage
@@ -171,11 +159,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
               </div>
             </div>
 
-            {/* Right Column: Question Stem & Choices */}
             <div className="pl-0 lg:pl-6 space-y-4 min-w-0">
               {renderExamActionBar()}
 
-              {/* Prompt */}
               <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100">
                 <MarkdownQuestionRenderer
                   content={item.prompt}
@@ -184,7 +170,6 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
                 />
               </div>
 
-              {/* Options */}
               {renderExamOptions(
                 item,
                 showSolution,
@@ -195,11 +180,9 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
             </div>
           </div>
         ) : (
-          /* Single-Column Centered Layout (Math / Discrete items) */
           <div className="max-w-2xl mx-auto space-y-6">
             {renderExamActionBar()}
 
-            {/* Prompt */}
             <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100">
               <MarkdownQuestionRenderer
                 content={item.prompt}
@@ -208,7 +191,6 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
               />
             </div>
 
-            {/* Options */}
             {renderExamOptions(
               item,
               showSolution,
@@ -219,10 +201,10 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
           </div>
         )}
 
-        {/* Explanation Box: Displayed only when the solution is revealed */}
-        {showSolution && item.explanation && (
+        {showSolution && (item.explanation || item.sampleSolution) && (
           <QuestionExplanationEngine
             explanation={item.explanation}
+            sampleSolution={item.sampleSolution}
             category={category}
             testId={testId}
             domain={item.domain}
@@ -235,7 +217,6 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
   );
 };
 
-// Sub-renderer for Option Cards
 function renderExamOptions(
   item: EnrichedResponseItem,
   showSolution: boolean,
@@ -243,7 +224,6 @@ function renderExamOptions(
   category?: string,
   testId?: string,
 ) {
-  // Handwritten Free Response Packet Question
   if ((item.responseType as string) === "FRQ_HANDWRITTEN") {
     return (
       <div className="pt-2 space-y-3 font-sans">
@@ -278,7 +258,7 @@ function renderExamOptions(
       </div>
     );
   }
-  // Typed AP CS Code or Prose Free Response
+
   const respTypeStr = item.responseType as string;
   if (respTypeStr === "FRQ_CODE" || respTypeStr === "FRQ_PROSE") {
     const isCode = respTypeStr === "FRQ_CODE";
@@ -323,7 +303,7 @@ function renderExamOptions(
       </div>
     );
   }
-  // Free Response / Student-Produced Response
+
   if (item.responseType === "FR") {
     return (
       <div className="pt-2 space-y-3 font-sans">
@@ -373,15 +353,12 @@ function renderExamOptions(
     );
   }
 
-  // Multiple Choice Options
   return (
     <div className="space-y-3 pt-2">
       {item.options?.map((option) => {
-        // Selection evaluation is strictly gated by showSolution
         const isSelected = showSolution && item.selectedOptionId === option.id;
         const isAnswerKey = item.correctAnswerKey === option.id;
 
-        // Default: Exactly matches neutral, unselected exam styling
         let cardStyle =
           "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
         let discStyle =
@@ -406,14 +383,12 @@ function renderExamOptions(
             className={`relative flex items-center px-3.5 sm:px-4 py-3 rounded-xl border text-left select-none transition-all ${cardStyle}`}
           >
             <div className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
-              {/* Option Letter Disc */}
               <div
                 className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-sans transition-colors ${discStyle}`}
               >
                 {option.id}
               </div>
 
-              {/* Option Text in Academic Serif */}
               <div className="flex-1 min-w-0 font-serif text-[15px] sm:text-[15.5px] leading-[1.6]">
                 <MarkdownQuestionRenderer
                   content={option.text}
@@ -424,7 +399,6 @@ function renderExamOptions(
                 />
               </div>
 
-              {/* Status Badges */}
               {showSolution && isAnswerKey && (
                 <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-sans font-bold px-2 py-0.5 rounded-sm bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 shrink-0 ml-auto">
                   <Check size={12} strokeWidth={3} /> Correct Key

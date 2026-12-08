@@ -1,10 +1,10 @@
 {
-  "id": "ap-csa-sample-1",
-  "title": "AP Computer Science A Mock Test (Abridged)",
+  "id": "ap-csa-practice-1",
+  "title": "AP Computer Science A Mock Test (Full-Length)",
   "status": "published",
   "category": "AP_CSA",
   "entitlement": "AP:CSA",
-  "description": "Abridged AP CSA mock test covering Java multiple-choice questions and typed free-response code items.",
+  "description": "Full-length AP Computer Science A mock test featuring 42 multiple-choice questions and 4 free-response questions aligned with the current 4-unit AP CSA framework.",
   "isAdaptive": false,
   "config": {
     "layout": "split-passage",
@@ -18,35 +18,35 @@
   "scoring": {
     "scaleType": "AP_WEIGHTED",
     "apWeights": {
-      "mcSectionIds": ["ap-csa-s1-mc"],
+      "mcSectionIds": ["ap-csa-t1-s1mc"],
       "mcMultiplier": 1.0,
-      "frqSectionIds": ["ap-csa-s2-frq"],
+      "frqSectionIds": ["ap-csa-t1-s2frq"],
       "frqMultiplier": 1.0,
-      "maxRawPoints": 8,
+      "maxRawPoints": 58,
       "gradeCutoffs": {
-        "5": 7,
-        "4": 5,
-        "3": 4,
-        "2": 2,
+        "5": 45,
+        "4": 36,
+        "3": 28,
+        "2": 20,
         "1": 0
       }
     }
   },
   "sections": [
     {
-      "id": "ap-csa-s1-mc",
+      "id": "ap-csa-t1-s1mc",
       "file": "s1-mc.md",
       "order": 1,
-      "title": "Section I: Multiple Choice (Sample)",
-      "timeLimit": 3000,
+      "title": "Section I: Multiple Choice",
+      "timeLimit": 5400,
       "hasIntermissionAfter": false
     },
     {
-      "id": "ap-csa-s2-frq",
+      "id": "ap-csa-t1-s2frq",
       "file": "s2-frq.md",
       "order": 2,
-      "title": "Section II: Free Response (Sample)",
-      "timeLimit": 3000,
+      "title": "Section II: Free Response",
+      "timeLimit": 5400,
       "hasIntermissionAfter": false
     }
   ]

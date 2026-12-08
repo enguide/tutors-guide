@@ -3,18 +3,23 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
-import { ParsedSection, QuestionFrontmatter, SectionManifest, TestMetadata } from "@/types/content";
+import {
+  ParsedSection,
+  QuestionFrontmatter,
+  SectionManifest,
+  TestMetadata,
+} from "@/types/content";
 import { MarkdownQuestionRenderer } from "@/components/MarkdownQuestionRenderer";
-import { 
-  CheckCircle2, 
-  ChevronDown, 
-  ChevronRight, 
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   ChevronLeft,
-  ChevronsUpDown, 
-  Layers, 
-  Clock, 
+  ChevronsUpDown,
+  Layers,
+  Clock,
   HelpCircle,
-  Filter
+  Filter,
 } from "lucide-react";
 import { QuestionExplanationEngine } from "../analytics/QuestionExplanationEngine";
 
@@ -28,32 +33,41 @@ interface ContentPreviewViewerProps {
   sections: SectionBundle[];
 }
 
-export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewerProps) {
-  const validSections = useMemo(() => sections.filter((s) => s.parsed !== null), [sections]);
-  const [activeSectionId, setActiveSectionId] = useState<string>(validSections[0]?.meta.id || "");
+export function ContentPreviewViewer({
+  metadata,
+  sections,
+}: ContentPreviewViewerProps) {
+  const validSections = useMemo(
+    () => sections.filter((s) => s.parsed !== null),
+    [sections],
+  );
+  const [activeSectionId, setActiveSectionId] = useState<string>(
+    validSections[0]?.meta.id || "",
+  );
 
-  // Metadata attributes for resolving asset paths
   const category = metadata.category;
   const testId = metadata.id;
   const manifestBasePath = (metadata as any).assetBasePath;
 
-  // Scroll ref for the module tabs container
   const modulesScrollRef = useRef<HTMLDivElement>(null);
 
-  // Filter states
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("ALL");
   const [selectedDomain, setSelectedDomain] = useState<string>("ALL");
-  const [expandedExplanations, setExpandedExplanations] = useState<Record<string, boolean>>({});
+  const [expandedExplanations, setExpandedExplanations] = useState<
+    Record<string, boolean>
+  >({});
   const [allExpanded, setAllExpanded] = useState<boolean>(true);
 
   const activeBundle = useMemo(
-    () => validSections.find((s) => s.meta.id === activeSectionId) || validSections[0],
-    [validSections, activeSectionId]
+    () =>
+      validSections.find((s) => s.meta.id === activeSectionId) ||
+      validSections[0],
+    [validSections, activeSectionId],
   );
 
   const questions: QuestionFrontmatter[] = useMemo(
     () => activeBundle?.parsed?.frontmatter.questions || [],
-    [activeBundle]
+    [activeBundle],
   );
 
   const availableDomains = useMemo(() => {
@@ -66,8 +80,10 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
 
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
-      const matchDiff = selectedDifficulty === "ALL" || q.difficulty === selectedDifficulty;
-      const matchDomain = selectedDomain === "ALL" || q.domain === selectedDomain;
+      const matchDiff =
+        selectedDifficulty === "ALL" || q.difficulty === selectedDifficulty;
+      const matchDomain =
+        selectedDomain === "ALL" || q.domain === selectedDomain;
       return matchDiff && matchDomain;
     });
   }, [questions, selectedDifficulty, selectedDomain]);
@@ -105,9 +121,7 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
 
   return (
     <div className="space-y-6">
-      {/* Sticky Module Navigation & Tool Bar */}
       <div className="sticky top-20 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-sm space-y-3">
-        {/* Module Selection Bar with Left/Right Scroll Chevrons */}
         <div className="relative flex items-center">
           <button
             type="button"
@@ -168,7 +182,6 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
           </button>
         </div>
 
-        {/* Question Quick Jump Bar & Filter Controls */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-[11px] font-bold text-muted-foreground uppercase mr-1 shrink-0">
@@ -223,31 +236,36 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
               className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             >
               <ChevronsUpDown size={12} />
-              <span>{allExpanded ? "Collapse Explanations" : "Expand Explanations"}</span>
+              <span>
+                {allExpanded ? "Collapse Explanations" : "Expand Explanations"}
+              </span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Active Section Info Banner */}
       <div className="flex items-center justify-between px-1">
         <div>
           <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
-            {activeBundle?.parsed?.frontmatter.sectionTitle || activeBundle?.meta.title}
+            {activeBundle?.parsed?.frontmatter.sectionTitle ||
+              activeBundle?.meta.title}
           </h2>
           <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
             <span className="flex items-center gap-1">
-              <HelpCircle size={13} /> {filteredQuestions.length} of {questions.length} Questions Displayed
+              <HelpCircle size={13} /> {filteredQuestions.length} of{" "}
+              {questions.length} Questions Displayed
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Clock size={13} /> Base Time: {activeBundle?.meta.timeLimit ? `${Math.round(activeBundle.meta.timeLimit / 60)} min` : "N/A"}
+              <Clock size={13} /> Base Time:{" "}
+              {activeBundle?.meta.timeLimit
+                ? `${Math.round(activeBundle.meta.timeLimit / 60)} min`
+                : "N/A"}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Questions Stack */}
       <div className="space-y-6">
         {filteredQuestions.length === 0 ? (
           <div className="p-12 text-center border border-dashed rounded-xl bg-slate-50 dark:bg-slate-900/50 text-slate-500">
@@ -267,7 +285,6 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                 id={`question-card-${q.id}`}
                 className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl shadow-xs overflow-hidden scroll-mt-36"
               >
-                {/* Item Metadata Banner */}
                 <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
                     <span className="font-black text-slate-900 dark:text-slate-100 text-sm">
@@ -282,8 +299,8 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                           q.difficulty === "Hard"
                             ? "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300"
                             : q.difficulty === "Medium"
-                            ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                            : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
                         }`}
                       >
                         {q.difficulty}
@@ -291,13 +308,22 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                     )}
                   </div>
                   <div className="text-muted-foreground font-mono text-[11px] flex items-center gap-2">
-                    {q.domain && <span>Domain: <strong className="text-foreground">{q.domain}</strong></span>}
-                    {q.skill && <span>• Skill: <strong className="text-foreground">{q.skill}</strong></span>}
+                    {q.domain && (
+                      <span>
+                        Domain:{" "}
+                        <strong className="text-foreground">{q.domain}</strong>
+                      </span>
+                    )}
+                    {q.skill && (
+                      <span>
+                        • Skill:{" "}
+                        <strong className="text-foreground">{q.skill}</strong>
+                      </span>
+                    )}
                     <span className="text-slate-400">({q.id})</span>
                   </div>
                 </div>
 
-                {/* Question Work Area */}
                 <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {stimulus && (
                     <div className="lg:col-span-6 bg-slate-50/70 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-200/70 dark:border-slate-800 text-sm leading-relaxed max-h-96 overflow-y-auto">
@@ -314,7 +340,13 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                     </div>
                   )}
 
-                  <div className={stimulus ? "lg:col-span-6 space-y-4" : "lg:col-span-12 space-y-4"}>
+                  <div
+                    className={
+                      stimulus
+                        ? "lg:col-span-6 space-y-4"
+                        : "lg:col-span-12 space-y-4"
+                    }
+                  >
                     <div className="text-slate-900 dark:text-slate-100 font-medium text-base">
                       <MarkdownQuestionRenderer
                         content={q.prompt}
@@ -328,7 +360,9 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                     {q.options && q.options.length > 0 && (
                       <div className="space-y-2 pt-1">
                         {q.options.map((opt) => {
-                          const isCorrect = String(opt.id).trim() === String(q.correctAnswer).trim();
+                          const isCorrect =
+                            String(opt.id).trim() ===
+                            String(q.correctAnswer).trim();
                           return (
                             <div
                               key={opt.id}
@@ -369,7 +403,9 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
 
                     {(!q.options || q.options.length === 0) && (
                       <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-3 rounded-lg text-sm text-emerald-900 dark:text-emerald-200">
-                        <span className="font-semibold">Correct Answer Value:</span>{" "}
+                        <span className="font-semibold">
+                          Correct Answer Value:
+                        </span>{" "}
                         <span className="font-mono font-bold bg-white dark:bg-slate-900 px-2.5 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded text-emerald-700 dark:text-emerald-300">
                           {String(q.correctAnswer)}
                         </span>
@@ -378,7 +414,6 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                   </div>
                 </div>
 
-                {/* Collapsible Explanations Bar */}
                 <div className="border-t border-slate-100 dark:border-slate-800">
                   <button
                     onClick={() => toggleExplanation(q.id)}
@@ -387,14 +422,19 @@ export function ContentPreviewViewer({ metadata, sections }: ContentPreviewViewe
                     <span className="uppercase tracking-wider flex items-center gap-1.5">
                       <span>Curriculum Rationale & Explanation</span>
                     </span>
-                    {isExplanationOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                    {isExplanationOpen ? (
+                      <ChevronDown size={14} />
+                    ) : (
+                      <ChevronRight size={14} />
+                    )}
                   </button>
 
                   {isExplanationOpen && (
                     <div className="p-6 bg-slate-50/50 dark:bg-slate-950/40 border-t border-slate-100 dark:border-slate-800">
-                      {q.explanation ? (
+                      {q.explanation || q.sampleSolution ? (
                         <QuestionExplanationEngine
-                          explanation={q.explanation}
+                          explanation={q.explanation || ""}
+                          sampleSolution={q.sampleSolution}
                           category={category}
                           testId={testId}
                           domain={q.domain}

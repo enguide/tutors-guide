@@ -45,6 +45,7 @@ export interface QuestionFrontmatter {
   skill?: string;
   difficulty?: QuestionDifficulty | string;
   explanation?: string;
+  sampleSolution?: string;
   /** Optional concise micro-metadata for the post-test Missed Concepts Study Checklist */
   keyFormulas?: string[];
   heuristic?: string;

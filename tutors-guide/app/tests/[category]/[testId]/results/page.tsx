@@ -49,11 +49,6 @@ async function handleSignOut() {
   await signOut({ redirectTo: "/login" });
 }
 
-/**
- * High-fidelity skeleton matching the exact height, structure, and geometry
- * of TestAnalyticsClient and UnifiedAnalyticsDashboard.
- * min-h-[140vh] guarantees vertical scrollbar presence from initial paint.
- */
 function AnalyticsLoadingSkeleton({
   testTitle,
   stickyTopClass = "top-16",
@@ -65,7 +60,6 @@ function AnalyticsLoadingSkeleton({
 }) {
   return (
     <div className="w-full bg-slate-50 dark:bg-slate-950 pb-28 animate-pulse min-h-[140vh]">
-      {/* Sticky Tab Bar Skeleton */}
       <div
         className={`w-full border-b border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky ${stickyTopClass} z-30 mb-6`}
       >
@@ -85,11 +79,9 @@ function AnalyticsLoadingSkeleton({
         </div>
       </div>
 
-      {/* Main Analytics Canvas Skeleton */}
       <div className="max-w-337.5 mx-auto px-4 sm:px-8 space-y-6">
         {initialTab === "action-plan" ? (
           <div className="space-y-6">
-            {/* Scope Filter Bar */}
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 overflow-hidden">
                 <div className="h-9 w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
@@ -99,14 +91,12 @@ function AnalyticsLoadingSkeleton({
               <div className="h-8 w-8 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
             </div>
 
-            {/* Focus Cards */}
             <div className="space-y-2.5">
               <div className="h-5 w-64 bg-slate-200 dark:bg-slate-800 rounded-none" />
               <div className="h-20 w-full bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4" />
               <div className="h-20 w-full bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4" />
             </div>
 
-            {/* Checklist Card */}
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 space-y-3">
               <div className="h-5 w-72 bg-slate-200 dark:bg-slate-800 rounded-none" />
               <div className="h-14 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
@@ -116,10 +106,8 @@ function AnalyticsLoadingSkeleton({
           </div>
         ) : initialTab === "review" ? (
           <div className="space-y-6">
-            {/* Filter Bar & Navigator */}
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 h-24" />
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 h-28" />
-            {/* Question Inspector Card */}
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none overflow-hidden">
               <div className="h-12 border-b border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60" />
               <div className="p-6 sm:p-8 space-y-4">
@@ -136,7 +124,6 @@ function AnalyticsLoadingSkeleton({
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4 w-full min-w-0">
-            {/* TOP CARD: Scorecard Header + Sub-Bar + Pacing Chart + Legend */}
             <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none w-full shadow-sm min-w-0">
               <div className="flex flex-col md:flex-row items-stretch justify-between border-b border-slate-200 dark:border-slate-800">
                 <div className="flex flex-col justify-center gap-2 px-4 py-3">
@@ -183,7 +170,6 @@ function AnalyticsLoadingSkeleton({
                 </div>
               </div>
 
-              {/* Sub-bar Skeleton */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-border bg-muted/15">
                 <div className="flex items-center gap-3">
                   <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
@@ -192,7 +178,6 @@ function AnalyticsLoadingSkeleton({
                 <div className="h-7 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
               </div>
 
-              {/* Chart & Legend Skeleton */}
               <div className="px-2 sm:p-6 space-y-4">
                 <div className="h-[300px] w-full flex items-end gap-2 sm:gap-3 px-4 pt-4">
                   {Array.from({ length: 27 }).map((_, i) => (
@@ -210,9 +195,7 @@ function AnalyticsLoadingSkeleton({
               </div>
             </div>
 
-            {/* BOTTOM ROW: Question Navigation Timeline (1/3) + Accuracy by Topic & Skill (2/3) */}
             <div className="flex flex-col lg:flex-row gap-4 w-full min-w-0">
-              {/* Left 1/3: Question Navigation Timeline */}
               <div className="w-full lg:w-1/3 min-w-0">
                 <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none shadow-sm">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 min-h-16 px-4 py-3">
@@ -228,7 +211,6 @@ function AnalyticsLoadingSkeleton({
                 </div>
               </div>
 
-              {/* Right 2/3: Accuracy by Topic & Skill */}
               <div className="w-full lg:w-2/3 min-w-0">
                 <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none shadow-sm">
                   <div className="border-b border-slate-200 dark:border-slate-800 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -298,7 +280,6 @@ async function ResultsDataContent({
     notFound();
   }
 
-  // Fetch student test results, responses, parsed markdown sections, FRQ audit status, and checklist progress
   const [
     testSummaryRecord,
     sectionResultRecords,
@@ -387,7 +368,6 @@ async function ResultsDataContent({
     notFound();
   }
 
-  // Index questions and passage stimuli[cite: 16]
   const questionMap = new Map<
     string,
     { question: QuestionFrontmatter; passageText?: string }
@@ -404,7 +384,6 @@ async function ResultsDataContent({
     }
   }
 
-  // Enrich database responses with parsed frontmatter (including visual modality & study micro-metadata)[cite: 16]
   const enrichedResponses: EnrichedResponseItem[] = userResponseRecords.map(
     (r) => {
       const entry = questionMap.get(r.questionId);
@@ -430,6 +409,7 @@ async function ResultsDataContent({
         skill: qMeta?.skill ?? "General",
         difficulty: qMeta?.difficulty ?? "Medium",
         explanation: qMeta?.explanation ?? "",
+        sampleSolution: qMeta?.sampleSolution,
         keyFormulas: Array.isArray(qMeta?.keyFormulas)
           ? qMeta.keyFormulas
           : undefined,
@@ -496,7 +476,6 @@ async function ResultsDataContent({
       });
     });
 
-    // Pass item-level difficulty records so adaptiveScorer applies calibrated item weights[cite: 16]
     const itemRecordsBySection = new Map<string, ItemScoringRecord[]>();
     for (const item of enrichedResponses) {
       const secId = String(item.sectionId);
@@ -574,7 +553,6 @@ export default async function ResultsPage({
     notFound();
   }
 
-  // 1. Authenticate user synchronously before entering Suspense[cite: 16]
   const session = await auth();
   if (!session?.user?.id) {
     const callbackTarget = studentId
@@ -583,7 +561,6 @@ export default async function ResultsPage({
     redirect(`/login?callbackUrl=${encodeURIComponent(callbackTarget)}`);
   }
 
-  // 2. Resolve target student and verify tenancy[cite: 16]
   let targetProfileId = session.user.id;
   let isStaffInspection = false;
   let inspectedStudentInfo: { id: string; name: string; email: string } | null =
@@ -612,7 +589,6 @@ export default async function ResultsPage({
       notFound();
     }
 
-    // Compound Tenancy Check: Admin OR shared organization OR active peer mentorship link[cite: 16]
     if (userRole !== Role.ADMIN) {
       const sharesOrg =
         Boolean(session.user.orgId) &&
@@ -643,7 +619,6 @@ export default async function ResultsPage({
     };
   }
 
-  // StaffInspectionBar is h-14 (top-14); StudentNavbar is h-16 (top-16)[cite: 16]
   const stickyTopClass = isStaffInspection ? "top-14" : "top-16";
 
   return (
@@ -651,10 +626,6 @@ export default async function ResultsPage({
       className="min-h-dvh bg-slate-50 dark:bg-slate-950 flex flex-col"
       style={{ scrollbarGutter: "stable" }}
     >
-      {/* 
-        The Navigation Header is mounted OUTSIDE Suspense.
-        It renders immediately on initial paint and never flickers, shifts, or unmounts.[cite: 16]
-      */}
       {isStaffInspection && inspectedStudentInfo ? (
         <StaffInspectionBar student={inspectedStudentInfo} />
       ) : (
@@ -664,7 +635,6 @@ export default async function ResultsPage({
         />
       )}
 
-      {/* Analytics Content wrapped in the matching height skeleton[cite: 16] */}
       <div className="flex-1">
         <Suspense
           fallback={

@@ -22,6 +22,7 @@ export interface EnrichedResponseItem {
   skill: string;
   difficulty: string;
   explanation: string;
+  sampleSolution?: string;
   keyFormulas?: string[];
   heuristic?: string;
   actionStep?: string;
