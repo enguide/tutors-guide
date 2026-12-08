@@ -2,6 +2,10 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import {
+  getFirstZodIssueMessage,
+  newProfilePasswordSchema,
+} from "@/lib/validation/profile";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { sendTransactionalEmail } from "@/lib/email/client";
@@ -63,8 +67,13 @@ export async function requestPasswordReset(email: string) {
 }
 
 export async function resetPasswordWithToken(token: string, newPassword: string) {
-  if (!token || !newPassword || newPassword.length < 8) {
-    throw new Error("Password must be at least 8 characters long.");
+  if (!token || !token.trim()) {
+    throw new Error("This reset link is invalid or has expired.");
+  }
+
+  const parsedPassword = newProfilePasswordSchema.safeParse(newPassword);
+  if (!parsedPassword.success) {
+    throw new Error(getFirstZodIssueMessage(parsedPassword.error));
   }
 
   const record = await prisma.passwordResetToken.findUnique({
@@ -75,7 +84,7 @@ export async function resetPasswordWithToken(token: string, newPassword: string)
     throw new Error("This reset link is invalid or has expired.");
   }
 
-  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  const hashedPassword = await bcrypt.hash(parsedPassword.data, 10);
 
   const [updatedProfile] = await prisma.$transaction([
     prisma.profile.update({

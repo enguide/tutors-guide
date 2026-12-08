@@ -5,6 +5,10 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, Suspense } from "react";
 import { resetPasswordWithToken } from "@/actions/passwordReset";
+import {
+  getFirstZodIssueMessage,
+  newProfilePasswordSchema,
+} from "@/lib/validation/profile";
 import { ArrowRight, Loader2, AlertCircle, CheckCircle2, GraduationCap } from "lucide-react";
 import Link from "next/link";
 
@@ -41,15 +45,23 @@ function ResetPasswordForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
+    setError(null);
+
+    const parsedPassword = newProfilePasswordSchema.safeParse(password);
+    if (!parsedPassword.success) {
+      setError(getFirstZodIssueMessage(parsedPassword.error));
+      return;
+    }
+
+    if (parsedPassword.data !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
+
     setLoading(true);
-    setError(null);
 
     try {
-      const res = await resetPasswordWithToken(token, password);
+      const res = await resetPasswordWithToken(token, parsedPassword.data);
       setSuccess(true);
       setTimeout(() => {
         router.push(`/login?email=${encodeURIComponent(res.email)}`);
@@ -104,11 +116,15 @@ function ResetPasswordForm() {
               type="password"
               required
               minLength={8}
+              maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
               className="w-full bg-background border border-input px-3 py-2 text-xs font-mono tracking-widest text-foreground focus:outline-none focus:border-primary"
             />
+            <span className="text-[10px] text-muted-foreground mt-1 block">
+              8–128 characters, including at least one letter and one number.
+            </span>
           </div>
 
           <div>
@@ -119,6 +135,7 @@ function ResetPasswordForm() {
               type="password"
               required
               minLength={8}
+              maxLength={128}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••••••"

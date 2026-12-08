@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
           <div className="p-1.5 bg-primary text-primary-foreground">
             <GraduationCap size={16} />
           </div>
-          <span className="text-xs font-black tracking-tight uppercase">Tutors Guide</span>
+          <span className="text-xs font-black tracking-tight uppercase">The Tutors Guide</span>
         </div>
 
         <div className="mb-6">

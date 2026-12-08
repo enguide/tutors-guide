@@ -5,6 +5,13 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useState, Suspense } from "react";
 import { redeemInviteCode } from "@/actions/joinOrg";
+import {
+  getFirstZodIssueMessage,
+  inviteCodeSchema,
+  newProfilePasswordSchema,
+  profileEmailSchema,
+  profileNameSchema,
+} from "@/lib/validation/profile";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowRight, Loader2, AlertCircle, GraduationCap } from "lucide-react";
@@ -27,41 +34,103 @@ function JoinForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
-    try {
-      if (isSignedIn && session?.user?.email) {
-        const [first = "Student", ...rest] = (session.user.name || "").split(" ");
+    const parsedCode = inviteCodeSchema.safeParse(code);
+    if (!parsedCode.success) {
+      setError(getFirstZodIssueMessage(parsedCode.error));
+      return;
+    }
+
+    const normalizedCode = parsedCode.data;
+    setCode(normalizedCode);
+
+    if (isSignedIn && session?.user?.email) {
+      const [first = "Student", ...rest] = (session.user.name || "").split(" ");
+      const parsedSessionEmail = profileEmailSchema.safeParse(session.user.email);
+      const parsedFirst = profileNameSchema.safeParse(first);
+      const parsedLast = profileNameSchema.safeParse(rest.join(" ") || "Account");
+
+      if (!parsedSessionEmail.success) {
+        setError(getFirstZodIssueMessage(parsedSessionEmail.error));
+        return;
+      }
+      if (!parsedFirst.success) {
+        setError(getFirstZodIssueMessage(parsedFirst.error));
+        return;
+      }
+      if (!parsedLast.success) {
+        setError(getFirstZodIssueMessage(parsedLast.error));
+        return;
+      }
+
+      setLoading(true);
+      try {
         await redeemInviteCode({
-          inviteCode: code.trim(),
-          email: session.user.email.toLowerCase().trim(),
-          firstName: first,
-          lastName: rest.join(" ") || "Account",
+          inviteCode: normalizedCode,
+          email: parsedSessionEmail.data,
+          firstName: parsedFirst.data,
+          lastName: parsedLast.data,
         });
 
         await update();
         router.push("/dashboard");
         router.refresh();
-        return;
+      } catch (err: any) {
+        setError(err.message || "Failed to redeem institutional access code.");
+      } finally {
+        setLoading(false);
       }
+      return;
+    }
 
+    const parsedFirst = profileNameSchema.safeParse(firstName);
+    if (!parsedFirst.success) {
+      setError(getFirstZodIssueMessage(parsedFirst.error));
+      return;
+    }
+
+    const parsedLast = profileNameSchema.safeParse(lastName);
+    if (!parsedLast.success) {
+      setError(getFirstZodIssueMessage(parsedLast.error));
+      return;
+    }
+
+    const parsedEmail = profileEmailSchema.safeParse(email);
+    if (!parsedEmail.success) {
+      setError(getFirstZodIssueMessage(parsedEmail.error));
+      return;
+    }
+
+    const parsedPassword = newProfilePasswordSchema.safeParse(password);
+    if (!parsedPassword.success) {
+      setError(getFirstZodIssueMessage(parsedPassword.error));
+      return;
+    }
+
+    const normalizedEmail = parsedEmail.data;
+    setFirstName(parsedFirst.data);
+    setLastName(parsedLast.data);
+    setEmail(normalizedEmail);
+
+    setLoading(true);
+    try {
       await redeemInviteCode({
-        inviteCode: code.trim(),
-        email: email.trim().toLowerCase(),
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        password,
+        inviteCode: normalizedCode,
+        email: normalizedEmail,
+        firstName: parsedFirst.data,
+        lastName: parsedLast.data,
+        password: parsedPassword.data,
       });
 
       const res = await signIn("credentials", {
-        email: email.trim().toLowerCase(),
-        password,
+        email: normalizedEmail,
+        password: parsedPassword.data,
         redirect: false,
       });
 
       if (res?.error) {
-        router.push(`/login?email=${encodeURIComponent(email)}`);
+        router.push(`/login?email=${encodeURIComponent(normalizedEmail)}`);
       } else {
         router.push("/dashboard");
         router.refresh();
@@ -173,13 +242,14 @@ function JoinForm() {
                 type="password"
                 required
                 minLength={8}
+                maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
                 className="w-full bg-background border border-input px-3 py-2 text-xs font-mono tracking-widest text-foreground focus:outline-none focus:border-primary"
               />
               <span className="text-[10px] text-muted-foreground mt-1 block">
-                Minimum 8 characters.
+                8–128 characters, including at least one letter and one number.
               </span>
             </div>
           </>

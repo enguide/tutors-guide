@@ -3,6 +3,10 @@
 import Stripe from "stripe";
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import {
+  profileEmailSchema,
+  profileNameSchema,
+} from "@/lib/validation/profile";
 import { ClassYear, EnrollmentStatus, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
@@ -42,13 +46,16 @@ export const POST = async (req: NextRequest) => {
       ? JSON.parse(rawEntitlements)
       : ["SAT"];
 
-    const buyerEmail = (
+    const rawEmail = (
       session.customer_details?.email ||
       session.customer_email ||
       ""
     )
       .toLowerCase()
       .trim();
+
+    const parsedEmail = profileEmailSchema.safeParse(rawEmail);
+    const buyerEmail = parsedEmail.success ? parsedEmail.data : rawEmail;
 
     if (!buyerId && !buyerEmail) {
       console.error("No customer identity found in Stripe Checkout session:", session.id);
@@ -76,9 +83,21 @@ export const POST = async (req: NextRequest) => {
 
         if (!profile) {
           const customerName = session.customer_details?.name || "";
-          const [parsedFirst, ...parsedRest] = customerName.split(" ");
-          const firstName = metadata.firstName || parsedFirst || "Student";
-          const lastName = metadata.lastName || parsedRest.join(" ") || "Account";
+          const [parsedFirst, ...parsedRest] = customerName.trim().split(/\s+/);
+
+          const normalizedFirst = profileNameSchema.safeParse(
+            metadata.firstName || parsedFirst || "Student"
+          );
+          const normalizedLast = profileNameSchema.safeParse(
+            metadata.lastName || parsedRest.join(" ") || "Account"
+          );
+
+          const firstName = normalizedFirst.success
+            ? normalizedFirst.data
+            : "Student";
+          const lastName = normalizedLast.success
+            ? normalizedLast.data
+            : "Account";
 
           const hashedPassword =
             metadata.hashedPassword && metadata.hashedPassword.length > 0

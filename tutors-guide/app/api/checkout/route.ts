@@ -4,6 +4,12 @@ import Stripe from "stripe";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { PRICING_TIERS } from "@/config/pricing";
+import {
+  getFirstZodIssueMessage,
+  newProfilePasswordSchema,
+  profileEmailSchema,
+  profileNameSchema,
+} from "@/lib/validation/profile";
 import bcrypt from "bcryptjs";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
@@ -49,6 +55,9 @@ export const POST = async (req: NextRequest) => {
       if (!tier) {
         throw new Error(`INVALID_TIER:${key}`);
       }
+      if (tier.comingSoon) {
+        throw new Error(`COMING_SOON_TIER:${tier.title}`);
+      }
       return tier;
     });
 
@@ -61,23 +70,68 @@ export const POST = async (req: NextRequest) => {
     }
     const resolvedEntitlements = Array.from(entitlementSet);
 
-    const customerEmail: string | undefined =
-      sessionAuth?.user?.email?.toLowerCase().trim() ||
-      body.email?.toLowerCase().trim();
-    const firstName: string = body.firstName?.trim() || "";
-    const lastName: string = body.lastName?.trim() || "";
-    const rawPassword: string | undefined = body.password?.trim();
+    const isUnauthenticatedBuyer = !sessionAuth?.user?.id;
 
-    // Hash password only if an unauthenticated first-time buyer is registering during checkout
-    let hashedPassword = "";
-    if (!sessionAuth?.user?.id && rawPassword) {
-      if (rawPassword.length < 8) {
+    let customerEmail: string | undefined;
+    if (sessionAuth?.user?.email) {
+      customerEmail = sessionAuth.user.email.toLowerCase().trim();
+    } else if (typeof body.email === "string" && body.email.trim().length > 0) {
+      const parsedEmail = profileEmailSchema.safeParse(body.email);
+      if (!parsedEmail.success) {
         return NextResponse.json(
-          { error: "Password must be at least 8 characters long" },
+          { error: getFirstZodIssueMessage(parsedEmail.error) },
           { status: 400 }
         );
       }
-      hashedPassword = await bcrypt.hash(rawPassword, 10);
+      customerEmail = parsedEmail.data;
+    }
+
+    let firstName = "";
+    if (typeof body.firstName === "string" && body.firstName.trim().length > 0) {
+      if (isUnauthenticatedBuyer) {
+        const parsedFirst = profileNameSchema.safeParse(body.firstName);
+        if (!parsedFirst.success) {
+          return NextResponse.json(
+            { error: getFirstZodIssueMessage(parsedFirst.error) },
+            { status: 400 }
+          );
+        }
+        firstName = parsedFirst.data;
+      } else {
+        firstName = body.firstName.trim();
+      }
+    }
+
+    let lastName = "";
+    if (typeof body.lastName === "string" && body.lastName.trim().length > 0) {
+      if (isUnauthenticatedBuyer) {
+        const parsedLast = profileNameSchema.safeParse(body.lastName);
+        if (!parsedLast.success) {
+          return NextResponse.json(
+            { error: getFirstZodIssueMessage(parsedLast.error) },
+            { status: 400 }
+          );
+        }
+        lastName = parsedLast.data;
+      } else {
+        lastName = body.lastName.trim();
+      }
+    }
+
+    const rawPassword: string | undefined =
+      typeof body.password === "string" ? body.password.trim() : undefined;
+
+    // Hash password only if an unauthenticated first-time buyer provides one during checkout
+    let hashedPassword = "";
+    if (isUnauthenticatedBuyer && rawPassword) {
+      const parsedPassword = newProfilePasswordSchema.safeParse(rawPassword);
+      if (!parsedPassword.success) {
+        return NextResponse.json(
+          { error: getFirstZodIssueMessage(parsedPassword.error) },
+          { status: 400 }
+        );
+      }
+      hashedPassword = await bcrypt.hash(parsedPassword.data, 10);
     }
 
     const origin =
@@ -124,6 +178,16 @@ export const POST = async (req: NextRequest) => {
       const badKey = error.message.split(":")[1];
       return NextResponse.json(
         { error: `Invalid program tier selection: ${badKey}` },
+        { status: 400 }
+      );
+    }
+    if (
+      typeof error?.message === "string" &&
+      error.message.startsWith("COMING_SOON_TIER:")
+    ) {
+      const title = error.message.split(":")[1];
+      return NextResponse.json(
+        { error: `${title} is coming soon and not yet available for purchase.` },
         { status: 400 }
       );
     }

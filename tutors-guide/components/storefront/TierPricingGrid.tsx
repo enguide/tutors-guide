@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ArrowRight, Building2, Mail } from "lucide-react";
+import { Check, ArrowRight, Building2, Mail, Clock } from "lucide-react";
 import {
   PRICING_TIERS,
   EXAM_CATEGORIES,
@@ -21,7 +21,6 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
   );
   const [selectedTier, setSelectedTier] = useState<PricingTier | null>(null);
 
-  // Convert dictionary into array dynamically
   const allTiers = Object.values(PRICING_TIERS);
   const filteredTiers = allTiers.filter(
     (tier) => tier.category === activeCategory
@@ -68,20 +67,38 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
       >
         {filteredTiers.map((tier) => {
           const displayPrice = `$${(tier.priceCents / 100).toFixed(0)}`;
+          const isComingSoon = Boolean(tier.comingSoon);
+          const isHighlighted = Boolean(tier.popular && !isComingSoon);
 
           return (
             <div
               key={tier.key}
-              className={`flex flex-col justify-between bg-card border transition-all ${
-                tier.popular
-                  ? "border-primary shadow-sm relative"
-                  : "border-border hover:border-muted-foreground/40"
+              aria-disabled={isComingSoon}
+              className={`relative flex flex-col justify-between border transition-all ${
+                isComingSoon
+                  ? "bg-card/65 border-border/80 opacity-90"
+                  : isHighlighted
+                  ? "bg-card border-primary shadow-sm"
+                  : "bg-card border-border hover:border-muted-foreground/40"
               }`}
             >
-              {tier.popular && tier.badge && (
-                <div className="absolute -top-3 left-6 px-2.5 py-0.5 bg-primary text-primary-foreground text-[10px] font-mono tracking-widest uppercase">
-                  {tier.badge}
+              {isComingSoon ? (
+                <div className="absolute -top-3 left-6 px-2.5 py-0.5 bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold tracking-widest uppercase inline-flex items-center gap-1.5 backdrop-blur-xs">
+                  <Clock size={11} />
+                  <span>Coming Soon</span>
                 </div>
+              ) : (
+                tier.badge && (
+                  <div
+                    className={`absolute -top-3 left-6 px-2.5 py-0.5 text-[10px] font-mono tracking-widest uppercase ${
+                      isHighlighted
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground border border-border"
+                    }`}
+                  >
+                    {tier.badge}
+                  </div>
+                )
               )}
 
               <div className="p-6 sm:p-7 space-y-5">
@@ -99,7 +116,13 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
 
                 <div className="pt-2 border-t border-border">
                   <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold font-mono tracking-tight text-foreground">
+                    <span
+                      className={`text-3xl font-bold font-mono tracking-tight ${
+                        isComingSoon
+                          ? "text-muted-foreground"
+                          : "text-foreground"
+                      }`}
+                    >
                       {displayPrice}
                     </span>
                     <span className="text-xs text-muted-foreground font-mono">
@@ -120,7 +143,11 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
                       >
                         <Check
                           size={14}
-                          className="mt-0.5 shrink-0 text-foreground"
+                          className={`mt-0.5 shrink-0 ${
+                            isComingSoon
+                              ? "text-muted-foreground/70"
+                              : "text-foreground"
+                          }`}
                         />
                         <span className="leading-relaxed">{feature}</span>
                       </li>
@@ -130,35 +157,48 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
               </div>
 
               <div className="p-6 sm:p-7 pt-0 border-t border-border/50">
-                <button
-                  type="button"
-                  onClick={() => setSelectedTier(tier)}
-                  className={`group relative w-full flex items-center justify-between text-xs font-bold py-3.5 px-4.5 transition-all duration-300 cursor-pointer overflow-hidden ${
-                    tier.popular
-                      ? "bg-primary text-primary-foreground hover:bg-primary/95 shadow-sm hover:shadow-[0_4px_20px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_4px_24px_rgba(255,255,255,0.12)] border border-primary/40 hover:border-primary/80"
-                      : "bg-muted text-foreground border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
-                  }`}
-                >
-                  <span className="tracking-widest uppercase transition-colors duration-200">
-                    Begin Program
-                  </span>
-
-                  {/* Morphing & Sliding Arrow-to-Checkmark */}
-                  <span className="flex items-center justify-center transition-transform duration-300 ease-out transform group-hover:translate-x-1">
-                    <span className="relative w-4 h-4 flex items-center justify-center shrink-0">
-                      <ArrowRight
-                        size={15}
-                        strokeWidth={2.25}
-                        className="absolute inset-0 m-auto transition-all duration-300 ease-out transform group-hover:rotate-180 group-hover:scale-50 group-hover:opacity-0"
-                      />
-                      <Check
-                        size={15}
-                        strokeWidth={2.5}
-                        className="absolute inset-0 m-auto transition-all duration-300 ease-out transform -rotate-180 scale-50 opacity-0 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100"
-                      />
+                {isComingSoon ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="w-full flex items-center justify-between text-xs font-bold py-3.5 px-4.5 bg-muted/50 text-muted-foreground border border-border/80 cursor-not-allowed select-none"
+                  >
+                    <span className="tracking-widest uppercase">
+                      Coming Soon
                     </span>
-                  </span>
-                </button>
+                    <Clock size={14} className="shrink-0 opacity-75" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTier(tier)}
+                    className={`group relative w-full flex items-center justify-between text-xs font-bold py-3.5 px-4.5 transition-all duration-300 cursor-pointer overflow-hidden ${
+                      isHighlighted
+                        ? "bg-primary text-primary-foreground hover:bg-primary/95 shadow-sm hover:shadow-[0_4px_20px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_4px_24px_rgba(255,255,255,0.12)] border border-primary/40 hover:border-primary/80"
+                        : "bg-muted text-foreground border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary hover:shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+                    }`}
+                  >
+                    <span className="tracking-widest uppercase transition-colors duration-200">
+                      Begin Program
+                    </span>
+
+                    <span className="flex items-center justify-center transition-transform duration-300 ease-out transform group-hover:translate-x-1">
+                      <span className="relative w-4 h-4 flex items-center justify-center shrink-0">
+                        <ArrowRight
+                          size={15}
+                          strokeWidth={2.25}
+                          className="absolute inset-0 m-auto transition-all duration-300 ease-out transform group-hover:rotate-180 group-hover:scale-50 group-hover:opacity-0"
+                        />
+                        <Check
+                          size={15}
+                          strokeWidth={2.5}
+                          className="absolute inset-0 m-auto transition-all duration-300 ease-out transform -rotate-180 scale-50 opacity-0 group-hover:rotate-0 group-hover:scale-100 group-hover:opacity-100"
+                        />
+                      </span>
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           );
@@ -187,7 +227,7 @@ export function TierPricingGrid({ isLoggedIn }: TierPricingGridProps) {
       </div>
 
       {/* Embedded Checkout Modal */}
-      {selectedTier && (
+      {selectedTier && !selectedTier.comingSoon && (
         <EmbeddedCheckoutModal
           isOpen={Boolean(selectedTier)}
           onClose={() => setSelectedTier(null)}

@@ -2,6 +2,11 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import {
+  getFirstZodIssueMessage,
+  newProfilePasswordSchema,
+  redeemInviteInputSchema,
+} from "@/lib/validation/profile";
 import { EnrollmentStatus, LinkStatus, Role, ClassYear } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -13,13 +18,17 @@ export async function redeemInviteCode(formData: {
   lastName: string;
   classYear?: ClassYear;
 }) {
-  const code = formData.inviteCode.trim();
-  const email = formData.email.toLowerCase().trim();
+  const parsedInput = redeemInviteInputSchema.safeParse(formData);
+  if (!parsedInput.success) {
+    throw new Error(getFirstZodIssueMessage(parsedInput.error));
+  }
+
+  const { inviteCode, email, firstName, lastName, classYear } = parsedInput.data;
 
   return await prisma.$transaction(async (tx) => {
     // 1. Validate License Pool and Seat Capacity
     const pool = await tx.licensePool.findUnique({
-      where: { inviteCode: code },
+      where: { inviteCode },
       include: {
         enrollments: {
           where: { status: EnrollmentStatus.ACTIVE },
@@ -28,23 +37,33 @@ export async function redeemInviteCode(formData: {
     });
 
     if (!pool) throw new Error("Invalid institutional invite code.");
-    if (new Date() > pool.expiresAt) throw new Error("This license pool has expired.");
-    if (pool.enrollments.length >= pool.seatLimit) throw new Error("This pool has no remaining seats available.");
+    if (new Date() > pool.expiresAt) {
+      throw new Error("This license pool has expired.");
+    }
+    if (pool.enrollments.length >= pool.seatLimit) {
+      throw new Error("This pool has no remaining seats available.");
+    }
 
     // 2. Fetch or Create Student Profile
     let student = await tx.profile.findUnique({ where: { email } });
 
     if (!student) {
-      if (!formData.password) throw new Error("Password is required for new registration.");
-      const hashedPassword = await bcrypt.hash(formData.password, 10);
+      const parsedPassword = newProfilePasswordSchema.safeParse(
+        parsedInput.data.password ?? "",
+      );
+      if (!parsedPassword.success) {
+        throw new Error(getFirstZodIssueMessage(parsedPassword.error));
+      }
+
+      const hashedPassword = await bcrypt.hash(parsedPassword.data, 10);
 
       student = await tx.profile.create({
         data: {
           email,
-          firstName: formData.firstName,
-          lastName: formData.lastName,
+          firstName,
+          lastName,
           password: hashedPassword,
-          classYear: formData.classYear || ClassYear.OTHER,
+          classYear: classYear || ClassYear.OTHER,
           role: Role.STUDENT,
           orgId: pool.orgId,
         },

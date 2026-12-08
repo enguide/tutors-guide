@@ -19,8 +19,9 @@ export interface PricingTier {
   title: string;
   badge?: string;
   popular?: boolean;
+  comingSoon?: boolean;
   priceCents: number;
-  entitlements: string[]; // e.g. ["SAT"], ["AP:CALC"], ["ACADEMIC:DIFF_EQ"]
+  entitlements: string[]; // e.g. ["SAT"], ["AP:CALC"], ["AP:CSA"], ["AP:CSP"], ["ACADEMIC:DIFF_EQ"]
   description: string;
   features: string[];
 }
@@ -33,6 +34,7 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     title: "Dual SAT & ACT Program",
     badge: "Comprehensive",
     popular: true,
+    comingSoon: true,
     priceCents: 25000,
     entitlements: ["SAT", "ACT"],
     description: "Complete diagnostic access across both exams.",
@@ -51,6 +53,7 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     key: "ACT",
     category: "college-admissions",
     title: "ACT Diagnostic Program",
+    comingSoon: true,
     priceCents: 15000,
     entitlements: ["ACT"],
     description: "Authentic full-length practice mirroring TestNav.",
@@ -61,6 +64,7 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     category: "graduate",
     title: "GRE Diagnostic Program",
     badge: "Graduate",
+    comingSoon: true,
     priceCents: 18000,
     entitlements: ["GRE"],
     description: "Section-adaptive testing calibrated for graduate admissions.",
@@ -78,11 +82,34 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     description: "Full modular diagnostic coverage across core AB and BC units.",
     features: ["FRQ and MC questions", "One year access"],
   },
+  AP_CSA: {
+    key: "AP_CSA",
+    category: "academic",
+    title: "AP Computer Science A",
+    badge: "AP Exam",
+    comingSoon: true,
+    priceCents: 12000,
+    entitlements: ["AP:CSA"],
+    description: "Comprehensive diagnostic coverage for the AP Computer Science A course.",
+    features: ["Java FRQ and MC questions", "One year access"],
+  },
+  AP_CSP: {
+    key: "AP_CSP",
+    category: "academic",
+    title: "AP Computer Science Principles",
+    badge: "AP Exam",
+    comingSoon: true,
+    priceCents: 12000,
+    entitlements: ["AP:CSP"],
+    description: "Full diagnostic practice with Create PT written-response prompts.",
+    features: ["Written response and MC questions", "One year access"],
+  },
   AP_PHYS_C: {
     key: "AP_PHYS_C",
     category: "academic",
     title: "AP Physics C: Mechanics",
     badge: "AP Exam",
+    comingSoon: true,
     priceCents: 12000,
     entitlements: ["AP:PHYS_C"],
     description: "Calculus-based physics diagnostic sets.",
@@ -95,6 +122,7 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     category: "academic",
     title: "Differential Equations: Chapter Mastery Drills",
     badge: "Collegiate",
+    comingSoon: true,
     priceCents: 9500, // $95.00
     entitlements: ["ACADEMIC:DIFF_EQ"],
     description: "Chapter-by-chapter problem sets for ODEs, Laplace transforms, and systems.",
@@ -110,6 +138,7 @@ export const PRICING_TIERS: Record<string, PricingTier> = {
     category: "academic",
     title: "Linear Algebra: Problem Sets & Drills",
     badge: "Collegiate",
+    comingSoon: true,
     priceCents: 9500,
     entitlements: ["ACADEMIC:LIN_ALG"],
     description: "Vector spaces, eigenvalues, diagonalization, and inner products.",
