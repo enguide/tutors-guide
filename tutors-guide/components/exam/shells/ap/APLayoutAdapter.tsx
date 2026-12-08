@@ -49,23 +49,20 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const questions = frontmatter.questions;
   const isFlagged = Boolean(state.activeAnswer?.flagged);
   const isFreeResponseSection = questions.some(
-    (q) => q.questionType === "FRQ_HANDWRITTEN",
+    (q) =>
+      q.questionType === "FRQ_HANDWRITTEN" || q.questionType === "FRQ_CODE",
   );
 
-  // In-canvas review screen state
   const [isReviewActive, setIsReviewActive] = useState(false);
 
-  // Split-pane ratio for desktop (width percentage, default 50%)
   const [splitRatioX, setSplitRatioX] = useState<number>(50);
   const isDraggingSplitX = useRef(false);
 
-  // Split-pane ratio for mobile (height percentage, default 45% stimulus, 55% questions)
   const [splitRatioY, setSplitRatioY] = useState<number>(45);
   const isDraggingSplitY = useRef(false);
 
   const mainContainerRef = useRef<HTMLDivElement>(null);
 
-  // Automatically dismiss tools when entering review screen
   useEffect(() => {
     if (isReviewActive) {
       if (state.isCalculatorOpen) actions.toggleCalculator();
@@ -78,7 +75,6 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
     actions,
   ]);
 
-  // Desktop Horizontal Split Drag
   const handleMouseDownSplitX = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     isDraggingSplitX.current = true;
@@ -86,7 +82,6 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
     document.body.style.userSelect = "none";
   }, []);
 
-  // Mobile Vertical Split Drag
   const handleStartSplitY = useCallback(
     (e: React.MouseEvent | React.TouchEvent) => {
       isDraggingSplitY.current = true;
@@ -233,6 +228,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
       <div className="shrink-0">
         <APHeader
           sectionTitle={frontmatter.sectionTitle}
+          category={category}
           config={effectiveConfig}
           secondsRemaining={state.secondsRemaining}
           isFreeResponseSection={isFreeResponseSection}

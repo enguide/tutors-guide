@@ -10,6 +10,7 @@ import type { SyncStatus } from "@/hooks/useTestProgress";
 
 export interface APHeaderProps {
   sectionTitle: string;
+  category?: string;
   config: SectionExamConfig;
   secondsRemaining: number;
   syncStatus?: SyncStatus;
@@ -30,7 +31,11 @@ function formatClock(seconds: number): string {
   return `${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
-function BluebookCalculatorIcon({ className = "w-5 h-5" }: { className?: string }) {
+function BluebookCalculatorIcon({
+  className = "w-5 h-5",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -56,7 +61,11 @@ function BluebookCalculatorIcon({ className = "w-5 h-5" }: { className?: string 
   );
 }
 
-function BluebookTimerHiddenIcon({ className = "w-5 h-5" }: { className?: string }) {
+function BluebookTimerHiddenIcon({
+  className = "w-5 h-5",
+}: {
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -78,6 +87,7 @@ function BluebookTimerHiddenIcon({ className = "w-5 h-5" }: { className?: string
 
 export const APHeader: React.FC<APHeaderProps> = ({
   sectionTitle,
+  category,
   config,
   secondsRemaining,
   isFreeResponseSection = false,
@@ -182,7 +192,10 @@ export const APHeader: React.FC<APHeaderProps> = ({
               }`}
             >
               <span className="h-5.5 sm:h-5 flex items-center justify-center font-serif italic font-bold text-lg sm:text-base leading-none text-neutral-900 dark:text-neutral-100 sm:mb-0.5">
-                x<sup className="text-[10px] font-sans not-italic font-bold -top-1 ml-0.5">2</sup>
+                x
+                <sup className="text-[10px] font-sans not-italic font-bold -top-1 ml-0.5">
+                  2
+                </sup>
               </span>
               <span className="hidden sm:inline text-[12px] font-medium tracking-tight">
                 Reference
@@ -236,6 +249,7 @@ export const APHeader: React.FC<APHeaderProps> = ({
       <APDirectionsModal
         isOpen={isDirectionsOpen}
         sectionTitle={sectionTitle}
+        category={category}
         isFreeResponseSection={isFreeResponseSection}
         hasCalculator={hasCalculator}
         onClose={() => setIsDirectionsOpen(false)}

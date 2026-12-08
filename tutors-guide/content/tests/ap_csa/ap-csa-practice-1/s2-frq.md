@@ -6,7 +6,7 @@ timeLimit: 5400
 questions:
   - id: "ap-csa-1-s2-q1"
     questionNumber: 1
-    questionType: "FRQ"
+    questionType: "FRQ_CODE"
     layout: "split"
     domain: "Selection and Iteration"
     skill: "Methods and Control Structures: String Parsing and Consecutive Streak Tracking"
@@ -152,7 +152,7 @@ questions:
 
   - id: "ap-csa-1-s2-q2"
     questionNumber: 2
-    questionType: "FRQ"
+    questionType: "FRQ_CODE"
     layout: "split"
     domain: "Class Creation"
     skill: "Complete Class Design: Encapsulation, Constructors, State Mutation, and Accessors"
@@ -294,7 +294,7 @@ questions:
 
   - id: "ap-csa-1-s2-q3"
     questionNumber: 3
-    questionType: "FRQ"
+    questionType: "FRQ_CODE"
     layout: "split"
     domain: "Data Collections"
     skill: "ArrayList Traversal, Filtering, and Safe In-Place Removal"
@@ -445,7 +445,7 @@ questions:
 
   - id: "ap-csa-1-s2-q4"
     questionNumber: 4
-    questionType: "FRQ"
+    questionType: "FRQ_CODE"
     layout: "split"
     domain: "Data Collections"
     skill: "2D Array Traversal, Neighbor Bounds Checking, and Column Aggregation"
