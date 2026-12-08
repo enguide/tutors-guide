@@ -44,7 +44,7 @@ export async function redeemInviteCode(formData: {
       throw new Error("This pool has no remaining seats available.");
     }
 
-    // 2. Fetch or Create Student Profile
+    // 2. Fetch or Create Student Profile (preserving existing profile & orgId if already present)
     let student = await tx.profile.findUnique({ where: { email } });
 
     if (!student) {
@@ -68,14 +68,12 @@ export async function redeemInviteCode(formData: {
           orgId: pool.orgId,
         },
       });
-    } else if (pool.orgId && student.orgId !== pool.orgId) {
-      // Attach existing independent student account to the organization
+    } else if (pool.orgId && !student.orgId) {
       student = await tx.profile.update({
         where: { id: student.id },
         data: { orgId: pool.orgId },
       });
 
-      // Cancel any pending external tutor requests upon joining an organization
       await tx.tutorStudentLink.updateMany({
         where: {
           studentId: student.id,
@@ -85,7 +83,7 @@ export async function redeemInviteCode(formData: {
       });
     }
 
-    // 3. Upsert Active Enrollment
+    // 3. Upsert Active Enrollment for this pool (keeps prior pool enrollments intact)
     const enrollment = await tx.enrollment.upsert({
       where: {
         profileId_licensePoolId: {
