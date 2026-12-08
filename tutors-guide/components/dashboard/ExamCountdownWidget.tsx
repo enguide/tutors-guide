@@ -183,7 +183,7 @@ export function ExamCountdownWidget({
 
         <div className="flex items-center justify-between gap-2 w-full">
           <h2 className="text-lg sm:text-xl font-black text-foreground">
-            {activeProgram} Sitting
+            {activeProgram} Test
           </h2>
           <span className="text-xs font-mono px-2 py-0.5 bg-muted/60 border border-border font-semibold">
             {formattedTargetDate || "Date Unset"}
