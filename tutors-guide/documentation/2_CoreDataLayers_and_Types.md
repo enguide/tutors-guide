@@ -73,7 +73,7 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `LinearCurveMapping`, `APGradeCutoffs`, `DifficultyWeightMatrix`, `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `ExamScoringConfig` (Interfaces)
 
 - **Type Definitions & Shapes:**
-  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer`, `prompt`, `stimulus` (or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional layout override, and AP CS free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`).
+  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer`, `prompt`, `stimulus` (or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional `sampleSolution` (reference implementation displayed in post-test review and content previews), optional layout override, and AP CS free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`).
   - `AdaptiveRoutingRule` & `AdaptiveStage`: Dictate dynamic stage movement (`threshold`, `onPass`, `onFail`), enabling multi-stage tests like the Digital SAT and section-adaptive GRE.
   - `DifficultyWeightMatrix` & `AdaptiveScoringConfig`: Configure module-tier item weights (`routing`, `hard`, `easy` $\times$ `Easy`, `Medium`, `Hard`), domain-specific normalized ability equating curves (`domainCurves`), and raw branch overrides (`branchRawCurves`).
   - `ExamScoringConfig`: Controls the evaluation engine strategy (`scaleType`: `"SAT_ADAPTIVE" | "SAT_LINEAR" | "ACT_CONCORDANCE" | "AP_WEIGHTED" | "GRE_SECTION" | "ACADEMIC_MASTERY"`), optional `percentileTable` overrides, `adaptiveConfig`, section multipliers (`apWeights`), GRE curves (`greConfig`), and raw-to-scaled mappings (`curves`).
@@ -122,7 +122,7 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `CATEGORY_PACING_TARGETS` (Constant)
 
 - **Type Definitions & Shapes:**
-  - `EnrichedResponseItem`: Blends student response choices with question frontmatter (`domain`, `skill`, `difficulty`, `explanation`, `passageText`) alongside behavioral telemetry (`timeSpentOnResponse`, `usedCalculator`, `changedAnswer`).
+  - `EnrichedResponseItem`: Blends student response choices with question frontmatter (`domain`, `skill`, `difficulty`, `explanation`, `sampleSolution`, `passageText`) alongside behavioral telemetry (`timeSpentOnResponse`, `usedCalculator`, `changedAnswer`).
   - `SectionResultData`: Captures section totals, raw and scaled scores, remaining time, and `navigationHistory` step timestamps (`{ time: number; qIdx: number }[]`).
   - `AdaptiveTrajectoryData`: Details multi-stage routing results (baseline section vs. routed tier `"hard" | "easy"`, raw counts, composite scores).
   - `CATEGORY_PACING_TARGETS`: Target pacing benchmarks in seconds per question across SAT (RW: 71s, Math: 95s), ACT (English: 36s, Math: 60s, Reading/Science: 52s), GRE, and AP Calc.

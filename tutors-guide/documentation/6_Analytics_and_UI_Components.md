@@ -169,3 +169,26 @@ This section covers the post-exam diagnostics experience, interactive data visua
 - **Purpose & Scope:** Scoped CSS ruleset styling inline code pills (`:not(pre) > code`) and multi-line fenced code blocks (`pre`, `pre code`, `.bluebook-option-code pre`) in AP CS stimuli, prompts, and multiple-choice options.
 - **Key Logic & Edge Cases:**
   - **Backtick Suppression & Dynamic Theme Blending:** Suppresses `@tailwindcss/typography` default pseudo-element backticks (`content: none !important`) and blends surface fills dynamically using `color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%)` so code blocks adapt seamlessly to both light and `.dark` themes.
+
+## 6. Question Review Card, Explanation Engine & Reference Solutions
+
+### `components/analytics/QuestionResultCard.tsx`
+
+- **Purpose & Scope:** Post-test item review card rendered inside the **Question Review** tab of `TestAnalyticsClient` and hydrated with frontmatter fields (`explanation`, `sampleSolution`, `passageText`, `options`) from `app/tests/[category]/[testId]/results/page.tsx`.
+- **Exports:**
+  - `QuestionResultCard: React.FC<QuestionResultCardProps>`
+- **Key Logic & Edge Cases:**
+  - **AP CSA Bluebook Code Parity:** Applies `bluebook-code-theme` at the card root and `bluebook-option-code` on option containers when `category` resolves to `AP_CSA`, matching `APLayoutAdapter` and suppressing `@tailwindcss/typography` pseudo-element backticks without modifying shared CSS or KaTeX math pipelines.
+  - **Category-Aware Stimulus Labeling & Contrast:** Labels the stimulus pane `"Code Context / Reference"` (with a `Code2` icon) for `AP_CSA` vs. `"Stimulus / Reading Passage"` for reading/math items, uses high-contrast rose badges (`bg-rose-500/15 text-rose-700` / `bg-rose-600`) in light mode, and forwards `sampleSolution` into `QuestionExplanationEngine` when the solution drawer is revealed.
+
+---
+
+### `components/analytics/QuestionExplanationEngine.tsx` & `components/analytics/ReferenceCodeBlock.tsx`
+
+- **Purpose & Scope:** Renders structured question explanations (`:::derivation`, `:::trace`, `:::desmos`, `:::tabs`, semantic reading/writing tokens, and KaTeX math) alongside an optional tabbed **Reference Solution** view for FRQs that define `sampleSolution` in frontmatter.
+- **Exports:**
+  - `QuestionExplanationEngine: React.FC<QuestionExplanationEngineProps>`
+  - `ReferenceCodeBlock: React.FC<ReferenceCodeBlockProps>`
+- **Key Logic & Edge Cases:**
+  - **Tabbed Reference Solution Mode:** When `sampleSolution` is present (in post-test `QuestionResultCard` or `/tgadmin/content-preview`), displays a mode switcher between **Explanation & Walkthrough** and **Reference Solution**.
+  - **Dedicated Java Code Card (`ReferenceCodeBlock`):** Strips outer Markdown code fences, renders selectable code alongside a `select-none` line-number gutter (`text-[14px] sm:text-[15px] leading-[1.42]`), applies single-pass Java token highlighting (keywords, types, strings/chars, numbers, and `//` comments) isolated from `remark-math`/`rehype-katex`, and provides a one-click **Copy Code** button.
