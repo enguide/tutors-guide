@@ -65,7 +65,7 @@ function MiniPacingSparkline({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="shrink-0 text-foreground"
+      className="w-24 sm:w-[124px] h-8 sm:h-9 shrink-0 text-foreground"
       aria-hidden="true"
     >
       {points.map((pt, idx) => {
@@ -143,7 +143,7 @@ export function TutorStudentDiagnosticsView({
             type="button"
             onClick={handleRefresh}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-input bg-card hover:bg-muted text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer w-fit"
+            className="min-h-9 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-input bg-card hover:bg-muted text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer w-full sm:w-fit"
           >
             <RefreshCw size={13} className={isPending ? "animate-spin" : ""} />
             <span>{isPending ? "Refreshing..." : "Refresh Status"}</span>
@@ -162,7 +162,7 @@ export function TutorStudentDiagnosticsView({
               <div key={exam.testId} className="p-4 sm:p-5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-mono px-2 py-0.5 border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 font-bold uppercase">
                         In Progress
                       </span>
@@ -175,12 +175,12 @@ export function TutorStudentDiagnosticsView({
                         {exam.testTitle}
                       </h3>
                     </div>
-                    <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-3">
+                    <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1">
                       <span className="font-mono">
                         {exam.completedSectionsCount} of{" "}
                         {exam.totalKnownSections} section(s) submitted
                       </span>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span className="flex items-center gap-1">
                         <Clock size={12} /> Last activity:{" "}
                         {new Date(exam.lastActivityAt).toLocaleString()}
@@ -194,9 +194,9 @@ export function TutorStudentDiagnosticsView({
                   {exam.sections.map((sec) => (
                     <div
                       key={sec.sectionId}
-                      className="border border-border bg-muted/20 px-3 py-2 text-xs flex items-center justify-between gap-2.5"
+                      className="border border-border bg-muted/20 px-3 py-2.5 text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5"
                     >
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold truncate">
                             {sec.sectionTitle}
@@ -217,7 +217,7 @@ export function TutorStudentDiagnosticsView({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 ml-auto">
                         <MiniPacingSparkline points={sec.pacingPoints} />
                         {sec.status === "COMPLETED" ? (
                           <CheckCircle2
@@ -258,7 +258,7 @@ export function TutorStudentDiagnosticsView({
                 className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/20 transition-colors"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[10px] font-mono px-2 py-0.5 border border-border bg-muted/40 font-bold uppercase">
                       {exam.category}
                     </span>
@@ -277,8 +277,8 @@ export function TutorStudentDiagnosticsView({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-6">
-                  <div className="text-right">
+                <div className="flex items-center justify-between sm:justify-end gap-6 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
+                  <div className="text-left sm:text-right">
                     <span className="text-[10px] text-muted-foreground uppercase font-bold">
                       Score
                     </span>
@@ -291,7 +291,7 @@ export function TutorStudentDiagnosticsView({
                     href={`/tests/${exam.category.toLowerCase()}/${
                       exam.testId
                     }/results?studentId=${studentId}`}
-                    className="flex items-center gap-1 px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-muted font-bold text-xs transition-colors rounded-none"
+                    className="min-h-9 inline-flex items-center gap-1 px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-muted font-bold text-xs transition-colors rounded-none"
                   >
                     <span>View Telemetry</span>
                     <ChevronRight size={14} />

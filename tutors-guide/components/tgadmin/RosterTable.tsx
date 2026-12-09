@@ -55,9 +55,11 @@ export function RosterTable({
   const availableCategories = Array.from(
     new Set(
       roster.flatMap((s) =>
-        s.categories.map((c) => c.toUpperCase()).filter((c) => c !== "SELF-ENROLLED")
-      )
-    )
+        s.categories
+          .map((c) => c.toUpperCase())
+          .filter((c) => c !== "SELF-ENROLLED"),
+      ),
+    ),
   ).sort();
 
   const filteredRoster = roster.filter((student) => {
@@ -76,8 +78,7 @@ export function RosterTable({
   });
 
   const handleCopyInviteLink = (code: string) => {
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "";
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
     const inviteUrl = `${origin}/join?code=${encodeURIComponent(code)}`;
     navigator.clipboard.writeText(inviteUrl);
     setCopiedCode(code);
@@ -87,7 +88,7 @@ export function RosterTable({
   const handleRefreshCode = (poolId: string) => {
     if (
       !confirm(
-        "Are you sure you want to refresh this join code? The previous code will become invalid immediately."
+        "Are you sure you want to refresh this join code? The previous code will become invalid immediately.",
       )
     ) {
       return;
@@ -104,7 +105,7 @@ export function RosterTable({
   const handleRevoke = (enrollmentId: string, studentName: string) => {
     if (
       !confirm(
-        `Are you sure you want to revoke the active seat for ${studentName}? They will lose access to testing modules.`
+        `Are you sure you want to revoke the active seat for ${studentName}? They will lose access to testing modules.`,
       )
     ) {
       return;
@@ -116,8 +117,8 @@ export function RosterTable({
           prev.map((s) =>
             s.enrollmentId === enrollmentId
               ? { ...s, status: "REVOKED" as const }
-              : s
-          )
+              : s,
+          ),
         );
       } catch (err: any) {
         alert(err.message || "Failed to revoke student seat.");
@@ -200,7 +201,7 @@ export function RosterTable({
                       <button
                         type="button"
                         onClick={() => handleCopyInviteLink(pool.inviteCode!)}
-                        className="ml-1 text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[10px] shrink-0"
+                        className="ml-1 text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[10px] shrink-0 min-h-7 px-1"
                         title="Copy Student Invite Link"
                       >
                         {copiedCode === pool.inviteCode ? (
@@ -222,7 +223,7 @@ export function RosterTable({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleRefreshCode(pool.id)}
-                    className="p-1.5 text-xs text-muted-foreground hover:text-foreground border border-input hover:bg-muted transition-colors disabled:opacity-50 shrink-0"
+                    className="min-h-8 min-w-8 inline-flex items-center justify-center p-1.5 text-xs text-muted-foreground hover:text-foreground border border-input hover:bg-muted transition-colors disabled:opacity-50 shrink-0"
                     title="Rotate Join Code"
                   >
                     <RefreshCw
@@ -251,9 +252,9 @@ export function RosterTable({
               <thead>
                 <tr className="border-b border-border bg-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
                   <th className="py-3 px-4">Instructor / Staff</th>
-                  <th className="py-3 px-4">Email</th>
+                  <th className="py-3 px-4 hidden sm:table-cell">Email</th>
                   <th className="py-3 px-4">Role</th>
-                  <th className="py-3 px-4">Added</th>
+                  <th className="py-3 px-4 hidden md:table-cell">Added</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -263,10 +264,15 @@ export function RosterTable({
                       key={member.profileId}
                       className="hover:bg-muted/30 transition-colors"
                     >
-                      <td className="py-3 px-4 font-bold text-foreground">
-                        {member.name}
+                      <td className="py-3 px-4">
+                        <div className="font-bold text-foreground">
+                          {member.name}
+                        </div>
+                        <div className="font-mono text-[11px] text-muted-foreground sm:hidden">
+                          {member.email}
+                        </div>
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
+                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground hidden sm:table-cell">
                         {member.email}
                       </td>
                       <td className="py-3 px-4">
@@ -277,7 +283,7 @@ export function RosterTable({
                             : "ORG TUTOR"}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground">
+                      <td className="py-3 px-4 font-mono text-[11px] text-muted-foreground hidden md:table-cell">
                         {new Date(member.createdAt).toLocaleDateString()}
                       </td>
                     </tr>
@@ -306,9 +312,9 @@ export function RosterTable({
           </h3>
         )}
 
-        <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xs">
-          <div className="flex flex-wrap items-center gap-3 flex-1">
-            <div className="relative min-w-[240px] flex-1 max-w-md">
+        <div className="bg-card border border-slate-200 dark:border-slate-800 rounded-none p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 flex-1 min-w-0">
+            <div className="relative w-full sm:w-auto sm:min-w-[200px] sm:flex-1 max-w-md">
               <Search
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                 size={15}
@@ -318,14 +324,14 @@ export function RosterTable({
                 placeholder="Search by student name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs font-medium border border-input bg-background rounded-none focus:outline-hidden focus:ring-1 focus:ring-slate-400"
+                className="w-full min-h-9 pl-9 pr-3 py-2 text-xs font-medium border border-input bg-background rounded-none focus:outline-hidden focus:ring-1 focus:ring-slate-400"
               />
             </div>
 
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
+              className="min-h-9 text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none flex-1 sm:flex-initial"
             >
               <option value="ALL">All Programs</option>
               {availableCategories.map((cat) => (
@@ -339,7 +345,7 @@ export function RosterTable({
               <select
                 value={selectedSource}
                 onChange={(e) => setSelectedSource(e.target.value as any)}
-                className="text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none"
+                className="min-h-9 text-xs font-semibold py-2 px-3 border border-input bg-background rounded-none flex-1 sm:flex-initial"
               >
                 <option value="ALL">All Sources</option>
                 <option value="INSTITUTIONAL">Institutional Pool</option>
@@ -354,7 +360,7 @@ export function RosterTable({
                 type="button"
                 onClick={handleExportCsv}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-muted transition-colors rounded-none disabled:opacity-50"
+                className="w-full sm:w-auto min-h-9 inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold border border-slate-300 dark:border-slate-700 hover:bg-muted transition-colors rounded-none disabled:opacity-50"
               >
                 <Download
                   size={14}
@@ -371,15 +377,20 @@ export function RosterTable({
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-border bg-muted/40 font-bold uppercase tracking-wider text-[10px] text-muted-foreground">
-                <th className="py-3.5 px-4">Student</th>
-                <th className="py-3.5 px-4">Class Year</th>
-                <th className="py-3.5 px-4">Attribution / Pool</th>
-                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-3 sm:px-4">Student</th>
+                <th className="py-3.5 px-4 hidden lg:table-cell">Class Year</th>
+                <th className="py-3.5 px-3 sm:px-4">Attribution / Pool</th>
+                <th className="py-3.5 px-3 sm:px-4">Status</th>
                 {canInspectScores && (
-                  <th className="py-3.5 px-4 text-center">Exams Completed</th>
+                  <th className="py-3.5 px-3 sm:px-4 text-center">
+                    <span className="hidden sm:inline">Exams Completed</span>
+                    <span className="sm:hidden">Exams</span>
+                  </th>
                 )}
-                <th className="py-3.5 px-4">Enrolled Date</th>
-                <th className="py-3.5 px-4 text-right">Actions</th>
+                <th className="py-3.5 px-4 hidden md:table-cell">
+                  Enrolled Date
+                </th>
+                <th className="py-3.5 px-3 sm:px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -393,7 +404,7 @@ export function RosterTable({
                       key={student.enrollmentId}
                       className="hover:bg-muted/30 transition-colors"
                     >
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-3 sm:px-4">
                         <div className="font-bold text-foreground">
                           {student.name}
                         </div>
@@ -401,10 +412,10 @@ export function RosterTable({
                           {student.email}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 font-medium text-muted-foreground">
+                      <td className="py-3.5 px-4 font-medium text-muted-foreground hidden lg:table-cell">
                         {student.classYear || "—"}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-3 sm:px-4">
                         {isDirect ? (
                           <div className="flex flex-col gap-0.5">
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 w-fit">
@@ -419,9 +430,9 @@ export function RosterTable({
                             <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                               <Building2
                                 size={11}
-                                className="text-muted-foreground"
+                                className="text-muted-foreground shrink-0"
                               />
-                              {student.licensePoolName}
+                              <span>{student.licensePoolName}</span>
                             </span>
                             <span className="text-[10px] text-muted-foreground font-mono">
                               {student.categories.join(", ")}
@@ -429,7 +440,7 @@ export function RosterTable({
                           </div>
                         )}
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-3 sm:px-4">
                         {isActive ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-500/10 border border-green-500/20 px-2 py-0.5">
                             <CheckCircle2 size={11} /> ACTIVE
@@ -441,19 +452,19 @@ export function RosterTable({
                         )}
                       </td>
                       {canInspectScores && (
-                        <td className="py-3.5 px-4 text-center font-bold">
+                        <td className="py-3.5 px-3 sm:px-4 text-center font-bold">
                           {student.completedExamCount}
                         </td>
                       )}
-                      <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px]">
+                      <td className="py-3.5 px-4 text-muted-foreground font-mono text-[11px] hidden md:table-cell">
                         {new Date(student.enrolledAt).toLocaleDateString()}
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-3 sm:px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           {canInspectScores && (
                             <a
                               href={`/tgadmin/student/${student.profileId}`}
-                              className="p-1.5 border border-input text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1 font-semibold text-[11px]"
+                              className="min-h-8 px-2.5 py-1.5 border border-input text-muted-foreground hover:text-foreground hover:bg-muted inline-flex items-center gap-1.5 font-semibold text-[11px] whitespace-nowrap"
                               title="Inspect Student Attempt History"
                             >
                               <ExternalLink size={13} />
@@ -469,7 +480,7 @@ export function RosterTable({
                                 handleRevoke(student.enrollmentId, student.name)
                               }
                               disabled={isPending}
-                              className="p-1.5 border border-input text-destructive hover:bg-destructive/10 inline-flex items-center gap-1 font-semibold text-[11px] disabled:opacity-50"
+                              className="min-h-8 px-2.5 py-1.5 border border-input text-destructive hover:bg-destructive/10 inline-flex items-center gap-1.5 font-semibold text-[11px] disabled:opacity-50 whitespace-nowrap"
                               title="Revoke Seat Access"
                             >
                               <UserX size={13} />
