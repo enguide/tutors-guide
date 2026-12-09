@@ -139,8 +139,8 @@ export async function getInstitutionalOverview(): Promise<{
   const directRoster: StudentRosterItem[] = directLinks.map((link) => {
     const studentCategories = Array.from(
       new Set(
-        link.student.enrollments.flatMap((e) => e.licensePool.categories)
-      )
+        link.student.enrollments.flatMap((e) => e.licensePool.categories),
+      ),
     );
 
     return {
@@ -239,15 +239,15 @@ export async function getInstitutionalOverview(): Promise<{
 
   const totalPurchasedSeats = licensePools.reduce(
     (acc, p) => acc + p.seatLimit,
-    0
+    0,
   );
   const activeAllocatedSeats = licensePools.reduce(
     (acc, p) => acc + p._count.enrollments,
-    0
+    0,
   );
   const availableVacancies = Math.max(
     0,
-    totalPurchasedSeats - activeAllocatedSeats
+    totalPurchasedSeats - activeAllocatedSeats,
   );
 
   const formattedPools = licensePools.map((p) => ({
@@ -260,33 +260,78 @@ export async function getInstitutionalOverview(): Promise<{
     categories: p.categories,
   }));
 
-  const institutionalRoster: StudentRosterItem[] = enrollments.map((e) => ({
-    profileId: e.profile.id,
-    enrollmentId: e.id,
-    name:
-      `${e.profile.firstName} ${e.profile.lastName}`.trim() || e.profile.email,
-    email: e.profile.email,
-    classYear: e.profile.classYear,
-    enrolledAt: e.createdAt,
-    status: e.status,
-    licensePoolId: e.licensePool.id,
-    licensePoolName: e.licensePool.name,
-    categories: e.licensePool.categories,
-    // Strip exam counts for ORG_ADMIN
-    completedExamCount: isOrgAdmin ? 0 : e.profile._count.summaries,
-    sourceType: "INSTITUTIONAL",
-  }));
+  const rosterByStudent = new Map<
+    string,
+    {
+      item: StudentRosterItem;
+      poolNames: Set<string>;
+      categories: Set<string>;
+    }
+  >();
+
+  for (const e of enrollments) {
+    const existing = rosterByStudent.get(e.profile.id);
+    const isActive = e.status === EnrollmentStatus.ACTIVE;
+
+    if (!existing) {
+      rosterByStudent.set(e.profile.id, {
+        item: {
+          profileId: e.profile.id,
+          enrollmentId: e.id,
+          name:
+            `${e.profile.firstName} ${e.profile.lastName}`.trim() ||
+            e.profile.email,
+          email: e.profile.email,
+          classYear: e.profile.classYear,
+          enrolledAt: e.createdAt,
+          status: e.status,
+          licensePoolId: e.licensePool.id,
+          licensePoolName: e.licensePool.name,
+          categories: [...e.licensePool.categories],
+          // Strip exam counts for ORG_ADMIN
+          completedExamCount: isOrgAdmin ? 0 : e.profile._count.summaries,
+          sourceType: "INSTITUTIONAL",
+        },
+        poolNames: new Set([e.licensePool.name]),
+        categories: new Set(e.licensePool.categories),
+      });
+    } else {
+      if (new Date(e.createdAt) > new Date(existing.item.enrolledAt)) {
+        existing.item.enrolledAt = e.createdAt;
+        existing.item.enrollmentId = e.id;
+        existing.item.licensePoolId = e.licensePool.id;
+      }
+      if (isActive) {
+        existing.item.status = EnrollmentStatus.ACTIVE;
+      }
+      existing.poolNames.add(e.licensePool.name);
+      for (const cat of e.licensePool.categories) {
+        existing.categories.add(cat);
+      }
+      existing.item.categories = Array.from(existing.categories);
+      existing.item.licensePoolName =
+        existing.poolNames.size > 1
+          ? `${Array.from(existing.poolNames)[0]} (+${
+              existing.poolNames.size - 1
+            } more)`
+          : Array.from(existing.poolNames)[0];
+    }
+  }
+
+  const institutionalRoster: StudentRosterItem[] = Array.from(
+    rosterByStudent.values(),
+  ).map((entry) => entry.item);
 
   const existingProfileIds = new Set(
-    institutionalRoster.map((item) => item.profileId)
+    institutionalRoster.map((item) => item.profileId),
   );
   const filteredDirectRoster = directRoster.filter(
-    (item) => !existingProfileIds.has(item.profileId)
+    (item) => !existingProfileIds.has(item.profileId),
   );
 
   const combinedRoster = [...institutionalRoster, ...filteredDirectRoster].sort(
     (a, b) =>
-      new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime()
+      new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime(),
   );
 
   const formattedStaff: OrgStaffItem[] = staffMembers.map((m) => ({
