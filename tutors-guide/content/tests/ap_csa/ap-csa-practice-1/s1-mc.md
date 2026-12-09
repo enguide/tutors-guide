@@ -415,7 +415,7 @@ questions:
   - id: "ap-csa-1-s1-q7"
     questionNumber: 7
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Selection and Iteration"
     skill: "Iteration Control Flow and Loop Termination"
@@ -425,7 +425,7 @@ questions:
       - "Statements inside the loop body execute sequentially in written order on each pass"
     heuristic: "Make a trace table tracking every variable after each statement inside the loop, not just once per pass."
     actionStep: "Practice tracing `while` loops that update multiple variables in sequence."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -445,7 +445,7 @@ questions:
 
       System.out.println(steps + ":" + total);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -504,7 +504,7 @@ questions:
   - id: "ap-csa-1-s1-q8"
     questionNumber: 8
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Selection and Iteration"
     skill: "Nested Iteration and Execution Counts"
@@ -514,7 +514,7 @@ questions:
       - "When an inner loop's bound depends on outer variable `r`, evaluate the inner bounds separately for each `r`"
     heuristic: "List each value of `r` down the left column and write the exact inner-loop values `c` produced for each row."
     actionStep: "Practice tracing dependent nested loops (`int c = r; c <= n; c++`) and counting exact matches."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -532,6 +532,7 @@ questions:
       System.out.println(count);
       ```
 
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -776,7 +777,7 @@ questions:
   - id: "ap-csa-1-s1-q11"
     questionNumber: 11
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Selection and Iteration"
     skill: "Nested Conditionals and Loop Termination"
@@ -786,7 +787,7 @@ questions:
       - "An `if / else if / else` chain executes only the first branch whose condition evaluates to `true`"
     heuristic: "Trace `value`, `adjustments`, and `halted` at the end of every pass so you catch the exact iteration that triggers the stop condition."
     actionStep: "Practice tracing `while` loops that combine numeric updates with early-exit boolean flags or threshold guards."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -813,7 +814,7 @@ questions:
 
       System.out.println(adjustments + ":" + value);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -874,7 +875,7 @@ questions:
   - id: "ap-csa-1-s1-q12"
     questionNumber: 12
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "A"
     domain: "Data Collections"
     skill: "ArrayList Traversal, Removal, and Element Shifting"
@@ -884,7 +885,7 @@ questions:
       - "In a forward `i++` loop, removing at `i` shifts the next element into index `i`, so `i++` skips inspecting that shifted element"
     heuristic: "Whenever `remove(i)` runs inside a forward `i++` loop, shift the remaining list left immediately and note that `i++` jumps over the element that slid into index `i`."
     actionStep: "Practice tracing `ArrayList` removal loops with adjacent matching elements."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -904,7 +905,7 @@ questions:
 
       System.out.println(tags);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -957,7 +958,7 @@ questions:
   - id: "ap-csa-1-s1-q13"
     questionNumber: 13
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Data Collections"
     skill: "2D Array Column-Major Traversal"
@@ -967,7 +968,7 @@ questions:
       - "Placing `c` in the outer loop and `r` in the inner loop traverses the 2D array column by column"
     heuristic: "Verify which variable (`r` or `c`) is in the outer loop before summing across rows or down columns."
     actionStep: "Practice tracing column-major 2D array loops."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -989,7 +990,7 @@ questions:
 
       System.out.println(summary.trim());
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -1040,7 +1041,7 @@ questions:
   - id: "ap-csa-1-s1-q14"
     questionNumber: 14
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "A"
     domain: "Data Collections"
     skill: "Selection Sort Intermediate Pass Tracing"
@@ -1050,7 +1051,7 @@ questions:
       - "After `k` passes, the first `k` positions hold the `k` smallest elements in sorted order"
     heuristic: "Trace one outer pass at a time—locate the minimum index in the unsorted suffix and swap it with `arr[outer]`."
     actionStep: "Practice tracing selection sort after 1 and 2 passes on small integer arrays."
-    prompt: |
+    stimulus: |
       Consider the following method that implements selection sort on an array of integers.
 
       ```java
@@ -1072,7 +1073,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Suppose `int[] nums = {29, 10, 14, 37, 13};` is passed into `sortSlice(nums)`. What are the contents of `nums` immediately after the **second** iteration of the outer loop (`outer == 1` finishes)?
     options:
       - id: "A"
@@ -1122,7 +1123,7 @@ questions:
   - id: "ap-csa-1-s1-q15"
     questionNumber: 15
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Data Collections"
     skill: "Input Validation and Data Filtering"
@@ -1132,7 +1133,7 @@ questions:
       - "Inclusive range checks use `>=` and `<=` on the boundary endpoints"
     heuristic: "Check every element against both ends of the inclusive valid interval before adding it to `sum`."
     actionStep: "Practice tracing input-filtering loops with inclusive bounds and sentinel values."
-    prompt: |
+    stimulus: |
       A program reads sensor temperature readings (`int`) from a text file representing hourly measurements in a climate-monitoring system. Valid sensor readings must be in the range `-50` to `130` inclusive; values outside that range indicate a sensor fault and should be ignored.
 
       Consider the following method.
@@ -1152,7 +1153,7 @@ questions:
           return sum;
       }
       ```
-
+    prompt: |
       Suppose `readings` contains `[18, -999, 24, 130, 145, -50]`. What value is returned by `sumValidReadings(readings)`?
     options:
       - id: "A"
@@ -1201,7 +1202,7 @@ questions:
   - id: "ap-csa-1-s1-q16"
     questionNumber: 16
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Selection and Iteration"
     skill: "Preconditions, Postconditions, and Method Behavior"
@@ -1211,7 +1212,7 @@ questions:
       - "Test boundary inputs (`length == 0`, `length == 1`, negative numbers) to find the weakest sufficient precondition"
     heuristic: "Inspect the very first array or list index accessed before any loop guard runs."
     actionStep: "Practice determining preconditions for array and `ArrayList` helper methods."
-    prompt: |
+    stimulus: |
       Consider the following method.
 
       ```java
@@ -1237,7 +1238,7 @@ questions:
           return max - min;
       }
       ```
-
+    prompt: |
       Which of the following is the most appropriate precondition for `range` so that it executes without throwing an exception and returns the intended value?
     options:
       - id: "A"
@@ -1506,7 +1507,7 @@ questions:
   - id: "ap-csa-1-s1-q20"
     questionNumber: 20
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Data Collections"
     skill: "Binary Search Tracing and Midpoint Comparisons"
@@ -1516,7 +1517,7 @@ questions:
       - "When `arr[mid] < target`, set `low = mid + 1`; when `arr[mid] > target`, set `high = mid - 1`"
     heuristic: "Track `low`, `high`, and `mid = (low + high) / 2` on every pass until `arr[mid] == target` or `low > high`."
     actionStep: "Practice tracing binary search on absent targets in sorted arrays."
-    prompt: |
+    stimulus: |
       Consider the following method that performs a binary search on a sorted array of integers.
 
       ```java
@@ -1546,7 +1547,7 @@ questions:
           return -checks;
       }
       ```
-
+    prompt: |
       Suppose `int[] nums = {4, 11, 18, 25, 33, 42, 50};` and the call `countChecks(nums, 20)` is executed. What value is returned?
     options:
       - id: "A"
@@ -1660,7 +1661,7 @@ questions:
   - id: "ap-csa-1-s1-q22"
     questionNumber: 22
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Selection and Iteration"
     skill: "Conditional Branching, Else-If Chains, and Boundary Conditions"
@@ -1670,7 +1671,7 @@ questions:
       - "Inclusive comparisons (`>=`) capture exact boundary values in the first matching branch"
     heuristic: "Test each input from top to bottom and stop at the first `true` condition."
     actionStep: "Practice tracing multi-branch `if / else if / else` chains on boundary inputs."
-    prompt: |
+    stimulus: |
       Consider the following method.
 
       ```java
@@ -1694,7 +1695,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Suppose the method is called four times with arguments `12`, `6`, `3`, and `1`. How many of those calls return `"NORMAL"`?
     options:
       - id: "A"
@@ -1740,7 +1741,7 @@ questions:
   - id: "ap-csa-1-s1-q23"
     questionNumber: 23
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Data Collections"
     skill: "2D Array Conditional Updates and Diagonal Summation"
@@ -1750,7 +1751,7 @@ questions:
       - "In-place updates (`grid[r][c] += 2`) take effect immediately before subsequent reads in the same pass"
     heuristic: "Trace row by row (`r`) and column by column (`c`), updating even values before checking `r == c`."
     actionStep: "Practice tracing 2D array loops that mutate cells conditionally and accumulate diagonal entries."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -1778,7 +1779,7 @@ questions:
 
       System.out.println(sum);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -1824,7 +1825,7 @@ questions:
   - id: "ap-csa-1-s1-q24"
     questionNumber: 24
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Class Creation"
     skill: "Method Signatures, Return Values, and Object State"
@@ -1834,7 +1835,7 @@ questions:
       - "A non-`void` method returns a value matching its declared return type"
     heuristic: "Trace every mutator call on the object's fields first, then evaluate accessor/query calls."
     actionStep: "Practice tracing classes that combine guarded mutators with boolean and integer query methods."
-    prompt: |
+    stimulus: |
       Consider the following class declaration.
 
       ```java
@@ -1872,7 +1873,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Consider the following code segment that appears in another class.
 
       ```java
@@ -1999,7 +2000,7 @@ questions:
   - id: "ap-csa-1-s1-q26"
     questionNumber: 26
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Selection and Iteration"
     skill: "Short-Circuit Evaluation and Guard Conditions"
@@ -2009,7 +2010,7 @@ questions:
       - "In `A || B`, if `A` is `true`, `B` is not evaluated"
     heuristic: "Evaluate the left operand first—if `&&` sees `false` or `||` sees `true`, skip the right operand completely."
     actionStep: "Practice tracing compound boolean expressions containing pre/post increments or method calls on the right side."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -2029,7 +2030,7 @@ questions:
 
       System.out.println(x + ":" + y + ":" + count);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -2166,7 +2167,7 @@ questions:
   - id: "ap-csa-1-s1-q28"
     questionNumber: 28
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "D"
     domain: "Selection and Iteration"
     skill: "Nested If-Else Logic and Boundary Conditions"
@@ -2176,7 +2177,7 @@ questions:
       - "Always check curly braces `{}` and boundary operators (`>=` vs. `>`) when tracing nested `if / else` blocks"
     heuristic: "Trace the outer `if / else` decision first, then enter the inner `if / else` only when the outer condition is `true`."
     actionStep: "Practice tracing nested `if / else` statements on boundary inputs (`0`, negative values, and exact thresholds)."
-    prompt: |
+    stimulus: |
       Consider the following method.
 
       ```java
@@ -2201,7 +2202,7 @@ questions:
           return result;
       }
       ```
-
+    prompt: |
       Suppose `adjustRate(15, 5)` and `adjustRate(20, 0)` are called. What values are returned, in order?
     options:
       - id: "A"
@@ -2251,7 +2252,7 @@ questions:
   - id: "ap-csa-1-s1-q29"
     questionNumber: 29
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Data Collections"
     skill: "ArrayList Replacement with set() and Conditional Counting"
@@ -2261,7 +2262,7 @@ questions:
       - "Unlike `add(index, obj)` or `remove(index)`, `set` does not shift neighboring elements"
     heuristic: "Verify whether an `ArrayList` call is `set` (in-place replacement) or `add`/`remove` (index-shifting)."
     actionStep: "Practice tracing `ArrayList<String>` loops that update elements with `set`."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -2283,7 +2284,7 @@ questions:
 
       System.out.println(updated + ":" + status.get(2) + ":" + status.size());
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -2472,7 +2473,7 @@ questions:
   - id: "ap-csa-1-s1-q32"
     questionNumber: 32
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "D"
     domain: "Data Collections"
     skill: "2D Array Conditional Aggregation and Loop Bounds"
@@ -2482,7 +2483,7 @@ questions:
       - "Update both counter and accumulator inside the matching `if` branch"
     heuristic: "Scan row by row and circle every cell that passes both `>= 10` and `% 2 == 0`."
     actionStep: "Practice tracing 2D array loops that filter cells using compound conditions."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -2508,7 +2509,7 @@ questions:
 
       System.out.println(count + ":" + total);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -2554,7 +2555,7 @@ questions:
   - id: "ap-csa-1-s1-q33"
     questionNumber: 33
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Selection and Iteration"
     skill: "While Loops, State Flags, and Termination Conditions"
@@ -2564,7 +2565,7 @@ questions:
       - "Track all variables updated inside the loop body on every pass"
     heuristic: "Write the state of `cycles`, `energy`, and `active` at the end of each pass until `active && energy > 0` becomes `false`."
     actionStep: "Practice tracing `while` loops controlled by both a numeric threshold and a boolean flag."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -2584,7 +2585,7 @@ questions:
 
       System.out.println(cycles + ":" + energy);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -2629,7 +2630,7 @@ questions:
   - id: "ap-csa-1-s1-q34"
     questionNumber: 34
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Class Creation"
     skill: "Object Reference Aliasing and Instance Mutation"
@@ -2639,7 +2640,7 @@ questions:
       - "Calling a mutator through either alias mutates that shared object for both variables"
     heuristic: "Draw one object box per `new` keyword and point every alias variable at that box."
     actionStep: "Practice tracing reference aliasing vs. independent `new` object creation."
-    prompt: |
+    stimulus: |
       Consider the following class declaration.
 
       ```java
@@ -2663,7 +2664,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Consider the following code segment that appears in another class.
 
       ```java
@@ -2797,7 +2798,7 @@ questions:
   - id: "ap-csa-1-s1-q36"
     questionNumber: 36
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "D"
     domain: "Data Collections"
     skill: "Linear Search, Tie-Breaking, and Index Tracking"
@@ -2807,7 +2808,7 @@ questions:
       - "Using `>=` updates the index to the **last** occurrence on ties"
     heuristic: "Check whether the comparison uses strict `>` or `>=` whenever duplicate peak values appear."
     actionStep: "Practice tracing linear maximum/minimum index scans on arrays containing duplicate values."
-    prompt: |
+    stimulus: |
       Consider the following method.
 
       ```java
@@ -2824,7 +2825,7 @@ questions:
           return peakIdx;
       }
       ```
-
+    prompt: |
       Suppose `int[] signal = {14, 28, 19, 28, 11};` is passed into `indexOfPeak(signal)`. What value is returned?
     options:
       - id: "A"
@@ -2872,7 +2873,7 @@ questions:
   - id: "ap-csa-1-s1-q37"
     questionNumber: 37
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "A"
     domain: "Class Creation"
     skill: "Overloaded Constructors, Field Initialization, and toString()"
@@ -2882,7 +2883,7 @@ questions:
       - "`toString()` is invoked automatically when concatenating or printing an object reference"
     heuristic: "Match each `new` call to its constructor signature, record all fields, and substitute into `toString()`."
     actionStep: "Practice tracing classes with overloaded constructors and custom `toString()` methods."
-    prompt: |
+    stimulus: |
       Consider the following class declaration.
 
       ```java
@@ -2909,7 +2910,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Consider the following code segment that appears in another class.
 
       ```java
@@ -2962,7 +2963,7 @@ questions:
   - id: "ap-csa-1-s1-q38"
     questionNumber: 38
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "A"
     domain: "Data Collections"
     skill: "Insertion Sort Intermediate Pass Tracing"
@@ -2972,7 +2973,7 @@ questions:
       - "After pass `i`, the prefix `arr[0 .. i]` is sorted relative to itself"
     heuristic: "Save `key = arr[i]`, shift elements strictly greater than `key` one index right, and insert `key` at `j + 1`."
     actionStep: "Practice tracing insertion sort pass by pass and comparing intermediate states against selection sort."
-    prompt: |
+    stimulus: |
       Consider the following method that implements insertion sort on an array of integers.
 
       ```java
@@ -2991,7 +2992,7 @@ questions:
           }
       }
       ```
-
+    prompt: |
       Suppose `int[] arr = {18, 9, 25, 12, 7};` and `insertPartial(arr, 3)` is executed. What are the contents of `arr` after the call completes?
     options:
       - id: "A"
@@ -3040,7 +3041,7 @@ questions:
   - id: "ap-csa-1-s1-q39"
     questionNumber: 39
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "C"
     domain: "Data Collections"
     skill: "In-Place Array Shifting Direction and Boundary Conditions"
@@ -3050,7 +3051,7 @@ questions:
       - "Save `arr[arr.length - 1]` before shifting so it can be placed into `arr[0]` afterward"
     heuristic: "Match loop direction to shift direction: shift right starting from the right end."
     actionStep: "Practice tracing in-place right and left array rotations."
-    prompt: |
+    stimulus: |
       Consider the following method intended to rotate the elements of an array one position to the right, moving the last element to index `0`.
 
       ```java
@@ -3064,7 +3065,7 @@ questions:
           arr[0] = last;
       }
       ```
-
+    prompt: |
       Suppose `int[] codes = {10, 20, 30, 40};` and `rotateRight(codes)` is executed. What are the contents of `codes` after the call completes?
     options:
       - id: "A"
@@ -3111,7 +3112,7 @@ questions:
   - id: "ap-csa-1-s1-q40"
     questionNumber: 40
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Data Collections"
     skill: "Recursive Method Tracing and Call-Stack Unwinding"
@@ -3121,7 +3122,7 @@ questions:
       - "Evaluating `last + scramble(middle) + first` wraps the reversed inner substring with swapped outer characters"
     heuristic: "Expand recursive calls downward to the base case, then substitute return values upward step by step."
     actionStep: "Practice tracing recursive string and array methods down to their base cases."
-    prompt: |
+    stimulus: |
       Consider the following recursive method.
 
       ```java
@@ -3137,7 +3138,7 @@ questions:
           return last + scramble(middle) + first;
       }
       ```
-
+    prompt: |
       What is returned as a result of the call `scramble("TRACE")`?
     options:
       - id: "A"
@@ -3184,7 +3185,7 @@ questions:
   - id: "ap-csa-1-s1-q41"
     questionNumber: 41
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "B"
     domain: "Data Collections"
     skill: "Conditional 2D Array Cell Updates and Coordinate Tracking"
@@ -3194,7 +3195,7 @@ questions:
       - "Only cells satisfying all parts of the `if` condition are modified in place"
     heuristic: "Check both `(r + c) % 2 == 0` and `board[r][c] <= 6` on every cell before updating."
     actionStep: "Practice tracing 2D array loops that mutate cells based on coordinate parity and value thresholds."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -3217,7 +3218,7 @@ questions:
 
       System.out.println(board[0][0] + ":" + board[1][1] + ":" + board[2][0]);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
@@ -3264,7 +3265,7 @@ questions:
   - id: "ap-csa-1-s1-q42"
     questionNumber: 42
     questionType: "MC"
-    layout: "single"
+    layout: "split"
     correctAnswer: "A"
     domain: "Selection and Iteration"
     skill: "For Loop Bounds, Step Size, and Conditional Accumulation"
@@ -3274,7 +3275,7 @@ questions:
       - "Check both the starting value (`i = 2`) and the stopping inequality (`i < 11` vs. `i <= 11`) to determine every `i` visited"
     heuristic: "List every value of `i` generated by the loop header before checking which ones satisfy the `if` condition."
     actionStep: "Practice tracing `for` loops with step sizes greater than `1` and conditions that combine parity or divisibility checks."
-    prompt: |
+    stimulus: |
       Consider the following code segment.
 
       ```java
@@ -3292,7 +3293,7 @@ questions:
       }
       System.out.println(sum);
       ```
-
+    prompt: |
       What is printed as a result of executing the code segment?
     options:
       - id: "A"
