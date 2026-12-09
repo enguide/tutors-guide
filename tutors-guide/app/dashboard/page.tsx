@@ -10,7 +10,7 @@ import {
   getTestMetadata,
 } from "@/lib/contentLoader";
 import { prisma } from "@/lib/prisma";
-import { Category } from "@prisma/client";
+import { Category, EnrollmentStatus } from "@prisma/client";
 import { ExamCountdownWidget } from "@/components/dashboard/ExamCountdownWidget";
 import { ScoreTargetGauge } from "@/components/dashboard/ScoreTargetGauge";
 import { DiagnosticCadenceCard } from "@/components/dashboard/DiagnosticCadenceCard";
@@ -81,7 +81,32 @@ async function DashboardOverviewContent({
     searchParamsPromise,
   ]);
 
-  const userEntitlements: string[] = session?.user?.entitlements || [];
+  let userEntitlements: string[] = session?.user?.entitlements || [];
+
+  if (session?.user?.id) {
+    const activeEnrollments = await prisma.enrollment.findMany({
+      where: {
+        profileId: session.user.id,
+        status: EnrollmentStatus.ACTIVE,
+        licensePool: {
+          expiresAt: { gt: new Date() },
+        },
+      },
+      select: {
+        licensePool: {
+          select: { categories: true },
+        },
+      },
+    });
+
+    const dbEntitlements = new Set<string>();
+    for (const enrollment of activeEnrollments) {
+      for (const cat of enrollment.licensePool.categories) {
+        dbEntitlements.add(String(cat));
+      }
+    }
+    userEntitlements = Array.from(dbEntitlements);
+  }
 
   const availableCategoryTabs = Array.from(
     new Set(
@@ -428,7 +453,7 @@ async function DashboardOverviewContent({
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Header & Program Switcher[cite: 27] */}
+      {/* Header & Program Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
@@ -446,10 +471,10 @@ async function DashboardOverviewContent({
         />
       </div>
 
-      {/* Primary Action Above the Fold[cite: 27] */}
+      {/* Primary Action Above the Fold */}
       <NextRecommendedHeroCard nextTest={nextTest} launchUrl={nextLaunchUrl} />
 
-      {/* Core Readiness KPIs (1 col mobile -> 2 col tablet -> 3 col desktop)[cite: 27] */}
+      {/* Core Readiness KPIs (1 col mobile -> 2 col tablet -> 3 col desktop) */}
       {availableCategoryTabs.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
           <RecentPerformanceCard
@@ -473,7 +498,7 @@ async function DashboardOverviewContent({
         </div>
       )}
 
-      {/* Effort & Cadence Telemetry[cite: 27] */}
+      {/* Effort & Cadence Telemetry */}
       {availableCategoryTabs.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
           <div className="lg:col-span-8">
@@ -497,7 +522,7 @@ async function DashboardOverviewContent({
         </div>
       )}
 
-      {/* Horizontal 3-Up Quick Navigation[cite: 27] */}
+      {/* Horizontal 3-Up Quick Navigation */}
       <QuickNavTiles />
     </main>
   );

@@ -22,7 +22,9 @@ function JoinForm() {
   const { data: session, status, update } = useSession();
   const codeParam = searchParams.get("code") || "";
 
-  const isSignedIn = status === "authenticated" && Boolean(session?.user?.email);
+  const isSessionLoading = status === "loading";
+  const isSignedIn =
+    status === "authenticated" && Boolean(session?.user?.email);
 
   const [code, setCode] = useState(codeParam);
   const [email, setEmail] = useState("");
@@ -31,6 +33,14 @@ function JoinForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (isSessionLoading) {
+    return (
+      <div className="w-full max-w-sm bg-card border border-border p-8 flex items-center justify-center rounded-none">
+        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,9 +57,13 @@ function JoinForm() {
 
     if (isSignedIn && session?.user?.email) {
       const [first = "Student", ...rest] = (session.user.name || "").split(" ");
-      const parsedSessionEmail = profileEmailSchema.safeParse(session.user.email);
+      const parsedSessionEmail = profileEmailSchema.safeParse(
+        session.user.email,
+      );
       const parsedFirst = profileNameSchema.safeParse(first);
-      const parsedLast = profileNameSchema.safeParse(rest.join(" ") || "Account");
+      const parsedLast = profileNameSchema.safeParse(
+        rest.join(" ") || "Account",
+      );
 
       if (!parsedSessionEmail.success) {
         setError(getFirstZodIssueMessage(parsedSessionEmail.error));
@@ -66,18 +80,23 @@ function JoinForm() {
 
       setLoading(true);
       try {
-        await redeemInviteCode({
+        const res = await redeemInviteCode({
           inviteCode: normalizedCode,
           email: parsedSessionEmail.data,
           firstName: parsedFirst.data,
           lastName: parsedLast.data,
         });
 
+        if (!res.ok) {
+          setError(res.error);
+          return;
+        }
+
         await update();
         router.push("/dashboard");
         router.refresh();
       } catch (err: any) {
-        setError(err.message || "Failed to redeem institutional access code.");
+        setError(err?.message || "Failed to redeem institutional access code.");
       } finally {
         setLoading(false);
       }
@@ -115,7 +134,7 @@ function JoinForm() {
 
     setLoading(true);
     try {
-      await redeemInviteCode({
+      const res = await redeemInviteCode({
         inviteCode: normalizedCode,
         email: normalizedEmail,
         firstName: parsedFirst.data,
@@ -123,20 +142,25 @@ function JoinForm() {
         password: parsedPassword.data,
       });
 
-      const res = await signIn("credentials", {
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+
+      const authRes = await signIn("credentials", {
         email: normalizedEmail,
         password: parsedPassword.data,
         redirect: false,
       });
 
-      if (res?.error) {
+      if (authRes?.error) {
         router.push(`/login?email=${encodeURIComponent(normalizedEmail)}`);
       } else {
         router.push("/dashboard");
         router.refresh();
       }
     } catch (err: any) {
-      setError(err.message || "Failed to redeem institutional access code.");
+      setError(err?.message || "Failed to redeem institutional access code.");
     } finally {
       setLoading(false);
     }
@@ -278,7 +302,10 @@ function JoinForm() {
       {!isSignedIn && (
         <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
           <span>Already have an account?</span>
-          <Link href="/login" className="text-foreground font-bold hover:underline">
+          <Link
+            href="/login"
+            className="text-foreground font-bold hover:underline"
+          >
             Sign In →
           </Link>
         </div>
