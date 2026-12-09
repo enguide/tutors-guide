@@ -5,8 +5,9 @@ import { connection } from "next/server";
 import { getStudentExamsForStaff } from "@/actions/observability";
 import { getProfileAdminDetails } from "@/actions/siteAdmin";
 import { AdminStudentAttemptsManager } from "@/components/tgadmin/AdminStudentAttemptsManager";
+import { TutorStudentDiagnosticsView } from "@/components/tgadmin/TutorStudentDiagnosticsView";
 import Link from "next/link";
-import { ArrowLeft, Clock, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { requireInstructorSession } from "@/lib/guards";
 import { Role } from "@prisma/client";
 
@@ -33,7 +34,7 @@ async function StudentInspectionContent({
     notFound();
   }
 
-  const { student, exams } = data;
+  const { student, exams, inProgressExams, fetchedAt } = data;
   const isSiteAdmin = staff.role === Role.ADMIN;
   const adminDetails = isSiteAdmin
     ? await getProfileAdminDetails(studentId).catch(() => null)
@@ -61,10 +62,21 @@ async function StudentInspectionContent({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6">
+        <div className="flex items-center gap-6 border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6">
+          {!isSiteAdmin && (
+            <div className="text-center">
+              <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                In Progress
+              </span>
+              <div className="text-2xl font-black">
+                {inProgressExams.length}
+              </div>
+            </div>
+          )}
+
           <div className="text-center">
             <span className="text-[10px] text-muted-foreground uppercase font-bold">
-              Total Attempts
+              {isSiteAdmin ? "Total Attempts" : "Completed"}
             </span>
             <div className="text-2xl font-black">
               {adminDetails ? adminDetails.attempts.length : exams.length}
@@ -81,65 +93,12 @@ async function StudentInspectionContent({
           attempts={adminDetails.attempts}
         />
       ) : (
-        <div className="space-y-3">
-          <h2 className="text-base font-bold tracking-tight">
-            Completed Diagnostic Exams
-          </h2>
-
-          {exams.length > 0 ? (
-            <div className="border border-slate-200 dark:border-slate-800 bg-card rounded-none divide-y divide-border shadow-xs">
-              {exams.map((exam) => (
-                <div
-                  key={exam.testId}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/20 transition-colors"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono px-2 py-0.5 border border-border bg-muted/40 font-bold uppercase">
-                        {exam.category}
-                      </span>
-                      <h3 className="font-bold text-sm text-foreground">
-                        {exam.testTitle}
-                      </h3>
-                    </div>
-                    <div className="text-xs text-muted-foreground flex items-center gap-3">
-                      <span className="flex items-center gap-1">
-                        <Clock size={12} />{" "}
-                        {new Date(exam.completedAt).toLocaleDateString()}
-                      </span>
-                      {exam.percentile && (
-                        <span>Percentile: {exam.percentile}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-6">
-                    <div className="text-right">
-                      <span className="text-[10px] text-muted-foreground uppercase font-bold">
-                        Score
-                      </span>
-                      <div className="text-xl font-black">
-                        {exam.compositeScore ?? "—"}
-                      </div>
-                    </div>
-
-                    <Link
-                      href={`/tests/${exam.category.toLowerCase()}/${exam.testId}/results?studentId=${student.id}`}
-                      className="flex items-center gap-1 px-4 py-2 border border-slate-300 dark:border-slate-700 hover:bg-muted font-bold text-xs transition-colors rounded-none"
-                    >
-                      <span>View Telemetry</span>
-                      <ChevronRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-12 text-center border border-dashed rounded-none bg-card text-muted-foreground text-xs">
-              This student has not completed any full diagnostic exams yet.
-            </div>
-          )}
-        </div>
+        <TutorStudentDiagnosticsView
+          studentId={student.id}
+          initialCompletedExams={exams}
+          initialInProgressExams={inProgressExams}
+          initialFetchedAt={fetchedAt}
+        />
       )}
     </div>
   );
