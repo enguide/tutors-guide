@@ -2,12 +2,30 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GraduationCap, ArrowRight, Loader2 } from "lucide-react";
 import { TierPricingGrid } from "@/components/storefront/TierPricingGrid";
 import { RotatingExamHeroText } from "@/components/storefront/RotatingExamHeroText";
 
 export const instant = false;
+
+const STAFF_ROLES = new Set(["ORG_ADMIN", "TUTOR", "ADMIN"]);
+
+async function AuthenticatedRedirector() {
+  await connection();
+  const session = await auth();
+
+  if (session?.user?.id) {
+    const destination =
+      session.user.role && STAFF_ROLES.has(String(session.user.role))
+        ? "/tgadmin"
+        : "/dashboard";
+    redirect(destination);
+  }
+
+  return null;
+}
 
 async function AuthAwareNavActions() {
   await connection();
@@ -52,6 +70,10 @@ async function MainPricingSection() {
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+      <Suspense fallback={null}>
+        <AuthenticatedRedirector />
+      </Suspense>
+
       {/* Header */}
       <header className="border-b border-border bg-card sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
@@ -62,8 +84,10 @@ export default function HomePage() {
             <div className="p-1.5 bg-primary text-primary-foreground">
               <GraduationCap size={18} />
             </div>
-            <div className="flex flex-row"><span className="hidden md:inline">TheTutors</span>
-            <span className="hidden md:inline text-foreground/75">Guide</span></div>
+            <div className="flex flex-row">
+              <span className="hidden md:inline">TheTutors</span>
+              <span className="hidden md:inline text-foreground/75">Guide</span>
+            </div>
           </Link>
 
           <Suspense
@@ -78,19 +102,20 @@ export default function HomePage() {
 
       {/* Hero Section */}
       <section className="border-b border-border py-20 sm:py-28 px-4 bg-muted/10">
-        {/* w-fit shrinks to content size, mx-auto centers the block, text-left anchors the start */}
         <div className="w-fit max-w-4xl mx-auto text-left space-y-5">
           <div className="block text-[11px] font-mono tracking-[0.25em] uppercase text-muted-foreground">
             Standardized Testing Diagnostics &amp; Analytics
           </div>
-          
+
           <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight uppercase flex flex-wrap items-baseline justify-start gap-x-3.5">
             <span>Master</span>
             <RotatingExamHeroText />
           </h1>
 
           <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed">
-            Challenging, high-fidelity diagnostics and a comprehensive suite of analytics built from two decades of experience and 45,000 hours of instruction.
+            Challenging, high-fidelity diagnostics and a comprehensive suite of
+            analytics built from two decades of experience and 45,000 hours of
+            instruction.
           </p>
         </div>
       </section>
@@ -106,7 +131,9 @@ export default function HomePage() {
               Exact Test-Day Presentation
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Examinations accurately mirror official Bluebook and TestNav formats, module layouts, and timing conditions, eliminating test-day surprises.
+              Examinations accurately mirror official Bluebook and TestNav
+              formats, module layouts, and timing conditions, eliminating
+              test-day surprises.
             </p>
           </div>
 
@@ -118,7 +145,9 @@ export default function HomePage() {
               Pacing &amp; Decision Tracking
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              See exact time spent per question, trace navigation order, measure calculator reliance, and pinpoint whether changing answers helped or hurt the final score.
+              See exact time spent per question, trace navigation order, measure
+              calculator reliance, and pinpoint whether changing answers helped
+              or hurt the final score.
             </p>
           </div>
 
@@ -130,7 +159,9 @@ export default function HomePage() {
               Granular Error Diagnostics
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Filter results across question difficulty, sub-skill, and domain to know precisely what to review next, supported by comprehensive step-by-step explanations.
+              Filter results across question difficulty, sub-skill, and domain
+              to know precisely what to review next, supported by comprehensive
+              step-by-step explanations.
             </p>
           </div>
         </div>
@@ -169,7 +200,9 @@ export default function HomePage() {
           <div className="flex items-center gap-2">
             <span className="font-bold text-foreground">The Tutors Guide</span>
             <span>•</span>
-            <span className="font-mono text-[11px]">Academic Testing Division</span>
+            <span className="font-mono text-[11px]">
+              Academic Testing Division
+            </span>
           </div>
           <div className="flex gap-6 font-mono text-[11px]">
             <Link

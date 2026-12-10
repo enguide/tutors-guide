@@ -5,7 +5,13 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, Loader2, AlertCircle, GraduationCap } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Loader2,
+  AlertCircle,
+  GraduationCap,
+} from "lucide-react";
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -21,7 +27,7 @@ function LoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(
     authError === "CredentialsSignin"
       ? "Invalid email address or password."
-      : null
+      : null,
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -38,13 +44,14 @@ function LoginForm() {
 
       if (res?.error) {
         setErrorMessage("Access denied. Please check your credentials.");
-      } else {
-        router.push(callbackUrl);
-        router.refresh();
+        setLoading(false);
+        return;
       }
+
+      router.push(callbackUrl);
+      router.refresh();
     } catch {
       setErrorMessage("Authentication gateway failure. Please retry.");
-    } finally {
       setLoading(false);
     }
   };
@@ -150,7 +157,10 @@ function LoginForm() {
 
         <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
           <span>Enrolled via institution?</span>
-          <Link href="/join" className="text-foreground font-bold hover:underline">
+          <Link
+            href="/join"
+            className="text-foreground font-bold hover:underline"
+          >
             Enter Code →
           </Link>
         </div>
