@@ -46,15 +46,41 @@ interface DomainChecklistGroup {
   skills: SkillChecklistGroup[];
 }
 
-function toDisplayMath(formula: string): string {
+const LATEX_COMMAND_PATTERN =
+  /\\(frac|dfrac|tfrac|int|oint|sum|prod|lim|sqrt|text|textrm|mathbf|left|right|cdot|times|div|pm|mp|leq|geq|neq|approx|equiv|infty|sin|cos|tan|cot|sec|csc|ln|log|alpha|beta|gamma|theta|pi|sigma)\b/;
+
+function isMathFormulaRule(rule: string): boolean {
+  const trimmed = rule.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("$$") || trimmed.startsWith("$")) {
+    return true;
+  }
+  return LATEX_COMMAND_PATTERN.test(trimmed);
+}
+
+function formatKeyRule(formula: string): {
+  content: string;
+  isMath: boolean;
+} {
   const trimmed = formula.trim();
-  if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) {
-    return trimmed;
+  if (isMathFormulaRule(trimmed)) {
+    if (trimmed.startsWith("$$") && trimmed.endsWith("$$")) {
+      return { content: trimmed, isMath: true };
+    }
+    if (
+      trimmed.startsWith("$") &&
+      trimmed.endsWith("$") &&
+      trimmed.length >= 2
+    ) {
+      return {
+        content: `$$\n${trimmed.slice(1, -1).trim()}\n$$`,
+        isMath: true,
+      };
+    }
+    return { content: `$$\n${trimmed}\n$$`, isMath: true };
   }
-  if (trimmed.startsWith("$") && trimmed.endsWith("$") && trimmed.length >= 2) {
-    return `$$\n${trimmed.slice(1, -1).trim()}\n$$`;
-  }
-  return `$$\n${trimmed}\n$$`;
+
+  return { content: trimmed, isMath: false };
 }
 
 function formatShortDate(isoString: string): string {
@@ -779,20 +805,27 @@ export const MissedConceptsChecklist: React.FC<
                               Key Rules:
                             </span>
                             <div className="flex flex-wrap items-stretch gap-2">
-                              {skillGroup.keyFormulas.map((formula, idx) => (
-                                <div
-                                  key={idx}
-                                  className="px-3.5 py-2.5 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground flex items-center overflow-x-auto max-w-full"
-                                >
-                                  <MarkdownQuestionRenderer
-                                    content={toDisplayMath(formula)}
-                                    category={category}
-                                    testId={testId}
-                                    disableFigureViewer
-                                    className="[&_p]:my-0 [&_.katex-display]:my-0 [&_.katex]:text-[13px]"
-                                  />
-                                </div>
-                              ))}
+                              {skillGroup.keyFormulas.map((formula, idx) => {
+                                const formatted = formatKeyRule(formula);
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="px-3.5 py-2.5 bg-blue-500/10 border border-blue-500/25 text-xs text-foreground flex items-center overflow-x-auto max-w-full"
+                                  >
+                                    <MarkdownQuestionRenderer
+                                      content={formatted.content}
+                                      category={category}
+                                      testId={testId}
+                                      disableFigureViewer
+                                      className={
+                                        formatted.isMath
+                                          ? "[&_p]:my-0 [&_.katex-display]:my-0 [&_.katex]:text-[13px]"
+                                          : "text-xs leading-relaxed [&_p]:my-0 [&_code]:font-mono [&_code]:text-[11.5px] [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded-xs [&_code]:bg-blue-500/15"
+                                      }
+                                    />
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
                         )}
