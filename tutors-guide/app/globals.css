@@ -792,3 +792,11 @@ span[data-rw-ans="true"] {
   line-height: 1.55;
   width: 100%;
 }
+
+[data-chart],
+[data-chart] :is(div, svg, g),
+.recharts-wrapper,
+.recharts-wrapper :is(div, svg, g) {
+  outline: none !important;
+  box-shadow: none !important;
+}

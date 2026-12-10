@@ -1,7 +1,7 @@
 // components/analytics/TestAnalyticsClient.tsx
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { TestMetadata } from "@/types/content";
 import {
@@ -102,7 +102,24 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
   const [onlyCalculator, setOnlyCalculator] = useState<boolean>(false);
 
   const [reviewIndex, setReviewIndex] = useState<number>(0);
+  const [navigatingQuestionId, setNavigatingQuestionId] = useState<
+    string | null
+  >(null);
   const reviewContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!navigatingQuestionId) return;
+    if (activeTab === "review") {
+      const clearTimer = window.setTimeout(() => {
+        setNavigatingQuestionId(null);
+      }, 250);
+      return () => window.clearTimeout(clearTimer);
+    }
+    const fallbackTimer = window.setTimeout(() => {
+      setNavigatingQuestionId(null);
+    }, 1500);
+    return () => window.clearTimeout(fallbackTimer);
+  }, [activeTab, navigatingQuestionId]);
 
   const currentSectionResponses = useMemo(() => {
     if (selectedSectionId === "all") return responses;
@@ -159,6 +176,21 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
     setOnlyChanged(false);
     setOnlyCalculator(false);
     setReviewIndex(0);
+  };
+
+  const handleJumpToQuestionReview = (questionId: string) => {
+    const normalizedId = String(questionId);
+    setNavigatingQuestionId(normalizedId);
+
+    handleResetFilters();
+    setSelectedSectionId("all");
+
+    const targetIdx = responses.findIndex(
+      (r) => String(r.questionId) === normalizedId,
+    );
+    setReviewIndex(targetIdx >= 0 ? targetIdx : 0);
+    handleSelectTab("review");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -254,6 +286,8 @@ export const TestAnalyticsClient: React.FC<TestAnalyticsClientProps> = ({
               responses={responses}
               adaptiveTrajectory={adaptiveTrajectory}
               pendingAuditSectionIds={pendingAuditSectionIds}
+              navigatingQuestionId={navigatingQuestionId}
+              onSelectQuestion={handleJumpToQuestionReview}
             />
           </div>
         )}

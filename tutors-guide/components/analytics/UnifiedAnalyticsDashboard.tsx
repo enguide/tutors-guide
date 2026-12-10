@@ -29,7 +29,8 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { Clock } from "lucide-react";
+import { MarkdownQuestionRenderer } from "@/components/MarkdownQuestionRenderer";
+import { Clock, Loader2 } from "lucide-react";
 
 import {
   EnrichedResponseItem,
@@ -38,7 +39,10 @@ import {
   AdaptiveTrajectoryData,
 } from "@/types/analytics";
 import { TestMetadata } from "@/types/content";
-import { SectionPacingTimeline } from "@/components/analytics/SectionPacingTimeline";
+import {
+  SectionPacingTimeline,
+  buildTooltipPromptSnippet,
+} from "@/components/analytics/SectionPacingTimeline";
 import { TopicSkillAccuracyAccordion } from "@/components/analytics/TopicSkillAccuracyAccordion";
 
 type PacingChartMode = "bars" | "timeline";
@@ -133,6 +137,22 @@ const navChartConfig = {
   },
 } satisfies ChartConfig;
 
+interface BarChartPoint {
+  question: string;
+  questionId: string;
+  sourceSectionId: string | number;
+  promptSnippet: string;
+  domain: string;
+  skill: string;
+  difficulty: string;
+  trueTime: number;
+  plottedTime: number;
+  isClamped: boolean;
+  fill: string;
+  isCorrect: boolean;
+  isPendingAudit: boolean;
+}
+
 interface UnifiedAnalyticsDashboardProps {
   metadata: TestMetadata;
   testSummary: TestSummaryData | null;
@@ -140,6 +160,8 @@ interface UnifiedAnalyticsDashboardProps {
   responses: EnrichedResponseItem[];
   adaptiveTrajectory?: AdaptiveTrajectoryData | null;
   pendingAuditSectionIds?: string[];
+  navigatingQuestionId?: string | null;
+  onSelectQuestion?: (questionId: string, sectionId?: string | number) => void;
 }
 
 export default function UnifiedAnalyticsDashboard({
@@ -149,6 +171,8 @@ export default function UnifiedAnalyticsDashboard({
   responses,
   adaptiveTrajectory,
   pendingAuditSectionIds = [],
+  navigatingQuestionId = null,
+  onSelectQuestion,
 }: UnifiedAnalyticsDashboardProps) {
   const { isLg, mounted } = useDesktopBreakpoint();
   const [chartMode, setChartMode] = React.useState<PacingChartMode>("bars");
@@ -431,7 +455,7 @@ export default function UnifiedAnalyticsDashboard({
       };
     }, [targetPacingSeconds]);
 
-  const topChartData = React.useMemo(() => {
+  const topChartData: BarChartPoint[] = React.useMemo(() => {
     return activeResponses.map((r, index) => {
       const trueTime = r.timeSpentOnResponse || 0;
       const isClamped = trueTime > timeAxisCap;
@@ -443,6 +467,12 @@ export default function UnifiedAnalyticsDashboard({
 
       return {
         question: `${index + 1}`,
+        questionId: String(r.questionId),
+        sourceSectionId: r.sectionId,
+        promptSnippet: buildTooltipPromptSnippet(r.prompt),
+        domain: r.domain || "General",
+        skill: r.skill || "General",
+        difficulty: r.difficulty || "Medium",
         trueTime,
         plottedTime: isClamped ? timeAxisCap : trueTime,
         isClamped,
@@ -452,6 +482,78 @@ export default function UnifiedAnalyticsDashboard({
       };
     });
   }, [activeResponses, timeAxisCap, isActiveSectionPendingAudit]);
+
+  const navigatingQuestionNumber = React.useMemo(() => {
+    if (!navigatingQuestionId) return null;
+    const match = displayResponses.find(
+      (r) => String(r.questionId) === String(navigatingQuestionId),
+    );
+    return match ? match.responseOrder : null;
+  }, [navigatingQuestionId, displayResponses]);
+
+  const handleBarSelect = (entry: any) => {
+    if (!onSelectQuestion) return;
+    const pt = (entry?.payload ?? entry) as BarChartPoint | undefined;
+    if (pt?.questionId) {
+      onSelectQuestion(pt.questionId, pt.sourceSectionId);
+    }
+  };
+
+  const renderBarTooltip = ({ active, payload }: any) => {
+    if (!active || !payload || payload.length === 0) return null;
+    const pt = payload[0].payload as BarChartPoint;
+    if (!pt) return null;
+    const isOpeningThis =
+      Boolean(navigatingQuestionId) &&
+      String(navigatingQuestionId) === pt.questionId;
+
+    return (
+      <div className="bg-popover text-popover-foreground border border-border p-3 text-xs shadow-md space-y-1.5 max-w-sm">
+        <div className="font-bold flex items-center justify-between gap-4">
+          <span>Question {pt.question}</span>
+          <span
+            className={`font-mono font-bold ${
+              pt.isPendingAudit
+                ? "text-amber-600 dark:text-amber-400"
+                : pt.isCorrect
+                  ? "text-sky-600 dark:text-sky-400"
+                  : "text-rose-600 dark:text-rose-400"
+            }`}
+          >
+            {pt.isPendingAudit
+              ? "Under Review"
+              : pt.isCorrect
+                ? "Correct"
+                : "Missed"}
+          </span>
+        </div>
+        <div className="text-muted-foreground">
+          <span className="font-semibold text-foreground">{pt.domain}</span> •{" "}
+          {pt.difficulty}
+        </div>
+        <div className="text-[11px] leading-snug text-foreground/90 bg-muted/40 border border-border/60 px-2 py-1.5 bluebook-code-theme overflow-hidden">
+          <MarkdownQuestionRenderer
+            content={pt.promptSnippet}
+            category={metadata.category}
+            testId={metadata.id}
+            disableFigureViewer
+            className="text-[11px] leading-snug [&_p]:m-0 [&_p]:inline [&_.katex]:text-[11px] [&_.katex-display]:my-0.5 [&_.katex-display_.katex]:text-[11px] [&_code]:text-[10.5px] [&_code]:px-1 [&_code]:py-0 [&_code]:whitespace-normal"
+          />
+        </div>
+        <div className="font-mono text-[11px] pt-1 border-t border-border">
+          Time: <strong>{pt.trueTime}s</strong>
+          {pt.isClamped ? ` (${timeAxisCap}s+ cap)` : ""}
+        </div>
+        {onSelectQuestion && (
+          <div className="text-[10px] font-semibold text-blue-600 dark:text-blue-400 pt-0.5">
+            {isOpeningThis
+              ? `Opening Q${pt.question} in Question Review…`
+              : "Click bar to open in Question Review"}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const clampedBarCount = React.useMemo(
     () => topChartData.filter((d) => d.isClamped).length,
@@ -933,7 +1035,7 @@ export default function UnifiedAnalyticsDashboard({
           </div>
         </CardHeader>
 
-        {/* Sub-bar: Graph Title + Uniform Target & Target Zone Key + Chart View Switcher */}
+        {/* Sub-bar: Graph Title + Uniform Target & Target Zone Key + Navigation Status / Chart View Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-border bg-muted/15">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="text-xs font-bold text-foreground">
@@ -941,6 +1043,12 @@ export default function UnifiedAnalyticsDashboard({
                 ? "Question Timing Bars"
                 : "Domain & Difficulty Pacing"}
             </span>
+            {onSelectQuestion && !navigatingQuestionId && (
+              <span className="hidden xl:inline text-[11px] text-muted-foreground">
+                Hover for preview • Click{" "}
+                {chartMode === "bars" ? "a bar" : "a point"} to review
+              </span>
+            )}
 
             {targetPacingSeconds !== null && (
               <>
@@ -974,33 +1082,52 @@ export default function UnifiedAnalyticsDashboard({
             )}
           </div>
 
-          <div
-            role="group"
-            aria-label="Select pacing visualization"
-            className="inline-flex border border-border bg-background p-0.5 rounded-none shrink-0"
-          >
-            <button
-              type="button"
-              onClick={() => setChartMode("bars")}
-              className={`min-h-7 px-3 py-1 text-xs font-bold transition-colors ${
-                chartMode === "bars"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
+          <div className="flex items-center gap-2.5 shrink-0 ml-auto sm:ml-0">
+            {navigatingQuestionId && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/30 animate-in fade-in duration-150"
+              >
+                <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                <span>
+                  Opening{" "}
+                  {navigatingQuestionNumber
+                    ? `Q${navigatingQuestionNumber}`
+                    : "Question"}{" "}
+                  in Review…
+                </span>
+              </span>
+            )}
+
+            <div
+              role="group"
+              aria-label="Select pacing visualization"
+              className="inline-flex border border-border bg-background p-0.5 rounded-none shrink-0"
             >
-              Question Bars
-            </button>
-            <button
-              type="button"
-              onClick={() => setChartMode("timeline")}
-              className={`min-h-7 px-3 py-1 text-xs font-bold transition-colors ${
-                chartMode === "timeline"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Domain Pacing
-            </button>
+              <button
+                type="button"
+                onClick={() => setChartMode("bars")}
+                className={`min-h-7 px-3 py-1 text-xs font-bold transition-colors ${
+                  chartMode === "bars"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Question Bars
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartMode("timeline")}
+                className={`min-h-7 px-3 py-1 text-xs font-bold transition-colors ${
+                  chartMode === "timeline"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Domain Pacing
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1016,15 +1143,17 @@ export default function UnifiedAnalyticsDashboard({
               pendingAuditSectionIds={effectivePendingAuditIds}
               hideCardWrapper
               isLg={isLg}
+              navigatingQuestionId={navigatingQuestionId}
+              onSelectQuestion={onSelectQuestion}
             />
           ) : topChartData.length > 0 ? (
             <>
               {!isLg ? (
-                <div className="w-full min-w-0">
+                <div className="w-full min-w-0 focus:outline-none focus-visible:outline-none [&_svg]:outline-none [&_svg:focus]:outline-none [&_svg:focus-visible]:outline-none">
                   <ChartContainer
                     config={topBarConfig}
                     initialDimension={mobileBarInitialDimension}
-                    className="w-full min-w-0"
+                    className="w-full min-w-0 focus:outline-none focus-visible:outline-none"
                     style={mobileBarStyle}
                   >
                     <BarChart
@@ -1059,25 +1188,8 @@ export default function UnifiedAnalyticsDashboard({
                         tickFormatter={(value) => `Q${value}`}
                       />
                       <ChartTooltip
-                        cursor={false}
-                        content={
-                          <ChartTooltipContent
-                            hideLabel
-                            labelFormatter={(value) => `Question ${value}`}
-                            formatter={(_val, _name, item) => {
-                              const payload = item?.payload;
-                              if (!payload) return null;
-                              return (
-                                <span className="font-mono text-xs">
-                                  <strong>{payload.trueTime}s</strong>
-                                  {payload.isClamped
-                                    ? ` (capped at ${timeAxisCap}s+)`
-                                    : ""}
-                                </span>
-                              );
-                            }}
-                          />
-                        }
+                        cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+                        content={renderBarTooltip}
                       />
 
                       {targetPacingSeconds !== null && (
@@ -1110,23 +1222,46 @@ export default function UnifiedAnalyticsDashboard({
                         </>
                       )}
 
-                      <Bar dataKey="plottedTime" radius={[0, 4, 4, 0]}>
-                        {topChartData.map((entry, index) => (
-                          <Cell
-                            key={`cell-mobile-${index}`}
-                            fill={entry.fill}
-                          />
-                        ))}
+                      <Bar
+                        dataKey="plottedTime"
+                        radius={[0, 4, 4, 0]}
+                        onClick={handleBarSelect}
+                        className={
+                          onSelectQuestion
+                            ? "cursor-pointer outline-none"
+                            : "outline-none"
+                        }
+                      >
+                        {topChartData.map((entry, index) => {
+                          const isSelectedBar =
+                            Boolean(navigatingQuestionId) &&
+                            String(navigatingQuestionId) === entry.questionId;
+                          const isDimmed =
+                            Boolean(navigatingQuestionId) && !isSelectedBar;
+                          return (
+                            <Cell
+                              key={`cell-mobile-${index}`}
+                              fill={
+                                isSelectedBar
+                                  ? OUTCOME_COLORS.target
+                                  : entry.fill
+                              }
+                              fillOpacity={isDimmed ? 0.35 : 1}
+                              className="transition-opacity duration-150"
+                              onClick={() => handleBarSelect(entry)}
+                            />
+                          );
+                        })}
                       </Bar>
                     </BarChart>
                   </ChartContainer>
                 </div>
               ) : (
-                <div className="w-full min-w-0">
+                <div className="w-full min-w-0 focus:outline-none focus-visible:outline-none [&_svg]:outline-none [&_svg:focus]:outline-none [&_svg:focus-visible]:outline-none">
                   <ChartContainer
                     config={topBarConfig}
                     initialDimension={DESKTOP_INITIAL_DIMENSION}
-                    className="aspect-auto h-[300px] pt-2 w-full min-w-0"
+                    className="aspect-auto h-[300px] pt-2 w-full min-w-0 focus:outline-none focus-visible:outline-none"
                   >
                     <BarChart
                       accessibilityLayer
@@ -1161,24 +1296,8 @@ export default function UnifiedAnalyticsDashboard({
                         }}
                       />
                       <ChartTooltip
-                        content={
-                          <ChartTooltipContent
-                            className="w-44"
-                            labelFormatter={(value) => `Question ${value}`}
-                            formatter={(_val, _name, item) => {
-                              const payload = item?.payload;
-                              if (!payload) return null;
-                              return (
-                                <span className="font-mono text-xs">
-                                  Time: <strong>{payload.trueTime}s</strong>
-                                  {payload.isClamped
-                                    ? ` (${timeAxisCap}s+ cap)`
-                                    : ""}
-                                </span>
-                              );
-                            }}
-                          />
-                        }
+                        cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+                        content={renderBarTooltip}
                       />
 
                       {targetPacingSeconds !== null && (
@@ -1211,13 +1330,36 @@ export default function UnifiedAnalyticsDashboard({
                         </>
                       )}
 
-                      <Bar dataKey="plottedTime" radius={[4, 4, 0, 0]}>
-                        {topChartData.map((entry, index) => (
-                          <Cell
-                            key={`cell-desktop-${index}`}
-                            fill={entry.fill}
-                          />
-                        ))}
+                      <Bar
+                        dataKey="plottedTime"
+                        radius={[4, 4, 0, 0]}
+                        onClick={handleBarSelect}
+                        className={
+                          onSelectQuestion
+                            ? "cursor-pointer outline-none"
+                            : "outline-none"
+                        }
+                      >
+                        {topChartData.map((entry, index) => {
+                          const isSelectedBar =
+                            Boolean(navigatingQuestionId) &&
+                            String(navigatingQuestionId) === entry.questionId;
+                          const isDimmed =
+                            Boolean(navigatingQuestionId) && !isSelectedBar;
+                          return (
+                            <Cell
+                              key={`cell-desktop-${index}`}
+                              fill={
+                                isSelectedBar
+                                  ? OUTCOME_COLORS.target
+                                  : entry.fill
+                              }
+                              fillOpacity={isDimmed ? 0.35 : 1}
+                              className="transition-opacity duration-150"
+                              onClick={() => handleBarSelect(entry)}
+                            />
+                          );
+                        })}
                       </Bar>
                     </BarChart>
                   </ChartContainer>
@@ -1298,7 +1440,7 @@ export default function UnifiedAnalyticsDashboard({
                 ) : navData.length > 0 ? (
                   <ChartContainer
                     config={navChartConfig}
-                    className="aspect-auto h-64 w-full min-w-0"
+                    className="aspect-auto h-64 w-full min-w-0 focus:outline-none focus-visible:outline-none [&_svg]:outline-none [&_svg:focus]:outline-none"
                   >
                     <LineChart
                       data={navData}
