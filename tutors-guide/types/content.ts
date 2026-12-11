@@ -3,6 +3,8 @@ import { SectionExamConfig, SupportedExamCategory } from "./examConfig";
 
 export type QuestionType =
   | "MC"
+  | "MS"
+  | "TC_MULTI"
   | "FR"
   | "FRQ_HANDWRITTEN"
   | "FRQ_CODE"
@@ -17,18 +19,47 @@ export interface QuestionOption {
   text: string;
 }
 
+export interface TextCompletionBlankGroup {
+  /** 0-based index of the blank (0, 1, or 2) */
+  blankIndex: number;
+  /** Optional display header e.g. "Blank (i)", "Blank (ii)", "Blank (iii)" */
+  label?: string;
+  options: QuestionOption[];
+}
+
+export interface QuantComparisonData {
+  quantityA: string;
+  quantityB: string;
+}
+
 export type QuestionDifficulty = "Easy" | "Medium" | "Hard";
 
 export interface QuestionFrontmatter {
   id: string;
   questionNumber: number;
   questionType: QuestionType;
-  correctAnswer: string;
+  /**
+   * Authoritative answer key:
+   * - MC: "A"
+   * - MS: ["A", "D"] or "A,D"
+   * - TC_MULTI: ["B", "E", "G"] or "B|E|G" (ordered by blankIndex)
+   * - FR: "3/4" or "0.75" or "1/2 | 0.5"
+   */
+  correctAnswer: string | number | string[];
   prompt: string;
   stimulus?: string; // Discrete per-question stimulus / passage
   passage?: string; // Alias for backward compatibility
   layout?: QuestionLayoutMode;
   options?: QuestionOption[];
+  /** GRE Multi-Blank Text Completion (2- or 3-blank) option groups */
+  blankGroups?: TextCompletionBlankGroup[];
+  /** GRE Multi-Select selection bounds (e.g., minSelections: 2, maxSelections: 2 for Sentence Equivalence) */
+  minSelections?: number;
+  maxSelections?: number;
+  /** GRE Quantitative Comparison structured quantities */
+  quantComparison?: QuantComparisonData;
+  /** GRE Numeric Entry two-box fraction flag */
+  isFractionEntry?: boolean;
   /** Optional typed FRQ metadata (AP CSA code / AP CSP written response) */
   maxCharacters?: number;
   starterCode?: string;
@@ -75,10 +106,18 @@ export interface SectionManifest {
   intermissionDuration?: number;
 }
 
+export interface AdaptiveRoutingTier {
+  minScore: number;
+  targetSectionId: string;
+  label: "easy" | "medium" | "hard";
+}
+
 export interface AdaptiveRoutingRule {
   threshold: number;
   onPass: string;
   onFail: string;
+  /** Optional multi-tier routing (e.g. GRE Easy / Medium / Hard Section 2). Evaluated descending by minScore. */
+  tiers?: AdaptiveRoutingTier[];
 }
 
 export interface AdaptiveStage {
@@ -90,7 +129,7 @@ export interface AdaptiveStage {
 export interface TestMetadata {
   id: string;
   title: string;
-  status?: TestLifecycleStatus; // Defaults to "published" when omitted
+  status?: TestLifecycleStatus; // Defaults to "draft" unless explicitly "published"
   category: SupportedExamCategory;
   description: string;
   assetBasePath?: string;
@@ -141,7 +180,7 @@ export interface AdaptiveScoringConfig {
    */
   domainCurves?: Record<string, AdaptiveDomainCurveSet>;
   /**
-   * Optional explicit raw-score fallback curves keyed by `${sectionId}:easy` or `${sectionId}:hard`.
+   * Optional explicit raw-score fallback curves keyed by `${sectionId}:easy`, `${sectionId}:medium`, or `${sectionId}:hard`.
    */
   branchRawCurves?: Record<string, LinearCurveMapping>;
 }

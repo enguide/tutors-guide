@@ -2,7 +2,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { evaluateAnswer } from "@/lib/scoring/mathEvaluator";
+import {
+  evaluateAnswer,
+  isChoiceQuestionType,
+  normalizeCorrectAnswerKey,
+} from "@/lib/scoring/mathEvaluator";
 import { Prisma, QuestionType } from "@prisma/client";
 import { AccommodationSettings } from "@/types/accommodations";
 
@@ -15,7 +19,7 @@ export interface AutosavePayload {
   responseType: QuestionType;
   selectedOptionId?: string | null;
   frqUserAnswer?: string | null;
-  correctAnswerKey: string | number;
+  correctAnswerKey: string | number | string[];
   timeSpentOnResponse?: number;
   usedCalculator?: boolean;
   changedAnswer?: boolean;
@@ -41,14 +45,20 @@ export async function POST(req: Request) {
   const profileId = session?.user?.id;
 
   if (!profileId) {
-    return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { success: false, error: "Unauthorized" },
+      { status: 401 },
+    );
   }
 
   let body: ExamSyncRequestBody;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ success: false, error: "Invalid JSON payload" }, { status: 400 });
+    return NextResponse.json(
+      { success: false, error: "Invalid JSON payload" },
+      { status: 400 },
+    );
   }
 
   const { response: responsePayload, checkpoint: checkpointPayload } = body;
@@ -76,7 +86,7 @@ export async function POST(req: Request) {
     if (existingResult) {
       return NextResponse.json(
         { success: false, error: "Section already submitted; sync rejected." },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -84,18 +94,24 @@ export async function POST(req: Request) {
 
     // 2. Prepare Response Upsert (if included)
     if (responsePayload) {
-      const normalizedCorrectKey = String(responsePayload.correctAnswerKey ?? "").trim();
-      const studentAnswer =
-        responsePayload.responseType === "MC"
-          ? responsePayload.selectedOptionId
-          : responsePayload.frqUserAnswer;
+      const normalizedCorrectKey = normalizeCorrectAnswerKey(
+        responsePayload.responseType,
+        responsePayload.correctAnswerKey,
+      );
+      const isChoice = isChoiceQuestionType(responsePayload.responseType);
+      const studentAnswer = isChoice
+        ? responsePayload.selectedOptionId
+        : responsePayload.frqUserAnswer;
 
       let isCorrect = false;
-      if (responsePayload.responseType === "MC" || responsePayload.responseType === "FR") {
+      if (
+        isChoiceQuestionType(responsePayload.responseType) ||
+        responsePayload.responseType === "FR"
+      ) {
         isCorrect = evaluateAnswer(
           responsePayload.responseType,
           studentAnswer,
-          responsePayload.correctAnswerKey
+          normalizedCorrectKey,
         );
       }
 
@@ -115,18 +131,20 @@ export async function POST(req: Request) {
       });
 
       // Trust client intent-aware changedAnswer flag when provided; fall back to
-      // MC option diff only for legacy payloads lacking changedAnswer.
+      // discrete choice diff only for legacy payloads lacking changedAnswer.
       const clientFlaggedChange = Boolean(responsePayload.changedAnswer);
-      const legacyMcChange =
+      const legacyChoiceChange =
         responsePayload.changedAnswer === undefined &&
         existingResponse !== null &&
-        responsePayload.responseType === "MC" &&
+        isChoice &&
         Boolean(existingResponse.selectedOptionId) &&
         Boolean(responsePayload.selectedOptionId) &&
         existingResponse.selectedOptionId !== responsePayload.selectedOptionId;
 
       const resolvedChangedAnswer =
-        Boolean(existingResponse?.changedAnswer) || clientFlaggedChange || legacyMcChange;
+        Boolean(existingResponse?.changedAnswer) ||
+        clientFlaggedChange ||
+        legacyChoiceChange;
 
       // Preserve monotonic time increments across queued or out-of-order network calls
       const incomingTimeSpent = responsePayload.timeSpentOnResponse ?? 0;
@@ -167,7 +185,7 @@ export async function POST(req: Request) {
             usedCalculator: responsePayload.usedCalculator ?? undefined,
             changedAnswer: resolvedChangedAnswer ? true : undefined,
           },
-        })
+        }),
       );
     }
 
@@ -192,7 +210,7 @@ export async function POST(req: Request) {
             sectionId: checkpointPayload.sectionId,
             timeRemainingSeconds: Math.max(
               0,
-              Math.round(checkpointPayload.timeRemainingSeconds)
+              Math.round(checkpointPayload.timeRemainingSeconds),
             ),
             lastQuestionIndex: checkpointPayload.lastQuestionIndex,
             navigationHistory: checkpointPayload.navigationHistory
@@ -206,7 +224,7 @@ export async function POST(req: Request) {
           update: {
             timeRemainingSeconds: Math.max(
               0,
-              Math.round(checkpointPayload.timeRemainingSeconds)
+              Math.round(checkpointPayload.timeRemainingSeconds),
             ),
             lastQuestionIndex: checkpointPayload.lastQuestionIndex,
             navigationHistory: checkpointPayload.navigationHistory
@@ -217,7 +235,7 @@ export async function POST(req: Request) {
               : undefined,
             clientUpdatedAt: clientDate,
           },
-        })
+        }),
       );
     }
 
@@ -228,7 +246,7 @@ export async function POST(req: Request) {
     console.error("[API /api/exam/sync] Sync transaction error:", error);
     return NextResponse.json(
       { success: false, error: "Database sync failed" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

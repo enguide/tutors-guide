@@ -3,10 +3,14 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { QuestionFrontmatter } from "@/types/content";
-import type { AutosavePayload, CheckpointPayload } from "@/app/api/exam/sync/route";
+import type {
+  AutosavePayload,
+  CheckpointPayload,
+} from "@/app/api/exam/sync/route";
 import { QuestionType } from "@prisma/client";
 import { examLogger } from "@/lib/telemetry/examLogger";
 import { calculateTimeSpentFromNavHistory } from "@/lib/telemetry/timeTracking";
+import { normalizeCorrectAnswerKey } from "@/lib/scoring/mathEvaluator";
 
 export type SyncStatus = "synced" | "saving" | "offline" | "retrying";
 
@@ -136,7 +140,9 @@ function resolveInitialProgressState({
           ans.committedFrqAnswer ??
           serverBaseline?.committedFrqAnswer ??
           normalizeFrqBaseline(ans.frqUserAnswer),
-        changedAnswer: Boolean(ans.changedAnswer || serverBaseline?.changedAnswer),
+        changedAnswer: Boolean(
+          ans.changedAnswer || serverBaseline?.changedAnswer,
+        ),
       };
     }
   }
@@ -156,7 +162,10 @@ function resolveInitialProgressState({
           : totalAdjustedSeconds,
       currentIndex:
         typeof serverCheckpoint.lastQuestionIndex === "number"
-          ? Math.min(serverCheckpoint.lastQuestionIndex, Math.max(0, questionsLength - 1))
+          ? Math.min(
+              serverCheckpoint.lastQuestionIndex,
+              Math.max(0, questionsLength - 1),
+            )
           : 0,
       navigationHistory:
         Array.isArray(serverCheckpoint.navigationHistory) &&
@@ -173,7 +182,7 @@ function resolveInitialProgressState({
           JSON.stringify({
             ...resolved,
             lastSavedAt: serverTimestamp,
-          })
+          }),
         );
       } catch {}
     }
@@ -199,7 +208,8 @@ function resolveInitialProgressState({
           ? Math.min(local.currentIndex, Math.max(0, questionsLength - 1))
           : 0,
       navigationHistory:
-        Array.isArray(local.navigationHistory) && local.navigationHistory.length > 0
+        Array.isArray(local.navigationHistory) &&
+        local.navigationHistory.length > 0
           ? local.navigationHistory
           : [{ time: 0, qIdx: 0 }],
       offlineQueue: local.offlineQueue || [],
@@ -248,7 +258,9 @@ export function useTestProgress({
   serverResponses = [],
 }: UseTestProgressProps) {
   const storageKey = `test_progress_${testId}_${sectionId}`;
-  const totalAdjustedSeconds = Math.round(timeLimitSeconds * timeExtensionMultiplier);
+  const totalAdjustedSeconds = Math.round(
+    timeLimitSeconds * timeExtensionMultiplier,
+  );
 
   // Lazy state initializers execute once on mount without touching refs during render
   const [initialState] = useState(() =>
@@ -258,15 +270,19 @@ export function useTestProgress({
       serverCheckpoint,
       serverResponses,
       questionsLength: questions.length,
-    })
+    }),
   );
 
-  const [currentIndex, setCurrentIndexState] = useState<number>(initialState.currentIndex);
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(initialState.secondsRemaining);
-  const [answers, setAnswers] = useState<StudentAnswers>(initialState.answers);
-  const [navigationHistory, setNavigationHistory] = useState<NavigationHistoryEntry[]>(
-    initialState.navigationHistory
+  const [currentIndex, setCurrentIndexState] = useState<number>(
+    initialState.currentIndex,
   );
+  const [secondsRemaining, setSecondsRemaining] = useState<number>(
+    initialState.secondsRemaining,
+  );
+  const [answers, setAnswers] = useState<StudentAnswers>(initialState.answers);
+  const [navigationHistory, setNavigationHistory] = useState<
+    NavigationHistoryEntry[]
+  >(initialState.navigationHistory);
 
   // Network Resilience State
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => {
@@ -281,8 +297,12 @@ export function useTestProgress({
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
   const [isFormulaSheetOpen, setIsFormulaSheetOpen] = useState<boolean>(false);
 
-  const autosaveTimeoutRef = useRef<{ [questionId: string]: ReturnType<typeof setTimeout> }>({});
-  const checkpointTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autosaveTimeoutRef = useRef<{
+    [questionId: string]: ReturnType<typeof setTimeout>;
+  }>({});
+  const checkpointTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const isFlushingRef = useRef<boolean>(false);
 
   // Wall-clock deadline anchor so main-thread spikes never stall or drift the clock
@@ -327,7 +347,7 @@ export function useTestProgress({
           navigationHistory,
           offlineQueue: offlineQueueRef.current,
           lastSavedAt: Date.now(),
-        })
+        }),
       );
     } catch (e) {
       console.error("Failed writing progress to localStorage:", e);
@@ -348,14 +368,18 @@ export function useTestProgress({
           navigationHistory: latestRef.current.navigationHistory,
           offlineQueue: offlineQueueRef.current,
           lastSavedAt: Date.now(),
-        })
+        }),
       );
     } catch {}
   }, [storageKey, isTimerRunning, secondsRemaining]);
 
   // Dispatch background section checkpoint upsert via non-blocking route handler
   const triggerCheckpointSync = useCallback(
-    (remainingTime: number, activeIdx: number, navHistory: NavigationHistoryEntry[]) => {
+    (
+      remainingTime: number,
+      activeIdx: number,
+      navHistory: NavigationHistoryEntry[],
+    ) => {
       pendingCheckpointRef.current = {
         testId,
         sectionId,
@@ -382,7 +406,7 @@ export function useTestProgress({
         }
       }, 1500);
     },
-    [testId, sectionId]
+    [testId, sectionId],
   );
 
   // Flush queued autosaves to Postgres with exponential retry
@@ -408,7 +432,10 @@ export function useTestProgress({
           throw new Error("Server failed upsert");
         }
       } catch (err) {
-        console.warn(`[Autosave Queue] Retry failed. Waiting ${retryDelay}ms...`, err);
+        console.warn(
+          `[Autosave Queue] Retry failed. Waiting ${retryDelay}ms...`,
+          err,
+        );
         setSyncStatus("offline");
         await new Promise((res) => setTimeout(res, retryDelay));
         retryDelay = Math.min(retryDelay * 2, 10000);
@@ -431,8 +458,11 @@ export function useTestProgress({
       examLogger.log("network", "Browser connection restored (online event)");
       setSyncStatus("retrying");
       flushOfflineQueue();
-      const { secondsRemaining: rem, currentIndex: idx, navigationHistory: hist } =
-        latestRef.current;
+      const {
+        secondsRemaining: rem,
+        currentIndex: idx,
+        navigationHistory: hist,
+      } = latestRef.current;
       triggerCheckpointSync(rem, idx, hist);
     };
 
@@ -550,7 +580,8 @@ export function useTestProgress({
   const setCurrentIndex = useCallback(
     (updater: number | ((prev: number) => number)) => {
       setCurrentIndexState((prevIdx) => {
-        const nextIdx = typeof updater === "function" ? updater(prevIdx) : updater;
+        const nextIdx =
+          typeof updater === "function" ? updater(prevIdx) : updater;
         if (nextIdx !== prevIdx) {
           const {
             totalAdjustedSeconds: totalSec,
@@ -565,7 +596,10 @@ export function useTestProgress({
           }
 
           const elapsed = Math.max(0, totalSec - remSec);
-          const nextEntry: NavigationHistoryEntry = { time: elapsed, qIdx: nextIdx };
+          const nextEntry: NavigationHistoryEntry = {
+            time: elapsed,
+            qIdx: nextIdx,
+          };
 
           setNavigationHistory((prevHistory) => {
             const lastEntry = prevHistory[prevHistory.length - 1];
@@ -581,7 +615,7 @@ export function useTestProgress({
         return nextIdx;
       });
     },
-    [commitFrqAnswer, triggerCheckpointSync]
+    [commitFrqAnswer, triggerCheckpointSync],
   );
 
   // Wall-clock anchored countdown timer (250ms poll prevents drift or visual freezing)
@@ -592,12 +626,16 @@ export function useTestProgress({
     }
 
     if (endTimeRef.current === null) {
-      endTimeRef.current = Date.now() + latestRef.current.secondsRemaining * 1000;
+      endTimeRef.current =
+        Date.now() + latestRef.current.secondsRemaining * 1000;
     }
 
     const tick = () => {
       if (endTimeRef.current === null) return;
-      const remaining = Math.max(0, Math.ceil((endTimeRef.current - Date.now()) / 1000));
+      const remaining = Math.max(
+        0,
+        Math.ceil((endTimeRef.current - Date.now()) / 1000),
+      );
 
       setSecondsRemaining((prev) => {
         if (prev === remaining) return prev;
@@ -617,7 +655,8 @@ export function useTestProgress({
 
   // Periodic server checkpoint heartbeat every 10 seconds
   useEffect(() => {
-    if (!isTimerRunning || secondsRemaining <= 0 || secondsRemaining % 10 !== 0) return;
+    if (!isTimerRunning || secondsRemaining <= 0 || secondsRemaining % 10 !== 0)
+      return;
     const { currentIndex: idx, navigationHistory: hist } = latestRef.current;
     triggerCheckpointSync(secondsRemaining, idx, hist);
   }, [isTimerRunning, secondsRemaining, triggerCheckpointSync]);
@@ -628,7 +667,7 @@ export function useTestProgress({
       updatedAnswer: StudentAnswers[string],
       index: number,
       currentNavHistory: NavigationHistoryEntry[],
-      currentSecondsRemaining: number
+      currentSecondsRemaining: number,
     ) => {
       if (autosaveTimeoutRef.current[questionId]) {
         clearTimeout(autosaveTimeoutRef.current[questionId]);
@@ -643,9 +682,14 @@ export function useTestProgress({
       const dwellTimes = calculateTimeSpentFromNavHistory(
         currentNavHistory,
         elapsed,
-        currentQuestions.length
+        currentQuestions.length,
       );
       const calculatedTimeSpent = dwellTimes[index] ?? 0;
+
+      const normalizedKey = normalizeCorrectAnswerKey(
+        targetQuestion.questionType,
+        targetQuestion.correctAnswer,
+      );
 
       const payload: AutosavePayload = {
         testId,
@@ -656,7 +700,7 @@ export function useTestProgress({
         responseType: targetQuestion.questionType as QuestionType,
         selectedOptionId: updatedAnswer.selectedOptionId,
         frqUserAnswer: updatedAnswer.frqUserAnswer,
-        correctAnswerKey: targetQuestion.correctAnswer,
+        correctAnswerKey: normalizedKey,
         timeSpentOnResponse: calculatedTimeSpent,
         usedCalculator: updatedAnswer.usedCalculator || false,
         changedAnswer: updatedAnswer.changedAnswer || false,
@@ -695,7 +739,9 @@ export function useTestProgress({
             setSyncStatus("retrying");
             flushOfflineQueue();
           } else {
-            setSyncStatus(offlineQueueRef.current.length > 0 ? "retrying" : "synced");
+            setSyncStatus(
+              offlineQueueRef.current.length > 0 ? "retrying" : "synced",
+            );
           }
         } catch {
           offlineQueueRef.current.push(payload);
@@ -703,10 +749,10 @@ export function useTestProgress({
         }
       }, 600);
     },
-    [testId, sectionId, sectionOrder, flushOfflineQueue]
+    [testId, sectionId, sectionOrder, flushOfflineQueue],
   );
 
-  // Referentially stable option selection handler (does NOT recreate on timer ticks)
+  // Referentially stable option selection handler supporting MC, MS, and TC_MULTI
   const selectOption = useCallback(
     (optionId: string) => {
       const {
@@ -720,6 +766,7 @@ export function useTestProgress({
       if (!activeQuestion) return;
 
       const qId = activeQuestion.id;
+      const qType = activeQuestion.questionType;
 
       setAnswers((prevAnswers) => {
         const currentAnswer = prevAnswers[qId] || {};
@@ -729,20 +776,84 @@ export function useTestProgress({
           nextEliminated = nextEliminated.filter((id) => id !== optionId);
         }
 
-        const isDeselecting = currentAnswer.selectedOptionId === optionId;
-        const nextSelectedOptionId = isDeselecting ? undefined : optionId;
+        let nextSelectedOptionId: string | undefined;
 
-        // Establish the first ever chosen option as the permanent baseline
+        if (qType === "MS") {
+          const cleanOpt = optionId.trim().toUpperCase();
+          const currentSet = new Set(
+            (currentAnswer.selectedOptionId ?? "")
+              .split(",")
+              .map((s) => s.trim().toUpperCase())
+              .filter(Boolean),
+          );
+
+          if (currentSet.has(cleanOpt)) {
+            currentSet.delete(cleanOpt);
+          } else {
+            if (
+              typeof activeQuestion.maxSelections === "number" &&
+              currentSet.size >= activeQuestion.maxSelections
+            ) {
+              return prevAnswers;
+            }
+            currentSet.add(cleanOpt);
+          }
+
+          const serialized = Array.from(currentSet).sort().join(",");
+          nextSelectedOptionId = serialized.length > 0 ? serialized : undefined;
+        } else if (qType === "TC_MULTI") {
+          // Expects compound token `${blankIndex}:${optionId}` (e.g. "0:B", "1:E")
+          const [rawIdx, rawChoice] = optionId.split(":");
+          const blankIdx = Number(rawIdx);
+          const choiceId = (rawChoice ?? "").trim().toUpperCase();
+          const blankCount = activeQuestion.blankGroups?.length ?? 2;
+
+          const existingSlots = (currentAnswer.selectedOptionId ?? "").split(
+            "|",
+          );
+          const slots = Array.from({ length: blankCount }, (_, i) =>
+            (existingSlots[i] ?? "").trim().toUpperCase(),
+          );
+
+          if (
+            !Number.isNaN(blankIdx) &&
+            blankIdx >= 0 &&
+            blankIdx < blankCount
+          ) {
+            slots[blankIdx] = slots[blankIdx] === choiceId ? "" : choiceId;
+          }
+
+          nextSelectedOptionId = slots.some(Boolean)
+            ? slots.join("|")
+            : undefined;
+        } else {
+          const isDeselecting = currentAnswer.selectedOptionId === optionId;
+          nextSelectedOptionId = isDeselecting ? undefined : optionId;
+        }
+
+        // For multi-part questions, only lock in baseline once the initial selection is complete
+        const isCompleteSelection =
+          qType === "TC_MULTI"
+            ? Boolean(
+                nextSelectedOptionId &&
+                nextSelectedOptionId.split("|").every((s) => s.length > 0),
+              )
+            : qType === "MS" && typeof activeQuestion.minSelections === "number"
+              ? Boolean(
+                  nextSelectedOptionId &&
+                  nextSelectedOptionId.split(",").filter(Boolean).length >=
+                    activeQuestion.minSelections,
+                )
+              : Boolean(nextSelectedOptionId);
+
         const baselineOptionId =
           currentAnswer.initialSelectedOptionId ??
-          currentAnswer.selectedOptionId ??
-          nextSelectedOptionId;
+          (isCompleteSelection ? nextSelectedOptionId : undefined);
 
-        // Selecting a different option than the initial choice counts as changed,
-        // even if the student deselected or eliminated the first option in between.
         const isDivergent =
           Boolean(baselineOptionId) &&
           Boolean(nextSelectedOptionId) &&
+          isCompleteSelection &&
           nextSelectedOptionId !== baselineOptionId;
 
         const updatedQuestionAnswer: StudentAnswers[string] = {
@@ -761,7 +872,7 @@ export function useTestProgress({
         };
       });
     },
-    [scheduleAutosave]
+    [scheduleAutosave],
   );
 
   const setFrqAnswer = useCallback(
@@ -784,7 +895,8 @@ export function useTestProgress({
 
         // Only register a change if a previous response was already committed
         // (via input blur or question navigation) and the new non-empty value differs.
-        const hasCommittedBaseline = currentAnswer.committedFrqAnswer !== undefined;
+        const hasCommittedBaseline =
+          currentAnswer.committedFrqAnswer !== undefined;
         const isDivergent =
           hasCommittedBaseline &&
           trimmedVal.length > 0 &&
@@ -804,7 +916,7 @@ export function useTestProgress({
         };
       });
     },
-    [scheduleAutosave]
+    [scheduleAutosave],
   );
 
   const toggleEliminateOption = useCallback((optionId: string) => {
@@ -813,12 +925,12 @@ export function useTestProgress({
     if (!activeQuestion) return;
 
     const qId = activeQuestion.id;
+    const qType = activeQuestion.questionType;
 
     setAnswers((prevAnswers) => {
       const currentAnswer = prevAnswers[qId] || {};
       const list = new Set(currentAnswer.eliminatedOptions || []);
       let nextSelectedOptionId = currentAnswer.selectedOptionId;
-      // Preserve initialSelectedOptionId even if the selected option is crossed out
       const preservedInitial =
         currentAnswer.initialSelectedOptionId ?? currentAnswer.selectedOptionId;
 
@@ -826,7 +938,29 @@ export function useTestProgress({
         list.delete(optionId);
       } else {
         list.add(optionId);
-        if (nextSelectedOptionId === optionId) {
+        if (qType === "MS" && nextSelectedOptionId) {
+          const remaining = nextSelectedOptionId
+            .split(",")
+            .map((s) => s.trim())
+            .filter((s) => s && s !== optionId.trim().toUpperCase());
+          nextSelectedOptionId =
+            remaining.length > 0 ? remaining.join(",") : undefined;
+        } else if (qType === "TC_MULTI" && nextSelectedOptionId) {
+          const [rawIdx, rawChoice] = optionId.split(":");
+          const blankIdx = Number(rawIdx);
+          const slots = nextSelectedOptionId.split("|");
+          if (
+            !Number.isNaN(blankIdx) &&
+            blankIdx >= 0 &&
+            blankIdx < slots.length &&
+            slots[blankIdx] === (rawChoice ?? "").trim().toUpperCase()
+          ) {
+            slots[blankIdx] = "";
+          }
+          nextSelectedOptionId = slots.some(Boolean)
+            ? slots.join("|")
+            : undefined;
+        } else if (nextSelectedOptionId === optionId) {
           nextSelectedOptionId = undefined;
         }
       }
@@ -897,27 +1031,31 @@ export function useTestProgress({
     });
   }, [scheduleAutosave]);
 
-  const getFinalizedNavigationHistory = useCallback((): NavigationHistoryEntry[] => {
-    const {
-      totalAdjustedSeconds: totalSec,
-      secondsRemaining: remSec,
-      navigationHistory: navHist,
-      currentIndex: idx,
-    } = latestRef.current;
+  const getFinalizedNavigationHistory =
+    useCallback((): NavigationHistoryEntry[] => {
+      const {
+        totalAdjustedSeconds: totalSec,
+        secondsRemaining: remSec,
+        navigationHistory: navHist,
+        currentIndex: idx,
+      } = latestRef.current;
 
-    const finalElapsed = Math.max(0, totalSec - remSec);
-    const lastEntry = navHist[navHist.length - 1];
+      const finalElapsed = Math.max(0, totalSec - remSec);
+      const lastEntry = navHist[navHist.length - 1];
 
-    if (!lastEntry) {
-      return [{ time: 0, qIdx: 0 }, { time: finalElapsed, qIdx: idx }];
-    }
+      if (!lastEntry) {
+        return [
+          { time: 0, qIdx: 0 },
+          { time: finalElapsed, qIdx: idx },
+        ];
+      }
 
-    if (lastEntry.time === finalElapsed && lastEntry.qIdx === idx) {
-      return navHist;
-    }
+      if (lastEntry.time === finalElapsed && lastEntry.qIdx === idx) {
+        return navHist;
+      }
 
-    return [...navHist, { time: finalElapsed, qIdx: idx }];
-  }, []);
+      return [...navHist, { time: finalElapsed, qIdx: idx }];
+    }, []);
 
   const getFinalizedAnswers = useCallback((): StudentAnswers => {
     const {
@@ -932,7 +1070,7 @@ export function useTestProgress({
     const calculatedDwellTimes = calculateTimeSpentFromNavHistory(
       finalNavHistory,
       finalElapsed,
-      qs.length
+      qs.length,
     );
 
     const finalizedAnswers: StudentAnswers = { ...currentAnswers };
@@ -947,7 +1085,8 @@ export function useTestProgress({
 
       finalizedAnswers[q.id] = {
         ...existing,
-        committedFrqAnswer: existing.committedFrqAnswer ?? (trimmedFrq || undefined),
+        committedFrqAnswer:
+          existing.committedFrqAnswer ?? (trimmedFrq || undefined),
         changedAnswer: finalChangedAnswer,
         timeSpent: calculatedDwellTimes[idx] ?? 0,
       };

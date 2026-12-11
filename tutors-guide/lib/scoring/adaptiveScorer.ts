@@ -22,7 +22,7 @@ export interface StageScoreSummary {
   baselineRaw: number;
   baselineTotal: number;
   routedSectionId: string;
-  routedTier: "hard" | "easy";
+  routedTier: "hard" | "medium" | "easy";
   routedRaw: number;
   routedTotal: number;
   domainScore: number;
@@ -31,7 +31,7 @@ export interface StageScoreSummary {
   weightedEarned: number;
   weightedMax: number;
   normalizedAbility: number; // 0–100 scale
-  abilityTheta: number;      // Standardized -3.00 to +3.00 IRT-proxy
+  abilityTheta: number; // Standardized -3.00 to +3.00 IRT-proxy
   equatingBand: [number, number];
 }
 
@@ -54,16 +54,12 @@ export const DEFAULT_DSAT_DIFFICULTY_WEIGHTS: DifficultyWeightMatrix = {
 /**
  * Official Bluebook-calibrated equating curves mapping normalized weighted ability (0–100)
  * across M1 + M2 to a 200–800 section score (rounded to nearest 10).
- *
- * Calibrated around routing thresholds:
- * - Reading & Writing: 15/27 (~55.6% raw -> ~57–60 normalized routing ability)
- * - Mathematics:       13/22 (~59.1% raw -> ~60–63 normalized routing ability)
- *
- * Notice the realistic 460–610 overlap band between top M2-Easy and bottom M2-Hard.
  */
-export const DEFAULT_DSAT_EQUATING_CURVES: Record<"rw" | "math", AdaptiveDomainCurveSet> = {
+export const DEFAULT_DSAT_EQUATING_CURVES: Record<
+  "rw" | "math",
+  AdaptiveDomainCurveSet
+> = {
   rw: {
-    // M2-Easy track: floor 200, ceiling 610
     easy: {
       0: 200,
       10: 240,
@@ -77,7 +73,6 @@ export const DEFAULT_DSAT_EQUATING_CURVES: Record<"rw" | "math", AdaptiveDomainC
       90: 590,
       100: 610,
     },
-    // M2-Hard track: floor 460 (if student clears 15/27 M1 cutoff then misses all of M2-Hard), ceiling 800
     hard: {
       0: 460,
       20: 460,
@@ -95,7 +90,6 @@ export const DEFAULT_DSAT_EQUATING_CURVES: Record<"rw" | "math", AdaptiveDomainC
     },
   },
   math: {
-    // M2-Easy track: floor 200, ceiling 610
     easy: {
       0: 200,
       10: 240,
@@ -109,7 +103,6 @@ export const DEFAULT_DSAT_EQUATING_CURVES: Record<"rw" | "math", AdaptiveDomainC
       90: 590,
       100: 610,
     },
-    // M2-Hard track: floor 460 (if student clears 13/22 M1 cutoff then misses all of M2-Hard), ceiling 800
     hard: {
       0: 460,
       22: 460,
@@ -145,10 +138,14 @@ export function normalizeQuestionDifficulty(raw?: string): QuestionDifficulty {
 function inferSATStageDomain(
   baselineSectionId: string,
   stageIndex: number,
-  items: ItemScoringRecord[]
+  items: ItemScoringRecord[],
 ): "rw" | "math" {
   const idLower = baselineSectionId.toLowerCase();
-  if (idLower.includes("rw") || idLower.includes("eng") || idLower.includes("read")) {
+  if (
+    idLower.includes("rw") ||
+    idLower.includes("eng") ||
+    idLower.includes("read")
+  ) {
     return "rw";
   }
   if (idLower.includes("-m1") || idLower.includes("math")) {
@@ -163,7 +160,7 @@ function inferSATStageDomain(
     "geometry and trigonometry",
   ]);
   const hasMathDomain = items.some(
-    (it) => it.domain && mathDomains.has(it.domain.trim().toLowerCase())
+    (it) => it.domain && mathDomains.has(it.domain.trim().toLowerCase()),
   );
   if (hasMathDomain) return "math";
 
@@ -171,7 +168,7 @@ function inferSATStageDomain(
 }
 
 function resolveWeights(
-  custom?: Partial<DifficultyWeightMatrix>
+  custom?: Partial<DifficultyWeightMatrix>,
 ): DifficultyWeightMatrix {
   return {
     routing: { ...DEFAULT_DSAT_DIFFICULTY_WEIGHTS.routing, ...custom?.routing },
@@ -202,7 +199,7 @@ export function calculateSATDomainScore(params: {
   m1Total: number;
   m2Raw: number;
   m2Total: number;
-  tier: "hard" | "easy";
+  tier: "hard" | "medium" | "easy";
   domainKey?: "rw" | "math";
   m1Items?: ItemScoringRecord[];
   m2Items?: ItemScoringRecord[];
@@ -222,6 +219,7 @@ export function calculateSATDomainScore(params: {
     baselineSectionId,
   } = params;
 
+  const normalizedTier: "hard" | "easy" = tier === "hard" ? "hard" : "easy";
   const weights = resolveWeights(adaptiveConfig?.difficultyWeights);
 
   let weightedEarned = 0;
@@ -235,7 +233,8 @@ export function calculateSATDomainScore(params: {
       if (item.isCorrect) weightedEarned += w;
     }
 
-    const m2RoleWeights = tier === "hard" ? weights.hard : weights.easy;
+    const m2RoleWeights =
+      normalizedTier === "hard" ? weights.hard : weights.easy;
     for (const item of m2Items) {
       const diff = normalizeQuestionDifficulty(item.difficulty);
       const w = m2RoleWeights[diff];
@@ -245,7 +244,7 @@ export function calculateSATDomainScore(params: {
   } else {
     // Fallback when item-level records are unavailable: apply module-tier average weights
     const m1AvgWeight = 1.15;
-    const m2AvgWeight = tier === "hard" ? 1.38 : 0.98;
+    const m2AvgWeight = normalizedTier === "hard" ? 1.38 : 0.98;
     weightedEarned = m1Raw * m1AvgWeight + m2Raw * m2AvgWeight;
     weightedMax = m1Total * m1AvgWeight + m2Total * m2AvgWeight;
   }
@@ -263,18 +262,20 @@ export function calculateSATDomainScore(params: {
 
   const normalizedAbility = Math.max(
     0,
-    Math.min(100, (weightedEarned / weightedMax) * 100)
+    Math.min(100, (weightedEarned / weightedMax) * 100),
   );
 
   // Check for explicit raw-score branch curve override in metadata.json
-  const rawBranchKey = baselineSectionId ? `${baselineSectionId}:${tier}` : null;
+  const rawBranchKey = baselineSectionId
+    ? `${baselineSectionId}:${normalizedTier}`
+    : null;
   if (rawBranchKey && adaptiveConfig?.branchRawCurves?.[rawBranchKey]) {
     const rawScaled = lookupScaledScore(
       adaptiveConfig.branchRawCurves[rawBranchKey],
-      m1Raw + m2Raw
+      m1Raw + m2Raw,
     );
     const clamped = Math.min(800, Math.max(200, roundToNearestTen(rawScaled)));
-    const abilityTheta = Number((((clamped - 500) / 100)).toFixed(2));
+    const abilityTheta = Number(((clamped - 500) / 100).toFixed(2));
     return {
       domainScore: clamped,
       weightedEarned: Number(weightedEarned.toFixed(2)),
@@ -291,18 +292,21 @@ export function calculateSATDomainScore(params: {
     adaptiveConfig?.domainCurves?.[domainKey] ||
     DEFAULT_DSAT_EQUATING_CURVES[domainKey];
 
-  const activeCurve = tier === "hard" ? curveSet.hard : curveSet.easy;
+  const activeCurve = normalizedTier === "hard" ? curveSet.hard : curveSet.easy;
   const interpolated = lookupScaledScore(activeCurve, normalizedAbility);
 
-  const minFloor = tier === "hard" ? 460 : 200;
-  const maxCeiling = tier === "hard" ? 800 : 610;
-  const domainScore = Math.min(maxCeiling, Math.max(minFloor, roundToNearestTen(interpolated)));
+  const minFloor = normalizedTier === "hard" ? 460 : 200;
+  const maxCeiling = normalizedTier === "hard" ? 800 : 610;
+  const domainScore = Math.min(
+    maxCeiling,
+    Math.max(minFloor, roundToNearestTen(interpolated)),
+  );
 
   // Standardized IRT-proxy theta (-3.00 to +3.00 centered at 500)
-  const abilityTheta = Number((((domainScore - 500) / 100)).toFixed(2));
+  const abilityTheta = Number(((domainScore - 500) / 100).toFixed(2));
 
   // Typical ±10–20 pt Standard Error of Measurement (SEM) band on dSAT
-  const sem = tier === "hard" ? 10 : 20;
+  const sem = normalizedTier === "hard" ? 10 : 20;
   const equatingBand: [number, number] = [
     Math.max(200, domainScore - sem),
     Math.min(800, domainScore + sem),
@@ -319,12 +323,39 @@ export function calculateSATDomainScore(params: {
 }
 
 /**
+ * Resolves the routed Section 2 ID and tier label for a stage (supporting both 3-tier and 2-tier routing).
+ */
+function resolveStageRouteTarget(
+  stage: NonNullable<TestMetadata["stages"]>[number],
+  baselineRaw: number,
+): { routedSectionId: string; routedTier: "hard" | "medium" | "easy" } {
+  if (stage.routing.tiers && stage.routing.tiers.length > 0) {
+    const sortedTiers = [...stage.routing.tiers].sort(
+      (a, b) => b.minScore - a.minScore,
+    );
+    const matched =
+      sortedTiers.find((t) => baselineRaw >= t.minScore) ??
+      sortedTiers[sortedTiers.length - 1];
+    return {
+      routedSectionId: matched.targetSectionId,
+      routedTier: matched.label,
+    };
+  }
+
+  const passed = baselineRaw >= stage.routing.threshold;
+  return {
+    routedSectionId: passed ? stage.routing.onPass : stage.routing.onFail,
+    routedTier: passed ? "hard" : "easy",
+  };
+}
+
+/**
  * Synthesizes adaptive exam results across all completed stages and branches.
  */
 export function synthesizeAdaptiveTestScores(
   metadata: TestMetadata,
   resultsMap: Map<string, { numCorrect: number; totalQuestions: number }>,
-  itemRecordsBySection?: Map<string, ItemScoringRecord[]>
+  itemRecordsBySection?: Map<string, ItemScoringRecord[]>,
 ): AdaptiveScoreSynthesis {
   const stageSummaries: StageScoreSummary[] = [];
 
@@ -345,9 +376,10 @@ export function synthesizeAdaptiveTestScores(
       numCorrect: 0,
       totalQuestions: 0,
     };
-    const passed = baseResult.numCorrect >= stage.routing.threshold;
-    const routedSectionId = passed ? stage.routing.onPass : stage.routing.onFail;
-    const routedTier: "hard" | "easy" = passed ? "hard" : "easy";
+    const { routedSectionId, routedTier } = resolveStageRouteTarget(
+      stage,
+      baseResult.numCorrect,
+    );
     const routedResult = resultsMap.get(routedSectionId) || {
       numCorrect: 0,
       totalQuestions: 0,
@@ -393,16 +425,62 @@ export function synthesizeAdaptiveTestScores(
         equatingBand: calc.equatingBand,
       });
     } else if (metadata.category === "GRE") {
-      // Section-adaptive GRE support (130–170 per stage with difficulty tier bonus)
-      const combinedRaw = baseResult.numCorrect + routedResult.numCorrect;
-      const combinedMax = baseResult.totalQuestions + routedResult.totalQuestions;
-      const ratio = combinedMax > 0 ? combinedRaw / combinedMax : 0;
-      const floor = routedTier === "hard" ? 148 : 130;
-      const ceiling = routedTier === "hard" ? 170 : 156;
-      const domainScore = Math.max(
-        floor,
-        Math.min(ceiling, Math.round(floor + ratio * (ceiling - floor)))
+      // Section-adaptive GRE support (130–170 per stage across 2- or 3-tier routing)
+      const weights = resolveWeights(
+        metadata.scoring?.adaptiveConfig?.difficultyWeights,
       );
+      let weightedEarned = 0;
+      let weightedMax = 0;
+
+      if (m1Items && m1Items.length > 0 && m2Items && m2Items.length > 0) {
+        for (const item of m1Items) {
+          const diff = normalizeQuestionDifficulty(item.difficulty);
+          const w = weights.routing[diff];
+          weightedMax += w;
+          if (item.isCorrect) weightedEarned += w;
+        }
+        const s2Weights =
+          routedTier === "hard"
+            ? weights.hard
+            : routedTier === "medium"
+              ? weights.routing
+              : weights.easy;
+        for (const item of m2Items) {
+          const diff = normalizeQuestionDifficulty(item.difficulty);
+          const w = s2Weights[diff];
+          weightedMax += w;
+          if (item.isCorrect) weightedEarned += w;
+        }
+      } else {
+        weightedEarned = baseResult.numCorrect + routedResult.numCorrect;
+        weightedMax = baseResult.totalQuestions + routedResult.totalQuestions;
+      }
+
+      const ratio = weightedMax > 0 ? weightedEarned / weightedMax : 0;
+      const rawBranchKey = `${stage.sectionId}:${routedTier}`;
+      const explicitCurve =
+        metadata.scoring?.adaptiveConfig?.branchRawCurves?.[rawBranchKey];
+
+      let domainScore: number;
+      if (explicitCurve) {
+        const combinedRaw = baseResult.numCorrect + routedResult.numCorrect;
+        domainScore = Math.max(
+          130,
+          Math.min(
+            170,
+            Math.round(lookupScaledScore(explicitCurve, combinedRaw)),
+          ),
+        );
+      } else {
+        const floor =
+          routedTier === "hard" ? 150 : routedTier === "medium" ? 140 : 130;
+        const ceiling =
+          routedTier === "hard" ? 170 : routedTier === "medium" ? 162 : 153;
+        domainScore = Math.max(
+          floor,
+          Math.min(ceiling, Math.round(floor + ratio * (ceiling - floor))),
+        );
+      }
 
       stageSummaries.push({
         stageIndex: stage.stageIndex,
@@ -415,16 +493,20 @@ export function synthesizeAdaptiveTestScores(
         routedTotal: routedResult.totalQuestions,
         domainScore,
         domainKey: "general",
-        weightedEarned: combinedRaw,
-        weightedMax: combinedMax,
+        weightedEarned: Number(weightedEarned.toFixed(2)),
+        weightedMax: Number(weightedMax.toFixed(2)),
         normalizedAbility: Number((ratio * 100).toFixed(2)),
-        abilityTheta: Number((((domainScore - 150) / 10)).toFixed(2)),
-        equatingBand: [Math.max(130, domainScore - 1), Math.min(170, domainScore + 1)],
+        abilityTheta: Number(((domainScore - 150) / 10).toFixed(2)),
+        equatingBand: [
+          Math.max(130, domainScore - 1),
+          Math.min(170, domainScore + 1),
+        ],
       });
     } else {
       // Default sum fallback for future custom adaptive exams
       const combinedRaw = baseResult.numCorrect + routedResult.numCorrect;
-      const combinedMax = baseResult.totalQuestions + routedResult.totalQuestions;
+      const combinedMax =
+        baseResult.totalQuestions + routedResult.totalQuestions;
       stageSummaries.push({
         stageIndex: stage.stageIndex,
         baselineSectionId: stage.sectionId,
@@ -438,14 +520,20 @@ export function synthesizeAdaptiveTestScores(
         domainKey: "general",
         weightedEarned: combinedRaw,
         weightedMax: combinedMax,
-        normalizedAbility: combinedMax > 0 ? Number(((combinedRaw / combinedMax) * 100).toFixed(2)) : 0,
+        normalizedAbility:
+          combinedMax > 0
+            ? Number(((combinedRaw / combinedMax) * 100).toFixed(2))
+            : 0,
         abilityTheta: 0,
         equatingBand: [combinedRaw, combinedRaw],
       });
     }
   }
 
-  const compositeScore = stageSummaries.reduce((acc, s) => acc + s.domainScore, 0);
+  const compositeScore = stageSummaries.reduce(
+    (acc, s) => acc + s.domainScore,
+    0,
+  );
 
   const trajectoryDescription = stageSummaries
     .map((s) => `Stage ${s.stageIndex}: ${s.routedTier.toUpperCase()}`)

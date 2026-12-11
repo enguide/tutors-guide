@@ -20,7 +20,11 @@ function reportWarning(file: string, message: string) {
   warningsFound++;
 }
 
-function checkMathDelimiters(content: string, context: string, filePath: string) {
+function checkMathDelimiters(
+  content: string,
+  context: string,
+  filePath: string,
+) {
   if (!content) return;
 
   // Strip code blocks, inline code spans, :::desmos JSON blocks, and escaped dollars (\$);
@@ -35,7 +39,7 @@ function checkMathDelimiters(content: string, context: string, filePath: string)
   if (displayMatches % 2 !== 0) {
     reportError(
       filePath,
-      `Unbalanced display math delimiters ($$) in ${context}. Count: ${displayMatches}`
+      `Unbalanced display math delimiters ($$) in ${context}. Count: ${displayMatches}`,
     );
   }
 
@@ -45,7 +49,7 @@ function checkMathDelimiters(content: string, context: string, filePath: string)
   if (inlineMatches % 2 !== 0) {
     reportError(
       filePath,
-      `Unbalanced inline math delimiters ($) in ${context}. Count: ${inlineMatches}`
+      `Unbalanced inline math delimiters ($) in ${context}. Count: ${inlineMatches}`,
     );
   }
 }
@@ -53,12 +57,12 @@ function checkMathDelimiters(content: string, context: string, filePath: string)
 function checkCustomAuthoringBlocks(
   explanation: string,
   context: string,
-  filePath: string
+  filePath: string,
 ) {
   if (!explanation) return;
 
-  // 1. Check balanced :::tabs, :::derivation, and :::desmos blocks
-  const openContainerRegex = /^:::(tabs|derivation|desmos)\b/gm;
+  // 1. Check balanced :::tabs, :::derivation, :::trace, and :::desmos blocks
+  const openContainerRegex = /^:::(tabs|derivation|trace|desmos)\b/gm;
   const closeContainerRegex = /^:::\s*$/gm;
 
   const opens = (explanation.match(openContainerRegex) || []).length;
@@ -67,7 +71,7 @@ function checkCustomAuthoringBlocks(
   if (opens !== closes) {
     reportError(
       filePath,
-      `Unbalanced custom container blocks (:::tabs / :::derivation / :::desmos) in ${context}: ${opens} opening tag(s) vs. ${closes} closing ':::' tag(s).`
+      `Unbalanced custom container blocks (:::tabs / :::derivation / :::trace / :::desmos) in ${context}: ${opens} opening tag(s) vs. ${closes} closing ':::' tag(s).`,
     );
   }
 
@@ -79,7 +83,7 @@ function checkCustomAuthoringBlocks(
     if (headerTitle.includes("$")) {
       reportError(
         filePath,
-        `LaTeX delimiter ($) detected in '== step:' header ("${headerTitle.trim()}") in ${context}. Step headers must be plain text.`
+        `LaTeX delimiter ($) detected in '== step:' header ("${headerTitle.trim()}") in ${context}. Step headers must be plain text.`,
       );
     }
   }
@@ -96,31 +100,38 @@ function checkCustomAuthoringBlocks(
       if (!parsed.bounds || typeof parsed.bounds !== "object") {
         reportError(
           filePath,
-          `:::desmos block #${blockIdx} in ${context} is missing a 'bounds' object.`
+          `:::desmos block #${blockIdx} in ${context} is missing a 'bounds' object.`,
         );
       }
-      if (!Array.isArray(parsed.expressions) || parsed.expressions.length === 0) {
+      if (
+        !Array.isArray(parsed.expressions) ||
+        parsed.expressions.length === 0
+      ) {
         reportError(
           filePath,
-          `:::desmos block #${blockIdx} in ${context} must contain a non-empty 'expressions' array.`
+          `:::desmos block #${blockIdx} in ${context} must contain a non-empty 'expressions' array.`,
         );
       }
     } catch (err: any) {
       reportError(
         filePath,
-        `Malformed JSON inside :::desmos block #${blockIdx} in ${context}: ${err?.message || "Invalid JSON"}`
+        `Malformed JSON inside :::desmos block #${blockIdx} in ${context}: ${err?.message || "Invalid JSON"}`,
       );
     }
   }
 
   // 4. Verify balanced inline semantic tokens ([[fade]], [[hl]], [[pivot]], [[ic]], [[dc]])
   for (const tag of ["fade", "hl", "pivot", "ic", "dc", "predict", "ans"]) {
-    const openCount = (explanation.match(new RegExp(`\\[\\[${tag}\\]\\]`, "g")) || []).length;
-    const closeCount = (explanation.match(new RegExp(`\\[\\[\\/${tag}\\]\\]`, "g")) || []).length;
+    const openCount = (
+      explanation.match(new RegExp(`\\[\\[${tag}\\]\\]`, "g")) || []
+    ).length;
+    const closeCount = (
+      explanation.match(new RegExp(`\\[\\[\\/${tag}\\]\\]`, "g")) || []
+    ).length;
     if (openCount !== closeCount) {
       reportError(
         filePath,
-        `Unbalanced [[${tag}]]...[[/${tag}]] tags in ${context}: ${openCount} opening vs. ${closeCount} closing.`
+        `Unbalanced [[${tag}]]...[[/${tag}]] tags in ${context}: ${openCount} opening vs. ${closeCount} closing.`,
       );
     }
   }
@@ -132,7 +143,7 @@ function checkImageReferences(
   category: string,
   testId: string,
   manifestBasePath: string | undefined,
-  filePath: string
+  filePath: string,
 ) {
   if (!markdown) return;
 
@@ -159,14 +170,14 @@ function checkImageReferences(
       targetPublicPath = path.join(
         PUBLIC_DIR,
         base.replace(/\/$/, ""),
-        cleanFile
+        cleanFile,
       );
     }
 
     if (!fs.existsSync(targetPublicPath)) {
       reportError(
         filePath,
-        `Asset not found in public directory (${context}): "${rawSrc}" -> expected at "${targetPublicPath}"`
+        `Asset not found in public directory (${context}): "${rawSrc}" -> expected at "${targetPublicPath}"`,
       );
     }
   }
@@ -175,7 +186,7 @@ function checkImageReferences(
 function validateMonotonicCurve(
   curve: Record<string, number>,
   label: string,
-  metadataFile: string
+  metadataFile: string,
 ) {
   if (!curve || typeof curve !== "object") {
     reportError(metadataFile, `${label} must be a numeric mapping object.`);
@@ -198,7 +209,7 @@ function validateMonotonicCurve(
     if (curve[higher] < curve[lower]) {
       reportError(
         metadataFile,
-        `${label} has non-monotonic curve: key ${higher} (${curve[higher]}) < key ${lower} (${curve[lower]})`
+        `${label} has non-monotonic curve: key ${higher} (${curve[higher]}) < key ${lower} (${curve[lower]})`,
       );
     }
   }
@@ -207,7 +218,7 @@ function validateMonotonicCurve(
 function validateScoringConfig(
   metadata: any,
   metadataFile: string,
-  sectionIds: Set<string>
+  sectionIds: Set<string>,
 ) {
   const scoring = metadata.scoring;
   if (!scoring) return;
@@ -224,7 +235,7 @@ function validateScoringConfig(
   if (!scoring.scaleType || !validScaleTypes.includes(scoring.scaleType)) {
     reportError(
       metadataFile,
-      `Invalid 'scoring.scaleType' "${scoring.scaleType}". Must be one of: ${validScaleTypes.join(", ")}`
+      `Invalid 'scoring.scaleType' "${scoring.scaleType}". Must be one of: ${validScaleTypes.join(", ")}`,
     );
   }
 
@@ -234,14 +245,14 @@ function validateScoringConfig(
     if (!ap) {
       reportError(
         metadataFile,
-        `scoring.scaleType is 'AP_WEIGHTED' but 'scoring.apWeights' is missing.`
+        `scoring.scaleType is 'AP_WEIGHTED' but 'scoring.apWeights' is missing.`,
       );
     } else {
       for (const id of ap.mcSectionIds || []) {
         if (!sectionIds.has(id)) {
           reportError(
             metadataFile,
-            `apWeights.mcSectionIds references unknown sectionId "${id}"`
+            `apWeights.mcSectionIds references unknown sectionId "${id}"`,
           );
         }
       }
@@ -249,16 +260,22 @@ function validateScoringConfig(
         if (!sectionIds.has(id)) {
           reportError(
             metadataFile,
-            `apWeights.frqSectionIds references unknown sectionId "${id}"`
+            `apWeights.frqSectionIds references unknown sectionId "${id}"`,
           );
         }
       }
 
       if (typeof ap.mcMultiplier !== "number" || ap.mcMultiplier <= 0) {
-        reportError(metadataFile, `apWeights.mcMultiplier must be a positive number.`);
+        reportError(
+          metadataFile,
+          `apWeights.mcMultiplier must be a positive number.`,
+        );
       }
       if (typeof ap.frqMultiplier !== "number" || ap.frqMultiplier <= 0) {
-        reportError(metadataFile, `apWeights.frqMultiplier must be a positive number.`);
+        reportError(
+          metadataFile,
+          `apWeights.frqMultiplier must be a positive number.`,
+        );
       }
 
       const cutoffs = ap.gradeCutoffs;
@@ -274,12 +291,12 @@ function validateScoringConfig(
         if ([c5, c4, c3, c2].some(isNaN)) {
           reportError(
             metadataFile,
-            `gradeCutoffs must define numeric thresholds for 5, 4, 3, and 2.`
+            `gradeCutoffs must define numeric thresholds for 5, 4, 3, and 2.`,
           );
         } else if (!(c5 > c4 && c4 > c3 && c3 > c2 && c2 >= c1)) {
           reportError(
             metadataFile,
-            `gradeCutoffs must be strictly descending: 5 (${c5}) > 4 (${c4}) > 3 (${c3}) > 2 (${c2}) >= 1 (${c1})`
+            `gradeCutoffs must be strictly descending: 5 (${c5}) > 4 (${c4}) > 3 (${c3}) > 2 (${c2}) >= 1 (${c1})`,
           );
         }
       }
@@ -289,12 +306,12 @@ function validateScoringConfig(
   // 2. Validate custom linear curves monotonicity (raw -> scaled)
   if (scoring.curves) {
     for (const [secId, curve] of Object.entries(
-      scoring.curves as Record<string, Record<string, number>>
+      scoring.curves as Record<string, Record<string, number>>,
     )) {
       if (!sectionIds.has(secId)) {
         reportError(
           metadataFile,
-          `scoring.curves references unknown sectionId "${secId}"`
+          `scoring.curves references unknown sectionId "${secId}"`,
         );
       }
       validateMonotonicCurve(curve, `scoring.curves["${secId}"]`, metadataFile);
@@ -315,7 +332,7 @@ function validateScoringConfig(
           ) {
             reportError(
               metadataFile,
-              `adaptiveConfig.difficultyWeights.${role}.${diff} must be a positive number.`
+              `adaptiveConfig.difficultyWeights.${role}.${diff} must be a positive number.`,
             );
           }
         }
@@ -324,23 +341,23 @@ function validateScoringConfig(
 
     if (ac.domainCurves) {
       for (const [domainKey, curveSet] of Object.entries(
-        ac.domainCurves as Record<string, any>
+        ac.domainCurves as Record<string, any>,
       )) {
         if (!curveSet?.easy || !curveSet?.hard) {
           reportError(
             metadataFile,
-            `adaptiveConfig.domainCurves["${domainKey}"] must define both 'easy' and 'hard' mappings.`
+            `adaptiveConfig.domainCurves["${domainKey}"] must define both 'easy' and 'hard' mappings.`,
           );
         } else {
           validateMonotonicCurve(
             curveSet.easy,
             `adaptiveConfig.domainCurves["${domainKey}"].easy`,
-            metadataFile
+            metadataFile,
           );
           validateMonotonicCurve(
             curveSet.hard,
             `adaptiveConfig.domainCurves["${domainKey}"].hard`,
-            metadataFile
+            metadataFile,
           );
         }
       }
@@ -352,64 +369,146 @@ function validateAdaptiveStages(
   metadata: any,
   metadataFile: string,
   sectionIds: Set<string>,
-  sectionQuestionCounts: Map<string, number>
+  sectionQuestionCounts: Map<string, number>,
 ) {
   if (!metadata.isAdaptive) return;
 
   if (!Array.isArray(metadata.stages) || metadata.stages.length === 0) {
     reportError(
       metadataFile,
-      `isAdaptive is true but 'stages' array is missing or empty.`
+      `isAdaptive is true but 'stages' array is missing or empty.`,
     );
     return;
   }
+
+  const validTierLabels = new Set(["easy", "medium", "hard"]);
 
   metadata.stages.forEach((stage: any, idx: number) => {
     const prefix = `stages[${idx}] (stageIndex: ${stage.stageIndex})`;
     if (!stage.sectionId || !sectionIds.has(stage.sectionId)) {
       reportError(
         metadataFile,
-        `${prefix}: base sectionId "${stage.sectionId}" not found in sections manifest.`
+        `${prefix}: base sectionId "${stage.sectionId}" not found in sections manifest.`,
       );
     }
 
     if (!stage.routing) {
       reportError(metadataFile, `${prefix}: missing 'routing' object.`);
-    } else {
-      if (typeof stage.routing.threshold !== "number" || stage.routing.threshold < 0) {
-        reportError(
-          metadataFile,
-          `${prefix}: routing.threshold must be a non-negative number.`
-        );
-      } else {
-        const baseQCount = sectionQuestionCounts.get(stage.sectionId);
-        if (baseQCount !== undefined && stage.routing.threshold > baseQCount) {
+      return;
+    }
+
+    const baseQCount = sectionQuestionCounts.get(stage.sectionId);
+
+    // Multi-tier routing validation (e.g., GRE 3-tier Easy / Medium / Hard)
+    if (Array.isArray(stage.routing.tiers) && stage.routing.tiers.length > 0) {
+      stage.routing.tiers.forEach((tier: any, tIdx: number) => {
+        const tierPrefix = `${prefix} routing.tiers[${tIdx}]`;
+        if (typeof tier.minScore !== "number" || tier.minScore < 0) {
           reportError(
             metadataFile,
-            `${prefix}: routing.threshold (${stage.routing.threshold}) exceeds total questions (${baseQCount}) in "${stage.sectionId}".`
+            `${tierPrefix}: minScore must be a non-negative number.`,
+          );
+        } else if (baseQCount !== undefined && tier.minScore > baseQCount) {
+          reportError(
+            metadataFile,
+            `${tierPrefix}: minScore (${tier.minScore}) exceeds total questions (${baseQCount}) in "${stage.sectionId}".`,
           );
         }
+
+        if (!tier.targetSectionId || !sectionIds.has(tier.targetSectionId)) {
+          reportError(
+            metadataFile,
+            `${tierPrefix}: targetSectionId "${tier.targetSectionId}" not found in sections.`,
+          );
+        }
+
+        if (!tier.label || !validTierLabels.has(tier.label)) {
+          reportError(
+            metadataFile,
+            `${tierPrefix}: invalid label "${tier.label}". Must be "easy", "medium", or "hard".`,
+          );
+        }
+      });
+    } else {
+      // Standard 2-tier binary routing validation (dSAT / 2-tier GRE)
+      if (
+        typeof stage.routing.threshold !== "number" ||
+        stage.routing.threshold < 0
+      ) {
+        reportError(
+          metadataFile,
+          `${prefix}: routing.threshold must be a non-negative number.`,
+        );
+      } else if (
+        baseQCount !== undefined &&
+        stage.routing.threshold > baseQCount
+      ) {
+        reportError(
+          metadataFile,
+          `${prefix}: routing.threshold (${stage.routing.threshold}) exceeds total questions (${baseQCount}) in "${stage.sectionId}".`,
+        );
       }
 
       if (!stage.routing.onPass || !sectionIds.has(stage.routing.onPass)) {
         reportError(
           metadataFile,
-          `${prefix}: routing.onPass "${stage.routing.onPass}" not found in sections.`
+          `${prefix}: routing.onPass "${stage.routing.onPass}" not found in sections.`,
         );
       }
       if (!stage.routing.onFail || !sectionIds.has(stage.routing.onFail)) {
         reportError(
           metadataFile,
-          `${prefix}: routing.onFail "${stage.routing.onFail}" not found in sections.`
+          `${prefix}: routing.onFail "${stage.routing.onFail}" not found in sections.`,
         );
       }
     }
   });
 }
 
+function validateOptionList(
+  options: any[],
+  qCtx: string,
+  category: string,
+  testId: string,
+  manifestBasePath: string | undefined,
+  sectionFilePath: string,
+): Set<string> {
+  const optionIds = new Set<string>();
+  for (const opt of options) {
+    if (!opt.id) {
+      reportError(sectionFilePath, `${qCtx}: An option is missing an 'id'`);
+    } else {
+      const upperId = String(opt.id).trim().toUpperCase();
+      if (optionIds.has(upperId)) {
+        reportError(
+          sectionFilePath,
+          `${qCtx}: Duplicate option id "${opt.id}"`,
+        );
+      }
+      optionIds.add(upperId);
+    }
+    if (opt.text) {
+      checkMathDelimiters(
+        opt.text,
+        `${qCtx} option ${opt.id}`,
+        sectionFilePath,
+      );
+      checkImageReferences(
+        opt.text,
+        `${qCtx} option ${opt.id}`,
+        category,
+        testId,
+        manifestBasePath,
+        sectionFilePath,
+      );
+    }
+  }
+  return optionIds;
+}
+
 function validateAll() {
   console.log(
-    "Validating markdown content, frontmatter, LaTeX, Desmos blocks, inline tokens, assets, scoring, and adaptive routing...\n"
+    "Validating markdown content, frontmatter, LaTeX, Desmos blocks, inline tokens, assets, scoring, and adaptive routing...\n",
   );
 
   if (!fs.existsSync(CONTENT_DIR)) {
@@ -418,7 +517,15 @@ function validateAll() {
   }
 
   const validDifficulties = new Set(["Easy", "Medium", "Hard"]);
-  const validQuestionTypes = new Set(["MC", "FR", "FRQ_HANDWRITTEN"]);
+  const validQuestionTypes = new Set([
+    "MC",
+    "MS",
+    "TC_MULTI",
+    "FR",
+    "FRQ_HANDWRITTEN",
+    "FRQ_CODE",
+    "FRQ_PROSE",
+  ]);
   const validStatuses = new Set(["draft", "published", "archived"]);
 
   const categories = fs.readdirSync(CONTENT_DIR);
@@ -446,15 +553,18 @@ function validateAll() {
         continue;
       }
 
-      if (metadata.status !== undefined && !validStatuses.has(String(metadata.status))) {
+      if (
+        metadata.status !== undefined &&
+        !validStatuses.has(String(metadata.status))
+      ) {
         reportError(
           metadataFile,
-          `Invalid 'status' "${metadata.status}". Must be one of: draft, published, archived.`
+          `Invalid 'status' "${metadata.status}". Must be one of: draft, published, archived.`,
         );
       }
 
       const sectionIds = new Set<string>(
-        (metadata.sections || []).map((s: any) => s.id).filter(Boolean)
+        (metadata.sections || []).map((s: any) => s.id).filter(Boolean),
       );
       const sectionQuestionCounts = new Map<string, number>();
 
@@ -467,7 +577,7 @@ function validateAll() {
         if (!fs.existsSync(sectionFilePath)) {
           reportError(
             sectionFilePath,
-            `Referenced file does not exist: ${section.file}`
+            `Referenced file does not exist: ${section.file}`,
           );
           continue;
         }
@@ -480,12 +590,15 @@ function validateAll() {
         } else if (data.sectionId !== section.id) {
           reportError(
             sectionFilePath,
-            `Frontmatter sectionId "${data.sectionId}" does not match manifest section id "${section.id}"`
+            `Frontmatter sectionId "${data.sectionId}" does not match manifest section id "${section.id}"`,
           );
         }
 
         if (!data.questions || !Array.isArray(data.questions)) {
-          reportError(sectionFilePath, "Frontmatter must contain a 'questions' array");
+          reportError(
+            sectionFilePath,
+            "Frontmatter must contain a 'questions' array",
+          );
         } else {
           sectionQuestionCounts.set(section.id, data.questions.length);
           const seenQuestionIds = new Set<string>();
@@ -497,7 +610,10 @@ function validateAll() {
             if (!q.id) {
               reportError(sectionFilePath, `${qCtx}: Missing question 'id'`);
             } else if (seenQuestionIds.has(q.id)) {
-              reportError(sectionFilePath, `${qCtx}: Duplicate question ID '${q.id}'`);
+              reportError(
+                sectionFilePath,
+                `${qCtx}: Duplicate question ID '${q.id}'`,
+              );
             } else {
               seenQuestionIds.add(q.id);
             }
@@ -505,7 +621,7 @@ function validateAll() {
             if (!q.questionType || !validQuestionTypes.has(q.questionType)) {
               reportError(
                 sectionFilePath,
-                `${qCtx}: Invalid or missing questionType "${q.questionType}". Must be MC, FR, or FRQ_HANDWRITTEN.`
+                `${qCtx}: Invalid or missing questionType "${q.questionType}". Must be one of: ${Array.from(validQuestionTypes).join(", ")}.`,
               );
             }
 
@@ -514,30 +630,61 @@ function validateAll() {
               if (metadata.isAdaptive) {
                 reportError(
                   sectionFilePath,
-                  `${qCtx}: Missing 'difficulty' ("Easy" | "Medium" | "Hard"), which is required for adaptive scoring.`
+                  `${qCtx}: Missing 'difficulty' ("Easy" | "Medium" | "Hard"), which is required for adaptive scoring.`,
                 );
               } else {
-                reportWarning(sectionFilePath, `${qCtx}: Missing 'difficulty' tag.`);
+                reportWarning(
+                  sectionFilePath,
+                  `${qCtx}: Missing 'difficulty' tag.`,
+                );
               }
             } else if (!validDifficulties.has(String(q.difficulty))) {
               reportError(
                 sectionFilePath,
-                `${qCtx}: Invalid difficulty "${q.difficulty}". Must be exact case: "Easy", "Medium", or "Hard".`
+                `${qCtx}: Invalid difficulty "${q.difficulty}". Must be exact case: "Easy", "Medium", or "Hard".`,
               );
             }
 
             // Validate per-question stimulus / passage (math delimiters + asset paths)
             const qStimulus = q.stimulus ?? q.passage;
             if (qStimulus) {
-              checkMathDelimiters(qStimulus, `${qCtx} stimulus`, sectionFilePath);
+              checkMathDelimiters(
+                qStimulus,
+                `${qCtx} stimulus`,
+                sectionFilePath,
+              );
               checkImageReferences(
                 qStimulus,
                 `${qCtx} stimulus`,
                 category,
                 testId,
                 metadata.assetBasePath,
-                sectionFilePath
+                sectionFilePath,
               );
+            }
+
+            // Validate GRE Quantitative Comparison structured fields (if present)
+            if (q.quantComparison) {
+              if (
+                typeof q.quantComparison.quantityA !== "string" ||
+                typeof q.quantComparison.quantityB !== "string"
+              ) {
+                reportError(
+                  sectionFilePath,
+                  `${qCtx}: quantComparison must define string fields 'quantityA' and 'quantityB'.`,
+                );
+              } else {
+                checkMathDelimiters(
+                  q.quantComparison.quantityA,
+                  `${qCtx} quantComparison.quantityA`,
+                  sectionFilePath,
+                );
+                checkMathDelimiters(
+                  q.quantComparison.quantityB,
+                  `${qCtx} quantComparison.quantityB`,
+                  sectionFilePath,
+                );
+              }
             }
 
             // Validate prompt
@@ -551,70 +698,230 @@ function validateAll() {
                 category,
                 testId,
                 metadata.assetBasePath,
-                sectionFilePath
+                sectionFilePath,
               );
             }
 
             // Validate explanation (math delimiters, custom ::: blocks, Desmos JSON, inline tokens, images)
             if (q.explanation) {
-              checkMathDelimiters(q.explanation, `${qCtx} explanation`, sectionFilePath);
-              checkCustomAuthoringBlocks(q.explanation, `${qCtx} explanation`, sectionFilePath);
+              checkMathDelimiters(
+                q.explanation,
+                `${qCtx} explanation`,
+                sectionFilePath,
+              );
+              checkCustomAuthoringBlocks(
+                q.explanation,
+                `${qCtx} explanation`,
+                sectionFilePath,
+              );
               checkImageReferences(
                 q.explanation,
                 `${qCtx} explanation`,
                 category,
                 testId,
                 metadata.assetBasePath,
-                sectionFilePath
+                sectionFilePath,
               );
             }
 
-            if (!q.correctAnswer && q.questionType !== "FRQ_HANDWRITTEN") {
+            const isFrqType =
+              q.questionType === "FRQ_HANDWRITTEN" ||
+              q.questionType === "FRQ_CODE" ||
+              q.questionType === "FRQ_PROSE";
+
+            const hasAnswer =
+              q.correctAnswer !== undefined &&
+              q.correctAnswer !== null &&
+              (Array.isArray(q.correctAnswer)
+                ? q.correctAnswer.length > 0
+                : String(q.correctAnswer).trim().length > 0);
+
+            if (!hasAnswer && !isFrqType) {
               reportError(sectionFilePath, `${qCtx}: Missing 'correctAnswer'`);
             }
 
-            // Multiple-Choice Assertions
+            // 1. Single-Select Multiple Choice (MC)
             if (q.questionType === "MC") {
               if (!Array.isArray(q.options) || q.options.length < 2) {
                 reportError(
                   sectionFilePath,
-                  `${qCtx}: MC questions must have at least 2 options`
+                  `${qCtx}: MC questions must have at least 2 options`,
                 );
               } else {
-                const optionIds = new Set<string>();
-                for (const opt of q.options) {
-                  if (!opt.id) {
-                    reportError(sectionFilePath, `${qCtx}: An option is missing an 'id'`);
-                  } else {
-                    optionIds.add(String(opt.id).toUpperCase());
-                  }
-                  if (opt.text) {
-                    checkMathDelimiters(opt.text, `${qCtx} option ${opt.id}`, sectionFilePath);
-                    checkImageReferences(
-                      opt.text,
-                      `${qCtx} option ${opt.id}`,
-                      category,
-                      testId,
-                      metadata.assetBasePath,
-                      sectionFilePath
+                const optionIds = validateOptionList(
+                  q.options,
+                  qCtx,
+                  category,
+                  testId,
+                  metadata.assetBasePath,
+                  sectionFilePath,
+                );
+
+                if (hasAnswer) {
+                  const keyStr = Array.isArray(q.correctAnswer)
+                    ? String(q.correctAnswer[0] ?? "")
+                        .trim()
+                        .toUpperCase()
+                    : String(q.correctAnswer).trim().toUpperCase();
+                  if (!optionIds.has(keyStr)) {
+                    reportError(
+                      sectionFilePath,
+                      `${qCtx}: correctAnswer "${q.correctAnswer}" does not match any option IDs: [${Array.from(optionIds).join(", ")}]`,
                     );
                   }
                 }
+              }
+            }
 
-                if (
-                  q.correctAnswer &&
-                  !optionIds.has(String(q.correctAnswer).trim().toUpperCase())
-                ) {
-                  reportError(
-                    sectionFilePath,
-                    `${qCtx}: correctAnswer "${q.correctAnswer}" does not match any option IDs: [${Array.from(optionIds).join(", ")}]`
+            // 2. Multi-Select Multiple Choice (MS — e.g. GRE "Select one or more" / Sentence Equivalence)
+            else if (q.questionType === "MS") {
+              if (!Array.isArray(q.options) || q.options.length < 2) {
+                reportError(
+                  sectionFilePath,
+                  `${qCtx}: MS questions must have at least 2 options`,
+                );
+              } else {
+                const optionIds = validateOptionList(
+                  q.options,
+                  qCtx,
+                  category,
+                  testId,
+                  metadata.assetBasePath,
+                  sectionFilePath,
+                );
+
+                if (hasAnswer) {
+                  const rawTokens: string[] = Array.isArray(q.correctAnswer)
+                    ? q.correctAnswer.map((v: any) =>
+                        String(v).trim().toUpperCase(),
+                      )
+                    : String(q.correctAnswer)
+                        .split(",")
+                        .map((v) => v.trim().toUpperCase());
+
+                  const uniqueAnswers: string[] = Array.from(
+                    new Set(rawTokens.filter(Boolean)),
                   );
+                  if (uniqueAnswers.length === 0) {
+                    reportError(
+                      sectionFilePath,
+                      `${qCtx}: MS question must specify at least one valid option in correctAnswer.`,
+                    );
+                  }
+
+                  for (const ansId of uniqueAnswers) {
+                    if (!optionIds.has(ansId)) {
+                      reportError(
+                        sectionFilePath,
+                        `${qCtx}: MS correctAnswer entry "${ansId}" does not match option IDs: [${Array.from(optionIds).join(", ")}]`,
+                      );
+                    }
+                  }
+
+                  if (
+                    typeof q.minSelections === "number" &&
+                    uniqueAnswers.length < q.minSelections
+                  ) {
+                    reportError(
+                      sectionFilePath,
+                      `${qCtx}: MS correctAnswer count (${uniqueAnswers.length}) is less than minSelections (${q.minSelections}).`,
+                    );
+                  }
+                  if (
+                    typeof q.maxSelections === "number" &&
+                    uniqueAnswers.length > q.maxSelections
+                  ) {
+                    reportError(
+                      sectionFilePath,
+                      `${qCtx}: MS correctAnswer count (${uniqueAnswers.length}) exceeds maxSelections (${q.maxSelections}).`,
+                    );
+                  }
                 }
               }
-            } else if (q.questionType === "FR" && Array.isArray(q.options) && q.options.length > 0) {
+            }
+
+            // 3. Multi-Blank Text Completion (TC_MULTI — 2- or 3-blank GRE Verbal)
+            else if (q.questionType === "TC_MULTI") {
+              if (!Array.isArray(q.blankGroups) || q.blankGroups.length < 2) {
+                reportError(
+                  sectionFilePath,
+                  `${qCtx}: TC_MULTI questions must define 'blankGroups' with at least 2 blank option groups.`,
+                );
+              } else {
+                const blankOptionSets: Set<string>[] = [];
+
+                q.blankGroups.forEach((group: any, bIdx: number) => {
+                  const bCtx = `${qCtx} blankGroups[${bIdx}]`;
+                  if (
+                    typeof group.blankIndex !== "number" ||
+                    group.blankIndex !== bIdx
+                  ) {
+                    reportError(
+                      sectionFilePath,
+                      `${bCtx}: blankIndex must be sequential (${bIdx}), got "${group.blankIndex}".`,
+                    );
+                  }
+                  if (
+                    !Array.isArray(group.options) ||
+                    group.options.length < 2
+                  ) {
+                    reportError(
+                      sectionFilePath,
+                      `${bCtx}: each blank group must contain at least 2 options.`,
+                    );
+                    blankOptionSets.push(new Set());
+                  } else {
+                    blankOptionSets.push(
+                      validateOptionList(
+                        group.options,
+                        bCtx,
+                        category,
+                        testId,
+                        metadata.assetBasePath,
+                        sectionFilePath,
+                      ),
+                    );
+                  }
+                });
+
+                if (hasAnswer) {
+                  const answerTuple: string[] = Array.isArray(q.correctAnswer)
+                    ? q.correctAnswer.map((v: any) =>
+                        String(v).trim().toUpperCase(),
+                      )
+                    : String(q.correctAnswer)
+                        .split("|")
+                        .map((v) => v.trim().toUpperCase());
+
+                  if (answerTuple.length !== q.blankGroups.length) {
+                    reportError(
+                      sectionFilePath,
+                      `${qCtx}: TC_MULTI correctAnswer has ${answerTuple.length} entry(ies), expected ${q.blankGroups.length} (one per blank).`,
+                    );
+                  } else {
+                    answerTuple.forEach((ansId: string, bIdx: number) => {
+                      const validIds = blankOptionSets[bIdx];
+                      if (validIds && !validIds.has(ansId)) {
+                        reportError(
+                          sectionFilePath,
+                          `${qCtx}: TC_MULTI blank #${bIdx + 1} answer "${ansId}" not found in blankGroups[${bIdx}] options: [${Array.from(validIds).join(", ")}]`,
+                        );
+                      }
+                    });
+                  }
+                }
+              }
+            }
+
+            // 4. Student-Produced Numeric Entry (FR)
+            else if (
+              q.questionType === "FR" &&
+              Array.isArray(q.options) &&
+              q.options.length > 0
+            ) {
               reportError(
                 sectionFilePath,
-                `${qCtx}: FR (Student-Produced Response) questions must not define an 'options' array.`
+                `${qCtx}: FR (Student-Produced Response) questions must not define an 'options' array.`,
               );
             }
           });
@@ -628,7 +935,7 @@ function validateAll() {
           category,
           testId,
           metadata.assetBasePath,
-          sectionFilePath
+          sectionFilePath,
         );
       }
 
@@ -637,7 +944,7 @@ function validateAll() {
         metadata,
         metadataFile,
         sectionIds,
-        sectionQuestionCounts
+        sectionQuestionCounts,
       );
     }
   }
@@ -651,7 +958,7 @@ function validateAll() {
     process.exit(1);
   } else {
     console.log(
-      `\x1b[32m[PASS]\x1b[0m All test manifests, frontmatter, LaTeX, Desmos blocks, inline tokens, assets, scoring, and adaptive routes validated successfully.\n`
+      `\x1b[32m[PASS]\x1b[0m All test manifests, frontmatter, LaTeX, Desmos blocks, inline tokens, assets, scoring, and adaptive routes validated successfully.\n`,
     );
   }
 }

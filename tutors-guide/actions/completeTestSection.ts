@@ -4,7 +4,11 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { evaluateAnswer } from "@/lib/scoring/mathEvaluator";
+import {
+  evaluateAnswer,
+  isChoiceQuestionType,
+  normalizeCorrectAnswerKey,
+} from "@/lib/scoring/mathEvaluator";
 import { QuestionFrontmatter } from "@/types/content";
 import { getSectionById, getTestMetadata } from "@/lib/contentLoader";
 import { evaluateNextExamRoute } from "@/lib/adaptive/branchingController";
@@ -280,12 +284,13 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
           transcriptions: [studentAnswerText],
         });
       } else if (!isHandwrittenFrq) {
-        const standardType = q.questionType === "MC" ? "MC" : "FR";
+        const isChoice = isChoiceQuestionType(q.questionType);
+        const evalType = isChoiceQuestionType(q.questionType)
+          ? q.questionType
+          : "FR";
         isCorrect = evaluateAnswer(
-          standardType,
-          q.questionType === "MC"
-            ? student?.selectedOptionId
-            : student?.frqUserAnswer,
+          evalType,
+          isChoice ? student?.selectedOptionId : student?.frqUserAnswer,
           q.correctAnswer,
         );
         if (isCorrect) {
@@ -309,7 +314,10 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
         (q.questionType as unknown as QuestionType) ||
         (isHandwrittenFrq ? QuestionType.FRQ_HANDWRITTEN : QuestionType.FR);
 
-      const normalizedCorrectAnswerKey = String(q.correctAnswer ?? "").trim();
+      const normalizedCorrectAnswerKey = normalizeCorrectAnswerKey(
+        q.questionType,
+        q.correctAnswer,
+      );
       const finalTimeSpent = computedDwellTimes[idx] ?? 0;
 
       return {
