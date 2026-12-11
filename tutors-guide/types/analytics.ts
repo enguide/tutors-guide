@@ -66,7 +66,7 @@ export interface AdaptiveStageTelemetry {
   baselineRaw: number;
   baselineTotal: number;
   routedSectionId: string;
-  routedTier: "hard" | "easy";
+  routedTier: "hard" | "medium" | "easy";
   routedRaw: number;
   routedTotal: number;
   domainScore: number;
