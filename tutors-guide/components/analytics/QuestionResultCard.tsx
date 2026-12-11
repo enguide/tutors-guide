@@ -246,7 +246,9 @@ function renderExamOptions(
   testId?: string,
   isApCsa = false,
 ) {
-  if ((item.responseType as string) === "FRQ_HANDWRITTEN") {
+  const respType = item.responseType as string;
+
+  if (respType === "FRQ_HANDWRITTEN") {
     return (
       <div className="pt-2 space-y-3 font-sans">
         <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -281,9 +283,8 @@ function renderExamOptions(
     );
   }
 
-  const respTypeStr = item.responseType as string;
-  if (respTypeStr === "FRQ_CODE" || respTypeStr === "FRQ_PROSE") {
-    const isCode = respTypeStr === "FRQ_CODE";
+  if (respType === "FRQ_CODE" || respType === "FRQ_PROSE") {
+    const isCode = respType === "FRQ_CODE";
     return (
       <div className="pt-2 space-y-3 font-sans">
         <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -326,7 +327,7 @@ function renderExamOptions(
     );
   }
 
-  if (item.responseType === "FR") {
+  if (respType === "FR") {
     return (
       <div className="pt-2 space-y-3 font-sans">
         <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -375,11 +376,90 @@ function renderExamOptions(
     );
   }
 
+  // Handle Multi-Blank Text Completion (TC_MULTI) post-test review
+  if (respType === "TC_MULTI") {
+    const userBlanks = (item.selectedOptionId || item.frqUserAnswer || "")
+      .split("|")
+      .map((s) => s.trim());
+    const keyBlanks = (item.correctAnswerKey || "")
+      .split("|")
+      .map((s) => s.trim());
+
+    return (
+      <div className="pt-2 space-y-3 font-sans">
+        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          Text Completion Blanks
+        </label>
+        {showSolution ? (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {keyBlanks.map((correctId, idx) => {
+              const userId = userBlanks[idx] || "(Blank)";
+              const blankCorrect =
+                userId.toUpperCase() === correctId.toUpperCase();
+              return (
+                <div
+                  key={idx}
+                  className={`p-3 rounded-sm border ${
+                    blankCorrect
+                      ? "border-neutral-900 dark:border-neutral-100 bg-white dark:bg-neutral-900"
+                      : "border-rose-500/60 bg-rose-50/40 dark:bg-rose-950/20"
+                  }`}
+                >
+                  <div className="text-[10px] font-bold uppercase text-neutral-500 mb-1">
+                    Blank ({idx + 1})
+                  </div>
+                  <div className="text-xs font-mono">
+                    <span className="text-neutral-500">Your Answer: </span>
+                    <strong
+                      className={
+                        blankCorrect
+                          ? "text-neutral-900 dark:text-neutral-100"
+                          : "text-rose-700 dark:text-[#ff9999]"
+                      }
+                    >
+                      {userId}
+                    </strong>
+                  </div>
+                  <div className="text-xs font-mono mt-0.5">
+                    <span className="text-neutral-500">Correct Key: </span>
+                    <strong className="text-neutral-900 dark:text-neutral-100">
+                      {correctId}
+                    </strong>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-3 rounded-sm border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 text-xs text-muted-foreground font-mono">
+            Multi-blank responses hidden. Click &ldquo;Reveal Solution&rdquo; to
+            compare each blank.
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Handle Single-Select (MC) and Multi-Select (MS)
+  const selectedSet = new Set(
+    (item.selectedOptionId ?? "")
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean),
+  );
+  const keySet = new Set(
+    (item.correctAnswerKey ?? "")
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean),
+  );
+
   return (
     <div className="space-y-3 pt-2">
       {item.options?.map((option) => {
-        const isSelected = showSolution && item.selectedOptionId === option.id;
-        const isAnswerKey = item.correctAnswerKey === option.id;
+        const optId = option.id.trim().toUpperCase();
+        const isSelected = showSolution && selectedSet.has(optId);
+        const isAnswerKey = keySet.has(optId);
 
         let cardStyle =
           "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
@@ -392,7 +472,7 @@ function renderExamOptions(
               "border-neutral-900 dark:border-neutral-100 ring-2 ring-neutral-900 dark:ring-neutral-100 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100";
             discStyle =
               "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 font-bold border-transparent";
-          } else if (isSelected && !item.isCorrect) {
+          } else if (isSelected && !isAnswerKey) {
             cardStyle =
               "border-rose-500/60 ring-2 ring-rose-500/35 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 dark:border-[#ff9999] dark:ring-[#ff9999]";
             discStyle =
@@ -403,11 +483,15 @@ function renderExamOptions(
         return (
           <div
             key={option.id}
-            className={`relative flex items-center px-3.5 sm:px-4 py-3 rounded-xl border text-left select-none transition-all ${cardStyle}`}
+            className={`relative flex items-center px-3.5 sm:px-4 py-3 ${
+              respType === "MS" ? "rounded-sm" : "rounded-xl"
+            } border text-left select-none transition-all ${cardStyle}`}
           >
             <div className="flex items-center gap-3 sm:gap-3.5 flex-1 min-w-0">
               <div
-                className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-sans transition-colors ${discStyle}`}
+                className={`shrink-0 w-6 h-6 ${
+                  respType === "MS" ? "rounded-[3px]" : "rounded-full"
+                } flex items-center justify-center text-xs font-sans transition-colors ${discStyle}`}
               >
                 {option.id}
               </div>
@@ -428,7 +512,8 @@ function renderExamOptions(
 
               {showSolution && isAnswerKey && (
                 <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-sans font-bold px-2 py-0.5 rounded-sm bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 shrink-0 ml-auto">
-                  <Check size={12} strokeWidth={3} /> Correct Key
+                  <Check size={12} strokeWidth={3} />{" "}
+                  {isSelected ? "Correct (Selected)" : "Correct Key"}
                 </span>
               )}
               {showSolution && isSelected && !isAnswerKey && (
