@@ -37,6 +37,8 @@ enum Category {
 
 enum QuestionType {
   MC
+  MS
+  TC_MULTI
   FR
   FRQ_HANDWRITTEN
   FRQ_CODE
