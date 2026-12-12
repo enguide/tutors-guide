@@ -6,7 +6,6 @@ import { QuestionFrontmatter } from "@/types/content";
 import { MarkdownQuestionRenderer } from "@/components/MarkdownQuestionRenderer";
 import { resolveQuestionSubParts } from "@/lib/frq/manifest";
 import { BluebookTextInput } from "./BluebookTextInput";
-import { CheckSquare, Square } from "lucide-react";
 
 export type QuestionOptionVariant = "sat" | "ap" | "act" | "gre";
 
@@ -147,40 +146,59 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
   // 2. Standard Typed Free Response / Grid-In / GRE Numeric Entry
   // -------------------------------------------------------------
   if (question.questionType === "FR") {
-    if (variant === "gre" && question.isFractionEntry) {
-      const [numPart = "", denPart = ""] = frqAnswer.split("/");
-      const updateFraction = (nextNum: string, nextDen: string) => {
-        if (!nextNum && !nextDen) {
-          onSetFrqAnswer("");
-        } else {
-          onSetFrqAnswer(`${nextNum}/${nextDen}`);
-        }
-      };
+    if (variant === "gre") {
+      if (question.isFractionEntry) {
+        const [numPart = "", denPart = ""] = frqAnswer.split("/");
+        const updateFraction = (nextNum: string, nextDen: string) => {
+          if (!nextNum && !nextDen) {
+            onSetFrqAnswer("");
+          } else {
+            onSetFrqAnswer(`${nextNum}/${nextDen}`);
+          }
+        };
+
+        return (
+          <div className="pt-4 flex justify-center font-sans">
+            <div className="inline-flex flex-col items-center gap-1.5">
+              <input
+                type="text"
+                aria-label="Numerator"
+                spellCheck={false}
+                autoComplete="off"
+                value={numPart}
+                onChange={(e) => updateFraction(e.target.value, denPart)}
+                onBlur={onCommitFrqAnswer}
+                className="w-28 h-8 px-2 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+              />
+              <div className="w-32 h-[1.5px] bg-[#111111]" />
+              <input
+                type="text"
+                aria-label="Denominator"
+                spellCheck={false}
+                autoComplete="off"
+                value={denPart}
+                onChange={(e) => updateFraction(numPart, e.target.value)}
+                onBlur={onCommitFrqAnswer}
+                className="w-28 h-8 px-2 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+              />
+            </div>
+          </div>
+        );
+      }
 
       return (
-        <div className="pt-4 space-y-3 font-sans">
-          <span className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
-            Enter Fraction
-          </span>
-          <div className="inline-flex flex-col items-center gap-1.5 p-3 border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 rounded-[3px]">
-            <input
-              type="text"
-              aria-label="Numerator"
-              value={numPart}
-              onChange={(e) => updateFraction(e.target.value, denPart)}
-              onBlur={onCommitFrqAnswer}
-              className="w-28 h-9 px-2.5 text-center font-mono text-sm border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#183059]"
-            />
-            <div className="w-32 h-[2px] bg-neutral-800 dark:bg-neutral-200" />
-            <input
-              type="text"
-              aria-label="Denominator"
-              value={denPart}
-              onChange={(e) => updateFraction(numPart, e.target.value)}
-              onBlur={onCommitFrqAnswer}
-              className="w-28 h-9 px-2.5 text-center font-mono text-sm border border-neutral-400 dark:border-neutral-600 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 rounded-[2px] focus:outline-none focus:ring-2 focus:ring-[#183059]"
-            />
-          </div>
+        <div className="pt-4 flex justify-center font-sans">
+          <input
+            id="frq-input"
+            type="text"
+            aria-label="Numeric Entry"
+            spellCheck={false}
+            autoComplete="off"
+            value={frqAnswer}
+            onChange={(e) => onSetFrqAnswer(e.target.value)}
+            onBlur={onCommitFrqAnswer}
+            className="w-36 h-9 px-3 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+          />
         </div>
       );
     }
@@ -191,7 +209,7 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
           htmlFor="frq-input"
           className="block text-xs font-bold uppercase tracking-wider text-muted-foreground"
         >
-          {variant === "gre" ? "Numeric Entry" : "Answer"}
+          Answer
         </label>
         <div className="max-w-xs">
           <BluebookTextInput
@@ -211,20 +229,22 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
     "[&_img]:max-h-64 [&_img]:w-auto [&_img]:object-contain [&_img]:my-1";
 
   // -------------------------------------------------------------
-  // 2b. GRE PowerPrep Presentation (TC_MULTI, MS, Quant Comparison, MC)
+  // 2b. GRE PowerPrep Presentation (Fixed ETS Light Theme)
   // -------------------------------------------------------------
   if (variant === "gre") {
-    // A. Multi-Blank Text Completion (2- or 3-column ETS choice matrix)
+    // A. Multi-Blank Text Completion (2- or 3-column ETS choice table)
     if (question.questionType === "TC_MULTI" && question.blankGroups) {
       const selectedSlots = (selectedOptionId ?? "").split("|");
       const colCount = question.blankGroups.length;
 
       return (
-        <div className="pt-2">
+        <div className="pt-2 flex justify-center">
           <div
             className={`grid grid-cols-1 ${
-              colCount === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"
-            } gap-4`}
+              colCount === 2
+                ? "sm:grid-cols-2 max-w-[540px]"
+                : "sm:grid-cols-3 max-w-[780px]"
+            } gap-5 w-full`}
           >
             {question.blankGroups.map((group) => {
               const chosenForBlank = (
@@ -232,14 +252,11 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
               ).trim();
 
               return (
-                <div
-                  key={group.blankIndex}
-                  className="border border-neutral-300 dark:border-neutral-700 rounded-[3px] overflow-hidden bg-white dark:bg-neutral-900"
-                >
-                  <div className="bg-[#e8eef7] dark:bg-neutral-800 px-3 py-2 border-b border-neutral-300 dark:border-neutral-700 text-center text-xs font-bold text-[#183059] dark:text-blue-200">
+                <div key={group.blankIndex} className="flex flex-col">
+                  <div className="pb-2.5 text-center font-serif text-[15px] text-[#111111]">
                     {group.label || `Blank (${group.blankIndex + 1})`}
                   </div>
-                  <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+                  <div className="border border-[#222222] divide-y divide-[#222222] bg-white">
                     {group.options.map((opt) => {
                       const isSelected = chosenForBlank === opt.id;
                       const token = `${group.blankIndex}:${opt.id}`;
@@ -249,10 +266,10 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                           key={opt.id}
                           type="button"
                           onClick={() => onSelectOption(token)}
-                          className={`w-full px-3.5 py-2.5 text-left font-serif text-[15px] transition-colors cursor-pointer flex items-center justify-between ${
+                          className={`w-full py-1.5 px-3 text-center font-serif text-[15.5px] leading-snug transition-colors cursor-pointer flex items-center justify-center focus:outline-none ${
                             isSelected
-                              ? "bg-[#183059] text-white font-semibold"
-                              : "hover:bg-blue-50/70 dark:hover:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                              ? "bg-black text-white [&_*]:!text-white"
+                              : "bg-white text-[#111111] [&_*]:!text-[#111111] hover:bg-[#f2f2f2]"
                           }`}
                         >
                           <MarkdownQuestionRenderer
@@ -261,7 +278,7 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                             testId={testId}
                             manifestBasePath={manifestBasePath}
                             disableFigureViewer={true}
-                            className="prose-p:mb-0"
+                            className="prose-p:mb-0 text-center"
                           />
                         </button>
                       );
@@ -275,7 +292,49 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
       );
     }
 
-    // B. Multi-Select & Sentence Equivalence (Square Checkboxes)
+    // B. Single-Blank Text Completion (ETS centered 1-column bordered table)
+    const isSingleBlankTextCompletion =
+      question.questionType === "MC" &&
+      !question.quantComparison &&
+      !question.stimulus &&
+      !question.passage &&
+      question.prompt.includes("______");
+
+    if (isSingleBlankTextCompletion) {
+      return (
+        <div className="pt-2 flex justify-center">
+          <div className="w-full max-w-[260px] border border-[#222222] divide-y divide-[#222222] bg-white">
+            {question.options?.map((option) => {
+              const isSelected = selectedOptionId === option.id;
+
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => onSelectOption(option.id)}
+                  className={`w-full py-1.5 px-3 text-center font-serif text-[15.5px] leading-snug transition-colors cursor-pointer flex items-center justify-center focus:outline-none ${
+                    isSelected
+                      ? "bg-black text-white [&_*]:!text-white"
+                      : "bg-white text-[#111111] [&_*]:!text-[#111111] hover:bg-[#f2f2f2]"
+                  }`}
+                >
+                  <MarkdownQuestionRenderer
+                    content={option.text}
+                    category={category}
+                    testId={testId}
+                    manifestBasePath={manifestBasePath}
+                    disableFigureViewer={true}
+                    className="prose-p:mb-0 text-center"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // C. Multi-Select & Sentence Equivalence (Square Checkboxes with Corner-to-Corner X)
     if (question.questionType === "MS") {
       const selectedSet = new Set(
         (selectedOptionId ?? "")
@@ -285,21 +344,19 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
       );
       const maxCap = question.maxSelections;
       const isAtCap = typeof maxCap === "number" && selectedSet.size >= maxCap;
+      const isCenteredColumn =
+        !question.stimulus && !question.passage && maxCap === 2;
 
       return (
-        <div className="space-y-3 pt-2">
-          {typeof maxCap === "number" && (
-            <div className="text-xs font-semibold text-[#183059] dark:text-blue-300">
-              Selected {selectedSet.size} of {maxCap} required choices
-            </div>
-          )}
-
+        <div
+          className={`pt-2 ${
+            isCenteredColumn ? "flex flex-col items-center" : ""
+          }`}
+        >
           <div
-            className={
-              maxCap === 2 && (question.options?.length ?? 0) === 6
-                ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
-                : "space-y-2.5"
-            }
+            className={`space-y-3 ${
+              isCenteredColumn ? "w-full max-w-xs" : "w-full"
+            }`}
           >
             {question.options?.map((option) => {
               const isSelected = selectedSet.has(option.id);
@@ -311,22 +368,41 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                   type="button"
                   disabled={isDisabled}
                   onClick={() => onSelectOption(option.id)}
-                  className={`flex items-start gap-3 px-4 py-3 rounded-[3px] border text-left transition-colors cursor-pointer ${
-                    isSelected
-                      ? "border-[#183059] bg-blue-50/70 dark:border-blue-400 dark:bg-blue-950/40"
-                      : isDisabled
-                        ? "border-neutral-200 dark:border-neutral-800 opacity-45 cursor-not-allowed bg-neutral-50 dark:bg-neutral-900/50"
-                        : "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:border-[#183059] dark:hover:border-blue-400"
+                  className={`w-full flex items-start gap-3.5 px-2 py-1 text-left cursor-pointer bg-white focus:outline-none ${
+                    isDisabled
+                      ? "opacity-45 cursor-not-allowed"
+                      : "hover:bg-[#f6f6f6]"
                   }`}
                 >
-                  <span className="mt-0.5 shrink-0 text-[#183059] dark:text-blue-300">
-                    {isSelected ? (
-                      <CheckSquare className="w-4 h-4" />
-                    ) : (
-                      <Square className="w-4 h-4" />
+                  {/* ETS 16x16 Square Checkbox with Corner-to-Corner Diagonal Cross */}
+                  <span className="mt-[3px] w-4 h-4 border border-[#222222] bg-white flex items-center justify-center shrink-0">
+                    {isSelected && (
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="w-full h-full block"
+                        aria-hidden="true"
+                      >
+                        <line
+                          x1="0"
+                          y1="0"
+                          x2="16"
+                          y2="16"
+                          stroke="#111111"
+                          strokeWidth="1.4"
+                        />
+                        <line
+                          x1="16"
+                          y1="0"
+                          x2="0"
+                          y2="16"
+                          stroke="#111111"
+                          strokeWidth="1.4"
+                        />
+                      </svg>
                     )}
                   </span>
-                  <div className="flex-1 min-w-0 font-serif text-[15.5px] leading-[1.6] text-neutral-900 dark:text-neutral-100">
+
+                  <div className="flex-1 min-w-0 font-serif text-[16px] leading-[1.45] text-[#111111] [&_*]:!text-[#111111]">
                     <MarkdownQuestionRenderer
                       content={option.text}
                       category={category}
@@ -344,16 +420,22 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
       );
     }
 
-    // C. Standard Single-Select MC (including Quantitative Comparison & Select-in-Passage)
+    // D. Quantitative Comparison & Standard Single-Select MC (ETS Ellipse Radio Buttons)
+    const isCenteredSingleCol =
+      !question.stimulus &&
+      !question.passage &&
+      !question.quantComparison &&
+      (question.options?.every((o) => o.text.length < 24) ?? false);
+
     return (
-      <div className="space-y-5 pt-2">
+      <div className="space-y-6 pt-1">
         {question.quantComparison && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="border border-neutral-300 dark:border-neutral-700 rounded-[3px] p-4 bg-neutral-50/70 dark:bg-neutral-950 text-center space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider underline underline-offset-4 text-[#183059] dark:text-blue-300">
+          <div className="grid grid-cols-2 gap-8 max-w-xl mx-auto pt-2 pb-1">
+            <div className="text-center space-y-2.5">
+              <div className="font-serif text-[15.5px] underline underline-offset-4 text-[#111111]">
                 Quantity A
               </div>
-              <div className="font-serif text-[16px] text-neutral-900 dark:text-neutral-100 pt-1">
+              <div className="font-serif text-[16px] leading-snug text-[#111111] [&_*]:!text-[#111111]">
                 <MarkdownQuestionRenderer
                   content={question.quantComparison.quantityA}
                   category={category}
@@ -365,11 +447,11 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
               </div>
             </div>
 
-            <div className="border border-neutral-300 dark:border-neutral-700 rounded-[3px] p-4 bg-neutral-50/70 dark:bg-neutral-950 text-center space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider underline underline-offset-4 text-[#183059] dark:text-blue-300">
+            <div className="text-center space-y-2.5">
+              <div className="font-serif text-[15.5px] underline underline-offset-4 text-[#111111]">
                 Quantity B
               </div>
-              <div className="font-serif text-[16px] text-neutral-900 dark:text-neutral-100 pt-1">
+              <div className="font-serif text-[16px] leading-snug text-[#111111] [&_*]:!text-[#111111]">
                 <MarkdownQuestionRenderer
                   content={question.quantComparison.quantityB}
                   category={category}
@@ -383,35 +465,33 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
           </div>
         )}
 
-        <div className="space-y-2.5">
+        <div
+          className={
+            question.quantComparison
+              ? "max-w-lg mx-auto space-y-2.5"
+              : isCenteredSingleCol
+                ? "max-w-[140px] mx-auto space-y-2.5"
+                : "space-y-3"
+          }
+        >
           {question.options?.map((option) => {
             const isSelected = selectedOptionId === option.id;
 
             return (
               <button
-                key={option.id}
+                key={`${question.id}-${option.id}`}
                 type="button"
                 onClick={() => onSelectOption(option.id)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-[3px] border text-left transition-colors cursor-pointer ${
-                  isSelected
-                    ? "border-[#183059] bg-blue-50/70 dark:border-blue-400 dark:bg-blue-950/40"
-                    : "border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:border-[#183059] dark:hover:border-blue-400"
-                }`}
+                className="w-full flex items-start gap-3.5 px-2 py-1 text-left cursor-pointer bg-white hover:bg-[#f6f6f6] focus:outline-none"
               >
-                {/* ETS Oval Radio Indicator */}
+                {/* ETS Ellipse Radio Button (instant state snap, no cross-question transition) */}
                 <span
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                    isSelected
-                      ? "border-[#183059] bg-[#183059] dark:border-blue-400 dark:bg-blue-400"
-                      : "border-neutral-500 dark:border-neutral-400"
+                  className={`mt-[4px] w-[24px] h-[15px] rounded-[50%] border border-[#222222] shrink-0 ${
+                    isSelected ? "bg-black" : "bg-white"
                   }`}
-                >
-                  {isSelected && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-white dark:bg-neutral-950" />
-                  )}
-                </span>
+                />
 
-                <div className="flex-1 min-w-0 font-serif text-[15.5px] leading-[1.6] text-neutral-900 dark:text-neutral-100">
+                <div className="flex-1 min-w-0 font-serif text-[16px] leading-[1.45] text-[#111111] [&_*]:!text-[#111111]">
                   <MarkdownQuestionRenderer
                     content={option.text}
                     category={category}
