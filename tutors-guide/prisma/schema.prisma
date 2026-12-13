@@ -39,6 +39,7 @@ enum QuestionType {
   MC
   MS
   TC_MULTI
+  SELECT_IN_PASSAGE
   FR
   FRQ_HANDWRITTEN
   FRQ_CODE

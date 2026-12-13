@@ -1,0 +1,211 @@
+\documentclass[11pt,letterpaper]{article}
+
+% pdfLaTeX-compatible encoding and fonts
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.8in]{geometry}
+
+% Math, formatting, and layout packages
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[bookmarks=true, bookmarksnumbered=true, colorlinks=true, linkcolor=etsnavy]{hyperref}
+
+% Custom colors and styling
+\definecolor{etsnavy}{RGB}{24,48,89}
+\definecolor{lightgraybg}{RGB}{246,248,250}
+\definecolor{bordergray}{RGB}{200,208,216}
+\definecolor{promptbg}{RGB}{249,251,254}
+\definecolor{easybg}{RGB}{252,244,242}
+\definecolor{medbg}{RGB}{242,247,252}
+\definecolor{hardbg}{RGB}{242,250,245}
+
+\newmdenv[
+backgroundcolor=promptbg,
+linecolor=etsnavy,
+linewidth=1.1pt,
+innertopmargin=10pt,
+innerbottommargin=10pt,
+innerleftmargin=12pt,
+innerrightmargin=12pt,
+skipabove=6pt,
+skipbelow=10pt
+]{promptbox}
+
+\newmdenv[
+backgroundcolor=lightgraybg,
+linecolor=bordergray,
+linewidth=0.8pt,
+innertopmargin=8pt,
+innerbottommargin=8pt,
+innerleftmargin=10pt,
+innerrightmargin=10pt,
+skipabove=6pt,
+skipbelow=10pt
+]{guidebox}
+
+\newcommand{\metaheader}[4]{%
+	\noindent\textbf{\color{etsnavy}#1} \hfill \texttt{[#2 | #3 | Time Limit: #4]}\par\vspace{4pt}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{etsnavy}\textbf{GRE General Test --- Analytical Writing \& MST Scoring Reference}}
+\fancyhead[R]{\small\texttt{AWA-ISSUE-01}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+	
+	\begin{center}
+		{\Large\bfseries\color{etsnavy} GRE General Test --- Analytical Writing Section}\\[4pt]
+		{\large Complete Task Specification, 0--6 Holistic Rubric \& MST Scoring Reference}
+	\end{center}
+	\vspace{8pt}
+	\hrule
+	\vspace{12pt}
+	
+	% ==============================================================================
+	% SECTION 1: PLATFORM TIMER & TEST-TAKER INSTRUCTIONS
+	% ==============================================================================
+	\section{Analyze an Issue Task (AWA-ISSUE-01)}
+	\metaheader{Task Specification}{AWA-ISSUE-01}{Analytical Writing}{30 Minutes}
+	
+	\noindent \textbf{Platform Delivery Specifications:}
+	\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+		\item \textbf{Timer:} $30:00$ countdown clock (standard accommodations); plain-text editor with basic insert, delete, cut, copy, paste, and undo functions (spell-check and grammar-check disabled).
+		\item \textbf{Scoring Granularity:} Reported on a $0.0$ to $6.0$ scale in half-point ($0.5$) increments.
+	\end{itemize}
+	
+	\vspace{6pt}
+	
+	\begin{promptbox}
+		\noindent \textbf{\color{etsnavy}Directions:} You have \textbf{30 minutes} to plan and compose a response to the issue topic below. A response to any other topic will receive a score of zero. Take a few minutes to consider the issue and plan a response before you begin writing. Be sure to organize your ideas clearly and develop them fully with relevant reasons and examples.
+		
+		\vspace{8pt}
+		\hrule
+		\vspace{8pt}
+		
+		\noindent \textit{``Universities should require all undergraduate students to complete coursework outside their primary field of study, because narrow specialization early in higher education limits a graduate's ability to solve complex real-world problems.''}
+		
+		\vspace{8pt}
+		\noindent \textbf{Task Prompt:} Write a response in which you discuss the extent to which you agree or disagree with the statement and explain your reasoning for the position you take. In developing and supporting your position, you should consider ways in which the statement might or might not hold true and explain how these considerations shape your position.
+	\end{promptbox}
+	
+	\vspace{10pt}
+	
+	% ==============================================================================
+	% SECTION 2: 0-6 HOLISTIC SCORING RUBRIC
+	% ==============================================================================
+	\section{Holistic Scoring Rubric (0--6 Scale)}
+	
+	\noindent Evaluators (human raters and automated scoring engines) assign a single holistic score reflecting overall critical thinking and analytical writing proficiency rather than isolated mechanical features:
+	
+	\vspace{6pt}
+	\begin{center}
+		\renewcommand{\arraystretch}{1.22}
+		\begin{tabular}{>{\centering\bfseries\color{etsnavy}}p{0.10\textwidth} p{0.20\textwidth} p{0.62\textwidth}}
+			\toprule
+			\textbf{Score} & \textbf{Descriptor} & \textbf{Holistic Performance Criteria} \\
+			\midrule
+			\rowcolor{lightgraybg}
+			6 & Outstanding &
+			Presents an insightful, well-crafted analysis of the complexities of the issue and conveys meaning skillfully. Articulates a clear, nuanced position; develops ideas with compelling, well-chosen reasons and persuasive examples; anticipates and cogently addresses major counterarguments or boundary conditions; organizes paragraphs with seamless logical transitions; demonstrates superior control of varied sentence structure and precise academic diction with virtually no grammatical errors. \\
+			\midrule
+			5 & Strong &
+			Presents a thoughtful, well-developed analysis of the issue and conveys meaning clearly. Takes a clear position and supports it with relevant, well-elaborated reasons and examples; acknowledges and engages plausible qualifications or opposing perspectives; maintains a coherent, logical progression throughout; demonstrates facility with language, varied syntax, and generally accurate mechanics with only minor, non-intrusive errors. \\
+			\midrule
+			\rowcolor{lightgraybg}
+			4 & Competent &
+			Presents a competent analysis of the issue and conveys meaning adequately. States a clear position and develops it with relevant reasons and examples, though support may occasionally remain general or uneven; recognizes at least one complication or counterargument, even if only briefly addressed; organizes ideas logically with adequate transitions; demonstrates sufficient control of standard written English, with occasional grammatical or diction flaws that do not obscure meaning. \\
+			\midrule
+			3 & Limited &
+			Demonstrates some competence in analytical writing but is flawed in one or more critical areas. May adopt a vague or inconsistent position; offers overly general, repetitive, or weakly connected reasons and examples; ignores significant complexities or counterarguments; exhibits weak paragraph organization or abrupt transitions; contains noticeable errors in grammar, usage, or sentence structure that occasionally impede clarity. \\
+			\midrule
+			\rowcolor{lightgraybg}
+			2 & Seriously Flawed &
+			Demonstrates serious weaknesses in analytical writing. Position may be unclear or largely undeveloped; relies on unsupported assertions, tangential anecdotes, or circular reasoning; lacks coherent organizational structure; displays frequent and severe errors in syntax, word choice, and mechanics that regularly obscure the writer's meaning. \\
+			\midrule
+			1 & Fundamentally Deficient &
+			Demonstrates fundamental deficiencies in both critical thinking and writing skills. Provides little or no coherent analysis of the prompt; consists of disjointed statements or severe misunderstanding of the task; pervasive errors in grammar, usage, and sentence formation render the text largely unintelligible. \\
+			\midrule
+			\rowcolor{lightgraybg}
+			0 & Unscorable &
+			Response is blank, entirely off-topic (written on a different prompt), written in a foreign language, consists solely of copied prompt text, or contains incomprehensible character strings. \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\vspace{8pt}
+	
+	% ==============================================================================
+	% SECTION 3: SCORE 6 BENCHMARK OUTLINE
+	% ==============================================================================
+	\begin{guidebox}
+		\textbf{\color{etsnavy}Benchmark Analysis Guide (Calibration Reference for Score 5.5--6.0 Essays):}
+		\begin{itemize}[leftmargin=1.5em, itemsep=3pt]
+			\item \textbf{Nuanced Thesis (Qualified Agreement):} Endorses broad general-education requirements for undergraduates while qualifying that the optimal balance between breadth and specialization depends on the discipline's technical depth and the timing of training (undergraduate vs. graduate/professional).
+			\item \textbf{Supporting Evidence (Why Breadth Matters):} Complex contemporary challenges---such as climate policy, AI governance, or public-health logistics---cut across quantitative modeling, institutional economics, and human behavior; historical breakthroughs frequently emerge at disciplinary intersections.
+			\item \textbf{Counterargument \& Boundary Conditions:} Fields with steep, cumulative prerequisites (such as biomedical engineering, theoretical physics, or conservatory music) require intensive early immersion to achieve baseline competence within four years, and superficial ``checkbox'' electives add little value unless intentionally integrated with core coursework.
+			\item \textbf{Synthesis Resolution:} Concludes that universities should mandate structured, problem-centered interdisciplinary breadth (e.g., ethics for engineers, data literacy for humanists) rather than unfocused distribution credits, preserving rigorous major mastery while preventing intellectual tunnel vision.
+		\end{itemize}
+	\end{guidebox}
+	
+	\clearpage
+	
+	% ==============================================================================
+	% SECTION 4: MST SCORING & ROUTING REFERENCE (130-170 SCALE)
+	% ==============================================================================
+	\section{Multistage Adaptive Scoring Engine (130--170 Scale)}
+	
+	\noindent Both Quantitative Reasoning and Verbal Reasoning follow an identical $12 + 15 = 27$-item multistage adaptive (MST) structure. After completing the 12-item Stage 1 Routing section, the scoring engine assigns the test-taker to one of three 15-item Stage 2 pools based on Stage 1 raw accuracy:
+	
+	\vspace{6pt}
+	\begin{center}
+		\begin{tabular}{l c c c}
+			\toprule
+			\textbf{Stage 1 Raw Score} & \textbf{Assigned Stage 2 Tier} & \textbf{Achievable Scaled Range} & \textbf{Routing Penalty / Bonus} \\
+			\midrule
+			\rowcolor{easybg}
+			$0 - 4$ correct & \textbf{Stage 2: Easy} & $130 - 153$ & Ceiling capped at $153$ \\
+			\rowcolor{medbg}
+			$5 - 8$ correct & \textbf{Stage 2: Medium} & $139 - 162$ & Mid-band anchor ($139 - 162$) \\
+			\rowcolor{hardbg}
+			$9 - 12$ correct & \textbf{Stage 2: Hard} & $148 - 170$ & Floor protected at $148$ \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+	\vspace{8pt}
+	\begin{center}
+		\renewcommand{\arraystretch}{1.12}
+		\begin{tabular}{>{\bfseries}c | >{\columncolor{easybg}}c >{\columncolor{medbg}}c >{\columncolor{hardbg}}c || >{\bfseries}c | >{\columncolor{easybg}}c >{\columncolor{medbg}}c >{\columncolor{hardbg}}c}
+			\toprule
+			\textbf{Total Raw} & \textbf{Easy} & \textbf{Medium} & \textbf{Hard} & \textbf{Total Raw} & \textbf{Easy} & \textbf{Medium} & \textbf{Hard} \\
+			\textbf{(out of 27)} & \textbf{(S1: 0--4)} & \textbf{(S1: 5--8)} & \textbf{(S1: 9--12)} & \textbf{(out of 27)} & \textbf{(S1: 0--4)} & \textbf{(S1: 5--8)} & \textbf{(S1: 9--12)} \\
+			\midrule
+			0  & 130 & --- & --- & 14 & 148 & 152 & 156 \\
+			1  & 131 & --- & --- & 15 & 149 & 153 & 157 \\
+			2  & 133 & --- & --- & 16 & 150 & 154 & 158 \\
+			3  & 134 & --- & --- & 17 & 151 & 156 & 160 \\
+			4  & 136 & --- & --- & 18 & 152 & 157 & 161 \\
+			5  & 137 & 139 & --- & 19 & 153 & 158 & 162 \\
+			6  & 138 & 141 & --- & 20 & --- & 159 & 163 \\
+			7  & 140 & 142 & --- & 21 & --- & 160 & 164 \\
+			8  & 141 & 144 & --- & 22 & --- & 161 & 165 \\
+			9  & 142 & 145 & 148 & 23 & --- & 162 & 166 \\
+			10 & 144 & 147 & 150 & 24 & --- & --- & 167 \\
+			11 & 145 & 148 & 151 & 25 & --- & --- & 168 \\
+			12 & 146 & 149 & 153 & 26 & --- & --- & 169 \\
+			13 & 147 & 151 & 154 & 27 & --- & --- & 170 \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+	
+\end{document}

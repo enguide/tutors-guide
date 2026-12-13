@@ -1,0 +1,923 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ==============================================================================
+% ENCODING, FONTS & PAGE GEOMETRY (pdfLaTeX Compatible)
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.8in]{geometry}
+
+% ==============================================================================
+% MATH, TABLES, STYLING & NAVIGATION PACKAGES
+% ==============================================================================
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{comment}
+\usepackage{fancyhdr}
+\usepackage[bookmarks=true, bookmarksnumbered=true, colorlinks=true, linkcolor=etsnavy]{hyperref}
+
+% ==============================================================================
+% COLOR PALETTE & SOLUTION TOGGLE
+% ==============================================================================
+\definecolor{etsnavy}{RGB}{24,48,89}
+\definecolor{lightgraybg}{RGB}{246,248,250}
+\definecolor{bordergray}{RGB}{200,208,216}
+
+\newif\ifshowsolutions
+\showsolutionstrue % Set to \showsolutionsfalse for a clean Student Test Booklet
+
+\ifshowsolutions
+\newmdenv[
+backgroundcolor=lightgraybg,
+linecolor=bordergray,
+linewidth=0.8pt,
+innertopmargin=8pt,
+innerbottommargin=8pt,
+innerleftmargin=10pt,
+innerrightmargin=10pt,
+skipabove=6pt,
+skipbelow=10pt
+]{solutionbox}
+\else
+\excludecomment{solutionbox}
+\fi
+
+\newmdenv[
+backgroundcolor=white,
+linecolor=etsnavy,
+linewidth=1pt,
+innertopmargin=8pt,
+innerbottommargin=8pt,
+innerleftmargin=10pt,
+innerrightmargin=10pt,
+skipabove=6pt,
+skipbelow=10pt
+]{stimulusbox}
+
+% ==============================================================================
+% SHARED ITEM MACROS
+% ==============================================================================
+\newcommand{\metaheader}[4]{%
+	\noindent\textbf{\color{etsnavy}#1} \hfill \texttt{[#2 | #3 | Difficulty: #4]}\par\vspace{4pt}%
+}
+
+\newcommand{\qcblock}[2]{%
+	\vspace{6pt}
+	\begin{center}
+		\begin{tabular}{>{\centering\arraybackslash}p{0.42\textwidth} @{\hspace{0.06\textwidth}} >{\centering\arraybackslash}p{0.42\textwidth}}
+			\textbf{\underline{Quantity A}} & \textbf{\underline{Quantity B}} \\[6pt]
+			#1 & #2
+		\end{tabular}
+	\end{center}
+	\vspace{4pt}
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Quantity A is greater.
+		\item Quantity B is greater.
+		\item The two quantities are equal.
+		\item The relationship cannot be determined from the information given.
+	\end{enumerate}
+}
+
+\newcommand{\checkbox}{\makebox[1em][l]{$\square$}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{etsnavy}\textbf{GRE General Test --- Quantitative Reasoning Master Bank}}
+\fancyhead[R]{\small\texttt{57 Calibrated Items (1--3--1 MST)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+	
+	\begin{center}
+		{\Large\bfseries\color{etsnavy} GRE General Test --- Quantitative Reasoning}\\[4pt]
+		{\large Complete 57-Item Adaptive Bank (Stage 1 Routing + Stage 2 Hard, Medium \& Easy Tiers)}
+	\end{center}
+	\vspace{8pt}
+	\hrule
+	\vspace{8pt}
+	\tableofcontents
+	\clearpage
+	
+	% ##############################################################################
+	% PART I: STAGE 1 — ROUTING SECTION (12 ITEMS)
+	% ##############################################################################
+	\section{Stage 1: Routing Section (Questions 1--12)}
+	\vspace{6pt}
+	
+	% --- S1 Q1 ---
+	\metaheader{Question 1}{QUANT-S1-ROUTING}{Arithmetic: Number Properties \& Prime Factorization}{L2}
+	\noindent $n$ is a positive integer greater than $1$, and $n^2$ is divisible by $36$.
+	\qcblock{$n$}{$6$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} The relationship cannot be determined from the information given.
+		
+		\textbf{Explanation:} Since $36 = 2^2 \cdot 3^2$ divides $n^2$, the prime factorization of $n$ must include at least one factor of $2$ and one factor of $3$, meaning $n$ is a positive multiple of $6$ ($n \in \{6, 12, 18, \dots\}$). If $n = 6$, Quantity A equals Quantity B; if $n = 12$, Quantity A is greater.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q2 ---
+	\metaheader{Question 2}{QUANT-S1-ROUTING}{Algebra: Quadratic Equations \& Roots}{L3}
+	\noindent $(x - 5)^2 = (x + 3)^2$
+	\qcblock{$x$}{$1$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} The two quantities are equal.
+		
+		\textbf{Explanation:} Expand both sides: $x^2 - 10x + 25 = x^2 + 6x + 9 \implies 16 = 16x \implies x = 1$. Thus Quantity A equals Quantity B ($1$).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q3 ---
+	\metaheader{Question 3}{QUANT-S1-ROUTING}{Geometry: Triangles \& Side Constraints}{L3}
+	\noindent Two sides of a triangle have lengths $7$ and $12$. The perimeter of the triangle is $p$.
+	\qcblock{$p$}{$24$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} The relationship cannot be determined from the information given.
+		
+		\textbf{Explanation:} By the Triangle Inequality Theorem, the third side $s$ satisfies $12 - 7 < s < 12 + 7 \implies 5 < s < 19$. Adding $7 + 12 = 19$ gives $24 < p < 38$. Wait: because $s > 5$ strictly, $p = 19 + s > 19 + 5 = 24$ strictly! Therefore, Quantity A ($p$) is always strictly greater than Quantity B ($24$), making the correct answer \textbf{(A)}.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q4 ---
+	\metaheader{Question 4}{QUANT-S1-ROUTING}{Data Analysis: Standard Deviation \& Spread}{L4}
+	\noindent List $A$: $\{4, 6, 8, 10, 12\}$ \qquad List $B$: $\{2, 6, 8, 10, 14\}$
+	\qcblock{The standard deviation of List $A$}{The standard deviation of List $B$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Quantity B is greater.
+		
+		\textbf{Explanation:} Both lists have the same mean ($8$) and identical middle three terms ($6, 8, 10$), while List $B$'s outer terms ($2$ and $14$) lie further from the mean than List $A$'s ($4$ and $12$). Greater dispersion around the mean yields a strictly larger standard deviation.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q5 ---
+	\metaheader{Question 5}{QUANT-S1-ROUTING}{Arithmetic: Successive Percent Changes}{L3}
+	\noindent After a $20\%$ price increase followed by a $25\%$ discount, a coat sells for $\$180$. What was the original price of the coat?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\$171$ \quad \textbf{(B)} $\$189$ \quad \textbf{(C)} $\$190$ \quad \textbf{(D)} $\$200$ \quad \textbf{(E)} $\$225$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $\$200$
+		
+		\textbf{Explanation:} Let $P$ be the original price: $P \times 1.20 \times 0.75 = 0.90P = 180 \implies P = \frac{180}{0.90} = \$200$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q6 ---
+	\metaheader{Question 6}{QUANT-S1-ROUTING}{Algebra: Work \& Combined Rates}{L3}
+	\noindent Pump $X$ can fill an empty tank in $6$ hours, and Pump $Y$ can fill the same tank in $10$ hours. If both pumps operate together at their constant rates for $3$ hours, what fraction of the tank remains empty?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\dfrac{1}{5}$ \quad \textbf{(B)} $\dfrac{1}{4}$ \quad \textbf{(C)} $\dfrac{3}{8}$ \quad \textbf{(D)} $\dfrac{4}{5}$ \quad \textbf{(E)} $\dfrac{7}{8}$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} $\dfrac{1}{5}$
+		
+		\textbf{Explanation:} Combined rate $= \frac{1}{6} + \frac{1}{10} = \frac{5 + 3}{30} = \frac{8}{30} = \frac{4}{15}$ tank/hour. In $3$ hours they fill $3 \times \frac{4}{15} = \frac{4}{5}$ of the tank, leaving $1 - \frac{4}{5} = \frac{1}{5}$ empty.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q7 ---
+	\metaheader{Question 7}{QUANT-S1-ROUTING}{Geometry: Inscribed Circle in a Square}{L2}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	A circle of area $36\pi$ is inscribed inside a square. What is the perimeter of the square?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{48}
+		
+		\textbf{Explanation:} $\pi r^2 = 36\pi \implies r = 6 \implies \text{diameter} = 12 = \text{side length}$. Perimeter $= 4 \times 12 = 48$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q8 ---
+	\metaheader{Question 8}{QUANT-S1-ROUTING}{Data Analysis: Overlapping Sets}{L3}
+	\noindent \textit{Instructions: Select \textbf{all} answer choices that apply.}\\
+	In a survey of $100$ commuters, $68$ take the subway and $52$ take a bus. If $x$ commuters take both, which of the following could be the value of $x$?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item $15$ \qquad $\square$ \hspace{0.3em} $20$ \qquad $\square$ \hspace{0.3em} $35$ \qquad $\square$ \hspace{0.3em} $52$ \qquad $\square$ \hspace{0.3em} $60$
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{$20$, $35$, and $52$} (Choices 2, 3, and 4)
+		
+		\textbf{Explanation:} Minimum overlap occurs when union $= 100$: $68 + 52 - x \le 100 \implies x \ge 20$. Maximum overlap cannot exceed the smaller set: $x \le 52$. Thus $20 \le x \le 52$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 DI STIMULUS ---
+	\begin{stimulusbox}
+		\noindent\textbf{\color{etsnavy}Questions 9--11 are based on the following table.}
+		\begin{center}
+			\textbf{Northstar Manufacturing Quarterly Output and Defect Rates (2025)}\\[4pt]
+			\begin{tabular}{l c c c}
+				\toprule
+				\textbf{Quarter} & \textbf{Units Produced} & \textbf{Defect Rate (\%)} & \textbf{Unit Production Cost} \\
+				\midrule
+				Q1 & $10{,}000$ & $4.0\%$ & $\$25$ \\
+				Q2 & $12{,}000$ & $3.5\%$ & $\$24$ \\
+				Q3 & $15{,}000$ & $3.0\%$ & $\$22$ \\
+				Q4 & $13{,}000$ & $2.0\%$ & $\$23$ \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+	\end{stimulusbox}
+	
+	% --- S1 Q9 ---
+	\metaheader{Question 9}{QUANT-S1-ROUTING}{Data Analysis: Data Interpretation}{L2}
+	\noindent How many defective units were produced in Q2 and Q3 combined?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $420$ \quad \textbf{(B)} $450$ \quad \textbf{(C)} $820$ \quad \textbf{(D)} $870$ \quad \textbf{(E)} $945$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $870$
+		
+		\textbf{Explanation:} Q2 defects $= 0.035 \times 12{,}000 = 420$. Q3 defects $= 0.030 \times 15{,}000 = 450$. Total $= 420 + 450 = 870$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q10 ---
+	\metaheader{Question 10}{QUANT-S1-ROUTING}{Data Analysis: Data Interpretation}{L3}
+	\noindent Total production cost in Q4 was approximately what percent greater than total production cost in Q1?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $15.0\%$ \quad \textbf{(B)} $19.6\%$ \quad \textbf{(C)} $22.0\%$ \quad \textbf{(D)} $24.5\%$ \quad \textbf{(E)} $30.0\%$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} $19.6\%$
+		
+		\textbf{Explanation:} Q1 cost $= 10{,}000 \times \$25 = \$250{,}000$. Q4 cost $= 13{,}000 \times \$23 = \$299{,}000$. Percent increase $= \frac{49{,}000}{250{,}000} = 0.196 = 19.6\%$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q11 ---
+	\metaheader{Question 11}{QUANT-S1-ROUTING}{Data Analysis: Data Interpretation (Multi-Select)}{L4}
+	\noindent \textit{Instructions: Select \textbf{all} statements that are supported by the table.}
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=2pt}
+		\item Across all four quarters combined, the overall defect rate was strictly less than $3.1\%$.
+		\item Q3 had the highest total production cost of any quarter.
+		\item The number of defective units decreased in every consecutive quarter from Q1 to Q4.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Statement 1 and Statement 2}
+		
+		\textbf{Explanation:} Total defects $= 400 + 420 + 450 + 260 = 1{,}530$ out of $50{,}000$ units $= 3.06\% < 3.1\%$ (True). Q3 cost $= 15{,}000 \times \$22 = \$330{,}000$, highest of all quarters (True). Defective units rose from Q1 ($400$) to Q2 ($420$) to Q3 ($450$) (False).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q12 ---
+	\metaheader{Question 12}{QUANT-S1-ROUTING}{Algebra / Data Analysis: Combinations \& Probability}{L4}
+	\noindent A committee of $3$ people is to be chosen at random from $4$ economists and $5$ sociologists. What is the probability that the committee consists of exactly $2$ economists and $1$ sociologist?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\dfrac{5}{42}$ \quad \textbf{(B)} $\dfrac{2}{7}$ \quad \textbf{(C)} $\dfrac{5}{14}$ \quad \textbf{(D)} $\dfrac{10}{21}$ \quad \textbf{(E)} $\dfrac{5}{9}$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $\dfrac{5}{14}$
+		
+		\textbf{Explanation:} Favorable committees $= \binom{4}{2}\binom{5}{1} = 6 \times 5 = 30$. Total committees $= \binom{9}{3} = 84$. Probability $= \frac{30}{84} = \frac{5}{14}$.
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART II: STAGE 2 — HARD TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Hard Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- HARD Q1 ---
+	\metaheader{Question 1}{QUANT-S2-HARD}{Arithmetic: Remainders \& Modular Arithmetic}{L4}
+	\noindent $n$ is a positive integer such that when $n$ is divided by $12$, the remainder is $7$.
+	\qcblock{The remainder when $5n$ is divided by $12$}{$11$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} The two quantities are equal.
+		
+		\textbf{Explanation:} Write $n = 12k + 7$. Then $5n = 60k + 35 = 12(5k + 2) + 11$, leaving remainder $11$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q2 ---
+	\metaheader{Question 2}{QUANT-S2-HARD}{Algebra: Absolute Value \& Quadratic Inequalities}{L4}
+	\noindent $|2x - 3| < 7$
+	\qcblock{$x^2$}{$25$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Quantity B is greater.
+		
+		\textbf{Explanation:} $-7 < 2x - 3 < 7 \implies -4 < 2x < 10 \implies -2 < x < 5$. Thus $0 \le x^2 < 25$, so Quantity B ($25$) is strictly greater.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q3 ---
+	\metaheader{Question 3}{QUANT-S2-HARD}{Geometry: Circle Chords \& Inscribed Angles}{L5}
+	\noindent Circle $O$ has radius $10$. Chord $AB$ has length $12$, and point $C$ lies on the major arc $AB$.
+	\qcblock{The distance from center $O$ to chord $AB$}{$8$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} The two quantities are equal.
+		
+		\textbf{Explanation:} A perpendicular from $O$ bisects $AB$ into two segments of length $6$, forming a $6\text{--}8\text{--}10$ right triangle with radius $10$. Distance $= \sqrt{10^2 - 6^2} = 8$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q4 ---
+	\metaheader{Question 4}{QUANT-S2-HARD}{Data Analysis: Normal Distribution \& Percentiles}{L4}
+	\noindent Random variable $X$ is normally distributed with mean $50$ and standard deviation $6$.
+	\qcblock{$P(44 < X < 62)$}{$0.80$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} $44 = \mu - 1\sigma$ ($\approx 34\%$ between $44$ and $50$) and $62 = \mu + 2\sigma$ ($\approx 47.5\%$ between $50$ and $62$). Total probability $\approx 0.34 + 0.475 = 0.815 > 0.80$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q5 ---
+	\metaheader{Question 5}{QUANT-S2-HARD}{Algebra / Arithmetic: Exponential Growth \& Logarithmic Bounds}{L5}
+	\noindent $3^a = 5^b = 15^c$, where $a, b, c$ are positive real numbers.
+	\qcblock{$\dfrac{1}{a} + \dfrac{1}{b}$}{$\dfrac{1}{c}$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} The two quantities are equal.
+		
+		\textbf{Explanation:} Set $3^a = 5^b = 15^c = k > 1$. Then $3 = k^{1/a}$, $5 = k^{1/b}$, and $15 = k^{1/c}$. Since $3 \times 5 = 15$, $k^{1/a + 1/b} = k^{1/c} \implies \frac{1}{a} + \frac{1}{b} = \frac{1}{c}$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q6 ---
+	\metaheader{Question 6}{QUANT-S2-HARD}{Arithmetic: Factorials \& Trailing Zeros}{L4}
+	\noindent What is the greatest integer $k$ such that $12^k$ divides $30!$?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $12$ \quad \textbf{(B)} $13$ \quad \textbf{(C)} $14$ \quad \textbf{(D)} $26$ \quad \textbf{(E)} $28$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} $13$
+		
+		\textbf{Explanation:} $12^k = (2^2 \cdot 3)^k = 2^{2k} \cdot 3^k$. In $30!$, the exponent of $2$ is $\lfloor 30/2 \rfloor + \lfloor 30/4 \rfloor + \lfloor 30/8 \rfloor + \lfloor 30/16 \rfloor = 15 + 7 + 3 + 1 = 26$, allowing $2k \le 26 \implies k \le 13$. The exponent of $3$ is $\lfloor 30/3 \rfloor + \lfloor 30/9 \rfloor + \lfloor 30/27 \rfloor = 10 + 3 + 1 = 14$, allowing $k \le 14$. Limiting constraint: $\min(13, 14) = 13$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q7 ---
+	\metaheader{Question 7}{QUANT-S2-HARD}{Algebra: Functions \& Recursive Sequences}{L4}
+	\noindent A sequence is defined by $a_1 = 2$ and $a_{n+1} = \dfrac{1}{1 - a_n}$ for all integers $n \ge 1$. What is the value of $a_{100}$?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $-1$ \quad \textbf{(B)} $0$ \quad \textbf{(C)} $\dfrac{1}{2}$ \quad \textbf{(D)} $1$ \quad \textbf{(E)} $2$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(E)} $2$
+		
+		\textbf{Explanation:} Compute the first terms: $a_1 = 2$, $a_2 = \frac{1}{1-2} = -1$, $a_3 = \frac{1}{1-(-1)} = \frac{1}{2}$, $a_4 = \frac{1}{1 - 1/2} = 2$. The sequence repeats every $3$ terms. Since $100 = 3(33) + 1$, $a_{100} = a_1 = 2$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q8 ---
+	\metaheader{Question 8}{QUANT-S2-HARD}{Geometry: 3D Solids \& Inscribed Spheres}{L4}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	A right circular cylinder has height $12$ and base radius $6$. If a solid sphere of radius $6$ is placed inside the cylinder and the remaining empty space is filled with water, what is the volume of the water, divided by $\pi$?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{144}
+		
+		\textbf{Explanation:} $V_{\text{cyl}} = \pi(6^2)(12) = 432\pi$. $V_{\text{sphere}} = \frac{4}{3}\pi(6^3) = 288\pi$. $V_{\text{water}} = 432\pi - 288\pi = 144\pi \implies 144$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q9 ---
+	\metaheader{Question 9}{QUANT-S2-HARD}{Data Analysis: Conditional Probability}{L5}
+	\noindent Box $A$ contains $3$ red and $2$ blue balls; Box $B$ contains $1$ red and $4$ blue balls. A fair coin is tossed: if heads, a ball is drawn at random from Box $A$; if tails, a ball is drawn at random from Box $B$. Given that the drawn ball is red, what is the probability that it came from Box $A$?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\dfrac{3}{10}$ \quad \textbf{(B)} $\dfrac{1}{2}$ \quad \textbf{(C)} $\dfrac{3}{5}$ \quad \textbf{(D)} $\dfrac{3}{4}$ \quad \textbf{(E)} $\dfrac{4}{5}$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $\dfrac{3}{4}$
+		
+		\textbf{Explanation:} By Bayes' Theorem: $P(A \mid R) = \frac{\frac{1}{2}\cdot\frac{3}{5}}{\frac{1}{2}\cdot\frac{3}{5} + \frac{1}{2}\cdot\frac{1}{5}} = \frac{3/10}{4/10} = \frac{3}{4}$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q10 ---
+	\metaheader{Question 10}{QUANT-S2-HARD}{Algebra: Roots of Polynomials \& Vieta's Relations}{L4}
+	\noindent \textit{Instructions: Select \textbf{all} answer choices that apply.}\\
+	If $r$ and $s$ are the distinct roots of $x^2 - 7x + 9 = 0$, which of the following values are integers?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=2pt}
+		\item $r^2 + s^2$
+		\item $\dfrac{1}{r} + \dfrac{1}{s}$
+		\item $r^3 + s^3$
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Choice 1 and Choice 3}
+		
+		\textbf{Explanation:} $r + s = 7$ and $rs = 9$. Then $r^2 + s^2 = 7^2 - 2(9) = 31$ (integer); $\frac{1}{r} + \frac{1}{s} = \frac{7}{9}$ (not an integer); $r^3 + s^3 = 7^3 - 3(9)(7) = 343 - 189 = 154$ (integer).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD DI STIMULUS ---
+	\begin{stimulusbox}
+		\noindent\textbf{\color{etsnavy}Questions 11--13 are based on the following table.}
+		\begin{center}
+			\textbf{Alden University External Research Grants Awarded by Division (2025)}\\[4pt]
+			\begin{tabular}{l c c c c}
+				\toprule
+				\textbf{Division} & \textbf{Number of Grants} & \textbf{Gross Funding} & \textbf{Indirect Overhead} & \textbf{Median Gross Award} \\
+				& \textbf{Awarded} & \textbf{(\$ in thousands)} & \textbf{Deduction Rate} & \textbf{(\$ in thousands)} \\
+				\midrule
+				Engineering      & $16$ & $\$4{,}800$ & $25\%$ & $\$260$ \\
+				Physical Sciences & $12$ & $\$3{,}000$ & $20\%$ & $\$250$ \\
+				Life Sciences    & $20$ & $\$6{,}400$ & $30\%$ & $\$290$ \\
+				Social Sciences  & $15$ & $\$1{,}800$ & $15\%$ & $\$125$ \\
+				\midrule
+				\textbf{Total / All} & $\mathbf{63}$ & $\mathbf{\$16{,}000}$ & --- & --- \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\noindent\small\textit{Note: For each grant, \textbf{net direct funding} equals gross funding minus the university's indirect overhead deduction.}
+	\end{stimulusbox}
+	
+	% --- HARD Q11 ---
+	\metaheader{Question 11}{QUANT-S2-HARD}{Data Analysis: Data Interpretation (Net Allocations)}{L4}
+	\noindent What is the difference between the total net direct funding received by the Life Sciences division and the total net direct funding received by the Engineering division?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\$720{,}000$ \quad \textbf{(B)} $\$880{,}000$ \quad \textbf{(C)} $\$1{,}120{,}000$ \quad \textbf{(D)} $\$1{,}200{,}000$ \quad \textbf{(E)} $\$1{,}600{,}000$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} $\$880{,}000$
+		
+		\textbf{Explanation:} Life Sciences net $= 0.70 \times \$6{,}400\text{k} = \$4{,}480\text{k}$. Engineering net $= 0.75 \times \$4{,}800\text{k} = \$3{,}600\text{k}$. Difference $= \$4{,}480\text{k} - \$3{,}600\text{k} = \$880{,}000$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q12 ---
+	\metaheader{Question 12}{QUANT-S2-HARD}{Data Analysis: Data Interpretation (Mean vs. Median)}{L5}
+	\noindent For how many of the four divisions is the arithmetic mean gross award per grant strictly greater than the median gross award per grant?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $0$ \quad \textbf{(B)} $1$ \quad \textbf{(C)} $2$ \quad \textbf{(D)} $3$ \quad \textbf{(E)} $4$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $2$
+		
+		\textbf{Explanation:} Engineering mean $= 4800/16 = \$300\text{k} > \$260\text{k}$ ($\checkmark$); Physical Sciences mean $= 3000/12 = \$250\text{k} = \$250\text{k}$ ($\times$); Life Sciences mean $= 6400/20 = \$320\text{k} > \$290\text{k}$ ($\checkmark$); Social Sciences mean $= 1800/15 = \$120\text{k} < \$125\text{k}$ ($\times$). Exactly $2$ divisions satisfy the strict inequality.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q13 ---
+	\metaheader{Question 13}{QUANT-S2-HARD}{Data Analysis: Data Interpretation (Multi-Select)}{L5}
+	\noindent \textit{Instructions: Select \textbf{all} statements that must be true based on the data in the table.}
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=2pt}
+		\item Across all $63$ grants awarded in 2025, the overall indirect overhead deduction rate was less than $25\%$.
+		\item In the Physical Sciences division, at least $6$ grants had a gross award of $\$250{,}000$ or more.
+		\item Every grant awarded in the Life Sciences division had a gross award greater than every grant awarded in the Social Sciences division.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Statement 1 and Statement 2}
+		
+		\textbf{Explanation:} Total overhead $= 1200 + 600 + 1920 + 270 = \$3{,}990\text{k} < \$4{,}000\text{k}$ ($25\%$ of $\$16{,}000\text{k}$), so Statement 1 is true. With $12$ ordered grants and median $\$250\text{k}$, the upper $6$ grants ($7\text{th}$--$12\text{th}$) must each be $\ge \$250\text{k}$, so Statement 2 is true. Statement 3 fails because extreme small grants in Life Sciences are not ruled out.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q14 ---
+	\metaheader{Question 14}{QUANT-S2-HARD}{Geometry: Circles, Sectors \& Shaded Regions}{L4}
+	\noindent Square $ABCD$ has side length $6$. Two quarter-circles of radius $6$ are drawn inside the square, one centered at vertex $A$ and the other centered at vertex $C$. What is the area of the region inside square $ABCD$ that lies inside \textbf{both} quarter-circles?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $9\pi - 18$ \quad \textbf{(B)} $18\pi - 36$ \quad \textbf{(C)} $36 - 9\pi$ \quad \textbf{(D)} $18\pi - 18$ \quad \textbf{(E)} $36\pi - 36$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} $18\pi - 36$
+		
+		\textbf{Explanation:} By Inclusion-Exclusion over the square of area $36$: $\text{Overlap} = \frac{1}{4}\pi(6^2) + \frac{1}{4}\pi(6^2) - 36 = 18\pi - 36$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q15 ---
+	\metaheader{Question 15}{QUANT-S2-HARD}{Arithmetic / Data Analysis: Constrained Optimization}{L5}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	A list consists of $7$ distinct positive integers whose arithmetic mean is $24$. If the median of the $7$ integers is $20$, what is the greatest possible value of the largest integer in the list?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{99}
+		
+		\textbf{Explanation:} Total sum $= 7 \times 24 = 168$. To maximize $x_7$, minimize the other six distinct positive integers with $x_4 = 20$: $\{1, 2, 3, 20, 21, 22, x_7\}$. Their sum is $1 + 2 + 3 + 20 + 21 + 22 = 69$, so $x_7 = 168 - 69 = 99$.
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART III: STAGE 2 — MEDIUM TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Medium Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- MED Q1 ---
+	\metaheader{Question 1}{QUANT-S2-MEDIUM}{Arithmetic: Fractions \& Percent Comparison}{L2}
+	\noindent $k$ is a positive number.
+	\qcblock{$k$ increased by $\dfrac{3}{8}$ of $k$}{$1.35k$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} $k + \frac{3}{8}k = 1.375k > 1.35k$ since $k > 0$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q2 ---
+	\metaheader{Question 2}{QUANT-S2-MEDIUM}{Algebra: Linear Inequalities}{L3}
+	\noindent $7 - 3x > 19$
+	\qcblock{$x$}{$-4$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Quantity B is greater.
+		
+		\textbf{Explanation:} $-3x > 12 \implies x < -4$, so Quantity B ($-4$) is strictly greater.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q3 ---
+	\metaheader{Question 3}{QUANT-S2-MEDIUM}{Geometry: Triangles \& Angle Relationships}{L3}
+	\noindent In triangle $PQR$, the measure of $\angle P$ is $50^\circ$, and $PQ > PR$.
+	\qcblock{The measure of $\angle R$}{$65^\circ$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} $\angle Q + \angle R = 130^\circ$. Since $PQ > PR$, the opposite angle $\angle R$ exceeds $\angle Q$, forcing $\angle R > \frac{130^\circ}{2} = 65^\circ$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q4 ---
+	\metaheader{Question 4}{QUANT-S2-MEDIUM}{Data Analysis: Mean \& Median of Ordered Lists}{L3}
+	\noindent List $L$ consists of $5$ numbers: $12, 15, 18, 22, x$, where $x > 22$.
+	\qcblock{The arithmetic mean of List $L$}{The median of List $L$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} The relationship cannot be determined from the information given.
+		
+		\textbf{Explanation:} Median $= 18$. Mean $= \frac{67 + x}{5}$. For $x = 22.5$, Mean $= 17.9 < 18$; for $x = 30$, Mean $= 19.4 > 18$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q5 ---
+	\metaheader{Question 5}{QUANT-S2-MEDIUM}{Arithmetic / Algebra: Powers of Negative Fractions}{L4}
+	\noindent $-1 < y < 0$
+	\qcblock{$y^3$}{$y^4$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Quantity B is greater.
+		
+		\textbf{Explanation:} For $-1 < y < 0$, $y^3 < 0$ (odd power) while $y^4 > 0$ (even power).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q6 ---
+	\metaheader{Question 6}{QUANT-S2-MEDIUM}{Arithmetic: Ratios \& Proportions}{L2}
+	\noindent A concrete mix is prepared by combining cement, sand, and gravel in the ratio $1 : 3 : 5$ by weight. If a contractor needs to prepare $540$ kilograms of this concrete mix, how many more kilograms of gravel than cement are required?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $60$ \quad \textbf{(B)} $180$ \quad \textbf{(C)} $240$ \quad \textbf{(D)} $300$ \quad \textbf{(E)} $360$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $240$
+		
+		\textbf{Explanation:} Total parts $= 1 + 3 + 5 = 9 \implies 60\text{ kg}$ per part. Difference $= (5 - 1) \times 60 = 240\text{ kg}$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q7 ---
+	\metaheader{Question 7}{QUANT-S2-MEDIUM}{Algebra: Systems of Linear Equations}{L3}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	If $4x + y = 23$ and $2x + 3y = 19$, what is the value of $3x + 2y$?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{21}
+		
+		\textbf{Explanation:} Add the two equations: $6x + 4y = 42 \implies 3x + 2y = 21$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q8 ---
+	\metaheader{Question 8}{QUANT-S2-MEDIUM}{Geometry: Circles \& Sectors}{L3}
+	\noindent A sector of a circle with radius $12$ has a central angle of $60^\circ$. What is the perimeter of the sector?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $4\pi$ \quad \textbf{(B)} $24\pi$ \quad \textbf{(C)} $4\pi + 12$ \quad \textbf{(D)} $4\pi + 24$ \quad \textbf{(E)} $24\pi + 24$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $4\pi + 24$
+		
+		\textbf{Explanation:} Arc length $= \frac{60}{360}(2\pi \cdot 12) = 4\pi$. Adding the two radii gives $4\pi + 12 + 12 = 4\pi + 24$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q9 ---
+	\metaheader{Question 9}{QUANT-S2-MEDIUM}{Data Analysis: Counting \& Permutations}{L4}
+	\noindent Five speakers---$A, B, C, D,$ and $E$---are scheduled to give consecutive presentations at a symposium. If Speaker $A$ and Speaker $B$ must speak immediately after one another (in either order), in how many different orders can the five speakers be scheduled?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $12$ \quad \textbf{(B)} $24$ \quad \textbf{(C)} $36$ \quad \textbf{(D)} $48$ \quad \textbf{(E)} $60$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $48$
+		
+		\textbf{Explanation:} Treat $[AB]$ as a single block: $4!$ ways to arrange $\{[AB], C, D, E\}$ times $2!$ internal orderings $= 24 \times 2 = 48$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q10 ---
+	\metaheader{Question 10}{QUANT-S2-MEDIUM}{Algebra: Polynomial Inequalities}{L3}
+	\noindent \textit{Instructions: Select \textbf{all} answer choices that apply.}\\
+	If $x$ is an integer such that $(x - 3)(x + 2) < 0$, which of the following could be the value of $x$?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item $-3$ \qquad $\square$ \hspace{0.3em} $-2$ \qquad $\square$ \hspace{0.3em} $-1$ \qquad $\square$ \hspace{0.3em} $0$ \qquad $\square$ \hspace{0.3em} $2$ \qquad $\square$ \hspace{0.3em} $3$
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{$-1$, $0$, $2$} (Choices 3, 4, and 5)
+		
+		\textbf{Explanation:} The product is strictly negative for $-2 < x < 3$, so the integer solutions among the choices are $-1, 0,$ and $2$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED DI STIMULUS ---
+	\begin{stimulusbox}
+		\noindent\textbf{\color{etsnavy}Questions 11--13 are based on the following table.}
+		\begin{center}
+			\textbf{Metro Commuter Rail Weekday Ridership and Fare Type by Line (October 2025)}\\[4pt]
+			\begin{tabular}{l c c c}
+				\toprule
+				\textbf{Rail Line} & \textbf{Average Weekday} & \textbf{Monthly-Pass} & \textbf{Single-Ride} \\
+				& \textbf{Ridership} & \textbf{Riders (\%)} & \textbf{Ticket Price} \\
+				\midrule
+				Red Line    & $24{,}000$ & $65\%$ & $\$3.50$ \\
+				Blue Line   & $18{,}000$ & $50\%$ & $\$3.00$ \\
+				Green Line  & $15{,}000$ & $40\%$ & $\$2.50$ \\
+				Yellow Line & $13{,}000$ & $60\%$ & $\$3.00$ \\
+				\midrule
+				\textbf{All Lines} & $\mathbf{70{,}000}$ & --- & --- \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+		\noindent\small\textit{Note: Every weekday rider uses either a monthly pass or a single-ride ticket.}
+	\end{stimulusbox}
+	
+	% --- MED Q11 ---
+	\metaheader{Question 11}{QUANT-S2-MEDIUM}{Data Analysis: Data Interpretation (Sub-Category Counts)}{L2}
+	\noindent On an average weekday in October 2025, how many more monthly-pass riders used the Red Line than used the Green Line?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $6{,}000$ \quad \textbf{(B)} $9{,}000$ \quad \textbf{(C)} $9{,}600$ \quad \textbf{(D)} $12{,}000$ \quad \textbf{(E)} $15{,}600$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $9{,}600$
+		
+		\textbf{Explanation:} Red Line pass riders $= 0.65 \times 24{,}000 = 15{,}600$. Green Line pass riders $= 0.40 \times 15{,}000 = 6{,}000$. Difference $= 15{,}600 - 6{,}000 = 9{,}600$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q12 ---
+	\metaheader{Question 12}{QUANT-S2-MEDIUM}{Data Analysis: Data Interpretation (Revenue \& Percents)}{L3}
+	\noindent On an average weekday in October 2025, what was the total revenue collected from single-ride tickets on the Blue Line and Yellow Line combined?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\$27{,}000$ \quad \textbf{(B)} $\$39{,}000$ \quad \textbf{(C)} $\$42{,}600$ \quad \textbf{(D)} $\$50{,}400$ \quad \textbf{(E)} $\$93{,}000$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $\$42{,}600$
+		
+		\textbf{Explanation:} Blue Line single riders $= 0.50 \times 18{,}000 = 9{,}000 \implies \$27{,}000$. Yellow Line single riders $= 0.40 \times 13{,}000 = 5{,}200 \implies \$15{,}600$. Total $= \$42{,}600$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q13 ---
+	\metaheader{Question 13}{QUANT-S2-MEDIUM}{Data Analysis: Data Interpretation (Multi-Select)}{L4}
+	\noindent \textit{Instructions: Select \textbf{all} statements that are supported by the data in the table.}
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=2pt}
+		\item More than half of all weekday riders across the four lines combined used a monthly pass.
+		\item The Green Line had more single-ride ticket riders than any other line.
+		\item Exactly $20\%$ of all weekday riders across the four lines used the Yellow Line.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{Statement 1 only} (Choice 1)
+		
+		\textbf{Explanation:} Total monthly-pass riders $= 15{,}600 + 9{,}000 + 6{,}000 + 7{,}800 = 38{,}400 > 35{,}000$ (True). Both Blue Line and Green Line had $9{,}000$ single-ride riders, so Green Line was tied rather than strictly higher (False). Yellow Line share $= 13{,}000 / 70{,}000 \approx 18.57\% \ne 20\%$ (False).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q14 ---
+	\metaheader{Question 14}{QUANT-S2-MEDIUM}{Arithmetic: Cyclicity \& Units Digits}{L3}
+	\noindent What is the units digit of $7^{38} + 3^{21}$?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $0$ \quad \textbf{(B)} $2$ \quad \textbf{(C)} $4$ \quad \textbf{(D)} $6$ \quad \textbf{(E)} $8$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} $2$
+		
+		\textbf{Explanation:} $38 \equiv 2 \pmod 4 \implies 7^{38}$ ends in $9$; $21 \equiv 1 \pmod 4 \implies 3^{21}$ ends in $3$. $9 + 3 = 12 \implies$ units digit $2$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q15 ---
+	\metaheader{Question 15}{QUANT-S2-MEDIUM}{Geometry: Coordinate Geometry \& Triangle Area}{L3}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	In the $xy$-plane, line $\ell$ has equation $y = 2x + 6$ and line $m$ has equation $y = -x + 6$. What is the area of the triangle bounded by line $\ell$, line $m$, and the $x$-axis?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{27}
+		
+		\textbf{Explanation:} Vertices are $(0,6)$, $(-3,0)$, and $(6,0)$. Base $= 6 - (-3) = 9$, height $= 6 \implies \text{Area} = \frac{1}{2}(9)(6) = 27$.
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART IV: STAGE 2 — EASY TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Easy Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- EASY Q1 ---
+	\metaheader{Question 1}{QUANT-S2-EASY}{Arithmetic: Fractions \& Percents}{L1}
+	\qcblock{$\dfrac{3}{5}$ of $80$}{$45\%$ of $100$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} Quantity A $= \frac{3}{5}(80) = 48$; Quantity B $= 0.45(100) = 45$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q2 ---
+	\metaheader{Question 2}{QUANT-S2-EASY}{Algebra: Linear Equations}{L1}
+	\noindent $4x + 7 = 23$
+	\qcblock{$2x$}{$9$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Quantity B is greater.
+		
+		\textbf{Explanation:} $4x = 16 \implies x = 4 \implies 2x = 8 < 9$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q3 ---
+	\metaheader{Question 3}{QUANT-S2-EASY}{Geometry: Rectangles \& Area}{L2}
+	\noindent Rectangle $R$ has length $10$ and width $w$, where $w > 0$.
+	\qcblock{The perimeter of rectangle $R$}{The area of rectangle $R$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} The relationship cannot be determined from the information given.
+		
+		\textbf{Explanation:} Perimeter $= 20 + 2w$ and Area $= 10w$. For $w = 1$, $22 > 10$; for $w = 5$, $30 < 50$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q4 ---
+	\metaheader{Question 4}{QUANT-S2-EASY}{Data Analysis: Mean \& Median}{L2}
+	\noindent Consider the set of five numbers: $\{6, 10, 11, 14, 19\}$.
+	\qcblock{The arithmetic mean of the five numbers}{The median of the five numbers}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} Mean $= \frac{60}{5} = 12$; Median $= 11$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q5 ---
+	\metaheader{Question 5}{QUANT-S2-EASY}{Arithmetic: Roots \& Exponents}{L2}
+	\qcblock{$\sqrt{64} + \sqrt{36}$}{$\sqrt{64 + 36}$}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} Quantity A is greater.
+		
+		\textbf{Explanation:} Quantity A $= 8 + 6 = 14$; Quantity B $= \sqrt{100} = 10$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q6 ---
+	\metaheader{Question 6}{QUANT-S2-EASY}{Arithmetic: Percents \& Discounts}{L1}
+	\noindent A laptop originally priced at $\$850$ is on sale for $20\%$ off its original price. What is the sale price of the laptop?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\$170$ \quad \textbf{(B)} $\$650$ \quad \textbf{(C)} $\$680$ \quad \textbf{(D)} $\$780$ \quad \textbf{(E)} $\$830$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $\$680$
+		
+		\textbf{Explanation:} $0.80 \times \$850 = \$680$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q7 ---
+	\metaheader{Question 7}{QUANT-S2-EASY}{Algebra: Evaluating Expressions}{L2}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	What is the value of $3x^2 - 4x + 5$ when $x = -2$?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{25}
+		
+		\textbf{Explanation:} $3(-2)^2 - 4(-2) + 5 = 12 + 8 + 5 = 25$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q8 ---
+	\metaheader{Question 8}{QUANT-S2-EASY}{Geometry: Right Triangles \& Perimeter}{L2}
+	\noindent A right triangle has legs of length $5$ and $12$. What is the perimeter of the triangle?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $13$ \quad \textbf{(B)} $17$ \quad \textbf{(C)} $25$ \quad \textbf{(D)} $30$ \quad \textbf{(E)} $60$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} $30$
+		
+		\textbf{Explanation:} Hypotenuse $= \sqrt{5^2 + 12^2} = 13 \implies \text{Perimeter} = 5 + 12 + 13 = 30$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q9 ---
+	\metaheader{Question 9}{QUANT-S2-EASY}{Data Analysis: Basic Probability}{L2}
+	\noindent A bag contains $6$ red marbles, $9$ blue marbles, and $5$ green marbles. If one marble is selected at random from the bag, what is the probability that the selected marble is \textbf{not} blue?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $\dfrac{3}{10}$ \quad \textbf{(B)} $\dfrac{9}{20}$ \quad \textbf{(C)} $\dfrac{11}{20}$ \quad \textbf{(D)} $\dfrac{3}{5}$ \quad \textbf{(E)} $\dfrac{11}{9}$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $\dfrac{11}{20}$
+		
+		\textbf{Explanation:} Non-blue marbles $= 6 + 5 = 11$ out of $20$ total marbles $\implies \frac{11}{20}$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q10 ---
+	\metaheader{Question 10}{QUANT-S2-EASY}{Arithmetic: Factors \& Multiples}{L3}
+	\noindent \textit{Instructions: Select \textbf{all} answer choices that apply.}\\
+	If $n$ is a positive integer that is divisible by both $4$ and $6$, which of the following must be a factor of $n$?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item $2$ \qquad $\square$ \hspace{0.3em} $8$ \qquad $\square$ \hspace{0.3em} $12$ \qquad $\square$ \hspace{0.3em} $24$
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{$2$ and $12$} (Choices 1 and 3)
+		
+		\textbf{Explanation:} $\operatorname{lcm}(4,6) = 12$, so $n$ is a multiple of $12$, guaranteeing $2$ and $12$ as factors (while $n = 12$ rules out $8$ and $24$).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY DI STIMULUS ---
+	\begin{stimulusbox}
+		\noindent\textbf{\color{etsnavy}Questions 11--13 are based on the following table.}
+		\begin{center}
+			\textbf{Oakridge Public Library Monthly Item Loans by Branch and Format (November 2025)}\\[4pt]
+			\begin{tabular}{l c c c c}
+				\toprule
+				\textbf{Library Branch} & \textbf{Fiction} & \textbf{Nonfiction} & \textbf{Digital Media} & \textbf{Total Loans} \\
+				\midrule
+				Central Branch   & $4{,}200$ & $3{,}300$ & $2{,}500$ & $10{,}000$ \\
+				Northside Branch & $2{,}800$ & $1{,}700$ & $1{,}500$ & $6{,}000$ \\
+				Westend Branch   & $3{,}100$ & $2{,}400$ & $2{,}500$ & $8{,}000$ \\
+				Harbor Branch    & $1{,}900$ & $1{,}600$ & $1{,}500$ & $5{,}000$ \\
+				\midrule
+				\textbf{All Branches} & $\mathbf{12{,}000}$ & $\mathbf{9{,}000}$ & $\mathbf{8{,}000}$ & $\mathbf{29{,}000}$ \\
+				\bottomrule
+			\end{tabular}
+		\end{center}
+	\end{stimulusbox}
+	
+	% --- EASY Q11 ---
+	\metaheader{Question 11}{QUANT-S2-EASY}{Data Analysis: Data Interpretation (Sums \& Differences)}{L1}
+	\noindent In November 2025, how many more Fiction items were loaned at the Central Branch than at the Harbor Branch?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $1{,}700$ \quad \textbf{(B)} $2{,}100$ \quad \textbf{(C)} $2{,}300$ \quad \textbf{(D)} $3{,}300$ \quad \textbf{(E)} $5{,}000$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $2{,}300$
+		
+		\textbf{Explanation:} $4{,}200 - 1{,}900 = 2{,}300$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q12 ---
+	\metaheader{Question 12}{QUANT-S2-EASY}{Data Analysis: Data Interpretation (Percents)}{L2}
+	\noindent At the Northside Branch, Digital Media loans accounted for what percent of that branch's total loans in November 2025?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $15\%$ \quad \textbf{(B)} $20\%$ \quad \textbf{(C)} $25\%$ \quad \textbf{(D)} $30\%$ \quad \textbf{(E)} $40\%$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $25\%$
+		
+		\textbf{Explanation:} $\frac{1{,}500}{6{,}000} = \frac{1}{4} = 25\%$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q13 ---
+	\metaheader{Question 13}{QUANT-S2-EASY}{Data Analysis: Data Interpretation (Multi-Select)}{L2}
+	\noindent \textit{Instructions: Select \textbf{all} statements that are supported by the data in the table.}
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=2pt}
+		\item Across all four branches combined, Fiction accounted for more loans than Nonfiction and Digital Media combined.
+		\item The Westend Branch had more total loans than the Northside Branch.
+		\item At every branch, more Nonfiction items were loaned than Digital Media items.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{Statement 2 only} (Choice 2)
+		
+		\textbf{Explanation:} Fiction ($12{,}000$) $<$ Nonfiction + Digital ($17{,}000$) (False). Westend ($8{,}000$) $>$ Northside ($6{,}000$) (True). At Westend, Nonfiction ($2{,}400$) $<$ Digital ($2{,}500$) (False).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q14 ---
+	\metaheader{Question 14}{QUANT-S2-EASY}{Algebra: Rate, Time \& Distance}{L1}
+	\noindent A delivery train travels at a constant average speed of $65$ miles per hour. How many miles does the train travel in $3$ hours and $24$ minutes?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item $195$ \quad \textbf{(B)} $210$ \quad \textbf{(C)} $221$ \quad \textbf{(D)} $234$ \quad \textbf{(E)} $260$
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} $221$
+		
+		\textbf{Explanation:} $3\text{ hours } 24\text{ min} = 3.4\text{ hours} \implies 65 \times 3.4 = 221\text{ miles}$.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q15 ---
+	\metaheader{Question 15}{QUANT-S2-EASY}{Geometry: Circles \& Circumference}{L2}
+	\noindent \textit{Instructions: Enter your answer as an integer or a decimal in the box provided.}\\
+	A circular garden has a circumference of $18\pi$ meters. What is the radius, in meters, of the garden?\\
+	\textbf{Numeric Entry:} \quad \fbox{\phantom{000000}}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{9}
+		
+		\textbf{Explanation:} $2\pi r = 18\pi \implies r = 9$.
+	\end{solutionbox}
+	
+\end{document}

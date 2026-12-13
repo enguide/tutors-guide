@@ -5,12 +5,13 @@ export type QuestionType =
   | "MC"
   | "MS"
   | "TC_MULTI"
+  | "SELECT_IN_PASSAGE"
   | "FR"
   | "FRQ_HANDWRITTEN"
   | "FRQ_CODE"
   | "FRQ_PROSE";
 
-export type QuestionLayoutMode = "split" | "single";
+export type QuestionLayoutMode = "split" | "single" | "quant-comparison";
 
 export type TestLifecycleStatus = "draft" | "published" | "archived";
 

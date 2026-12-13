@@ -1,0 +1,1015 @@
+\documentclass[11pt,letterpaper]{article}
+
+% ==============================================================================
+% ENCODING, FONTS & PAGE GEOMETRY (pdfLaTeX Compatible)
+% ==============================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.8in]{geometry}
+
+% ==============================================================================
+% MATH, TABLES, STYLING & NAVIGATION PACKAGES
+% ==============================================================================
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{comment}
+\usepackage{fancyhdr}
+\usepackage[bookmarks=true, bookmarksnumbered=true, colorlinks=true, linkcolor=etsnavy]{hyperref}
+
+% ==============================================================================
+% COLOR PALETTE & SOLUTION TOGGLE
+% ==============================================================================
+\definecolor{etsnavy}{RGB}{24,48,89}
+\definecolor{lightgraybg}{RGB}{246,248,250}
+\definecolor{bordergray}{RGB}{200,208,216}
+
+\newif\ifshowsolutions
+\showsolutionstrue % Set to \showsolutionsfalse for a clean Student Test Booklet
+
+\ifshowsolutions
+\newmdenv[
+backgroundcolor=lightgraybg,
+linecolor=bordergray,
+linewidth=0.8pt,
+innertopmargin=8pt,
+innerbottommargin=8pt,
+innerleftmargin=10pt,
+innerrightmargin=10pt,
+skipabove=6pt,
+skipbelow=10pt
+]{solutionbox}
+\else
+\excludecomment{solutionbox}
+\fi
+
+\newmdenv[
+backgroundcolor=white,
+linecolor=etsnavy,
+linewidth=1pt,
+innertopmargin=8pt,
+innerbottommargin=8pt,
+innerleftmargin=10pt,
+innerrightmargin=10pt,
+skipabove=6pt,
+skipbelow=10pt
+]{passagebox}
+
+% ==============================================================================
+% SHARED ITEM MACROS
+% ==============================================================================
+\newcommand{\metaheader}[4]{%
+	\noindent\textbf{\color{etsnavy}#1} \hfill \texttt{[#2 | #3 | Difficulty: #4]}\par\vspace{4pt}%
+}
+
+\newcommand{\blank}{\underline{\hspace{2.2cm}}}
+\newcommand{\checkbox}{\makebox[1em][l]{$\square$}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{etsnavy}\textbf{GRE General Test --- Verbal Reasoning Master Bank}}
+\fancyhead[R]{\small\texttt{57 Calibrated Items (1--3--1 MST)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+	
+	\begin{center}
+		{\Large\bfseries\color{etsnavy} GRE General Test --- Verbal Reasoning}\\[4pt]
+		{\large Complete 57-Item Adaptive Bank (Stage 1 Routing + Stage 2 Hard, Medium \& Easy Tiers)}
+	\end{center}
+	\vspace{8pt}
+	\hrule
+	\vspace{8pt}
+	\tableofcontents
+	\clearpage
+	
+	% ##############################################################################
+	% PART I: STAGE 1 — ROUTING SECTION (12 ITEMS)
+	% ##############################################################################
+	\section{Stage 1: Routing Section (Questions 1--12)}
+	\vspace{6pt}
+	
+	% --- S1 Q1 ---
+	\metaheader{Question 1}{VERBAL-S1-ROUTING}{Text Completion: Single Blank}{L2}
+	\noindent Far from being the \blank{} figure that contemporary political cartoons often depicted, the nineteenth-century diplomat was, according to newly released private correspondence, remarkably willing to compromise when negotiations stalled.
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item conciliatory \quad \textbf{(B)} intransigent \quad \textbf{(C)} mercurial \quad \textbf{(D)} diffident \quad \textbf{(E)} garrulous
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} intransigent
+		
+		\textbf{Explanation:} \textit{``Far from being''} sets up a contrast with \textit{``remarkably willing to compromise,''} requiring \textbf{intransigent} (stubbornly refusing to compromise).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q2 ---
+	\metaheader{Question 2}{VERBAL-S1-ROUTING}{Text Completion: Double Blank}{L3}
+	\noindent Because early seismographs were extraordinarily sensitive to ambient vibrations from passing wagons and ocean surf, nineteenth-century geophysicists initially struggled to \blank{} genuine tectonic tremors from background noise, a limitation that led many skeptics to \blank{} the instruments' practical utility.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} disentangle & $\square$ \hspace{0.4em} extol \\
+			$\square$ \hspace{0.4em} exacerbate & $\square$ \hspace{0.4em} disparage \\
+			$\square$ \hspace{0.4em} corroborate & $\square$ \hspace{0.4em} obscure
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): disentangle} \quad | \quad \textbf{Blank (ii): disparage}
+		
+		\textbf{Explanation:} Geophysicists struggled to separate (\textbf{disentangle}) real tremors from noise, causing skeptics to belittle (\textbf{disparage}) the instruments' usefulness.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q3 ---
+	\metaheader{Question 3}{VERBAL-S1-ROUTING}{Text Completion: Triple Blank}{L4}
+	\noindent While modernist critics often praised the novelist's late works for their austere economy of style, more recent scholars have argued that this apparent restraint was less an aesthetic triumph than a symptom of creative \blank{}; indeed, the manuscript drafts reveal a writer increasingly \blank{} by self-doubt, who deleted entire subplots not out of artistic discipline, but out of a paralyzing fear of \blank{}.
+	\begin{center}
+		\begin{tabular}{p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} & \textbf{\underline{Blank (iii)}} \\[4pt]
+			$\square$ \hspace{0.4em} exuberance & $\square$ \hspace{0.4em} emboldened & $\square$ \hspace{0.4em} prolixity \\
+			$\square$ \hspace{0.4em} exhaustion & $\square$ \hspace{0.4em} hobbled & $\square$ \hspace{0.4em} obscurity \\
+			$\square$ \hspace{0.4em} audacity & $\square$ \hspace{0.4em} vindicated & $\square$ \hspace{0.4em} censure
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): exhaustion} \quad | \quad \textbf{Blank (ii): hobbled} \quad | \quad \textbf{Blank (iii): censure}
+		
+		\textbf{Explanation:} Apparent restraint is reframed as creative depletion (\textbf{exhaustion}); the writer was crippled (\textbf{hobbled}) by self-doubt and feared public disapproval (\textbf{censure}).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q4 ---
+	\metaheader{Question 4}{VERBAL-S1-ROUTING}{Sentence Equivalence}{L3}
+	\noindent Although the committee's initial report was dismissed by industry insiders as hopelessly naive, subsequent regulatory failures proved that the panel's warnings had been remarkably \blank{}.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item prescient \qquad $\square$ \hspace{0.3em} derivative \qquad $\square$ \hspace{0.3em} fatuous \qquad $\square$ \hspace{0.3em} far-sighted \qquad $\square$ \hspace{0.3em} supercilious \qquad $\square$ \hspace{0.3em} hackneyed
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{prescient} and \textbf{far-sighted}
+		
+		\textbf{Explanation:} \textit{``Although''} contrasts being dismissed as naive with accurately foreseeing future failures (\textbf{prescient} / \textbf{far-sighted}).
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 PASSAGE 1 (Q5-7) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 5--7 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent \textbf{[S1]} Paleoclimatologists reconstructing mid-Holocene sea-surface temperatures in the tropical Pacific have long relied on the ratio of oxygen-18 to oxygen-16 ($\delta^{18}\text{O}$) preserved in fossilized coral skeletons. \textbf{[S2]} Traditionally, elevated $\delta^{18}\text{O}$ values in corals from that epoch were interpreted as straightforward evidence of cooler surface waters, because corals incorporate heavier oxygen isotopes more readily as water temperatures decline. \textbf{[S3]} However, this single-variable interpretation conflicts with magnesium-to-calcium ($\text{Mg/Ca}$) ratios measured in the very same coral specimens, which indicate that mid-Holocene tropical waters were at least as warm as modern averages. \textbf{[S4]} Resolving this discrepancy requires accounting for local seawater salinity, since evaporation preferentially removes lighter oxygen-16 isotopes and leaves behind isotope-enriched surface water even when temperatures remain high. \textbf{[S5]} Consequently, paleoclimate models that treat coral $\delta^{18}\text{O}$ solely as a thermal proxy risk mistaking arid, high-evaporation periods for episodes of regional cooling.
+	\end{passagebox}
+	
+	% --- S1 Q5 ---
+	\metaheader{Question 5}{VERBAL-S1-ROUTING}{Reading Comprehension: Primary Purpose}{L2}
+	\noindent The primary purpose of the passage is to
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item challenge the reliability of magnesium-to-calcium ratios as indicators of ancient ocean temperatures
+		\item explain why a conventional method for inferring past sea-surface temperatures can produce misleading results
+		\item demonstrate that mid-Holocene tropical Pacific waters were significantly cooler than modern averages
+		\item argue that coral skeletons preserve fewer climatic variables than deep-sea sediment cores
+		\item summarize recent improvements in the laboratory measurement of oxygen isotopes
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} explain why a conventional method for inferring past sea-surface temperatures can produce misleading results
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q6 ---
+	\metaheader{Question 6}{VERBAL-S1-ROUTING}{Reading Comprehension: Select-in-Passage}{L3}
+	\noindent \textit{Select the sentence in the passage that identifies an alternative environmental mechanism capable of elevating coral $\delta^{18}\text{O}$ values without a drop in water temperature.}\\
+	\textbf{Choices:} \quad \texttt{[S1]} \quad \texttt{[S2]} \quad \texttt{[S3]} \quad \texttt{[S4]} \quad \texttt{[S5]}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{[S4]} (Identifies seawater salinity and evaporation enriching surface water in oxygen-18 even when temperatures remain high.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q7 ---
+	\metaheader{Question 7}{VERBAL-S1-ROUTING}{Reading Comprehension: Inference (Multi-Select)}{L4}
+	\noindent \textit{Select \textbf{all} choices that apply.} Based on the passage, which of the following can be inferred about mid-Holocene tropical Pacific corals?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item Their $\delta^{18}\text{O}$ values are influenced by both water temperature and local evaporation rates.
+		\item Their $\text{Mg/Ca}$ ratios are unaffected by changes in seawater salinity.
+		\item Interpreting their $\delta^{18}\text{O}$ values without accounting for salinity can lead to an underestimation of past sea-surface temperatures.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Choice 1 and Choice 3} (Choice 2 makes an unsupported absolute claim about $\text{Mg/Ca}$ immunity to salinity.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 PASSAGE 2 (Q8) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 8 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent To reduce chronic weekday traffic congestion in its downtown core, the city of Bellport instituted a $\$12$ daily toll on all passenger vehicles entering the central business district between 7:00~\textsc{a.m.} and 6:00~\textsc{p.m.} Six months after the toll took effect, average weekday vehicle speeds inside the central business district had increased by $18\%$. City transportation officials concluded that the toll successfully persuaded thousands of daily commuters to switch from driving alone to using public transit.
+	\end{passagebox}
+	
+	% --- S1 Q8 ---
+	\metaheader{Question 8}{VERBAL-S1-ROUTING}{Reading Comprehension: Argument Structure (Weaken)}{L4}
+	\noindent Which of the following, if true, most seriously weakens the city transportation officials' conclusion?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Ridership on Bellport's suburban commuter rail lines remained virtually unchanged during the six-month period following the introduction of the toll.
+		\item Several major retail stores inside the central business district reported a modest decline in weekday foot traffic after the toll was implemented.
+		\item Most drivers who continued to pay the $\$12$ toll stated in a survey that they did so because their employers reimbursed commuting expenses.
+		\item During the same six-month period, the city completed a multi-year highway bypass project that diverted commercial freight trucks around the central business district.
+		\item Traffic congestion on secondary roads immediately outside the boundary of the central business district increased slightly during morning rush hours.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(D)} Provides a major alternative cause (diverting commercial freight trucks via a new bypass) for the $18\%$ speed increase.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 PASSAGE 3 (Q9-10) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 9--10 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent During the mid-nineteenth century, European architects and critics divided sharply over how best to care for deteriorating medieval monuments. In France, Eug\`{e}ne Viollet-le-Duc championed ``stylistic restoration,'' an interventionist philosophy holding that to restore a building was not merely to repair its weathered stonework, but to re-establish it in a finished state that may never actually have existed at any single historical moment. Operating under this principle, Viollet-le-Duc frequently removed Renaissance or Baroque additions from Gothic cathedrals, replacing them with newly carved spires and gargoyles designed to embody an idealized thirteenth-century aesthetic. To his admirers, such reconstructions rescued incoherent, half-ruined structures from neglect and restored their structural and artistic unity.
+		
+		\vspace{4pt}
+		\noindent Across the English Channel, however, critic John Ruskin and the Society for the Protection of Ancient Buildings condemned stylistic restoration as an act of historical forgery. Ruskin contended that a monument's authenticity resided precisely in the physical marks left by successive generations of builders, artisans, and even natural decay. Stripping away later modifications to impose a modern architect's conjecture of medieval purity, he argued, obliterated genuine historical evidence and substituted a lifeless replica. Instead of reconstruction, Ruskin advocated ``anti-scrape'' preservation: continuous, minimal maintenance---such as mending leaking roofs and bracing unstable walls---aimed at arresting decay without altering the fabric of the structure. Although modern conservation charters eventually rejected Viollet-le-Duc's more speculative reconstructions, contemporary practitioners acknowledge that every stabilization effort still involves interpretive choices about which historical layers to privilege.
+	\end{passagebox}
+	
+	% --- S1 Q9 ---
+	\metaheader{Question 9}{VERBAL-S1-ROUTING}{Reading Comprehension: Rhetorical Function}{L3}
+	\noindent In the context of the passage as a whole, the second paragraph serves primarily to
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item demonstrate that Ruskin's preservation methods were more cost-effective than Viollet-le-Duc's reconstructions
+		\item trace how Viollet-le-Duc's architectural theories evolved after encountering British criticism
+		\item present a competing conservation philosophy and note how modern practice relates to both approaches
+		\item argue that medieval cathedrals should be left entirely untouched until they collapse naturally
+		\item show that Renaissance and Baroque additions were aesthetically superior to Gothic stonework
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} present a competing conservation philosophy and note how modern practice relates to both approaches
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q10 ---
+	\metaheader{Question 10}{VERBAL-S1-ROUTING}{Reading Comprehension: Detail \& Author's Perspective}{L4}
+	\noindent According to the passage, which of the following is true of modern architectural conservation practitioners?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item They routinely remove post-medieval additions to recover a building's original structural unity.
+		\item They believe that Ruskin's ``anti-scrape'' methods entirely eliminate subjectivity from preservation work.
+		\item They largely avoid speculative reconstructions while recognizing that preservation still requires interpretive decisions.
+		\item They consider natural decay to be more destructive to historical authenticity than modern replication.
+		\item They have revived Viollet-le-Duc's principles when working on severely damaged Gothic cathedrals.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} They largely avoid speculative reconstructions while recognizing that preservation still requires interpretive decisions.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q11 ---
+	\metaheader{Question 11}{VERBAL-S1-ROUTING}{Sentence Equivalence}{L2}
+	\noindent Because the archival records from the early colonial period are fragmentary and often contradictory, historians must remain \blank{} when drawing broad conclusions about daily life in the settlement.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item dogmatic \qquad $\square$ \hspace{0.3em} circumspect \qquad $\square$ \hspace{0.3em} sanguine \qquad $\square$ \hspace{0.3em} cautious \qquad $\square$ \hspace{0.3em} impetuous \qquad $\square$ \hspace{0.3em} verbose
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{circumspect} and \textbf{cautious}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- S1 Q12 ---
+	\metaheader{Question 12}{VERBAL-S1-ROUTING}{Sentence Equivalence}{L5}
+	\noindent Far from being \blank{}, the biochemist's lab notebooks were models of methodical clarity, enabling independent researchers to replicate her experiments decades later without ambiguity.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item fastidious \qquad $\square$ \hspace{0.3em} desultory \qquad $\square$ \hspace{0.3em} opaque \qquad $\square$ \hspace{0.3em} haphazard \qquad $\square$ \hspace{0.3em} exhaustive \qquad $\square$ \hspace{0.3em} esoteric
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{desultory} and \textbf{haphazard} (Directly oppose \textit{``methodical clarity.''})
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART II: STAGE 2 — HARD TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Hard Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- HARD Q1 ---
+	\metaheader{Question 1}{VERBAL-S2-HARD}{Text Completion: Single Blank}{L4}
+	\noindent For all his professed disdain for courtly intrigue, the Renaissance chronicler proved remarkably \blank{} when compiling his patron's genealogy, quietly excising inconvenient usurpations and inventing illustrious ancestral ties to ancient Rome.
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item punctilious \quad \textbf{(B)} complaisant \quad \textbf{(C)} iconoclastic \quad \textbf{(D)} recalcitrant \quad \textbf{(E)} candid
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} complaisant (Eager to please and accommodate his patron despite professed disdain for courtly intrigue.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q2 ---
+	\metaheader{Question 2}{VERBAL-S2-HARD}{Text Completion: Double Blank}{L4}
+	\noindent Until recent genomic sequencing revealed extensive interbreeding among archaic hominins, paleoanthropologists had largely assumed that distinct hominin lineages evolved in \blank{} isolation; the new evidence not only \blank{} that assumption, but also suggests that adaptive alleles frequently crossed species boundaries.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} porous & $\square$ \hspace{0.4em} corroborated \\
+			$\square$ \hspace{0.4em} hermetic & $\square$ \hspace{0.4em} belied \\
+			$\square$ \hspace{0.4em} ephemeral & $\square$ \hspace{0.4em} forestalled
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): hermetic} \quad | \quad \textbf{Blank (ii): belied}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q3 ---
+	\metaheader{Question 3}{VERBAL-S2-HARD}{Text Completion: Triple Blank}{L5}
+	\noindent Paradoxically, the physicist's most celebrated thought experiment has proved so pedagogically seductive that it now \blank{} the very conceptual confusion it was devised to dispel: by treating idealized frictionless planes as literal physical benchmarks rather than heuristic fictions, textbook expositions inadvertently \blank{} students' Aristotelian intuitions about motion, leaving learners \blank{} when confronted with dissipative real-world systems.
+	\begin{center}
+		\begin{tabular}{p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} & \textbf{\underline{Blank (iii)}} \\[4pt]
+			$\square$ \hspace{0.4em} attenuates & $\square$ \hspace{0.4em} subvert & $\square$ \hspace{0.4em} nonplussed \\
+			$\square$ \hspace{0.4em} perpetuates & $\square$ \hspace{0.4em} entrench & $\square$ \hspace{0.4em} prescient \\
+			$\square$ \hspace{0.4em} obviates & $\square$ \hspace{0.4em} deride & $\square$ \hspace{0.4em} complacent
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): perpetuates} \quad | \quad \textbf{Blank (ii): entrench} \quad | \quad \textbf{Blank (iii): nonplussed}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q4 ---
+	\metaheader{Question 4}{VERBAL-S2-HARD}{Sentence Equivalence}{L4}
+	\noindent While the biographer's command of archival sources is unimpeachable, her narrative is marred by a \blank{} tone that consistently interprets every ambiguous political maneuver in the light least favorable to her subject's rivals.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item recondite \qquad $\square$ \hspace{0.3em} tendentious \qquad $\square$ \hspace{0.3em} abstruse \qquad $\square$ \hspace{0.3em} partisan \qquad $\square$ \hspace{0.3em} elegiac \qquad $\square$ \hspace{0.3em} diffident
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{tendentious} and \textbf{partisan}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q5 ---
+	\metaheader{Question 5}{VERBAL-S2-HARD}{Sentence Equivalence}{L5}
+	\noindent By mandating transparent escrow accounts before construction permits could be issued, the revised municipal code sought to \blank{} the speculative land-flipping schemes that had repeatedly stalled downtown redevelopment.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item ameliorate \qquad $\square$ \hspace{0.3em} forestall \qquad $\square$ \hspace{0.3em} mitigate \qquad $\square$ \hspace{0.3em} preclude \qquad $\square$ \hspace{0.3em} exacerbate \qquad $\square$ \hspace{0.3em} corroborate
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{forestall} and \textbf{preclude} (Proactive advance prevention before permits are issued.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD PASSAGE 1 (Q6-8) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 6--8 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent Classical comparative anatomy drew a sharp boundary between homologous structures---organs in different species that share a common ancestral prototype, such as the pentadactyl forelimbs of bats and whales---and analogous structures, such as the wings of insects and birds, which perform similar functions but evolved independently. Yet the advent of evolutionary developmental biology (``evo-devo'') has complicated this dichotomy through the discovery of ``deep homology.'' Across phylogenetically distant taxa, strikingly divergent morphological structures frequently rely on the same ancient, conserved regulatory genes during embryonic patterning. For instance, the transcription factor \textit{Distal-less} (\textit{Dll}) governs the outgrowth of both insect legs and vertebrate limbs, even though the last common ancestor of arthropods and vertebrates almost certainly lacked paired appendages altogether.
+		
+		\vspace{4pt}
+		\noindent Some early evo-devo theorists interpreted such shared genetic toolkits as evidence that vertebrate and arthropod appendages are themselves homologous after all. However, this conclusion conflates the homology of regulatory circuits with the homology of the anatomical structures those circuits build. In the ancestral bilaterian, \textit{Dll} likely regulated simple sensory outgrowths or nervous system patterning rather than locomotory limbs. Over hundreds of millions of years, distinct lineages independently co-opted this pre-existing cis-regulatory module to orchestrate the outgrowth of radically different appendages. Consequently, deep homology does not erase the classical distinction between homology and convergence; rather, it reveals that convergent morphological evolution is often constrained and channeled by inherited genetic architecture. Far from demonstrating limitless evolutionary plasticity, the repeated recruitment of identical master-control genes underscores how heavily novel anatomical structures depend on the repurposing of ancestral developmental subroutines.
+	\end{passagebox}
+	
+	% --- HARD Q6 ---
+	\metaheader{Question 6}{VERBAL-S2-HARD}{Reading Comprehension: Primary Purpose}{L4}
+	\noindent The primary purpose of the passage is to
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item argue that classical comparative anatomy should be abandoned in favor of molecular phylogenetics
+		\item clarify what the phenomenon of deep homology implies about the relationship between shared genetic toolkits and morphological evolution
+		\item prove that the last common ancestor of arthropods and vertebrates possessed rudimentary paired appendages
+		\item demonstrate that cis-regulatory modules evolve more rapidly than the anatomical structures they control
+		\item resolve a dispute over whether \textit{Distal-less} originated in arthropods or in vertebrates
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} clarify what the phenomenon of deep homology implies about the relationship between shared genetic toolkits and morphological evolution
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q7 ---
+	\metaheader{Question 7}{VERBAL-S2-HARD}{Reading Comprehension: Inference \& Application}{L5}
+	\noindent According to the passage, the early evo-devo theorists mentioned in the second paragraph erred primarily because they
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item assumed that the last common ancestor of arthropods and vertebrates lacked sensory outgrowths
+		\item overlooked the possibility that insect wings and bird wings perform similar aerodynamic functions
+		\item inferred anatomical homology solely from the shared deployment of conserved developmental genes
+		\item denied that cis-regulatory modules could be transferred horizontally between unrelated taxa
+		\item underestimated the number of transcription factors required to pattern a vertebrate forelimb
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} inferred anatomical homology solely from the shared deployment of conserved developmental genes
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q8 ---
+	\metaheader{Question 8}{VERBAL-S2-HARD}{Reading Comprehension: Multi-Select Inference}{L5}
+	\noindent \textit{Select \textbf{all} that apply.} Which of the following claims about evolutionary processes is supported by the passage?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item A conserved regulatory gene can be recruited independently by separate lineages to help construct non-homologous organs.
+		\item The reuse of ancestral developmental genes across distinct phyla places constraints on how novel structures evolve.
+		\item Two anatomical structures can be considered homologous only if they share both a common ancestral prototype and identical embryonic transcription factors.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Choice 1 and Choice 2}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD PASSAGE 2 (Q9) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 9 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent Five years ago, a municipal development agency launched a microloan program offering low-interest capital to small-business owners in the city's historic manufacturing ward. During the program's first two years, the annual default rate among participating borrowers averaged $9\%$. Over the past three years, however, even though the agency loosened its credit-score eligibility requirements to admit higher-risk applicants and economic conditions in the ward remained flat, the annual default rate among program borrowers fell to $3\%$.
+	\end{passagebox}
+	
+	% --- HARD Q9 ---
+	\metaheader{Question 9}{VERBAL-S2-HARD}{Reading Comprehension: Argument Structure (Resolve Paradox)}{L4}
+	\noindent Which of the following, if true, most helps to explain the decline in the annual default rate over the past three years?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Several commercial banks operating in the manufacturing ward raised their interest rates on small-business loans during the past three years.
+		\item Beginning three years ago, the agency required all new loan recipients to complete an intensive financial-management and cash-flow workshop before receiving funds.
+		\item The total dollar volume of microloans disbursed by the agency increased by nearly $40\%$ after eligibility requirements were loosened.
+		\item Many small businesses in the manufacturing ward rely heavily on seasonal consumer demand during the final quarter of each calendar year.
+		\item A competing nonprofit lender opened a branch in the ward two years ago offering grants rather than loans to established retail storefronts.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Mandatory financial-management and cash-flow training introduced three years ago directly improved borrowers' repayment capacity.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD PASSAGE 3 (Q10) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 10 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent Excavations at Bronze Age coastal settlements in the eastern Mediterranean have uncovered far more bronze weapons in warrior burials dated to the twelfth century~\textsc{b.c.e.} than in burials from the preceding century. Furthermore, metallurgical analysis shows that the twelfth-century weapons contain a significantly higher proportion of recycled scrap bronze than do earlier weapons. Archaeologists conclude from these findings that warfare in the region intensified sharply during the twelfth century~\textsc{b.c.e.}, forcing local smiths to melt down existing bronze tools to meet surging military demand.
+	\end{passagebox}
+	
+	% --- HARD Q10 ---
+	\metaheader{Question 10}{VERBAL-S2-HARD}{Reading Comprehension: Argument Structure (Logical Flaw)}{L5}
+	\noindent Which of the following, if true, most seriously weakens the archaeologists' argument?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Copper and tin, the primary raw ores required to smelt new bronze, became nearly impossible to import along eastern Mediterranean trade routes during the twelfth century~\textsc{b.c.e.}
+		\item Some agricultural tools recovered from twelfth-century~\textsc{b.c.e.} domestic dwellings were also forged from recycled scrap bronze.
+		\item Earlier thirteenth-century~\textsc{b.c.e.} communities customarily passed bronze weapons down to surviving heirs as family heirlooms rather than burying them with the deceased.
+		\item The coastal settlements excavated thus far represent less than half of all known Bronze Age habitation sites in the eastern Mediterranean.
+		\item Chemical impurities in recycled bronze make weapons slightly more brittle than weapons cast from freshly smelted ore.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} Demonstrates that the scarcity of weapons in earlier burials reflects heirloom inheritance customs rather than lower levels of warfare.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD PASSAGE 4 (Q11-12) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 11--12 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent \textbf{[S1]} Proponents of strict originalism argue that judges can prevent arbitrary judicial policymaking only by fixing the legal effect of a constitutional provision to the concrete outcomes its framers anticipated at the time of ratification. \textbf{[S2]} Yet legal philosophers increasingly contend that this approach confuses a text's semantic meaning with its expected applications. \textbf{[S3]} When framers draft broad moral or structural standards---such as prohibitions against ``cruel'' punishment or guarantees of ``equal protection''---the linguistic meaning of those terms remains stable across centuries even as empirical knowledge and social conditions evolve. \textbf{[S4]} Consequently, applying an unchanging principle to newly recognized factual realities may require invalidating practices that the framers themselves never considered objectionable. \textbf{[S5]} Far from subverting fidelity to the text, adapting legal outcomes to account for new empirical realities is often the only way to honor the abstract standard the framers actually enacted.
+	\end{passagebox}
+	
+	% --- HARD Q11 ---
+	\metaheader{Question 11}{VERBAL-S2-HARD}{Reading Comprehension: Select-in-Passage}{L4}
+	\noindent \textit{Select the sentence in the passage that identifies the core conceptual conflation the author attributes to strict originalism.}\\
+	\textbf{Choices:} \quad \texttt{[S1]} \quad \texttt{[S2]} \quad \texttt{[S3]} \quad \texttt{[S4]} \quad \texttt{[S5]}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{[S2]} (\textit{``...confuses a text's semantic meaning with its expected applications.''})
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q12 ---
+	\metaheader{Question 12}{VERBAL-S2-HARD}{Reading Comprehension: Inference}{L5}
+	\noindent Which of the following statements about constitutional framers is most strongly supported by the passage?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item They deliberately left constitutional provisions ambiguous so that future judges could revise their semantic meanings.
+		\item They sometimes enacted general normative principles whose logical implications extended beyond the specific practices they personally disapproved of.
+		\item They anticipated that empirical discoveries would eventually render most concrete legal outcomes obsolete.
+		\item They believed that prohibitions against ``cruel'' punishment should be interpreted solely according to eighteenth-century penal customs.
+		\item They preferred concrete statutory rules over broad moral standards whenever drafting structural provisions.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} They sometimes enacted general normative principles whose logical implications extended beyond the specific practices they personally disapproved of.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q13 ---
+	\metaheader{Question 13}{VERBAL-S2-HARD}{Text Completion: Double Blank}{L4}
+	\noindent Although the central bank's emergency liquidity injections were designed to \blank{} systemic credit freezes during the banking panic, the opacity of the eligibility criteria inadvertently \blank{} market anxiety by signaling to investors that several major institutions were covertly insolvent.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} precipitate & $\square$ \hspace{0.4em} assuaged \\
+			$\square$ \hspace{0.4em} forestall & $\square$ \hspace{0.4em} exacerbated \\
+			$\square$ \hspace{0.4em} ratify & $\square$ \hspace{0.4em} camouflaged
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): forestall} \quad | \quad \textbf{Blank (ii): exacerbated}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q14 ---
+	\metaheader{Question 14}{VERBAL-S2-HARD}{Sentence Equivalence}{L5}
+	\noindent Because the diplomat's memoir was composed while several key participants still held high office, its treatment of the treaty negotiations is deliberately \blank{}, inviting readers to infer covert rivalries that the author never explicitly confirms.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item pellucid \qquad $\square$ \hspace{0.3em} equivocal \qquad $\square$ \hspace{0.3em} trenchant \qquad $\square$ \hspace{0.3em} ambiguous \qquad $\square$ \hspace{0.3em} limpid \qquad $\square$ \hspace{0.3em} bombastic
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{equivocal} and \textbf{ambiguous}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- HARD Q15 ---
+	\metaheader{Question 15}{VERBAL-S2-HARD}{Sentence Equivalence}{L5}
+	\noindent Longitudinal studies of bilingual adults suggest that lifelong practice in switching between linguistic systems may \blank{} age-related declines in executive control, even when structural neuroimaging reveals typical cortical thinning.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item attenuate \qquad $\square$ \hspace{0.3em} precipitate \qquad $\square$ \hspace{0.3em} corroborate \qquad $\square$ \hspace{0.3em} diminish \qquad $\square$ \hspace{0.3em} obviate \qquad $\square$ \hspace{0.3em} galvanize
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{attenuate} and \textbf{diminish}
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART III: STAGE 2 — MEDIUM TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Medium Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- MED Q1 ---
+	\metaheader{Question 1}{VERBAL-S2-MEDIUM}{Text Completion: Single Blank}{L2}
+	\noindent Although the municipal recycling initiative was widely praised for its ambitious carbon-reduction targets, independent auditors found its actual implementation to be surprisingly \blank{}, noting that fewer than half of the city's collection routes operated on schedule.
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item rigorous \quad \textbf{(B)} lackluster \quad \textbf{(C)} lucrative \quad \textbf{(D)} clandestine \quad \textbf{(E)} superfluous
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} lackluster
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q2 ---
+	\metaheader{Question 2}{VERBAL-S2-MEDIUM}{Text Completion: Double Blank}{L3}
+	\noindent Early clinical trials of the antiviral compound generated considerable excitement because the drug appeared to \blank{} viral replication within hours; subsequent large-scale studies, however, \blank{} that initial optimism when researchers discovered that the pathogen rapidly developed resistance.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} accelerate & $\square$ \hspace{0.4em} tempered \\
+			$\square$ \hspace{0.4em} arrest & $\square$ \hspace{0.4em} vindicated \\
+			$\square$ \hspace{0.4em} mimic & $\square$ \hspace{0.4em} overlooked
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): arrest} \quad | \quad \textbf{Blank (ii): tempered}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q3 ---
+	\metaheader{Question 3}{VERBAL-S2-MEDIUM}{Text Completion: Triple Blank}{L4}
+	\noindent Throughout the 1920s, art historians tended to dismiss regional landscape painters as mere \blank{} of European Impressionism, assuming their canvases offered nothing beyond derivative brushwork; yet recent curatorial retrospectives have \blank{} that assessment, demonstrating that these artists adapted loose color techniques to capture atmospheric conditions \blank{} to the North American plains.
+	\begin{center}
+		\begin{tabular}{p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} & \textbf{\underline{Blank (iii)}} \\[4pt]
+			$\square$ \hspace{0.4em} pioneers & $\square$ \hspace{0.4em} corroborated & $\square$ \hspace{0.4em} extraneous \\
+			$\square$ \hspace{0.4em} imitators & $\square$ \hspace{0.4em} overturned & $\square$ \hspace{0.4em} indigenous \\
+			$\square$ \hspace{0.4em} detractors & $\square$ \hspace{0.4em} entrenched & $\square$ \hspace{0.4em} inimical
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): imitators} \quad | \quad \textbf{Blank (ii): overturned} \quad | \quad \textbf{Blank (iii): indigenous}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q4 ---
+	\metaheader{Question 4}{VERBAL-S2-MEDIUM}{Sentence Equivalence}{L3}
+	\noindent Because desert wildflowers germinate only after rare seasonal cloudbursts and wither within days, their vibrant blooms are notoriously \blank{}, rewarding only those naturalists fortunate enough to visit at the exact right moment.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item perennial \qquad $\square$ \hspace{0.3em} ephemeral \qquad $\square$ \hspace{0.3em} resilient \qquad $\square$ \hspace{0.3em} transitory \qquad $\square$ \hspace{0.3em} enduring \qquad $\square$ \hspace{0.3em} conspicuous
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{ephemeral} and \textbf{transitory}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q5 ---
+	\metaheader{Question 5}{VERBAL-S2-MEDIUM}{Sentence Equivalence}{L3}
+	\noindent To \blank{} its empirical argument that medieval trade guilds stabilized urban wages, the economic study draws on three centuries of municipal tax ledgers and apprenticeship contracts.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item undermine \qquad $\square$ \hspace{0.3em} bolster \qquad $\square$ \hspace{0.3em} simplify \qquad $\square$ \hspace{0.3em} buttress \qquad $\square$ \hspace{0.3em} obscure \qquad $\square$ \hspace{0.3em} repudiate
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{bolster} and \textbf{buttress}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED PASSAGE 1 (Q6-8) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 6--8 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent For decades, planetary scientists debated whether Saturn's rings formed alongside the planet roughly $4.5$~billion years ago or emerged much more recently in solar system history. Proponents of the primordial-origin hypothesis noted that the early solar system contained abundant rocky and icy debris capable of coalescing into a massive ring system. However, measurements collected during the final orbits of the \textit{Cassini} spacecraft cast doubt on a primordial origin. By gauging the gravitational pull of the rings on the spacecraft, researchers determined that the rings possess a lower total mass than previously estimated---a finding significant because less massive rings are more rapidly darkened by the steady infall of dark micrometeoroids from interplanetary space. Because Saturn's rings remain composed of roughly $98$~percent pure water ice, scientists calculated that the rings could not have been exposed to micrometeoroid bombardment for more than $100$ to $400$~million years without accumulating far more rocky contamination.
+		
+		\vspace{4pt}
+		\noindent To account for such youthful rings, researchers have proposed that an icy moon roughly the size of Saturn's present-day satellite Mimas migrated inward until Saturn's tidal forces tore it apart. Yet this cataclysmic hypothesis faces its own dynamical puzzle: orbital simulations suggest that the outer solar system had largely settled into stable configurations billions of years ago, making a recent large-scale orbital disruption statistically improbable. Some theorists attempt to bridge this gap by arguing that subtle gravitational resonances among Saturn's existing moons could have gradually destabilized an inner satellite over billions of years before triggering a relatively recent breakup.
+	\end{passagebox}
+	
+	% --- MED Q6 ---
+	\metaheader{Question 6}{VERBAL-S2-MEDIUM}{Reading Comprehension: Primary Purpose}{L3}
+	\noindent The primary purpose of the passage is to
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item prove that Saturn's moon Mimas will eventually break apart to form a new ring system
+		\item explain why recent spacecraft data favor a young-ring hypothesis for Saturn while noting a theoretical challenge to that view
+		\item argue that micrometeoroid bombardment in the outer solar system has declined sharply over the past billion years
+		\item demonstrate that gravitational resonances prevent planetary rings from losing mass over time
+		\item summarize the engineering achievements of the \textit{Cassini} spacecraft during its final orbits
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} explain why recent spacecraft data favor a young-ring hypothesis for Saturn while noting a theoretical challenge to that view
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q7 ---
+	\metaheader{Question 7}{VERBAL-S2-MEDIUM}{Reading Comprehension: Detail}{L3}
+	\noindent According to the passage, why was \textit{Cassini}'s measurement of the relatively low mass of Saturn's rings important for estimating their age?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Low-mass rings exert too little gravitational force to capture passing micrometeoroids.
+		\item Less massive rings darken more quickly when struck by rocky micrometeoroid dust, which conflicts with the rings' high ice purity if they are ancient.
+		\item A low total mass indicates that the rings were formed from a single comet rather than an icy moon.
+		\item Rings of lower mass are immune to orbital destabilization caused by neighboring moons.
+		\item Low-mass rings lose water ice through solar radiation much faster than high-mass rings do.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Less massive rings darken more quickly when struck by rocky micrometeoroid dust, which conflicts with the rings' high ice purity if they are ancient.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q8 ---
+	\metaheader{Question 8}{VERBAL-S2-MEDIUM}{Reading Comprehension: Inference (Multi-Select)}{L4}
+	\noindent \textit{Select \textbf{all} that apply.} Which of the following statements about Saturn's rings is supported by the passage?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item Prior to \textit{Cassini}'s final orbits, scientists believed the rings contained more mass than they actually do.
+		\item If Saturn's rings had formed $4.5$~billion years ago, they would likely contain a lower percentage of pure water ice today than they currently do.
+		\item Gravitational resonances among Saturn's moons have been proven to have caused the breakup of an inner satellite within the past $400$~million years.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Choice 1 and Choice 2}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED PASSAGE 2 (Q9) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 9 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent During summer heat waves, residential neighborhoods in the city of Oakridge with dense mature tree canopies consistently record afternoon air temperatures up to $4^\circ\text{C}$ cooler than nearby neighborhoods with sparse tree cover. Urban planners in Oakridge have concluded that planting thousands of shade trees in the warmer neighborhoods will significantly reduce summer peak electricity demand in those areas by lowering residents' reliance on air-conditioning.
+	\end{passagebox}
+	
+	% --- MED Q9 ---
+	\metaheader{Question 9}{VERBAL-S2-MEDIUM}{Reading Comprehension: Argument Structure (Strengthen)}{L3}
+	\noindent Which of the following, if true, most strengthens the urban planners' conclusion?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Mature shade trees also help reduce stormwater runoff during heavy autumn rainstorms.
+		\item Several species of trees native to the Oakridge region reach full canopy height within ten years of planting.
+		\item Households in neighborhoods with dense tree cover and households in neighborhoods with sparse tree cover have similar average home sizes, insulation quality, and air-conditioner ownership rates.
+		\item Electricity rates in Oakridge are slightly higher during weekday afternoons than during overnight hours.
+		\item Parks with dense tree cover in Oakridge attract significantly more weekend visitors during July and August than do unshaded parks.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} Rules out confounding differences in housing size, insulation, and air-conditioner ownership between neighborhoods.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED PASSAGE 3 (Q10) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 10 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent A regional supermarket chain recently began displaying prominent ``unit price'' labels---showing the cost per ounce or per gram---directly beneath the total retail price on every shelf tag. A survey conducted two months later found that $78\%$ of shoppers noticed the new unit-price labels and understood how to use them to compare package sizes. Therefore, the chain's management concluded that shoppers are now predominantly purchasing whichever package size offers the lowest cost per unit.
+	\end{passagebox}
+	
+	% --- MED Q10 ---
+	\metaheader{Question 10}{VERBAL-S2-MEDIUM}{Reading Comprehension: Argument Structure (Assumption)}{L4}
+	\noindent The management's conclusion depends on assuming which of the following?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Larger package sizes at the supermarket always have a lower unit price than smaller package sizes of the same product.
+		\item Shoppers who understand unit-price labels base their purchasing decisions primarily on lowest unit cost rather than on factors such as storage space, perishability, or total outlay.
+		\item The cost of printing updated shelf tags was offset by higher overall sales volume at the supermarket chain.
+		\item Competing grocery stores in the region do not yet display unit prices on their shelf tags.
+		\item The $22\%$ of shoppers who did not notice the unit-price labels rarely purchase packaged goods.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Bridges the gap between understanding unit prices and making purchasing decisions based primarily on lowest unit cost.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED PASSAGE 4 (Q11-12) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 11--12 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent \textbf{[S1]} Throughout the nineteenth century, European symphony orchestras and opera houses engaged in a competitive escalation of tuning standards known to music historians as ``pitch inflation.'' \textbf{[S2]} Conductors and instrument makers steadily raised the reference frequency of concert A above the classical eighteenth-century norm because higher string tension produced a brighter, more penetrating brilliance capable of filling newly constructed, cavernous concert halls. \textbf{[S3]} However, this upward drift varied wildly from city to city, forcing touring virtuosos to retune instruments abruptly and subjecting operatic sopranos to severe vocal strain when performing repertoire written for lower historical pitches. \textbf{[S4]} Alarmed by the threat to singers' voices and the proliferation of incompatible wind instruments, an international conference convened in Vienna in 1885 to establish a uniform standard of $435$~hertz. \textbf{[S5]} Although orchestral pitch crept upward again in the twentieth century to today's $440$~hertz benchmark, the Vienna accord successfully halted the chaotic regional divergence that had plagued nineteenth-century performance.
+	\end{passagebox}
+	
+	% --- MED Q11 ---
+	\metaheader{Question 11}{VERBAL-S2-MEDIUM}{Reading Comprehension: Select-in-Passage}{L3}
+	\noindent \textit{Select the sentence in the passage that explains the acoustic motivation behind nineteenth-century conductors' decision to raise orchestral tuning frequencies.}\\
+	\textbf{Choices:} \quad \texttt{[S1]} \quad \texttt{[S2]} \quad \texttt{[S3]} \quad \texttt{[S4]} \quad \texttt{[S5]}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{[S2]} (Higher string tension produced a brighter, more penetrating brilliance for larger concert halls.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q12 ---
+	\metaheader{Question 12}{VERBAL-S2-MEDIUM}{Reading Comprehension: Detail}{L3}
+	\noindent According to the passage, what was one direct consequence of nineteenth-century pitch inflation prior to the 1885 Vienna conference?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Composers stopped writing operatic roles for high soprano voices.
+		\item Wind instruments manufactured in different cities could not easily be played together at a single reference pitch.
+		\item Concert halls were redesigned with smaller capacities to preserve eighteenth-century acoustic warmth.
+		\item String players abandoned gut strings in favor of steel strings across all European orchestras.
+		\item Most European cities voluntarily adopted $440$~hertz as an informal performance benchmark.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Wind instruments manufactured in different cities could not easily be played together at a single reference pitch.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q13 ---
+	\metaheader{Question 13}{VERBAL-S2-MEDIUM}{Text Completion: Double Blank}{L3}
+	\noindent While widening suburban expressways was intended to \blank{} rush-hour gridlock, urban economists note that expanded road capacity frequently produces the \blank{} effect of encouraging more drivers to commute by car, ultimately restoring congestion to its previous levels.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} alleviate & $\square$ \hspace{0.4em} salutary \\
+			$\square$ \hspace{0.4em} provoke & $\square$ \hspace{0.4em} paradoxical \\
+			$\square$ \hspace{0.4em} quantify & $\square$ \hspace{0.4em} negligible
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): alleviate} \quad | \quad \textbf{Blank (ii): paradoxical}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q14 ---
+	\metaheader{Question 14}{VERBAL-S2-MEDIUM}{Sentence Equivalence}{L3}
+	\noindent Renowned for her \blank{} scholarship, the historian spent seven years verifying every parish register and diplomatic dispatch against original manuscripts before submitting her biography to the press.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item perfunctory \qquad $\square$ \hspace{0.3em} scrupulous \qquad $\square$ \hspace{0.3em} polemical \qquad $\square$ \hspace{0.3em} meticulous \qquad $\square$ \hspace{0.3em} speculative \qquad $\square$ \hspace{0.3em} derivative
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{scrupulous} and \textbf{meticulous}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- MED Q15 ---
+	\metaheader{Question 15}{VERBAL-S2-MEDIUM}{Sentence Equivalence}{L4}
+	\noindent The coastal wetland's vulnerability to storm surges was further \blank{} by decades of groundwater extraction, which caused the underlying sediment to compact and sink below historical tide levels.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item mitigated \qquad $\square$ \hspace{0.3em} exacerbated \qquad $\square$ \hspace{0.3em} masked \qquad $\square$ \hspace{0.3em} compounded \qquad $\square$ \hspace{0.3em} arrested \qquad $\square$ \hspace{0.3em} forestalled
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{exacerbated} and \textbf{compounded}
+	\end{solutionbox}
+	
+	\clearpage
+	
+	% ##############################################################################
+	% PART IV: STAGE 2 — EASY TIER (15 ITEMS)
+	% ##############################################################################
+	\section{Stage 2: Easy Tier (Questions 1--15)}
+	\vspace{6pt}
+	
+	% --- EASY Q1 ---
+	\metaheader{Question 1}{VERBAL-S2-EASY}{Text Completion: Single Blank}{L1}
+	\noindent Because the new space telescope orbits far beyond Earth's atmosphere, its images are remarkably \blank{}, free from the distortion and blurring that typically affect ground-based observatories.
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item sharp \quad \textbf{(B)} erratic \quad \textbf{(C)} fragile \quad \textbf{(D)} obsolete \quad \textbf{(E)} redundant
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(A)} sharp
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q2 ---
+	\metaheader{Question 2}{VERBAL-S2-EASY}{Text Completion: Double Blank}{L2}
+	\noindent Because the ancient clay tablets were baked hard during a palace fire, the cuneiform inscriptions on their surfaces were remarkably \blank{}, allowing archaeologists to \blank{} administrative records that would otherwise have crumbled into dust.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} legible & $\square$ \hspace{0.4em} decipher \\
+			$\square$ \hspace{0.4em} ephemeral & $\square$ \hspace{0.4em} conceal \\
+			$\square$ \hspace{0.4em} volatile & $\square$ \hspace{0.4em} fabricate
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): legible} \quad | \quad \textbf{Blank (ii): decipher}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q3 ---
+	\metaheader{Question 3}{VERBAL-S2-EASY}{Text Completion: Triple Blank}{L3}
+	\noindent Although the coastal marsh was once dismissed by developers as a \blank{} wasteland of little commercial value, ecologists have demonstrated that such wetlands perform \blank{} environmental functions, filtering agricultural runoff and \blank{} nearby towns from destructive storm surges.
+	\begin{center}
+		\begin{tabular}{p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth} @{\hspace{0.05\textwidth}} p{0.28\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} & \textbf{\underline{Blank (iii)}} \\[4pt]
+			$\square$ \hspace{0.4em} fertile & $\square$ \hspace{0.4em} trivial & $\square$ \hspace{0.4em} exposing \\
+			$\square$ \hspace{0.4em} barren & $\square$ \hspace{0.4em} vital & $\square$ \hspace{0.4em} shielding \\
+			$\square$ \hspace{0.4em} bustling & $\square$ \hspace{0.4em} detrimental & $\square$ \hspace{0.4em} isolating
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): barren} \quad | \quad \textbf{Blank (ii): vital} \quad | \quad \textbf{Blank (iii): shielding}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q4 ---
+	\metaheader{Question 4}{VERBAL-S2-EASY}{Sentence Equivalence}{L1}
+	\noindent Rather than pursuing costly experimental designs, the civil engineer favored a \blank{} approach that relied on proven construction materials and straightforward assembly methods.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item extravagant \qquad $\square$ \hspace{0.3em} pragmatic \qquad $\square$ \hspace{0.3em} reckless \qquad $\square$ \hspace{0.3em} practical \qquad $\square$ \hspace{0.3em} ambiguous \qquad $\square$ \hspace{0.3em} ornate
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{pragmatic} and \textbf{practical}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q5 ---
+	\metaheader{Question 5}{VERBAL-S2-EASY}{Sentence Equivalence}{L2}
+	\noindent Although quantum mechanics is notoriously difficult for laypeople to grasp, the physicist's introductory textbook offers a remarkably \blank{} explanation of the subject without sacrificing scientific accuracy.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item obscure \qquad $\square$ \hspace{0.3em} lucid \qquad $\square$ \hspace{0.3em} tedious \qquad $\square$ \hspace{0.3em} clear \qquad $\square$ \hspace{0.3em} convoluted \qquad $\square$ \hspace{0.3em} hasty
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{lucid} and \textbf{clear}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY PASSAGE 1 (Q6-8) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 6--8 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent As cities expand and replace natural meadows with asphalt and concrete, wild bee populations often decline due to the loss of flowering plants and undisturbed nesting sites. To counteract this trend, many municipalities have encouraged the creation of rooftop gardens on commercial and residential buildings. Recent ecological surveys show that these elevated green spaces can indeed attract dozens of wild bee species, even in densely built downtown districts. However, biologists emphasize that the ecological value of a rooftop garden depends heavily on the types of plants it contains.
+		
+		\vspace{4pt}
+		\noindent Many commercial rooftop projects rely primarily on imported ornamental annuals, which are bred for bright colors and uniform appearance rather than nectar or pollen production. In fact, selective breeding for double petals in some ornamental varieties physically blocks bees from reaching the flower's nectaries. By contrast, rooftop gardens planted with diverse native perennials provide continuous blooms from early spring through late autumn, supplying protein-rich pollen and energy-dense nectar that match the foraging habits of local bee species. Furthermore, leaving small patches of bare soil or hollow plant stems undisturbed in planter beds gives solitary ground- and cavity-nesting bees safe places to reproduce, transforming decorative rooftops into self-sustaining urban habitats.
+	\end{passagebox}
+	
+	% --- EASY Q6 ---
+	\metaheader{Question 6}{VERBAL-S2-EASY}{Reading Comprehension: Primary Purpose}{L1}
+	\noindent The primary purpose of the passage is to
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item argue that rooftop gardens should completely replace ground-level city parks
+		\item explain how rooftop gardens can support wild bees and what features make those gardens most effective
+		\item prove that ornamental annuals are harmful to the structural integrity of commercial roofs
+		\item trace the historical origins of urban beekeeping in major metropolitan areas
+		\item compare the pollination efficiency of honeybees with that of solitary wild bees
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} explain how rooftop gardens can support wild bees and what features make those gardens most effective
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q7 ---
+	\metaheader{Question 7}{VERBAL-S2-EASY}{Reading Comprehension: Detail}{L2}
+	\noindent According to the passage, why are some imported ornamental annuals poorly suited for supporting wild bees?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item They bloom only during early spring and wither before summer begins.
+		\item They require chemical pesticides that are toxic to solitary nesting bees.
+		\item Their extra petals can prevent bees from accessing the flowers' nectaries.
+		\item They grow too tall to survive windy conditions on commercial rooftops.
+		\item Their pollen contains higher protein levels than native bees can digest.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} Their extra petals can prevent bees from accessing the flowers' nectaries.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q8 ---
+	\metaheader{Question 8}{VERBAL-S2-EASY}{Reading Comprehension: Inference (Multi-Select)}{L3}
+	\noindent \textit{Select \textbf{all} that apply.} Based on the passage, which of the following statements about wild bees is supported?
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item Wild bees are capable of reaching rooftop gardens located in densely built downtown areas.
+		\item Different wild bee species rely on different types of nesting spaces, such as bare soil or hollow plant stems.
+		\item Wild bees prefer visiting commercial buildings over residential buildings.
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Choice 1 and Choice 2}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY PASSAGE 2 (Q9) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 9 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent The Whitmore Art Museum currently closes at 5:00~\textsc{p.m.} seven days a week. After surveying local residents, the museum's board of directors noted that many full-time office workers rarely visit the museum because they cannot arrive before closing time on weekdays. To increase total annual attendance without altering admission prices, the board proposes keeping the museum open until 9:00~\textsc{p.m.} on Wednesday and Thursday evenings.
+	\end{passagebox}
+	
+	% --- EASY Q9 ---
+	\metaheader{Question 9}{VERBAL-S2-EASY}{Reading Comprehension: Argument Structure (Strengthen)}{L2}
+	\noindent Which of the following, if true, most strongly supports the board's prediction that extending evening hours on Wednesdays and Thursdays will increase total annual attendance?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item Operating the museum's galleries during evening hours requires hiring two additional security guards.
+		\item Most full-time office workers who currently visit the museum on weekends would still continue to visit on weekends rather than shifting their visits to weekday evenings.
+		\item Several restaurants located within two blocks of the museum remain open until 10:00~\textsc{p.m.} on weeknights.
+		\item The museum's special exhibitions typically attract more visitors during the summer months than during the winter months.
+		\item A neighboring science museum recently raised its general admission fee by twenty percent.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Confirms that evening visits will represent net new attendance rather than shifting existing weekend visits.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY PASSAGE 3 (Q10) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Question 10 is based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent In an effort to conserve municipal water supplies during an extended drought, the city water authority offered residents a $\$50$ rebate for replacing older standard showerheads with certified low-flow models that use half as much water per minute. Six months after more than $15{,}000$ households claimed the rebate and installed the new showerheads, however, overall residential water consumption in the city had declined by far less than the authority had projected.
+	\end{passagebox}
+	
+	% --- EASY Q10 ---
+	\metaheader{Question 10}{VERBAL-S2-EASY}{Reading Comprehension: Argument Structure (Explain Discrepancy)}{L3}
+	\noindent Which of the following, if true, best helps to explain why overall residential water consumption declined by less than projected?
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item The certified low-flow showerheads cost approximately $\$60$ each at local hardware stores.
+		\item Many residents who installed low-flow showerheads began taking substantially longer showers because they felt less concerned about wasting water.
+		\item The city water authority also distributed free informational pamphlets on how to repair leaky kitchen faucets.
+		\item Commercial office buildings and hotels were not eligible to participate in the residential showerhead rebate program.
+		\item Most hardware stores in the city sold out of certified low-flow showerheads within the first month of the rebate program.
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(B)} Explains the shortfall via longer shower durations offsetting the reduced per-minute flow rate.
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY PASSAGE 4 (Q11-12) ---
+	\begin{passagebox}
+		\noindent\textbf{\color{etsnavy}Questions 11--12 are based on the following passage.}
+		
+		\vspace{4pt}
+		\noindent \textbf{[S1]} In the early nineteenth century, most lending libraries in Britain and North America operated as private subscription societies rather than public institutions. \textbf{[S2]} Because members had to purchase expensive annual shares to borrow books, factory workers and low-income artisans were effectively excluded from these collections. \textbf{[S3]} By the 1850s, however, civic reformers began campaigning for municipal libraries funded by local property taxes and open to all residents free of charge. \textbf{[S4]} Reformers argued that providing free access to technical manuals, histories, and literature would encourage self-education and improve civic literacy in rapidly growing industrial cities. \textbf{[S5]} Despite initial resistance from taxpayers reluctant to fund public reading rooms, tax-supported libraries spread rapidly over the following decades and became cornerstones of urban public education.
+	\end{passagebox}
+	
+	% --- EASY Q11 ---
+	\metaheader{Question 11}{VERBAL-S2-EASY}{Reading Comprehension: Select-in-Passage}{L1}
+	\noindent \textit{Select the sentence in the passage that explains why working-class residents were unable to use early nineteenth-century subscription libraries.}\\
+	\textbf{Choices:} \quad \texttt{[S1]} \quad \texttt{[S2]} \quad \texttt{[S3]} \quad \texttt{[S4]} \quad \texttt{[S5]}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{[S2]} (Expensive annual shares excluded factory workers and low-income artisans.)
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q12 ---
+	\metaheader{Question 12}{VERBAL-S2-EASY}{Reading Comprehension: Detail}{L2}
+	\noindent According to the passage, civic reformers supported tax-funded municipal libraries because they believed such libraries would
+	\begin{enumerate}[label=\textbf{(\Alph*)}, itemsep=1pt]
+		\item generate surplus tax revenue for growing industrial cities
+		\item replace private subscription societies with profit-making bookshops
+		\item promote self-education and raise civic literacy among urban residents
+		\item reduce the cost of printing technical manuals and historical works
+		\item eliminate all opposition from local property owners
+	\end{enumerate}
+	\begin{solutionbox}
+		\textbf{Correct Answer:} \textbf{(C)} promote self-education and raise civic literacy among urban residents
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q13 ---
+	\metaheader{Question 13}{VERBAL-S2-EASY}{Text Completion: Double Blank}{L2}
+	\noindent Although the rare alpine orchid was once so \blank{} that botanists feared it had vanished from the mountain range, targeted habitat protection has enabled wild populations to \blank{} across several high-altitude valleys.
+	\begin{center}
+		\begin{tabular}{p{0.42\textwidth} @{\hspace{0.08\textwidth}} p{0.42\textwidth}}
+			\textbf{\underline{Blank (i)}} & \textbf{\underline{Blank (ii)}} \\[4pt]
+			$\square$ \hspace{0.4em} abundant & $\square$ \hspace{0.4em} dwindle \\
+			$\square$ \hspace{0.4em} scarce & $\square$ \hspace{0.4em} flourish \\
+			$\square$ \hspace{0.4em} invasive & $\square$ \hspace{0.4em} stagnate
+		\end{tabular}
+	\end{center}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{Blank (i): scarce} \quad | \quad \textbf{Blank (ii): flourish}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q14 ---
+	\metaheader{Question 14}{VERBAL-S2-EASY}{Sentence Equivalence}{L2}
+	\noindent Unlike executives who conceal bad news behind vague corporate jargon, the new director earned employees' trust by offering \blank{} assessments of the company's financial challenges.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item evasive \qquad $\square$ \hspace{0.3em} candid \qquad $\square$ \hspace{0.3em} cryptic \qquad $\square$ \hspace{0.3em} frank \qquad $\square$ \hspace{0.3em} complacent \qquad $\square$ \hspace{0.3em} convoluted
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{candid} and \textbf{frank}
+	\end{solutionbox}
+	\vspace{6pt}
+	
+	% --- EASY Q15 ---
+	\metaheader{Question 15}{VERBAL-S2-EASY}{Sentence Equivalence}{L3}
+	\noindent The geologist's hypothesis that an ancient inland sea once covered the basin was strongly \blank{} by the discovery of fossilized marine shells embedded in the surrounding limestone cliffs.
+	\begin{list}{\checkbox}{\leftmargin=1.8em \itemsep=1pt}
+		\item refuted \qquad $\square$ \hspace{0.3em} corroborated \qquad $\square$ \hspace{0.3em} obscured \qquad $\square$ \hspace{0.3em} substantiated \qquad $\square$ \hspace{0.3em} delayed \qquad $\square$ \hspace{0.3em} trivialized
+	\end{list}
+	\begin{solutionbox}
+		\textbf{Correct Answers:} \textbf{corroborated} and \textbf{substantiated}
+	\end{solutionbox}
+	
+\end{document}

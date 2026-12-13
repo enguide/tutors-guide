@@ -2,10 +2,11 @@
 // components/tgadmin/ContentPreviewViewer.tsx
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, Fragment } from "react";
 import {
   ParsedSection,
   QuestionFrontmatter,
+  QuestionOption,
   SectionManifest,
   TestMetadata,
 } from "@/types/content";
@@ -20,6 +21,7 @@ import {
   Clock,
   HelpCircle,
   Filter,
+  MousePointerClick,
 } from "lucide-react";
 import { QuestionExplanationEngine } from "../analytics/QuestionExplanationEngine";
 
@@ -31,6 +33,86 @@ interface SectionBundle {
 interface ContentPreviewViewerProps {
   metadata: TestMetadata;
   sections: SectionBundle[];
+}
+
+interface PassageSegment {
+  type: "text" | "sentence";
+  content: string;
+  optionId?: string;
+}
+
+/**
+ * Slices a clean passage string into interactive sentence spans by matching
+ * each option.text in order, preserving exact whitespace between sentences.
+ */
+function segmentPassageSentences(
+  stimulus: string,
+  options: QuestionOption[] = [],
+): PassageSegment[] {
+  if (!stimulus || options.length === 0) {
+    return [{ type: "text", content: stimulus }];
+  }
+
+  const segments: PassageSegment[] = [];
+  let cursor = 0;
+
+  for (const opt of options) {
+    const target = opt.text?.trim();
+    if (!target) continue;
+
+    const matchIdx = stimulus.indexOf(target, cursor);
+    if (matchIdx === -1) {
+      // Fallback if any option substring fails to match cleanly
+      return [{ type: "text", content: stimulus }];
+    }
+
+    if (matchIdx > cursor) {
+      segments.push({
+        type: "text",
+        content: stimulus.slice(cursor, matchIdx),
+      });
+    }
+
+    segments.push({
+      type: "sentence",
+      content: stimulus.slice(matchIdx, matchIdx + target.length),
+      optionId: opt.id,
+    });
+
+    cursor = matchIdx + target.length;
+  }
+
+  if (cursor < stimulus.length) {
+    segments.push({
+      type: "text",
+      content: stimulus.slice(cursor),
+    });
+  }
+
+  return segments;
+}
+
+/**
+ * Normalizes MC ("A"), MS (["A", "D"] or "A,D"), and TC_MULTI (["B", "E"] or "B|E")
+ * answer keys into a consistent string array for preview highlighting.
+ */
+function normalizeAnswerArray(
+  correctAnswer: string | number | string[] | undefined,
+): string[] {
+  if (Array.isArray(correctAnswer)) {
+    return correctAnswer.map((v) => String(v).trim());
+  }
+  if (correctAnswer === undefined || correctAnswer === null) {
+    return [];
+  }
+  const raw = String(correctAnswer).trim();
+  if (raw.includes("|")) {
+    return raw.split("|").map((v) => v.trim());
+  }
+  if (raw.includes(",")) {
+    return raw.split(",").map((v) => v.trim());
+  }
+  return [raw];
 }
 
 export function ContentPreviewViewer({
@@ -57,6 +139,10 @@ export function ContentPreviewViewer({
     Record<string, boolean>
   >({});
   const [allExpanded, setAllExpanded] = useState<boolean>(true);
+  // Optional interactive preview state for SELECT_IN_PASSAGE clicks
+  const [previewSelectedSentences, setPreviewSelectedSentences] = useState<
+    Record<string, string | null>
+  >({});
 
   const activeBundle = useMemo(
     () =>
@@ -279,6 +365,21 @@ export function ContentPreviewViewer({
                 ? expandedExplanations[q.id]
                 : allExpanded;
 
+            const isSelectInPassage = q.questionType === "SELECT_IN_PASSAGE";
+            const isMultiSelect = q.questionType === "MS";
+            const isTcMulti =
+              q.questionType === "TC_MULTI" &&
+              Array.isArray(q.blankGroups) &&
+              q.blankGroups.length > 0;
+            const isQuantComparison =
+              q.layout === "quant-comparison" && Boolean(q.quantComparison);
+
+            const normalizedAnswers = normalizeAnswerArray(q.correctAnswer);
+            const activeSentenceId =
+              previewSelectedSentences[q.id] !== undefined
+                ? previewSelectedSentences[q.id]
+                : String(q.correctAnswer).trim();
+
             return (
               <div
                 key={q.id || `q_${qIdx}`}
@@ -327,16 +428,92 @@ export function ContentPreviewViewer({
                 <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {stimulus && (
                     <div className="lg:col-span-6 bg-slate-50/70 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-200/70 dark:border-slate-800 text-sm leading-relaxed max-h-96 overflow-y-auto">
-                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                        Stimulus / Context
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                          {isSelectInPassage
+                            ? "Reading Passage (Interactive Sentence Selection)"
+                            : "Stimulus / Context"}
+                        </span>
+                        {isSelectInPassage && (
+                          <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+                            Key: {String(q.correctAnswer)}
+                          </span>
+                        )}
                       </div>
-                      <MarkdownQuestionRenderer
-                        content={stimulus}
-                        category={category}
-                        testId={testId}
-                        manifestBasePath={manifestBasePath}
-                        enableLightbox={true}
-                      />
+
+                      {isSelectInPassage ? (
+                        <div className="text-slate-800 dark:text-slate-200 leading-7 select-text">
+                          {segmentPassageSentences(stimulus, q.options).map(
+                            (seg, segIdx) => {
+                              if (seg.type === "text") {
+                                return (
+                                  <Fragment key={segIdx}>
+                                    {seg.content}
+                                  </Fragment>
+                                );
+                              }
+
+                              const isKeySentence =
+                                seg.optionId === String(q.correctAnswer).trim();
+                              const isUserPreviewSelected =
+                                seg.optionId === activeSentenceId;
+
+                              return (
+                                <span
+                                  key={segIdx}
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={() =>
+                                    setPreviewSelectedSentences((prev) => ({
+                                      ...prev,
+                                      [q.id]:
+                                        activeSentenceId === seg.optionId
+                                          ? null
+                                          : seg.optionId || null,
+                                    }))
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      setPreviewSelectedSentences((prev) => ({
+                                        ...prev,
+                                        [q.id]:
+                                          activeSentenceId === seg.optionId
+                                            ? null
+                                            : seg.optionId || null,
+                                      }));
+                                    }
+                                  }}
+                                  className={`rounded-xs px-0.5 py-0.5 transition-colors cursor-pointer ${
+                                    isKeySentence && isUserPreviewSelected
+                                      ? "bg-emerald-200/90 dark:bg-emerald-800/60 text-slate-950 dark:text-white ring-1 ring-emerald-500/60"
+                                      : isKeySentence
+                                        ? "bg-emerald-100/80 dark:bg-emerald-900/40 text-slate-950 dark:text-emerald-100"
+                                        : isUserPreviewSelected
+                                          ? "bg-amber-200/90 dark:bg-amber-800/60 text-slate-950 dark:text-white"
+                                          : "hover:bg-amber-100/80 dark:hover:bg-amber-900/30"
+                                  }`}
+                                  title={
+                                    isKeySentence
+                                      ? `Correct Answer (${seg.optionId})`
+                                      : `Sentence ${seg.optionId}`
+                                  }
+                                >
+                                  {seg.content}
+                                </span>
+                              );
+                            },
+                          )}
+                        </div>
+                      ) : (
+                        <MarkdownQuestionRenderer
+                          content={stimulus}
+                          category={category}
+                          testId={testId}
+                          manifestBasePath={manifestBasePath}
+                          enableLightbox={true}
+                        />
+                      )}
                     </div>
                   )}
 
@@ -347,70 +524,212 @@ export function ContentPreviewViewer({
                         : "lg:col-span-12 space-y-4"
                     }
                   >
-                    <div className="text-slate-900 dark:text-slate-100 font-medium text-base">
-                      <MarkdownQuestionRenderer
-                        content={q.prompt}
-                        category={category}
-                        testId={testId}
-                        manifestBasePath={manifestBasePath}
-                        enableLightbox={true}
-                      />
-                    </div>
+                    {q.prompt && (
+                      <div className="text-slate-900 dark:text-slate-100 font-medium text-base">
+                        <MarkdownQuestionRenderer
+                          content={q.prompt}
+                          category={category}
+                          testId={testId}
+                          manifestBasePath={manifestBasePath}
+                          enableLightbox={true}
+                        />
+                      </div>
+                    )}
 
-                    {q.options && q.options.length > 0 && (
-                      <div className="space-y-2 pt-1">
-                        {q.options.map((opt) => {
-                          const isCorrect =
-                            String(opt.id).trim() ===
-                            String(q.correctAnswer).trim();
+                    {/* GRE Quantitative Comparison Boxes */}
+                    {isQuantComparison && q.quantComparison && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div className="border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
+                          <div className="px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 text-center text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Quantity A
+                          </div>
+                          <div className="p-4 flex items-center justify-center min-h-20 text-center text-sm font-medium text-slate-900 dark:text-slate-100">
+                            <MarkdownQuestionRenderer
+                              content={q.quantComparison.quantityA}
+                              category={category}
+                              testId={testId}
+                              manifestBasePath={manifestBasePath}
+                              disableFigureViewer={true}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
+                          <div className="px-3 py-1.5 bg-slate-200/70 dark:bg-slate-800 border-b border-slate-300 dark:border-slate-700 text-center text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Quantity B
+                          </div>
+                          <div className="p-4 flex items-center justify-center min-h-20 text-center text-sm font-medium text-slate-900 dark:text-slate-100">
+                            <MarkdownQuestionRenderer
+                              content={q.quantComparison.quantityB}
+                              category={category}
+                              testId={testId}
+                              manifestBasePath={manifestBasePath}
+                              disableFigureViewer={true}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* GRE Select-in-Passage Instruction & Key Summary (No Radio Buttons) */}
+                    {isSelectInPassage && (
+                      <div className="space-y-3 pt-1">
+                        <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
+                          <MousePointerClick
+                            size={15}
+                            className="text-primary shrink-0 mt-0.5"
+                          />
+                          <span>
+                            Click on a sentence in the passage to select it. To
+                            deselect, click on the sentence again or click on
+                            another sentence.
+                          </span>
+                        </div>
+
+                        <div className="p-3.5 rounded-lg border border-emerald-500/60 bg-emerald-50/70 dark:bg-emerald-950/20 text-xs text-emerald-950 dark:text-emerald-200 space-y-1">
+                          <div className="font-bold flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
+                            <CheckCircle2 size={13} />
+                            <span>
+                              Highlighted Correct Sentence (
+                              {String(q.correctAnswer)}):
+                            </span>
+                          </div>
+                          <p className="leading-relaxed italic">
+                            &ldquo;
+                            {q.options?.find(
+                              (o) =>
+                                String(o.id).trim() ===
+                                String(q.correctAnswer).trim(),
+                            )?.text || ""}
+                            &rdquo;
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* GRE Multi-Blank Text Completion Column Grid */}
+                    {isTcMulti && q.blankGroups && (
+                      <div
+                        className={`grid grid-cols-1 ${
+                          q.blankGroups.length === 2
+                            ? "sm:grid-cols-2"
+                            : "sm:grid-cols-3"
+                        } gap-3 pt-1`}
+                      >
+                        {q.blankGroups.map((group) => {
+                          const expectedOptionId =
+                            normalizedAnswers[group.blankIndex] || "";
                           return (
                             <div
-                              key={opt.id}
-                              className={`p-3 rounded-lg border text-sm flex items-start gap-3 transition-colors ${
-                                isCorrect
-                                  ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-950 dark:text-emerald-200 font-medium"
-                                  : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
-                              }`}
+                              key={group.blankIndex}
+                              className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-white dark:bg-slate-900"
                             >
-                              <span
-                                className={`w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold shrink-0 ${
-                                  isCorrect
-                                    ? "bg-emerald-600 text-white"
-                                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700"
-                                }`}
-                              >
-                                {opt.id}
-                              </span>
-                              <div className="flex-1 pt-0.5">
-                                <MarkdownQuestionRenderer
-                                  content={opt.text}
-                                  category={category}
-                                  testId={testId}
-                                  manifestBasePath={manifestBasePath}
-                                  disableFigureViewer={true}
-                                />
+                              <div className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-800 text-center text-xs font-bold text-slate-700 dark:text-slate-300">
+                                {group.label ||
+                                  `Blank (${"i".repeat(group.blankIndex + 1)})`}
                               </div>
-                              {isCorrect && (
-                                <span className="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 font-bold px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
-                                  <CheckCircle2 size={11} /> Correct
-                                </span>
-                              )}
+                              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                                {group.options.map((opt) => {
+                                  const isCorrect =
+                                    String(opt.id).trim() === expectedOptionId;
+                                  return (
+                                    <div
+                                      key={opt.id}
+                                      className={`px-3 py-2.5 text-sm flex items-center justify-between gap-2 ${
+                                        isCorrect
+                                          ? "bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-200 font-semibold"
+                                          : "text-slate-700 dark:text-slate-300"
+                                      }`}
+                                    >
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        <span className="text-[10px] font-mono text-slate-400">
+                                          {opt.id}
+                                        </span>
+                                        <span className="truncate">
+                                          {opt.text}
+                                        </span>
+                                      </div>
+                                      {isCorrect && (
+                                        <CheckCircle2
+                                          size={13}
+                                          className="text-emerald-600 dark:text-emerald-400 shrink-0"
+                                        />
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
                             </div>
                           );
                         })}
                       </div>
                     )}
 
-                    {(!q.options || q.options.length === 0) && (
-                      <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-3 rounded-lg text-sm text-emerald-900 dark:text-emerald-200">
-                        <span className="font-semibold">
-                          Correct Answer Value:
-                        </span>{" "}
-                        <span className="font-mono font-bold bg-white dark:bg-slate-900 px-2.5 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded text-emerald-700 dark:text-emerald-300">
-                          {String(q.correctAnswer)}
-                        </span>
-                      </div>
-                    )}
+                    {/* Standard MC & Multi-Select / Sentence Equivalence Options */}
+                    {!isSelectInPassage &&
+                      !isTcMulti &&
+                      q.options &&
+                      q.options.length > 0 && (
+                        <div className="space-y-2 pt-1">
+                          {q.options.map((opt) => {
+                            const isCorrect = normalizedAnswers.includes(
+                              String(opt.id).trim(),
+                            );
+                            return (
+                              <div
+                                key={opt.id}
+                                className={`p-3 rounded-lg border text-sm flex items-start gap-3 transition-colors ${
+                                  isCorrect
+                                    ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-950 dark:text-emerald-200 font-medium"
+                                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
+                                }`}
+                              >
+                                <span
+                                  className={`w-5 h-5 flex items-center justify-center ${
+                                    isMultiSelect
+                                      ? "rounded-xs"
+                                      : "rounded-full"
+                                  } text-xs font-bold shrink-0 ${
+                                    isCorrect
+                                      ? "bg-emerald-600 text-white"
+                                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700"
+                                  }`}
+                                >
+                                  {opt.id}
+                                </span>
+                                <div className="flex-1 pt-0.5">
+                                  <MarkdownQuestionRenderer
+                                    content={opt.text}
+                                    category={category}
+                                    testId={testId}
+                                    manifestBasePath={manifestBasePath}
+                                    disableFigureViewer={true}
+                                  />
+                                </div>
+                                {isCorrect && (
+                                  <span className="text-[10px] bg-emerald-200 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 font-bold px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
+                                    <CheckCircle2 size={11} /> Correct
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                    {/* Free-Response / Numeric Entry Answer Key */}
+                    {!isSelectInPassage &&
+                      !isTcMulti &&
+                      (!q.options || q.options.length === 0) && (
+                        <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 p-3 rounded-lg text-sm text-emerald-900 dark:text-emerald-200">
+                          <span className="font-semibold">
+                            Correct Answer Value:
+                          </span>{" "}
+                          <span className="font-mono font-bold bg-white dark:bg-slate-900 px-2.5 py-0.5 border border-emerald-300 dark:border-emerald-700 rounded text-emerald-700 dark:text-emerald-300">
+                            {String(q.correctAnswer)}
+                          </span>
+                        </div>
+                      )}
                   </div>
                 </div>
 
