@@ -11,6 +11,7 @@ This document provides a comprehensive structural overview of the standardized t
 | **Framework** | Next.js (App Router, Server Actions, Route Handlers) |
 | **Language** | TypeScript |
 | **Database & ORM** | PostgreSQL via Prisma ORM |
+| **Communications & Email** | Postmark (`postmark` SDK) for transactional password reset emails |
 | **Authentication** | NextAuth.js |
 | **Payments & Licensing** | Stripe (Embedded Checkout & Webhooks), Institutional License Pools |
 | **Content Delivery** | Flat-file Markdown/JSON test content + Static SVG/WebP assets |
@@ -21,30 +22,67 @@ This document provides a comprehensive structural overview of the standardized t
 
 ## 2. Directory Architecture Map
 
+## 2. Directory Architecture Map
+
+## 2. Directory Architecture Map
+
 ```text
-├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews)
+├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews, site admin CRUD)
 ├── app/                 # Next.js App Router (pages, nested layouts, API routes)
 │   ├── api/             # REST/Webhook endpoints (NextAuth, Stripe, Capture events, CSV exports)
+│   ├── checkout/        # Stripe embedded checkout flow & post-purchase confirmation
 │   ├── dashboard/       # Student analytics hub, test selection, results view
+│   ├── forgot-password/ # Self-service password reset request flow
 │   ├── join/            # Multi-pool student invite code registration & program addition
 │   ├── link-tutor/      # Independent 1-on-1 tutor-student mentorship linking & consent
+│   ├── login/           # Credentials + TOTP 2FA authentication portal
+│   ├── reset-password/  # Token-verified password reset completion page
 │   ├── scan/            # Mobile optical capture & QR ingestion flow
+│   ├── settings/        # Account preferences, 2FA security, and mentor management
 │   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId])
-│   └── tgadmin/         # Role-separated portal (Site Admin Console, Org Admin Pools, Tutor Roster, FRQ Audit, FRQ Sandbox, Content Preview)
+│   ├── tgadmin/         # Role-separated portal (Site Admin Console, Org Admin Pools, Tutor Roster, FRQ Audit, FRQ Sandbox, Content Preview)
+│   ├── globals.css      # Global Tailwind CSS variables, theme tokens, and .bluebook-code-theme styles
+│   ├── layout.tsx       # Root application shell, fonts, and global providers
+│   └── page.tsx         # Public landing / storefront entry page
 ├── components/          # Reusable React UI component library
 │   ├── analytics/       # Data visualization, pacing grids, accuracy charts, timelines, study checklists
+│   ├── checkout/        # Embedded Stripe checkout form & tier selection UI
 │   ├── dashboard/       # Diagnostic widgets, prep momentum, score target gauges
 │   ├── exam/            # Core test engine (shells, layouts, modals, BluebookTextInput, FRQ runner)
 │   ├── mentorship/      # Tutor-student linking & consent UI cards
 │   ├── navigation/      # Role-aware student and staff inspection navigation bars
 │   ├── scanner/         # Mobile camera capture view & optical quality indicators
+│   ├── settings/        # Profile settings, 2FA setup, and mentor consent panels
+│   ├── storefront/      # Landing page hero, program catalog, and pricing sections
 │   ├── tgadmin/         # Site Admin governance console, org pool cards, tutor roster tables, content viewers
 │   ├── tools/           # In-exam utilities (Desmos/ToggleGraph, formula/reference sheets, GRE calculator)
-│   └── ui/              # Base design primitives (button, card, chart)
+│   ├── ui/              # Base design primitives (button, card, chart)
+│   ├── MarkdownQuestionRenderer.tsx # Unified Markdown + KaTeX + SVG asset renderer for prompts, stimuli, and choices
+│   ├── providers.tsx    # Client-side NextAuth SessionProvider and theme context wrapper
+│   └── theme-provider.tsx # Light/dark theme state provider
 ├── config/              # Application-wide static business configs (pricing tiers)
 ├── content/             # Authoritative test content directory (ACT, AP Calc, AP CSA, AP CSP, GRE, SAT, Academic)
-├── hooks/               # Custom React hooks (real-time sync, progress, speech synthesis)
-├── lib/                 # Core domain logic, RBAC guards, scoring engines, adaptive branching, CV/FRQ, reference sheets, telemetry
+├── hooks/               # Custom React hooks (real-time sync, progress, speech synthesis, navigation lock)
+├── lib/                 # Core domain logic & server utilities
+│   ├── accommodations/  # Category-level accessibility rules & descriptors
+│   ├── adaptive/        # Multi-stage CAT routing controller
+│   ├── analytics/       # Statistical pattern-detection & actionable study diagnostics
+│   ├── cv/              # Client-side image quality heuristics, fiducial detection & projective homography
+│   ├── email/           # Postmark transactional client & HTML/text email templates
+│   ├── frq/             # Physical sheet geometry, Code-128 decoder, manifest builder, ink check, CAS verifier & evaluator
+│   ├── scoring/         # Strategy-based scoring engine, adaptive IRT-proxy equating, curves, percentiles & math evaluator
+│   ├── storage/         # AWS S3 / Cloudflare R2 pre-signed POST upload adapter
+│   ├── telemetry/       # Client ring-buffer breadcrumb logger & dwell-time tracking
+│   ├── validation/      # Zod input normalization & profile/password schemas
+│   ├── auth.config.ts   # Edge-compatible NextAuth configuration & JWT/session callbacks
+│   ├── auth.ts          # NextAuth Credentials provider, TOTP 2FA verification & mid-session entitlement refresh
+│   ├── contentLoader.ts # Cached filesystem Markdown/JSON test loader & PostgreSQL test synchronizer
+│   ├── contentPaths.ts  # Relative asset URL resolver for test diagrams & stimuli
+│   ├── examConfigRegistry.ts # Default per-category exam tool/layout presets & cascade resolver
+│   ├── formulaSheetRegistry.ts # Markdown + KaTeX reference sheets (SAT, AP Calc, AP CSA, AP CSP)
+│   ├── guards.ts        # Server-side RBAC session guards (Staff, Org Admin, Instructor, Site Admin)
+│   ├── prisma.ts        # Singleton PrismaClient instance
+│   └── utils.ts         # Shared className merge helper (cn)
 ├── prisma/              # Database schema definition, migration history, idempotent beta seeding scripts
 ├── public/              # Static assets (test diagrams, geometry SVGs, global brand icons)
 ├── scripts/             # Build/CI utility scripts (schema & markdown content validator)

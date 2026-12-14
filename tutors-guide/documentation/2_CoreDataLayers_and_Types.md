@@ -58,10 +58,11 @@ This section provides a comprehensive breakdown of the application's foundationa
 - **Purpose & Scope:** Serves as the schema for static test files (Markdown files and `metadata.json`), detailing how sections, questions, adaptive routing rules, psychometric difficulty weights, and scoring curves are parsed.
 
 - **Exports:**
-  - `QuestionType`: `"MC" | "FR" | "FRQ_HANDWRITTEN" | "FRQ_CODE" | "FRQ_PROSE"`
-  - `QuestionLayoutMode`: `"split" | "single"`
+  - `QuestionType`: `"MC" | "MS" | "TC_MULTI" | "SELECT_IN_PASSAGE" | "FR" | "FRQ_HANDWRITTEN" | "FRQ_CODE" | "FRQ_PROSE"`
+  - `QuestionLayoutMode`: `"split" | "single" | "quant-comparison"`
   - `QuestionDifficulty`: `"Easy" | "Medium" | "Hard"`
   - `QuestionOption` (Interface: `id`, `text`)
+  - `TextCompletionBlankGroup`, `QuantComparisonData` (Interfaces)
   - `FrqRubricCriterion`, `FrqSubPartDefinition` (Interfaces)
   - `QuestionFrontmatter` (Interface)
   - `SectionFrontmatter` (Interface)
@@ -73,7 +74,7 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `LinearCurveMapping`, `APGradeCutoffs`, `DifficultyWeightMatrix`, `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `ExamScoringConfig` (Interfaces)
 
 - **Type Definitions & Shapes:**
-  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer`, `prompt`, `stimulus` (or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional `sampleSolution` (reference implementation displayed in post-test review and content previews), optional layout override, and AP CS free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`).
+  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer` (single string, number, or ordered `string[]` for `MS` / `TC_MULTI`), `prompt`, `stimulus` (unmarked passage prose or problem context, or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional `sampleSolution` (reference implementation displayed in post-test review and content previews), optional layout override (`"split" | "single" | "quant-comparison"`), GRE structured fields (`blankGroups`, `minSelections`, `maxSelections`, `quantComparison`, `isFractionEntry`), and AP CS free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`).
   - `AdaptiveRoutingRule` & `AdaptiveStage`: Dictate dynamic stage movement (`threshold`, `onPass`, `onFail`), enabling multi-stage tests like the Digital SAT and section-adaptive GRE.
   - `DifficultyWeightMatrix` & `AdaptiveScoringConfig`: Configure module-tier item weights (`routing`, `hard`, `easy` $\times$ `Easy`, `Medium`, `Hard`), domain-specific normalized ability equating curves (`domainCurves`), and raw branch overrides (`branchRawCurves`).
   - `ExamScoringConfig`: Controls the evaluation engine strategy (`scaleType`: `"SAT_ADAPTIVE" | "SAT_LINEAR" | "ACT_CONCORDANCE" | "AP_WEIGHTED" | "GRE_SECTION" | "ACADEMIC_MASTERY"`), optional `percentileTable` overrides, `adaptiveConfig`, section multipliers (`apWeights`), GRE curves (`greConfig`), and raw-to-scaled mappings (`curves`).
@@ -150,6 +151,24 @@ This section provides a comprehensive breakdown of the application's foundationa
 
 ---
 
+### `types/examPresentation.ts`
+
+- **Purpose & Scope:** Defines the standardized presentation theme contract used to compose category-specific exam experiences (directions screens, test shells, review overlays, intermission screens, and loading transitions).
+
+- **Exports:**
+  - `DirectionsProps`, `ReviewProps`, `IntermissionProps`, `TransitionProps`, `ExamPresentationTheme` (Interfaces)
+
+- **Type Definitions & Shapes:**
+  - `ExamPresentationTheme`: Bundles `Directions?: React.FC<DirectionsProps> | null`, `Shell: React.FC<TestShellLayoutProps>`, `Review: React.FC<ReviewProps>`, `Intermission?: React.FC<IntermissionProps>`, `Transition?: React.FC<TransitionProps>`, and `autoStartSection?: boolean` (when `true`, launches directly into the section shell without a blocking directions screen).
+
+---
+
+### `types/nerdamer.d.ts`
+
+- **Purpose & Scope:** Ambient TypeScript module declarations for the `nerdamer` Computer Algebra System library and its submodules (`nerdamer/Algebra`, `nerdamer/Calculus`, `nerdamer/Solve`) used by `lib/frq/casVerifier.ts`.[cite: 29, 30]
+
+---
+
 ## 2. Database Schema (`prisma/schema.prisma`)
 
 ### A. Core Enums
@@ -159,7 +178,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 | `Role` | `STUDENT`, `TUTOR`, `ORG_ADMIN`, `ADMIN`, `PARENT` | Role-based access control and navigation permissions. |
 | `ClassYear` | `FRESHMAN`, `SOPHOMORE`, `JUNIOR`, `SENIOR`, `OTHER` | Cohort segmentation and demographic reporting. |
 | `Category` | `NONE`, `SAT`, `ACT`, `AP_CALC`, `AP_CSA`, `AP_CSP`, `GRE`, `ACADEMIC` | Test category categorization and entitlement gating. |
-| `QuestionType` | `MC`, `FR`, `FRQ_HANDWRITTEN`, `FRQ_CODE`, `FRQ_PROSE` | Dictates question scoring pipelines and answer storage. |
+| `QuestionType` | `MC`, `MS`, `TC_MULTI`, `SELECT_IN_PASSAGE`, `FR`, `FRQ_HANDWRITTEN`, `FRQ_CODE`, `FRQ_PROSE` | Dictates question scoring pipelines, UI interaction modes, and answer storage. |
 | `EnrollmentStatus` | `ACTIVE`, `REVOKED`, `EXPIRED` | Lifecycle state of a student's license seat. |
 | `LinkStatus` | `PENDING`, `ACTIVE`, `REVOKED` | Mentorship authorization status between student and tutor. |
 | `FrqSubmissionStatus` | `PENDING_INGESTION`, `UPLOADED`, `PROCESSING`, `CROPPED`, `NEEDS_RETAKE`, `PENDING_AUDIT`, `EVALUATED`, `FAILED` | Lifecycle stages for handwritten and typed FRQ processing. |
@@ -197,6 +216,11 @@ This section provides a comprehensive breakdown of the application's foundationa
 - **Fields:** `id`, `status` (`LinkStatus`), `tutorId`, `studentId`, timestamps.
 
 - **Constraints:** `@@unique([tutorId, studentId])` prevents duplicate link delegations.
+
+#### `PasswordResetToken`
+
+- **Purpose:** Stores single-use, time-bounded self-service password reset tokens.
+- **Fields:** `id`, `profileId` (indexed string reference without a Prisma foreign-key relation; cleaned up explicitly on profile deletion), `token` (unique), `tokenExpiry`.
 
 ---
 

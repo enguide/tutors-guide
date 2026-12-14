@@ -180,6 +180,8 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 - **Key Logic & Edge Cases:**
   - **Two-Slot Sheet Pagination:** Maps `FRQ_HANDWRITTEN` sub-parts (`A, B, C, D...`) onto 2-slot physical sheets (`pageNumber = Math.floor(idx / 2) + 1`, `slotIndex = idx % 2`) with composite keys (`{sectionId}::{questionId}::p{pageNumber}`).
   - **Multi-Format Code Parsing & Validation:** `parseSelfDescribingSheetQr` parses 4-digit Code-128C `QQPP` strings (`"0101"`), pipe-delimited strings, and legacy semicolon key-value QR strings; `matchQrAgainstManifest` resolves sequential booklet page numbers (`1..12`) back to question-relative sheet indices (`1` or `2`) and flags `WRONG_FORM` or `NOT_IN_TEST` mismatches.
+  - **Atomic Question Grouping (`parentQuestionId`):** Groups flattened atomic FRQ sub-part items sharing `parentQuestionId` onto a single physical `ManifestQuestion` and records `atomicQuestionId` on each `ManifestSubPart` before paginating two sub-parts per physical sheet.
+  - **Multi-Format Code Parsing & Validation:** `parseSelfDescribingSheetQr` parses 4-digit Code-128C `QQPP` strings (`"0101"`), 3- and 4-segment pipe-delimited strings (`formId|questionNumber|pageNumber` and `formId|sectionId|questionNumber|pageNumber`), and legacy semicolon key-value QR strings; `matchQrAgainstManifest` resolves sequential booklet page numbers (`1..12`) back to question-relative sheet indices (`1` or `2`) and flags `WRONG_FORM` or `NOT_IN_TEST` mismatches.
 
 ---
 
@@ -222,8 +224,8 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - Types & Interfaces: `GradingPipelineStage`, `StoredRubricCriterion`, `StoredRubricPayload`
 
 - **Key Logic & Edge Cases:**
-  - **Authoritative `.md` Rubric Hydration:** Loads the question prompt and sub-part atomic `criteria` directly from section Markdown frontmatter via `getSectionById`, storing them in `FrqSubCrop.rubricBreakdown` (`StoredRubricPayload`).
-  - **Blank Auto-Score vs. Stage 1 Audit Routing:** Auto-scores blank crops (`analyzeCropInkDensity`) to `0` without flagging for review, while routing all inked crops in `STAGE_1_HUMAN_MVP` to `/tgadmin/frq-audit` (`needsHumanAudit: true`, `auditReason: "STAGE_1_HUMAN_GRADING"`) for one-click criterion-checkbox grading and synchronizes parent `FrqSubmission.status` (`PENDING_AUDIT` vs. `EVALUATED`).
+  - **Authoritative `.md` Rubric & Prompt Hydration:** Resolves both atomic part questions (`parentQuestionId` + `subPartLabel`) and legacy parent questions from section Markdown frontmatter via `getSectionById`, concatenates `stimulus` + `prompt` with rewritten `/content/tests/.../assets/` image URLs, and stores atomic `criteria` in `FrqSubCrop.rubricBreakdown` (`StoredRubricPayload`).
+  - **Blank Auto-Score vs. Stage 1 Audit Routing:** Auto-scores blank crops (`analyzeCropInkDensity`) to `0` (suppressing human review unless an `auditReasonOverride` such as an unreadable or mismatched barcode is active), while routing all inked crops in `STAGE_1_HUMAN_MVP` to `/tgadmin/frq-audit` (`needsHumanAudit: true`, `auditReason: "STAGE_1_HUMAN_GRADING"`) and synchronizing parent `FrqSubmission.status` (`PENDING_AUDIT` vs. `EVALUATED`).
 
 ---
 
@@ -280,6 +282,7 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - **Difficulty-Weighted Ability ($\theta$-proxy):** Weights `Easy`, `Medium`, and `Hard` items differently depending on module role (`routing`: `1.0 / 1.18 / 1.38`; `hard`: `1.15 / 1.38 / 1.65`; `easy`: `0.85 / 1.0 / 1.18`), normalizing malformed difficulty strings safely.
   - **Domain-Specific Bluebook Curves & Overlap Zone:** Applies separate equating curves for Reading & Writing (`rw`) and Mathematics (`math`). Enforces realistic branch bounds (`easy`: `200–610`; `hard`: `460–800`), creating an authentic `460–610` overlap zone rather than an artificial hard-track floor.
   - **Graceful Raw Fallback:** Falls back to module-tier average weights (`1.15` for M1, `1.38` for M2-Hard, `0.98` for M2-Easy) when item-level response records are unavailable.
+  - **3-Tier Adaptive Routing & Section-Adaptive GRE Support:** `resolveStageRouteTarget` evaluates multi-tier `stage.routing.tiers` (sorted descending by `minScore`) when present before falling back to 2-tier `threshold` (`onPass` / `onFail`). For `GRE`, `synthesizeAdaptiveTestScores` scales each stage onto `130–170` across `easy` (`130–153`), `medium` (`140–162`), and `hard` (`150–170`) tiers (or `branchRawCurves` overrides).
 
 ---
 
@@ -331,3 +334,200 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - **Sample AP CS Exams (`content/tests/`):**
     - `content/tests/ap_csa/ap-csa-sample-1/`: Abridged AP CSA mock test (`s1-mc.md` Java MCQs + `s2-frq.md` `FRQ_CODE` Java method completion items with `starterCode` and `ap-csa-java` quick reference sheet).
     - `content/tests/ap_csp/ap-csp-sample-1/`: Abridged AP CSP mock test (`s2-wr.md` combining `FRQ_PROSE` Create PT written responses with `pprCodeSnippet` and an `FRQ_CODE` code input sandbox question).
+
+---
+
+### `lib/auth.ts` & `lib/auth.config.ts`
+
+- **Purpose & Scope:** NextAuth v5 configuration and Credentials authentication provider handling bcrypt password verification, optional TOTP two-factor authentication (`otplib`), JWT session claims (`id`, `role`, `orgId`, `entitlements`), and mid-session entitlement refreshes.
+
+- **Exports:**
+  - `authConfig` (`lib/auth.config.ts`)
+  - `handlers`, `auth`, `signIn`, `signOut` (`lib/auth.ts`)
+
+- **Key Logic & Edge Cases:**
+  - **2FA Verification (`TOTP`):** When `profile.twoFactorAuthActivated` is true, throws `"2FA_REQUIRED"` if no `twoFactorCode` is provided and `"INVALID_2FA_CODE"` on TOTP verification failure.
+  - **Active Pool Entitlement Aggregation & Dynamic JWT Refresh:** Aggregates unique entitlement strings (`licensePool.categories`) across all `ACTIVE`, non-expired `Enrollment` rows at sign-in and re-queries PostgreSQL whenever `trigger === "update"` is invoked on the session so mid-session purchases or org joins take effect immediately without re-login.
+
+---
+
+### `lib/guards.ts`
+
+- **Purpose & Scope:** Server-side RBAC session guards enforcing four-tier portal access control (`STUDENT` exclusion, `ORG_ADMIN` score isolation, `TUTOR` instructor scoping, and `ADMIN` platform governance).
+
+- **Exports:**
+  - `requireStaffSession()` — Permits `ORG_ADMIN`, `TUTOR`, `ADMIN`; redirects others to `/dashboard?error=unauthorized_staff_access`.
+  - `requireOrgAdminSession()` — Permits `ORG_ADMIN`, `ADMIN`; redirects others to `/tgadmin?error=admin_only_access`.
+  - `requireInstructorSession()` — Permits `TUTOR`, `ADMIN` (explicitly excluding `ORG_ADMIN`); redirects others to `/tgadmin?error=instructor_only_access`.
+  - `requireSiteAdminSession()` — Permits `ADMIN` only; redirects others to `/tgadmin?error=site_admin_only`.
+
+---
+
+### `lib/examConfigRegistry.ts`
+
+- **Purpose & Scope:** Defines baseline `SectionExamConfig` presets per `SupportedExamCategory` (`SAT`, `ACT`, `AP_CALC`, `AP_CSA`, `AP_CSP`, `GRE`) and resolves cascading exam/section overrides.
+
+- **Exports:**
+  - `DEFAULT_EXAM_CONFIGS: Record<SupportedExamCategory, SectionExamConfig>`
+  - `resolveSectionConfig(category, examOverrides?, sectionOverrides?): SectionExamConfig`
+
+---
+
+### `lib/contentPaths.ts`
+
+- **Purpose & Scope:** Resolves relative Markdown image/diagram paths (`./assets/...`, `assets/...`) into canonical public URLs (`/content/tests/[category]/[testId]/assets/[file]`) while preserving root-relative (`/`) and remote (`http://`, `https://`) URLs.
+
+- **Exports:**
+  - `resolveTestAssetUrl(category, testId, src, manifestBasePath?): string`
+
+---
+
+### `lib/analytics/actionableDiagnostics.ts`
+
+- **Purpose & Scope:** Statistical pattern-detection engine powering the **Study Action Plan** (`ActionableDiagnosticPanel`). Evaluates item-level accuracy, dwell-time ratios, accommodation multipliers, visual-stimulus performance, calculator usage, and late-section stamina to synthesize ranked study directives and pacing quadrant distributions.
+
+- **Exports:**
+  - `buildActionableDiagnostics(params: { responses: EnrichedResponseItem[]; sectionResults: SectionResultData[]; metadata: TestMetadata; selectedSectionId?: string }): DiagnosticsReport`
+  - Types & Interfaces: `DiagnosticSignalCategory`, `ActionableDirective`, `QuadrantPoint`, `DiagnosticsReport`
+
+- **Key Logic & Edge Cases:**
+  - **Wilson Score Interval Guard (`wilsonLowerBound`, $z = 1.645$):** Suppresses low-sample noise (`suppressedLowSampleCount`) and ranks candidate directives by confidence-adjusted `impactScore` (estimated recoverable missed questions), returning the top 4 directives.
+  - **Eight Diagnostic Signal Detectors:** Evaluates recurring topic/skill gaps (`SKILL_BOTTLENECK`, $n \ge 3$, error rate $\ge 45\%$), over-time checkpoints (`PACING_DRAIN`, $> 1.5\times$ target pace, $n \ge 3$), unforced Easy-tier misses (`FOUNDATIONAL_ACCURACY`), Medium-tier conversion gaps (`MEDIUM_STRETCH_BOTTLENECK`), hurried misses (`RUSHED_ERRORS`, $< 0.65\times$ target pace), graph/chart/diagram accuracy drops (`VISUAL_STIMULUS_PENALTY`, $\ge 18\%$ drop), calculator-opened miss spikes (`CALCULATOR_RELIANCE`), and late-section accuracy drops (`END_OF_MODULE_FATIGUE`, skipping sections finished with $\ge 120\text{s}$ or $\ge 15\%$ spare time remaining).
+  - **Pacing Quadrants & Answer-Switch Telemetry:** Classifies every response into `MASTERY`, `TIME_SINK`, `RUSHED_MISS`, or `CONTENT_GAP` (factoring in `accommodations.timeMultiplier`) and computes `revisionTelemetry` (`wrongToRight`, `rightToWrong`, `wrongToWrong`, `netGain`).
+
+---
+
+### `lib/cv/homography.ts`
+
+- **Purpose & Scope:** Pure-TypeScript 8-DOF projective homography solver and bilinear RGB image warper rectifying skewed mobile sheet photos onto a canonical `1700 × 2200` (200 DPI US Letter) canvas.
+
+- **Exports:**
+  - `computeProjectiveHomography(canonicalPts, sourcePts): HomographyMatrix | null`
+  - `applyHomography(H: HomographyMatrix, u: number, v: number): Point2D`
+  - `warpRgbBufferBilinear(params): Buffer`
+  - Type: `HomographyMatrix` (9-element row-major tuple)
+
+- **Key Logic & Edge Cases:**
+  - **Inverse Projective Mapping:** Solves an $8 \times 9$ linear system via Gaussian elimination with partial pivoting (`maxVal < 1e-10` collinearity guard) mapping destination canonical coordinates $(u, v) \to (x, y)$ so bilinear interpolation samples every destination pixel without holes.
+
+---
+
+### `lib/scoring/mathEvaluator.ts`
+
+- **Purpose & Scope:** Deterministic answer normalizer and evaluator supporting single-choice (`MC`), multi-select (`MS`), multi-blank (`TC_MULTI`), numeric/algebraic free-response (`FR`), and multi-key answer specifications.
+
+- **Exports:**
+  - `isChoiceQuestionType(type?: string | null): type is ChoiceQuestionType`
+  - `normalizeChoiceSelection(type: ChoiceQuestionType, raw?: string | string[] | null): string`
+  - `normalizeCorrectAnswerKey(questionType: string, correctAnswer): string`
+  - `parseMathValue(raw: string | number | null | undefined): number | null`
+  - `evaluateAnswer(responseType: EvaluableQuestionType, userAnswer?, correctKey?): boolean`
+  - Types: `ChoiceQuestionType` (`"MC" | "MS" | "TC_MULTI"`), `EvaluableQuestionType` (`ChoiceQuestionType | "FR"`)
+
+- **Key Logic & Edge Cases:**
+  - **Canonical Choice Serialization:** Normalizes `MC` to uppercase letter (`"A"`), `MS` to deduplicated alphabetically sorted CSV (`"A,C,E"`), and `TC_MULTI` to positional pipe-delimited tuples (`"B|E|G"`), rejecting incomplete blank tuples (`""`).
+  - **Numeric, Fraction & LaTeX Parsing:** Parses integers, comma-grouped numbers (`"1,200"`), negative/standard fractions (`"-3/4"`), and `\frac{a}{b}` / `\dfrac{a}{b}` expressions, comparing within a `0.0001` floating-point tolerance and splitting alternative keys on `" | "` or `" OR "`.
+
+---
+
+### `lib/scoring/percentileEngine.ts`
+
+- **Purpose & Scope:** Program-wide composite percentile and AP score descriptor lookup engine supporting per-form `percentileTable` overrides and descending threshold matching.
+
+- **Exports:**
+  - `lookupPercentile(category: Category | string, score: number, formOverrideTable?: PercentileTable): string | null`
+  - Constants: `SAT_PERCENTILE_TABLE`, `ACT_PERCENTILE_TABLE`, `GRE_PERCENTILE_TABLE`, `AP_GRADE_PERCENTILE_TABLE`
+  - Type: `PercentileTable` (`Record<number, string>`)
+
+---
+
+### `lib/scoring/curveEngine.ts`
+
+- **Purpose & Scope:** Raw-to-scaled score lookup utility with linear interpolation between defined curve anchor points.
+
+- **Exports:**
+  - `lookupScaledScore(curve: TestScoreCurve, rawScore: number): number`
+  - Constant: `DEFAULT_SAT_CURVE`
+  - Interfaces: `TestScoreCurve`, `ExamCurveDefinition`
+
+---
+
+### `lib/telemetry/examLogger.ts`
+
+- **Purpose & Scope:** Client-side ring-buffer breadcrumb logger (`maxBreadcrumbs = 60`) capturing exam session lifecycle events (`navigation`, `interaction`, `autosave`, `network`, `tool`, `error`) and forwarding breadcrumbs/exceptions to Sentry when present on `window.Sentry`.
+
+- **Exports:**
+  - `examLogger` (Singleton instance of `ExamLogger`)
+  - Types & Interfaces: `ExamTelemetryCategory`, `ExamBreadcrumb`
+
+---
+
+### `lib/telemetry/timeTracking.ts`
+
+- **Purpose & Scope:** Computes per-question dwell time arrays from ordered `{ time, qIdx }` navigation history snapshots up to the current elapsed section time.
+
+- **Exports:**
+  - `calculateTimeSpentFromNavHistory(navigationHistory: NavigationHistoryEntry[], currentElapsedSeconds: number, totalQuestions: number): number[]`
+
+---
+
+### `lib/validation/profile.ts`
+
+- **Purpose & Scope:** Centralized Zod validation schemas for invite code redemption, profile registration, email normalization, name sanitization, and password strength rules.
+
+- **Exports:**
+  - `inviteCodeSchema`, `profileEmailSchema`, `profileNameSchema`, `newProfilePasswordSchema`, `redeemInviteInputSchema`
+  - `getFirstZodIssueMessage(error: z.ZodError): string`
+  - Type: `RedeemInviteInput`
+
+- **Key Logic & Edge Cases:**
+  - **Input Normalization & Password Policy:** Uppercases `inviteCode` (`3–40` chars, `^[A-Z0-9_-]+$`), lowercases/trims `email`, collapses internal whitespace and blocks ASCII control characters on `firstName`/`lastName`, and enforces `8–128` character passwords containing at least one letter and one number.
+
+---
+
+### `lib/email/client.ts` & `lib/email/templates.ts`
+
+- **Purpose & Scope:** Postmark transactional email client wrapper (`postmark`) with local console-emulation fallback when `POSTMARK_SERVER_TOKEN` is unset, paired with responsive HTML and plain-text email templates.
+
+- **Exports:**
+  - `postmarkClient`, `DEFAULT_FROM_EMAIL`, `sendTransactionalEmail(options: SendEmailOptions)` (`lib/email/client.ts`)
+  - `getPasswordResetEmail(resetUrl: string)` (`lib/email/templates.ts`)
+  - Interface: `SendEmailOptions`
+
+- **Key Logic & Edge Cases:**
+  - **Privacy-Preserving Dispatch:** Disables Postmark open tracking (`TrackOpens: false`) and link tracking (`LinkTrackingOptions.None`) on outbound transactional messages.
+
+---
+
+### `lib/frq/geometry.ts`
+
+- **Purpose & Scope:** Physical millimeter-to-pixel coordinate specification for canonical US Letter handwritten FRQ answer sheets (`215.9mm × 279.4mm` $\to$ `1700 × 2200` px at 200 DPI), defining fiducial registration centers, two-slot response crop windows, and footer barcode/QR search regions.
+
+- **Exports:**
+  - `SHEET_PHYSICAL_MM`, `CANONICAL_SHEET_PX`, `FIDUCIAL_CENTERS_MM`, `FIDUCIAL_SIZE_MM`, `CANONICAL_FIDUCIAL_CENTERS_PX`, `SHEET_REGIONS_MM`
+  - `mmPointToCanonicalPx(pt: Point2D): Point2D`
+  - `mmRectToPixelExtract(rectMm): { left, top, width, height, normalized: NormalizedRect }`
+  - Interfaces: `Point2D`, `NormalizedRect`
+
+- **Key Logic & Edge Cases:**
+  - **Two-Slot Response Geometry (`SHEET_REGIONS_MM`):** Maps `slot1Crop` (`y: 41.5mm`, `h: 98.0mm`, top inset `1.5mm` below the sub-part header line) and `slot2Crop` (`y: 138.5mm`, `h: 102.5mm`, extending to the bottom response border at `241mm`), alongside the centered bottom-margin `footerBarcodeSearch` window (`x: 42.0mm..174.0mm`) and legacy `footerQrSearch` fallback region.
+
+---
+
+### `lib/frq/cropper.ts`
+
+- **Purpose & Scope:** Server-side computer vision rectification and sub-part cropping pipeline (`processAndCropFrqSubmission`) triggered post-upload via Next.js `after()`. Downloads raw uploads from S3/R2, detects corner fiducials, warps sheets to canonical 200 DPI US Letter coordinates, decodes footer barcodes/QR codes, extracts sub-part crops, and dispatches each crop to `evaluateFrqSubCrop`.
+
+- **Exports:**
+  - `processAndCropFrqSubmission(submissionId: string)`
+
+- **Dependencies & Imports:**
+  - `sharp`, `jsQR`, `prisma` from `@/lib/prisma`, `s3Client` from `@/lib/storage/s3`.
+  - `detectSheetFiducials` from `@/lib/cv/fiducials`.
+  - `computeProjectiveHomography`, `warpRgbBufferBilinear` from `@/lib/cv/homography`.
+  - `decodeCode128FromGrayscale` from `./code128`, `matchQrAgainstManifest`, `parseSelfDescribingSheetQr` from `./manifest`, `evaluateFrqSubCrop` from `./evaluator`.
+
+- **Key Logic & Edge Cases:**
+  - **EXIF Auto-Orientation & Downsampled Fiducial Detection:** Applies `.rotate()` before downsampling to `maxWidth = 850` (`lanczos2`) for fast fiducial detection, then scales corner coordinates back to full source resolution before solving the 8-DOF projective homography.
+  - **Fail-Closed Retake Status (`NEEDS_RETAKE`):** Marks the submission `NEEDS_RETAKE` with actionable `processingError` messages when fewer than 4 corner fiducials are detected, perspective is degenerate/collinear, or the decoded barcode/QR belongs to a different exam form (`WRONG_FORM` / `NOT_IN_TEST`).
+  - **Barcode Auto-Correction & Deduplication:** If the decoded footer Code-128 barcode or fallback `jsQR` code maps to a different section, question, or page than the client metadata indicated, auto-corrects `(sectionId, questionId, pageNumber)`, deletes any colliding `FrqSubmission` row inside a transaction, and flags `CODE_MISMATCH_AUTO_CORRECTED` (or `UNREADABLE_FOOTER_BARCODE_MANUAL_ASSIGNMENT` when unreadable) for human audit.

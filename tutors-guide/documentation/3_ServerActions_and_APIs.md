@@ -220,6 +220,8 @@ This section covers the operational business logic layer of the application, enc
   - **Dwell Time Derivation:** Computes per-question dwell times (`timeSpentOnResponse`) strictly from intervals between sequential navigation timestamps (`deriveTimeSpentFromNavigationHistory`), accounting for accommodation time multipliers.
   - **Batched Transaction Pipeline (`prisma.$transaction([...])`):** Aggregates question `Response` upserts, immutable `Result` creation, and `SectionCheckpoint` eviction into an array of deferred Prisma promises committed in a single atomic round-trip.
   - **Adaptive Branching & Item-Weighted Composite Synthesis:** Evaluates `evaluateNextExamRoute` to route to an easy/hard second module or trigger an intermission cookie. When `isTestComplete` triggers on adaptive exams, merges in-memory `questions` metadata from the current section with `getSectionById` frontmatter from prior sections and persisted `Response` records to pass `itemRecordsBySection` into `synthesizeExamComposite`, upserting the final `TestSummary`.
+  - **Typed FRQ Audit Routing (`FRQ_CODE` & `FRQ_PROSE`):** For typed free-response items without pre-existing `FrqSubCrop` scores, initializes a `pageNumber: 0` `FrqSubmission` (`PENDING_AUDIT`) with `pprSnapshot` and upserts a `cropUrl: null` `FrqSubCrop` (`auditReason: "TYPED_FRQ_GRADING"`) populated from the question's frontmatter `criteria` or fallback rubric notes so it enters `/tgadmin/frq-audit` immediately upon section submission.
+  - **Multi-Format Choice Normalization:** Uses `isChoiceQuestionType` and `normalizeCorrectAnswerKey` from `@/lib/scoring/mathEvaluator` to grade and normalize single-choice (`MC`), multi-select (`MS`), and multi-blank (`TC_MULTI`) responses.
 
 ---
 
@@ -332,41 +334,46 @@ This section covers the operational business logic layer of the application, enc
 - **Purpose & Scope:** Student self-registration and license pool redemption engine.
 
 - **Exports:**
-  - `redeemInviteCode(formData): Promise<{ success: boolean; email: string; poolName: string; categories: Category[]; enrollmentId: string }>`
+  - `redeemInviteCode(formData): Promise<RedeemInviteResult>`
+  - Type: `RedeemInviteResult` (`{ ok: true; email: string; poolName: string; categories: string[]; enrollmentId: string } | { ok: false; error: string }`)
 
 - **Parameters / Props:**
   - `formData`: `{ inviteCode: string; email: string; password?: string; firstName: string; lastName: string; classYear?: ClassYear }`.
 
-- **Return Value / Emitted State:** Enrollment confirmation and licensed categories.
+- **Return Value / Emitted State:** Discriminated union confirming enrollment (`ok: true` with licensed categories and `enrollmentId`) or validation/capacity failure (`ok: false` with `error`).
 
 - **Dependencies & Imports:**
   - `prisma` from `@/lib/prisma`.
+  - `getFirstZodIssueMessage`, `newProfilePasswordSchema`, `redeemInviteInputSchema` from `@/lib/validation/profile`.
   - `bcrypt` from `bcryptjs`.
-  - `EnrollmentStatus`, `Role`, `ClassYear`, `Category` from `@prisma/client`.
+  - `EnrollmentStatus`, `LinkStatus`, `Role`, `ClassYear` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
+  - **Zod Input & Password Validation:** Validates incoming form fields via `redeemInviteInputSchema` and enforces `newProfilePasswordSchema` only when creating a brand-new student profile.
   - **Atomic Transaction (`tx`):**
     - Verifies that the invite code exists, the license pool has not expired, and active enrollments do not exceed `seatLimit`.
-    - Locates existing student profile or creates a new student with hashed password and links to the pool's `orgId`.
+    - Locates an existing student profile or creates a new student with a hashed password linked to the pool's `orgId`. If an existing unaffiliated student joins an organization's pool, updates their `orgId` and revokes any `PENDING` `TutorStudentLink` requests.
     - Upserts an `Enrollment` row to `ACTIVE`, enabling existing students to reuse invite codes to join new pools without recreating profiles.
 
 ---
 
 ### `actions/mentorship.ts`
 
-- **Purpose & Scope:** Manages independent 1-on-1 tutor-student pairing, shareable connection links, approval workflows, and access revocation.
+- **Purpose & Scope:** Manages independent 1-on-1 tutor-student pairing, shareable connection links, organizational affiliation checks, approval workflows, and access revocation.
 
 - **Exports:**
+  - `getStudentOrgAffiliation(): Promise<StudentOrgAffiliation | null>`
   - `getOrCreateTutorInviteLink(): Promise<{ inviteUrl: string; inviteCode: string }>`
   - `requestMentorConnection(tutorEmail: string)`
   - `acceptTutorInvite(tutorId: string)`
   - `getStudentMentorshipLinks(): Promise<MentorshipLinkItem[]>`
   - `respondToMentorshipRequest(linkId: string, accept: boolean)`
   - `revokeMentorshipAccess(linkId: string)`
+  - Interfaces: `MentorshipLinkItem`, `StudentOrgAffiliation`
 
-- **Parameters / Props:** IDs and email inputs as specified in signatures.
+- **Parameters / Props:** IDs, email inputs, and acceptance booleans as specified in signatures.
 
-- **Return Value / Emitted State:** Link records, connection codes, and success status.
+- **Return Value / Emitted State:** Link records, organization affiliation objects, connection codes, and success status.
 
 - **Dependencies & Imports:**
   - `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
@@ -374,23 +381,26 @@ This section covers the operational business logic layer of the application, enc
   - `revalidatePath` from `next/cache`.
 
 - **Key Logic & Edge Cases:**
+  - **Org-Managed Student Lock (`assertNotOrgManagedStudent` & `getStudentOrgAffiliation`):** Queries PostgreSQL directly for the student's `orgId` and prevents organization-affiliated students from requesting, accepting, responding to, or revoking mentor links.
   - **Self-Linking Prevention:** Explicitly blocks students/tutors from connecting their account to their own `userId`.
-  - **Two-Way Delegation Sovereign Revocation:** Both the tutor and the student have permission to unilaterally revoke or delete a mentorship link.
+  - **Invite Acceptance vs. Email Request:** `acceptTutorInvite` activates the `TutorStudentLink` (`LinkStatus.ACTIVE`) immediately upon clicking a tutor's invite link, whereas `requestMentorConnection` creates a `PENDING` request requiring student approval.
+  - **Sovereign Revocation:** Independent students and linked tutors can unilaterally revoke or reject a mentorship link.
   - **Idempotent Link Requests:** Uses `tutorStudentLink.upsert` on the unique composite `[tutorId, studentId]` index to reactivate previously revoked or pending links.
 
 ---
 
 ### `actions/observability.ts`
 
-- **Purpose & Scope:** Read-only staff analytics action enabling tutors and administrators to inspect individual student diagnostic summaries and exam histories.
+- **Purpose & Scope:** Read-only staff analytics action enabling tutors and administrators to inspect individual student diagnostic summaries, completed exam histories, and live in-progress exam checkpoints and pacing.
 
 - **Exports:**
   - `getStudentExamsForStaff(targetProfileId: string)`
+  - Interfaces: `StudentCompletedExamItem`, `StudentInProgressPacingPoint`, `StudentInProgressSectionItem`, `StudentInProgressExamItem`
 
 - **Parameters / Props:**
   - `targetProfileId` (`string`): The target student's profile ID.
 
-- **Return Value / Emitted State:** Student identity details and completed exam summary array (scores, categories, percentiles, dates).
+- **Return Value / Emitted State:** `{ student, exams: StudentCompletedExamItem[], inProgressExams: StudentInProgressExamItem[], fetchedAt: Date }` containing completed composite scores/percentiles plus in-progress section statuses (`"COMPLETED" | "ACTIVE_CHECKPOINT"`), accuracy, and per-question pacing points.
 
 - **Dependencies & Imports:**
   - `prisma` from `@/lib/prisma`.
@@ -399,6 +409,8 @@ This section covers the operational business logic layer of the application, enc
 
 - **Key Logic & Edge Cases:**
   - **Instructor-Only Guard (`requireInstructorSession`):** Restricts access to `Role.TUTOR` and `Role.ADMIN`, blocking `Role.ORG_ADMIN` from viewing student scores or exam histories.
+  - **Hybrid Tenancy Check:** Verifies that non-`ADMIN` instructors either share an `orgId` with the student or hold an `ACTIVE` `TutorStudentLink`.
+  - **In-Progress Exam & Pacing Reconstruction:** Identifies tests with partial `Result` rows or active `SectionCheckpoint` rows lacking a `TestSummary`, batch-fetching section metadata and `Response` dwell times to render live section progress and pacing telemetry.
 
 ---
 
@@ -418,11 +430,12 @@ This section covers the operational business logic layer of the application, enc
 
 - **Dependencies & Imports:**
   - `prisma` from `@/lib/prisma`, `crypto` from `crypto`, `bcrypt` from `bcryptjs`.
+  - `getFirstZodIssueMessage`, `newProfilePasswordSchema` from `@/lib/validation/profile`.
+  - `sendTransactionalEmail` from `@/lib/email/client`, `getPasswordResetEmail` from `@/lib/email/templates`.
 
 - **Key Logic & Edge Cases:**
-  - **Anti-Enumeration Guard:** `requestPasswordReset` returns `{ success: true }` even if the email does not exist in the database, preventing user discovery scans.
-  - **Token Invalidation & Expiry:** Tokens expire after 1 hour. Requesting a new token invalidates previous tokens for that profile.
-  - **Atomic Transaction:** In `resetPasswordWithToken`, the password update and the token deletion run in a single `prisma.$transaction` to prevent replay attacks.
+  - **Anti-Enumeration Guard & Postmark Dispatch:** `requestPasswordReset` returns `{ success: true }` even if the email does not exist in the database. For valid profiles, it generates a 1-hour hex token, invalidates prior tokens, and dispatches a multipart reset link (`/reset-password?token=...`) via `sendTransactionalEmail`.
+  - **Password Policy & Atomic Transaction:** `resetPasswordWithToken` validates the new password against `newProfilePasswordSchema`, then updates `Profile.password` and deletes the `PasswordResetToken` row inside a single `prisma.$transaction` to prevent replay attacks.
 
 ---
 
@@ -461,3 +474,38 @@ This section covers the operational business logic layer of the application, enc
 - **Key Logic & Edge Cases:**
   - **Student-Only Mutation Guard:** Rejects non-`STUDENT` callers (`"Read-only inspection mode."`) so inspecting tutors cannot modify a student's checklist.
   - **Temporal Preservation:** Upserts `SkillReviewProgress` on `profileId_testId_skillKey`, preserving `firstCompletedAt` across subsequent toggles while updating `lastCompletedAt` whenever `isReviewed` is set to `true`, and calls `revalidatePath("/dashboard")`.
+
+---
+
+### `actions/siteAdmin.ts`
+
+- **Purpose & Scope:** Comprehensive Site Admin (`Role.ADMIN`) governance and remediation actions covering CRUD operations for organizations, schools, and license pools, profile/enrollment management, and direct inspection, editing, or deletion of student exam attempts and section results.
+
+- **Exports:**
+  - `createOrganization(input: CreateOrganizationInput)`
+  - `updateOrganization(input: UpdateOrganizationInput)`
+  - `deleteOrganization(orgId: string)`
+  - `createLicensePool(input: CreateLicensePoolInput)`
+  - `updateLicensePool(input: UpdateLicensePoolInput)`
+  - `deleteLicensePool(poolId: string)`
+  - `createSchool(input: CreateSchoolInput)`
+  - `updateSchool(input: UpdateSchoolInput)`
+  - `deleteSchool(schoolId: string)`
+  - `getProfileAdminDetails(profileId: string): Promise<ProfileAdminDetails>`
+  - `updateUserProfileAndEnrollments(input: UpdateProfileInput)`
+  - `updateStudentTestResult(input: UpdateTestResultInput)`
+  - `deleteStudentTestSection(params: { profileId: string; testId: string; sectionId: string; reason?: string })`
+  - `deleteStudentTestAttempt(params: { profileId: string; testId: string; reason?: string })`
+  - Interfaces: `AdminEnrollmentItem`, `AdminAttemptSectionDetail`, `AdminAttemptDetail`, `ProfileAdminDetails`, `UpdateProfileInput`, `UpdateTestResultInput`, `CreateOrganizationInput`, `UpdateOrganizationInput`, `CreateLicensePoolInput`, `UpdateLicensePoolInput`, `CreateSchoolInput`, `UpdateSchoolInput`
+
+- **Dependencies & Imports:**
+  - `prisma` from `@/lib/prisma`, `requireSiteAdminSession` from `@/lib/guards`.
+  - `getTestMetadata` from `@/lib/contentLoader`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
+  - `Category`, `ClassYear`, `EnrollmentStatus`, `Role` from `@prisma/client`.
+  - `revalidatePath` from `next/cache`, `crypto` from `crypto`.
+
+- **Key Logic & Edge Cases:**
+  - **Site Admin Exclusivity & Audit Logging:** Every action enforces `requireSiteAdminSession()` and emits structured `[SiteAdminAudit]` console telemetry (`adminId`, `action`, `targetId`, metadata) before revalidating `/tgadmin`, `/tgadmin/student/[id]`, `/tgadmin/frq-audit`, `/dashboard`, and result routes.
+  - **Tenant & Pool Integrity Guards:** Enforces unique `stripeCustomerId` and uppercase `inviteCode` constraints; prevents lowering `seatLimit` below active allocated seats unless `forceSeatOverride` is passed; unlinks `orgId`/`schoolId` on profile records before deleting organizations or schools; and deletes dependent enrollments inside a transaction when deleting a license pool.
+  - **Profile & Enrollment Mutations (`updateUserProfileAndEnrollments`):** Prevents self-demotion or demotion of the final `Role.ADMIN`, supports inline creation of a new `Organization` or `School` (`newOrgName` / `newSchoolName`), enforces pool seat capacity unless `forceSeatOverride` is set, and applies batch enrollment creates/updates/deletes atomically.
+  - **Student Attempt & Result Remediation (`updateStudentTestResult`, `deleteStudentTestSection`, `deleteStudentTestAttempt`):** Allows admins to adjust section `numCorrect`, `totalQuestions`, `rawScore`, `scaledScore`, and `timeRemainingSeconds`, recalculating or clearing `TestSummary` via `isAttemptComplete` and `synthesizeExamComposite`. Deleting a section or full attempt cascades across `FrqSubmission`, `CaptureSession`, `SectionCheckpoint`, `Response`, `Result`, `TestSummary`, and `SkillReviewProgress`.

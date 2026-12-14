@@ -126,13 +126,14 @@ This section documents the exam runtime environment, comprising the dynamic test
 
 - **Return Value / Emitted State:**
   - Exposes state: `activeQuestion`, `currentIndex`, `secondsRemaining`, `answers`, `navigationHistory`, `syncStatus`, `isCrossOutMode`, `isCalculatorOpen`, `isFormulaSheetOpen`.
-  - Exposes actions: `setCurrentIndex`, `selectOption`, `setFrqAnswer`, `toggleEliminateOption`, `toggleFlag`, `toggleCalculator`, `markCalculatorUsed`, `getFinalizedAnswers`, `getFinalizedNavigationHistory`, `clearLocalBuffer`, `clearAllTestBuffers`, `resetTimeLimit`.
+  - Exposes actions: `setCurrentIndex`, `selectOption`, `setFrqAnswer`, `commitFrqAnswer`, `toggleEliminateOption`, `toggleFlag`, `setIsCrossOutMode`, `setIsCalculatorOpen`, `toggleCalculator`, `markCalculatorUsed`, `setIsFormulaSheetOpen`, `getFinalizedAnswers`, `getFinalizedNavigationHistory`, `clearLocalBuffer`, `clearAllTestBuffers`, `resetTimeLimit`.
 
 - **Dependencies & Imports:**
   - `AutosavePayload`, `CheckpointPayload` (types) from `@/app/api/exam/sync/route`.
   - `QuestionType` from `@prisma/client`.
   - `examLogger` from `@/lib/telemetry/examLogger`.
   - `calculateTimeSpentFromNavHistory` from `@/lib/telemetry/timeTracking`.
+  - `normalizeCorrectAnswerKey` from `@/lib/scoring/mathEvaluator`.
 
 - **Key Logic & Edge Cases:**
   - **Three-Way State Reconciliation (`resolveInitialProgressState`):** Resolves state conflicts on mount between `localStorage` and PostgreSQL server checkpoints using timestamps (`lastSavedAt` vs. `clientUpdatedAt`), preserving answer selections across device switches.
@@ -141,6 +142,7 @@ This section documents the exam runtime environment, comprising the dynamic test
   - **Non-Blocking Coalesced Sync (`/api/exam/sync`):** Dispatches background writes via `fetch("/api/exam/sync", { method: "POST", keepalive: true })` instead of Next.js Server Actions to avoid locking the Next.js Router transition pipeline. Question answer changes debounce at `600ms` and coalesce any pending checkpoint snapshot into the same single request, while standalone navigation/heartbeat checkpoints debounce at `1500ms` (with a `10s` periodic heartbeat).
   - **Referentially Stable Action Handlers (`latestRef`):** Stores volatile state (`secondsRemaining`, `answers`, `navigationHistory`, `currentIndex`) in a ref and runs `localStorage` persistence in post-commit `useEffect` hooks so `selectOption` and navigation handlers do not recreate on every timer tick.
   - **Offline Queueing & Exponential Backoff:** When offline or on transient failure, autosave payloads accumulate in `offlineQueueRef`. Upon re-establishing connectivity (`window.addEventListener("online")`), `flushOfflineQueue` processes queued records sequentially with exponential backoff (`1s` up to `10s`), treating HTTP `409` (already submitted) as terminal.
+  - **Multi-Part Choice & FRQ Change Tracking:** `selectOption` supports `MC` single-choice, `MS` multi-select (sorted comma-delimited tokens respecting `minSelections`/`maxSelections`), and `TC_MULTI` multi-blank slots (`blankIndex:optionId` serialized as pipe-delimited `"A|D"`), deferring `initialSelectedOptionId` baseline capture until multi-part selections are complete. `commitFrqAnswer` locks in a trimmed `committedFrqAnswer` baseline upon question navigation or blur so subsequent edits register `changedAnswer: true`.
 
 ---
 
@@ -152,9 +154,48 @@ This section documents the exam runtime environment, comprising the dynamic test
   - `useCaptureSync(params)` (Custom Hook)
   - Interfaces: `CropSummary`, `CaptureSubmissionSummary`
 
+- **Parameters / Props:**
+  - `{ testId: string; sectionId?: string; questionId?: string; enabled?: boolean; onUploadSuccess?: (submissionId: string) => void }` (omit `sectionId` for test-wide capture across all FRQ sections).
+
+- **Return Value / Emitted State:**
+  - `{ token, manifest, submissions, isLoading, status, submissionId, fullSheetUrl, crops, error, upsertOptimisticSubmission, refreshSession }`.
+
 - **Key Logic & Edge Cases:**
   - **Nullable `CropSummary.cropUrl`:** `CropSummary` types `cropUrl: string | null` so session hydration (`getOrCreateCaptureSession`) and status polling (`getCaptureSessionStatus`) remain type-safe across both optical crops (`cropUrl: string`) and non-image typed FRQ records (`cropUrl: null`).
-  - **Adaptive Polling Backoff:** Polls `getCaptureSessionStatus` every `2.0s–2.8s` while uploads or cropping jobs are in flight, backing off to `8s` once all expected sheets reach terminal statuses (`CROPPED`, `PENDING_AUDIT`, `EVALUATED`).
+  - **Adaptive Polling Backoff & Visibility Awareness:** Polls `getCaptureSessionStatus` every `2.0s–2.8s` while uploads or cropping jobs are in flight, backing off to `8s` once all expected sheets reach terminal statuses (`CROPPED`, `PENDING_AUDIT`, `EVALUATED`), pausing rapidly when `document.hidden` is true, and polling immediately on window `focus` or `visibilitychange`.
+  - **Optimistic UI & Session Reset:** Provides `upsertOptimisticSubmission` for immediate desktop upload feedback and `refreshSession` to generate a fresh QR token if a session expires.
+
+---
+
+### `hooks/useTextToSpeech.ts`
+
+- **Purpose & Scope:** Client-side wrapper around the browser `window.speechSynthesis` Web Speech API providing accessible audio read-aloud of question stems and passages.
+
+- **Exports:**
+  - `useTextToSpeech()` (Custom Hook)
+
+- **Return Value / Emitted State:**
+  - `{ speak: (rawMarkdownText: string) => void, stop: () => void, isPlaying: boolean, isSupported: boolean }`.
+
+- **Key Logic & Edge Cases:**
+  - **SSR-Safe Capability Detection:** Uses `useSyncExternalStore` (`checkSpeechSupport`) to detect `"speechSynthesis" in window` without triggering hydration mismatches or `useEffect` state updates.
+  - **Markdown & LaTeX Sanitization:** Replaces display/inline LaTeX blocks (`$$...$$`, `$...$`) with `" mathematical expression "` and strips Markdown syntax tokens (`#*_`~>-`) before synthesizing speech.
+
+---
+
+### `hooks/useExamNavigationLock.ts`
+
+- **Purpose & Scope:** Browser navigation guard preventing accidental tab refreshes, window closes, or browser Back/Forward navigation during active exam sections.
+
+- **Exports:**
+  - `useExamNavigationLock(options: UseExamNavigationLockOptions)` (Custom Hook)
+
+- **Parameters / Props (`UseExamNavigationLockOptions`):**
+  - `enabled`: `boolean` — Activates or deactivates navigation traps.
+  - `onAttemptBack?`: `() => void` — Optional callback invoked when the student triggers browser history back (`popstate`).
+
+- **Key Logic & Edge Cases:**
+  - **Unload & History Anchoring:** Registers a `beforeunload` listener (`e.preventDefault()`; `e.returnValue = ""`) and pushes a duplicate `window.history.pushState` anchor entry, intercepting `popstate` events to re-push the active URL and invoke `onAttemptBack` (or display a fallback browser alert).
 
 ---
 
@@ -312,3 +353,5 @@ This section documents the exam runtime environment, comprising the dynamic test
 - **Key Logic & Edge Cases:**
   - **Timer Masking:** Features the authentic ETS PowerPrep `Eye` / `EyeOff` toggle button, masking the clock (`--:--`) to help students manage testing anxiety.
   - **Top-Anchored Action Cluster:** Groups all tools (Calculator, Review List, Bookmark, Back, Next) directly in the top header toolbar rather than a bottom footer dock.
+  - **ETS-Authentic `SELECT_IN_PASSAGE` Sentence Highlighting:** Renders reading passages as clean, unannotated prose without inline `[S#]` markers. When `questionType === "SELECT_IN_PASSAGE"`, segments `stimulus` via exact substring matching against `options[].text` into interactive sentence spans that highlight on hover/click while hiding the right-hand radio-button list.
+  - **Quantitative Comparison & Multi-Blank / Sentence Equivalence Support:** Renders side-by-side **Quantity A** / **Quantity B** panels when `layout === "quant-comparison"`, multi-column blank tables (`blankGroups`) for `TC_MULTI`, and 2-choice checkbox pairs (`minSelections: 2, maxSelections: 2`) for `MS` Sentence Equivalence items.

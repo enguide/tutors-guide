@@ -164,6 +164,17 @@ This section covers the post-exam diagnostics experience, interactive data visua
 
 ---
 
+### `components/tgadmin/ContentPreviewViewer.tsx`
+
+- **Purpose & Scope:** Site Admin (`Role.ADMIN`) interactive content inspection client mounted at `/tgadmin/content-preview/[category]/[testId]`, rendering module tabs, difficulty/domain filters, collapsible `QuestionExplanationEngine` drawers, and category-accurate question previews.
+- **Exports:**
+  - `ContentPreviewViewer(props: ContentPreviewViewerProps)`
+- **Key Logic & Edge Cases:**
+  - **Interactive `SELECT_IN_PASSAGE` Passage Segmentation (`segmentPassageSentences`):** Slices clean, unannotated reading passages into clickable sentence `<span>` elements using exact substring matching against `q.options[].text`, highlighting the authoritative sentence (`q.correctAnswer`) in emerald and suppressing right-hand radio buttons in favor of ETS instructional text and a selected-sentence key summary.
+  - **GRE Question-Type Parity:** Renders side-by-side **Quantity A** and **Quantity B** boxes for `layout === "quant-comparison"`, 2- or 3-column blank grids (`q.blankGroups`) for `TC_MULTI`, and multi-answer array evaluation (`normalizeAnswerArray`) with square checkbox badges for `MS` Multi-Select and Sentence Equivalence items.
+
+---
+
 ### `app/globals.css` — `.bluebook-code-theme`
 
 - **Purpose & Scope:** Scoped CSS ruleset styling inline code pills (`:not(pre) > code`) and multi-line fenced code blocks (`pre`, `pre code`, `.bluebook-option-code pre`) in AP CS stimuli, prompts, and multiple-choice options.
