@@ -1,12 +1,65 @@
 // lib/adaptive/branchingController.ts
 import { TestMetadata } from "@/types/content";
 
+export type AdaptiveBranchTier = "hard" | "medium" | "easy";
+
 export interface BranchingResult {
   nextSectionId: string | null;
   isIntermission: boolean;
   intermissionDuration: number;
   isTestComplete: boolean;
-  tierSelected?: "hard" | "easy";
+  tierSelected?: AdaptiveBranchTier;
+}
+
+/**
+ * Resolves the target Module 2 section and difficulty tier for a stage's baseline Module 1.
+ * Supports both multi-tier routing (`routing.tiers`, e.g. GRE Easy/Medium/Hard) and
+ * 2-tier binary threshold routing (`routing.threshold` -> `onPass` / `onFail`, e.g. dSAT).
+ */
+function resolveStageBranchTarget(
+  stage: NonNullable<TestMetadata["stages"]>[number],
+  rawScore: number
+): { targetSectionId: string; tierSelected: AdaptiveBranchTier } {
+  const { routing } = stage;
+
+  if (routing.tiers && routing.tiers.length > 0) {
+    const sortedTiers = [...routing.tiers].sort(
+      (a, b) => b.minScore - a.minScore
+    );
+    const matched =
+      sortedTiers.find((t) => rawScore >= t.minScore) ??
+      sortedTiers[sortedTiers.length - 1];
+
+    return {
+      targetSectionId: matched.targetSectionId,
+      tierSelected: matched.label,
+    };
+  }
+
+  const passed = rawScore >= routing.threshold;
+  return {
+    targetSectionId: passed ? routing.onPass : routing.onFail,
+    tierSelected: passed ? "hard" : "easy",
+  };
+}
+
+/**
+ * Checks whether a given section ID is any routed Module 2 target of a stage
+ * (covering both binary `onPass`/`onFail` targets and `routing.tiers` targets).
+ */
+function isStageBranchTarget(
+  stage: NonNullable<TestMetadata["stages"]>[number],
+  sectionId: string
+): boolean {
+  if (
+    stage.routing.onPass === sectionId ||
+    stage.routing.onFail === sectionId
+  ) {
+    return true;
+  }
+  return Boolean(
+    stage.routing.tiers?.some((t) => t.targetSectionId === sectionId)
+  );
 }
 
 export function evaluateNextExamRoute(
@@ -15,23 +68,27 @@ export function evaluateNextExamRoute(
   currentSectionRawScore: number,
   submittedSectionIds: string[]
 ): BranchingResult {
-  const currentSection = metadata.sections.find((s) => s.id === currentSectionId);
+  const currentSection = metadata.sections.find(
+    (s) => s.id === currentSectionId
+  );
   const isIntermission = Boolean(currentSection?.hasIntermissionAfter);
   const intermissionDuration = currentSection?.intermissionDuration ?? 600;
 
   // -------------------------------------------------------------
-  // 1. Adaptive Multistage (CAT) Evaluation
+  // 1. Adaptive Multistage (CAT / MST) Evaluation
   // -------------------------------------------------------------
   if (metadata.isAdaptive && metadata.stages && metadata.stages.length > 0) {
-    // Check if the section just completed is an adaptive baseline stage
-    const currentStageIndex = metadata.stages.findIndex((st) => st.sectionId === currentSectionId);
+    // A. Completed Module 1 (baseline routing module) of a stage -> Route to Module 2
+    const currentStageIndex = metadata.stages.findIndex(
+      (st) => st.sectionId === currentSectionId
+    );
 
     if (currentStageIndex !== -1) {
-      // Completed Module 1 of a stage -> Route to Module 2 (Hard or Easy)
       const stage = metadata.stages[currentStageIndex];
-      const passed = currentSectionRawScore >= stage.routing.threshold;
-      const targetSectionId = passed ? stage.routing.onPass : stage.routing.onFail;
-      const tierSelected = passed ? "hard" : "easy";
+      const { targetSectionId, tierSelected } = resolveStageBranchTarget(
+        stage,
+        currentSectionRawScore
+      );
 
       return {
         nextSectionId: targetSectionId,
@@ -42,10 +99,9 @@ export function evaluateNextExamRoute(
       };
     }
 
-    // Check if the section just completed was a Module 2 (branch target)
-    // Find which stage this branched section belongs to
-    const parentStage = metadata.stages.find(
-      (st) => st.routing.onPass === currentSectionId || st.routing.onFail === currentSectionId
+    // B. Completed Module 2 (any Easy / Medium / Hard branch target) -> Advance to next stage or finish
+    const parentStage = metadata.stages.find((st) =>
+      isStageBranchTarget(st, currentSectionId)
     );
 
     if (parentStage) {
@@ -54,30 +110,33 @@ export function evaluateNextExamRoute(
       );
 
       if (nextStage) {
-        // Move to Module 1 of the NEXT stage (e.g. RW M2 -> Math M1)
+        // Move to Module 1 of the NEXT stage (e.g., RW M2 -> Math M1, or Verbal S2 -> Quant S1)
         return {
           nextSectionId: nextStage.sectionId,
           isIntermission,
           intermissionDuration,
           isTestComplete: false,
         };
-      } else {
-        // No more stages! Full CAT exam is complete
-        return {
-          nextSectionId: null,
-          isIntermission: false,
-          intermissionDuration: 0,
-          isTestComplete: true,
-        };
       }
+
+      // No more stages remain -> Full adaptive exam is complete
+      return {
+        nextSectionId: null,
+        isIntermission: false,
+        intermissionDuration: 0,
+        isTestComplete: true,
+      };
     }
   }
 
   // -------------------------------------------------------------
   // 2. Standard Linear Sequence Evaluation
   // -------------------------------------------------------------
-  const currentIndex = metadata.sections.findIndex((s) => s.id === currentSectionId);
-  const nextSection = metadata.sections[currentIndex + 1];
+  const currentIndex = metadata.sections.findIndex(
+    (s) => s.id === currentSectionId
+  );
+  const nextSection =
+    currentIndex !== -1 ? metadata.sections[currentIndex + 1] : undefined;
 
   if (!nextSection) {
     return {
