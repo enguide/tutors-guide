@@ -5,7 +5,12 @@ import matter from "gray-matter";
 import { TestMetadata, QuestionFrontmatter } from "../types/content";
 import { evaluateNextExamRoute } from "../lib/adaptive/branchingController";
 import { synthesizeExamComposite } from "../lib/scoring/scoringEngine";
-import { ItemScoringRecord, normalizeQuestionDifficulty } from "../lib/scoring/adaptiveScorer";
+import {
+  ItemScoringRecord,
+  normalizeQuestionDifficulty,
+} from "../lib/scoring/adaptiveScorer";
+
+type SatModuleRole = "routing" | "easy" | "hard";
 
 /**
  * 3PL IRT Item Characteristic Curve:
@@ -14,13 +19,13 @@ import { ItemScoringRecord, normalizeQuestionDifficulty } from "../lib/scoring/a
 function simulateItemProbability(
   theta: number,
   difficulty: string | undefined,
-  moduleRole: "routing" | "easy" | "hard",
+  moduleRole: SatModuleRole,
   isMultipleChoice: boolean
 ): number {
   const diff = normalizeQuestionDifficulty(difficulty);
 
   // Item difficulty parameter (b) calibrated by module tier and item tag
-  const bTable: Record<"routing" | "easy" | "hard", Record<"Easy" | "Medium" | "Hard", number>> = {
+  const bTable: Record<SatModuleRole, Record<"Easy" | "Medium" | "Hard", number>> = {
     routing: { Easy: -1.1, Medium: 0.0, Hard: 1.1 },
     easy:    { Easy: -1.6, Medium: -0.7, Hard: 0.2 },
     hard:    { Easy: 0.1,  Medium: 1.0,  Hard: 1.9 },
@@ -87,7 +92,7 @@ function runSimulation(numStudents = 10_000) {
     const itemRecordsBySection = new Map<string, ItemScoringRecord[]>();
     const submittedIds: string[] = [];
 
-    const simulateSection = (secId: string, role: "routing" | "easy" | "hard") => {
+    const simulateSection = (secId: string, role: SatModuleRole) => {
       const qs = sections.get(secId)!;
       let correct = 0;
       const records: ItemScoringRecord[] = [];
@@ -124,12 +129,14 @@ function runSimulation(numStudents = 10_000) {
     // Stage 1: RW M1 -> Branch -> RW M2
     const rw1Raw = simulateSection("sat-t1-rw1", "routing");
     const rwRoute = evaluateNextExamRoute(metadata, "sat-t1-rw1", rw1Raw, submittedIds);
-    simulateSection(rwRoute.nextSectionId!, rwRoute.tierSelected!);
+    const rwM2Role: SatModuleRole = rwRoute.tierSelected === "hard" ? "hard" : "easy";
+    simulateSection(rwRoute.nextSectionId!, rwM2Role);
 
     // Stage 2: Math M1 -> Branch -> Math M2
     const m1Raw = simulateSection("sat-t1-m1", "routing");
     const mRoute = evaluateNextExamRoute(metadata, "sat-t1-m1", m1Raw, submittedIds);
-    simulateSection(mRoute.nextSectionId!, mRoute.tierSelected!);
+    const mM2Role: SatModuleRole = mRoute.tierSelected === "hard" ? "hard" : "easy";
+    simulateSection(mRoute.nextSectionId!, mM2Role);
 
     const synthesis = synthesizeExamComposite(
       metadata,
@@ -140,14 +147,14 @@ function runSimulation(numStudents = 10_000) {
     const rwScore = synthesis.scaledSectionScores["sat-t1-rw1"];
     const mathScore = synthesis.scaledSectionScores["sat-t1-m1"];
 
-    if (rwRoute.tierSelected === "hard") {
+    if (rwM2Role === "hard") {
       rwHardCount++;
       rwHardMin = Math.min(rwHardMin, rwScore);
     } else {
       rwEasyMax = Math.max(rwEasyMax, rwScore);
     }
 
-    if (mRoute.tierSelected === "hard") {
+    if (mM2Role === "hard") {
       mathHardCount++;
       mathHardMin = Math.min(mathHardMin, mathScore);
     } else {
