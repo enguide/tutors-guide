@@ -36,15 +36,15 @@ export interface ReviewProps {
 
 export interface IntermissionProps {
   category: SupportedExamCategory;
-  testTitle: string;
-  durationSeconds: number;
-  onResume: () => void;
+  formattedTime: string;
+  isMounted: boolean;
+  onResumeEarly: () => void;
 }
 
 export interface TransitionProps {
   category: SupportedExamCategory;
-  testTitle: string;
-  sectionTitle: string;
+  testTitle?: string;
+  sectionTitle?: string;
 }
 
 export interface ExamPresentationTheme {
