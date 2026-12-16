@@ -51,6 +51,21 @@ function isTypedAuditFrq(qType?: string): qType is "FRQ_CODE" | "FRQ_PROSE" {
   return qType === "FRQ_CODE" || qType === "FRQ_PROSE";
 }
 
+const VALID_QUESTION_TYPES = new Set<string>(Object.values(QuestionType));
+
+function assertValidQuestionType(
+  rawType: string | undefined,
+  questionId: string,
+): QuestionType {
+  const normalized = String(rawType ?? "").trim();
+  if (VALID_QUESTION_TYPES.has(normalized)) {
+    return normalized as QuestionType;
+  }
+  throw new Error(
+    `Question "${questionId}" has invalid questionType "${normalized}". Expected one of: ${Array.from(VALID_QUESTION_TYPES).join(", ")}`,
+  );
+}
+
 /**
  * Derives the total dwell time spent per question by computing the duration
  * of each interval in navigationHistory up to the final elapsed section time.
@@ -310,9 +325,10 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
       const resolvedFrqAnswer =
         aggregatedTranscription ?? student?.frqUserAnswer ?? null;
 
-      const resolvedResponseType: QuestionType =
-        (q.questionType as unknown as QuestionType) ||
-        (isHandwrittenFrq ? QuestionType.FRQ_HANDWRITTEN : QuestionType.FR);
+      const resolvedResponseType = assertValidQuestionType(
+        q.questionType,
+        q.id,
+      );
 
       const normalizedCorrectAnswerKey = normalizeCorrectAnswerKey(
         q.questionType,

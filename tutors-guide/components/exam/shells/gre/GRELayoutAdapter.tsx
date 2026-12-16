@@ -11,6 +11,7 @@ import { GREHeader } from "./GREHeader";
 import { GREReviewScreen } from "./GREReviewScreen";
 import { GREHelpModal } from "./GREHelpModal";
 import { GREConfirmationScreen } from "./GREConfirmationScreen";
+import { GREWritingEditor } from "./GREWritingEditor";
 import { GREViewportStage } from "./GREViewportStage";
 
 type GreCanvasView = "question" | "review" | "exit-section" | "quit-save";
@@ -75,6 +76,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const questions = frontmatter.questions;
   const activeQuestion = state.activeQuestion;
   const isLastQuestion = state.currentIndex === questions.length - 1;
+  const isWritingSection = activeQuestion.questionType === "FRQ_PROSE";
 
   // Track every question index the candidate has visited in this section
   const encounteredIndices = useMemo(() => {
@@ -147,6 +149,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         isFlagged={Boolean(state.activeAnswer?.flagged)}
         showCalculator={effectiveConfig.calculator !== "none"}
         isLastQuestion={isLastQuestion}
+        isWritingSection={isWritingSection}
         mode={activeView}
         canGoToSelectedQuestion={encounteredIndices.has(reviewSelectedIndex)}
         isConfirmProcessing={isSavingAndQuitting}
@@ -165,7 +168,9 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         onToggleFlag={actions.toggleFlag}
         onPrev={() => actions.setCurrentIndex((idx) => Math.max(0, idx - 1))}
         onNext={() => {
-          if (isLastQuestion) {
+          if (isWritingSection) {
+            setActiveView("exit-section");
+          } else if (isLastQuestion) {
             openEtsReviewPage();
           } else {
             actions.setCurrentIndex((idx) =>
@@ -182,7 +187,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         }}
       />
 
-      {/* 2. ETS Active Canvas: Confirmation Page, Review Page, or Question Workspace */}
+      {/* 2. ETS Active Canvas: Confirmation Page, Review Page, AWA Editor, or Question Workspace */}
       {activeView === "exit-section" || activeView === "quit-save" ? (
         <GREConfirmationScreen variant={activeView} />
       ) : activeView === "review" ? (
@@ -198,8 +203,42 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
           }}
         />
       ) : (
-        <main className="flex-1 overflow-hidden m-[2px] border border-black bg-white flex flex-col">
-          {isSplitView && activeStimulus ? (
+        <main className="flex-1 overflow-hidden m-0 border border-black bg-white flex flex-col">
+          {isWritingSection ? (
+            /* Analytical Writing (Analyze an Issue) Two-Card ETS Workspace */
+            <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-[2px] gap-[2px] bg-white">
+              {/* Left Card: 1px Black Outer Box + 1px Framed Quotation Box + Task Directions */}
+              <div className="w-full md:w-[40%] overflow-y-auto border border-black  bg-white shrink-0">
+                {activeStimulus && (
+                  <div className="border border-[#333333] px-2.5 py-2 mb-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.25] text-[#111111] [&_*]:!text-[#111111] [&_p]:m-0 [&_p]:text-[17.5px] [&_p]:leading-[1.25]">
+                    <MarkdownQuestionRenderer
+                      content={activeStimulus}
+                      category={category}
+                      testId={metadata.id}
+                      manifestBasePath={manifestBasePath}
+                    />
+                  </div>
+                )}
+
+                <div className="px-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.25] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.25] [&_p]:mb-3">
+                  <MarkdownQuestionRenderer
+                    content={activeQuestion.prompt}
+                    category={category}
+                    testId={metadata.id}
+                    manifestBasePath={manifestBasePath}
+                  />
+                </div>
+              </div>
+
+              {/* Right Card: 1px Black Outer Box + Gray Toolbar + Edge-to-Edge Essay Canvas */}
+              <GREWritingEditor
+                id={activeQuestion.id}
+                value={state.activeAnswer?.frqUserAnswer ?? ""}
+                onChange={actions.setFrqAnswer}
+                onBlur={() => actions.commitFrqAnswer?.(activeQuestion.id)}
+              />
+            </div>
+          ) : isSplitView && activeStimulus ? (
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
               {/* Left Pane: Navy Passage Banner + Indented Serif Passage */}
               <div className="overflow-y-auto border-b md:border-b-0 md:border-r-2 border-black flex flex-col bg-white">

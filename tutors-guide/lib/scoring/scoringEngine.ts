@@ -46,6 +46,10 @@ function isApCategory(category?: string): boolean {
   );
 }
 
+function isGreAwaSection(sectionId: string): boolean {
+  return sectionId.toLowerCase().includes("awa");
+}
+
 /**
  * Strategy 1: Digital SAT (Multistage Adaptive & Linear Fallback)
  */
@@ -208,6 +212,7 @@ const apWeightedStrategy: ExamScoringStrategy = ({ metadata, results }) => {
 
 /**
  * Strategy 4: ETS GRE (Supports both Section-Adaptive MST & Linear 130–170 Forms)
+ * Excludes Analytical Writing (0–6 human-graded essay) from the 260–340 V+Q composite.
  */
 const greSectionStrategy: ExamScoringStrategy = ({
   metadata,
@@ -216,13 +221,14 @@ const greSectionStrategy: ExamScoringStrategy = ({
 }) => {
   const scoring = metadata.scoring;
   const formOverrideTable = scoring?.percentileTable;
+  const scoredResults = results.filter((r) => !isGreAwaSection(r.sectionId));
 
   if (metadata.isAdaptive && metadata.stages && metadata.stages.length > 0) {
     const adaptiveMap = new Map<
       string,
       { numCorrect: number; totalQuestions: number }
     >();
-    results.forEach((r) =>
+    scoredResults.forEach((r) =>
       adaptiveMap.set(r.sectionId, {
         numCorrect: r.numCorrect,
         totalQuestions: r.totalQuestions,
@@ -258,7 +264,7 @@ const greSectionStrategy: ExamScoringStrategy = ({
   const scaledSectionScores: Record<string, number> = {};
   let compositeScore = 0;
 
-  results.forEach((r) => {
+  scoredResults.forEach((r) => {
     let scaled = 150;
     if (scoring?.curves && scoring.curves[r.sectionId]) {
       scaled = lookupScaledScore(scoring.curves[r.sectionId], r.numCorrect);
@@ -345,6 +351,10 @@ export function calculateSectionScaledScore(
   metadata: TestMetadata,
 ): number | null {
   const scoring = metadata.scoring;
+
+  if (metadata.category === "GRE" && isGreAwaSection(sectionId)) {
+    return null;
+  }
 
   if (scoring?.curves && scoring.curves[sectionId]) {
     return lookupScaledScore(scoring.curves[sectionId], rawScore);

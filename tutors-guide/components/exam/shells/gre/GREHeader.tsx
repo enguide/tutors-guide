@@ -21,6 +21,7 @@ interface GREHeaderProps {
   showCalculator?: boolean;
   showQuitWithSave?: boolean;
   isLastQuestion?: boolean;
+  isWritingSection?: boolean;
   mode?: GREHeaderMode;
   canGoToSelectedQuestion?: boolean;
   isConfirmProcessing?: boolean;
@@ -198,6 +199,7 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
   showCalculator = false,
   showQuitWithSave = true,
   isLastQuestion = false,
+  isWritingSection = false,
   mode = "question",
   canGoToSelectedQuestion = true,
   isConfirmProcessing = false,
@@ -241,6 +243,7 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
     "bg-gradient-to-b from-[#4b7fb2] via-[#3b6a98] to-[#2c537a] hover:from-[#568cc1] hover:to-[#34608c] active:from-[#2c537a] active:to-[#4b7fb2] border-[#193047] shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] text-white cursor-pointer";
 
   const continueBtnClass = `${baseBtnLayout} w-[84px] ${blueBtnBase}`;
+  const writingNextBtnClass = `${baseBtnLayout} w-[66px] ${blueBtnBase}`;
   const returnBtnClass = `${baseBtnLayout} w-[68px] ${blueBtnBase}`;
   const returnToTestBtnClass = `${baseBtnLayout} w-[108px] ${blueBtnBase}`;
 
@@ -339,6 +342,26 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
             >
               <span>Go to Question</span>
               <EtsButtonIcon name="goto" disabled={!canGoToSelectedQuestion} />
+            </button>
+          </div>
+        ) : isWritingSection && !isDirectionsMode ? (
+          <div className="flex items-center gap-[4px] shrink-0">
+            <button
+              type="button"
+              onClick={onOpenHelp}
+              className={charcoalBtnEnabled}
+            >
+              <span>Help</span>
+              <EtsButtonIcon name="help" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onNext}
+              className={writingNextBtnClass}
+            >
+              <span>Next</span>
+              <EtsButtonIcon name="next" />
             </button>
           </div>
         ) : (
