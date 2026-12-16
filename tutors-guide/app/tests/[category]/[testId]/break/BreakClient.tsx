@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { SupportedExamCategory } from "@/types/examConfig";
 import { clearBreakCookieAction } from "@/actions/breakActions";
 import { resolveExamTheme } from "@/components/exam/presentationRegistry";
 import { BaseIntermissionScreen } from "@/components/exam/themes/base/BaseIntermissionScreen";
@@ -21,6 +22,7 @@ export const BreakClient: React.FC<BreakClientProps> = ({
   targetEndTime,
 }) => {
   const router = useRouter();
+  const examCat = (category.toUpperCase() || "SAT") as SupportedExamCategory;
 
   const isMounted = useSyncExternalStore(
     emptySubscribe,
@@ -61,13 +63,13 @@ export const BreakClient: React.FC<BreakClientProps> = ({
   const formatted = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
   // Resolve authentic break presentation based on exam category
-  const theme = resolveExamTheme(category);
+  const theme = resolveExamTheme(examCat);
   const IntermissionComponent = theme.Intermission || BaseIntermissionScreen;
 
   return (
     <IntermissionComponent
       testId={testId}
-      category={category}
+      category={examCat}
       remainingSeconds={remaining}
       formattedTime={formatted}
       isMounted={isMounted}

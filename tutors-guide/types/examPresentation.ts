@@ -35,7 +35,9 @@ export interface ReviewProps {
 }
 
 export interface IntermissionProps {
+  testId?: string;
   category: SupportedExamCategory;
+  remainingSeconds?: number;
   formattedTime: string;
   isMounted: boolean;
   onResumeEarly: () => void;
