@@ -1,6 +1,42 @@
 // types/analytics.ts
 import { Category, QuestionType } from "@prisma/client";
 
+export interface FrqReviewedCriterion {
+  id?: string;
+  criterion: string;
+  earned: boolean;
+  points: number;
+  pointsPossible: number;
+  reason?: string;
+  expectedLatex?: string;
+  requiredUnits?: string;
+  requiresJustification?: boolean;
+  allowConsequentialCarryover?: boolean;
+}
+
+export interface FrqSubCropArtifact {
+  id: string;
+  subPartLabel: string;
+  cropUrl: string | null;
+  transcription: string | null;
+  pointsAwarded: number | null;
+  pointsPossible: number;
+  needsHumanAudit: boolean;
+  reviewerNotes: string | null;
+  subPartNotes?: string;
+  criteria: FrqReviewedCriterion[];
+}
+
+export interface FrqResponseArtifact {
+  submissionId: string;
+  status: string;
+  pageNumber: number;
+  fullSheetUrl: string | null;
+  deskewedSheetUrl: string | null;
+  pprSnapshot: string | null;
+  crops: FrqSubCropArtifact[];
+}
+
 export interface EnrichedResponseItem {
   id: string;
   questionId: string;
@@ -29,6 +65,7 @@ export interface EnrichedResponseItem {
   containsGraph?: boolean;
   containsChart?: boolean;
   containsDiagram?: boolean;
+  frqArtifacts?: FrqResponseArtifact[];
 }
 
 export interface SectionResultData {

@@ -534,7 +534,7 @@ async function ResultsArchiveContent({
                           href={`/tests/${summary.category.toLowerCase()}/${summary.testId}/results`}
                           className="min-h-8 px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary text-xs font-semibold hover:bg-primary/20 inline-flex items-center gap-1 transition-colors rounded-none"
                         >
-                          <span>Telemetry</span>
+                          <span>Results</span>
                           <ArrowRight size={12} />
                         </Link>
                       </td>

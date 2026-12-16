@@ -153,6 +153,16 @@ interface BarChartPoint {
   isPendingAudit: boolean;
 }
 
+interface MeasureScoreCardItem {
+  key: string;
+  title: string;
+  score: number | string;
+  maxScore?: number;
+  subtitle?: string;
+  isPendingAudit?: boolean;
+  formattedTime?: string | null;
+}
+
 interface UnifiedAnalyticsDashboardProps {
   metadata: TestMetadata;
   testSummary: TestSummaryData | null;
@@ -162,6 +172,50 @@ interface UnifiedAnalyticsDashboardProps {
   pendingAuditSectionIds?: string[];
   navigatingQuestionId?: string | null;
   onSelectQuestion?: (questionId: string, sectionId?: string | number) => void;
+}
+
+function isGreAwaSection(sr: SectionResultData): boolean {
+  const id = (sr.sectionId || "").toLowerCase();
+  const title = (sr.section?.title || "").toLowerCase();
+  return id.includes("awa") || title.includes("analytical writing");
+}
+
+function getGreSectionLabel(sr: SectionResultData): string {
+  const id = (sr.sectionId || "").toLowerCase();
+  const title = (sr.section?.title || "").toLowerCase();
+
+  if (isGreAwaSection(sr)) {
+    return "AWA";
+  }
+
+  const sectionNumMatch =
+    title.match(/section\s*(\d+)/i) || id.match(/-[vq](\d+)/i);
+  const num = sectionNumMatch?.[1] ?? "";
+
+  if (title.includes("verbal") || /-v\d+/.test(id)) {
+    return num ? `Verbal ${num}` : "Verbal";
+  }
+
+  if (title.includes("quant") || /-q\d+/.test(id)) {
+    return num ? `Quant ${num}` : "Quant";
+  }
+
+  return (
+    sr.section.title.replace(/ - Section \d+/i, "").trim() || sr.section.title
+  );
+}
+
+function formatGreTierLabel(routedTier?: "hard" | "medium" | "easy"): string {
+  switch (routedTier) {
+    case "hard":
+      return "Advanced Tier";
+    case "medium":
+      return "Standard Tier";
+    case "easy":
+      return "Foundation Tier";
+    default:
+      return "Adaptive Section";
+  }
 }
 
 export default function UnifiedAnalyticsDashboard({
@@ -179,6 +233,7 @@ export default function UnifiedAnalyticsDashboard({
 
   const upperCategory = metadata.category.toUpperCase();
   const isSatCategory = upperCategory === "SAT";
+  const isGreCategory = upperCategory === "GRE";
   const isApCategory =
     upperCategory === "AP_CALC" ||
     upperCategory === "AP_CSA" ||
@@ -389,9 +444,21 @@ export default function UnifiedAnalyticsDashboard({
     [effectivePendingAuditSet],
   );
 
+  // Exclude single-question GRE Analytical Writing from selectable timing-chart tabs
+  const selectableSectionResults = React.useMemo(() => {
+    if (!isGreCategory) return displaySectionResults;
+    const nonAwa = displaySectionResults.filter((sr) => !isGreAwaSection(sr));
+    return nonAwa.length > 0 ? nonAwa : displaySectionResults;
+  }, [isGreCategory, displaySectionResults]);
+
+  const greAwaSectionResult = React.useMemo(() => {
+    if (!isGreCategory) return null;
+    return displaySectionResults.find((sr) => isGreAwaSection(sr)) ?? null;
+  }, [isGreCategory, displaySectionResults]);
+
   const availableSections = React.useMemo(() => {
-    return displaySectionResults.map((sr) => sr.sectionId);
-  }, [displaySectionResults]);
+    return selectableSectionResults.map((sr) => sr.sectionId);
+  }, [selectableSectionResults]);
 
   const [selectedSectionId, setSelectedSectionId] = React.useState<
     string | null
@@ -403,8 +470,8 @@ export default function UnifiedAnalyticsDashboard({
       : availableSections[0] || "";
 
   const activeSectionResult = React.useMemo(() => {
-    return displaySectionResults.find((s) => s.sectionId === activeSectionId);
-  }, [displaySectionResults, activeSectionId]);
+    return selectableSectionResults.find((s) => s.sectionId === activeSectionId);
+  }, [selectableSectionResults, activeSectionId]);
 
   const activeResponses = React.useMemo(() => {
     return displayResponses
@@ -612,6 +679,120 @@ export default function UnifiedAnalyticsDashboard({
     return stats;
   }, [displaySectionResults, displayResponses]);
 
+  const measureScoreCards: MeasureScoreCardItem[] = React.useMemo(() => {
+    if (isSatCategory) {
+      if (
+        adaptiveTrajectory?.stageSummaries &&
+        adaptiveTrajectory.stageSummaries.length > 0
+      ) {
+        return adaptiveTrajectory.stageSummaries.map((summary) => ({
+          key: `sat-stage-${summary.stageIndex}`,
+          title:
+            summary.stageIndex === 1 ? "Reading & Writing" : "Mathematics",
+          score: summary.domainScore,
+          maxScore: 800,
+          subtitle:
+            summary.routedTier === "easy"
+              ? "Standard Module"
+              : "Higher-Difficulty Module",
+        }));
+      }
+      return [];
+    }
+
+    if (isGreCategory) {
+      const cards: MeasureScoreCardItem[] = [];
+
+      // 1. Analytical Writing (placed directly to the left of Verbal & Quantitative)
+      if (greAwaSectionResult) {
+        const isAwaPending = effectivePendingAuditSet.has(
+          greAwaSectionResult.sectionId,
+        );
+        const awaStats = sectionStats[greAwaSectionResult.sectionId];
+        cards.push({
+          key: "gre-awa-measure",
+          title: "Analytical Writing",
+          score: isAwaPending
+            ? "Under Review"
+            : greAwaSectionResult.rawScore !== null &&
+                greAwaSectionResult.rawScore !== undefined
+              ? greAwaSectionResult.rawScore
+              : "—",
+          maxScore: isAwaPending ? undefined : 6,
+          isPendingAudit: isAwaPending,
+          formattedTime: awaStats?.formattedTime ?? null,
+        });
+      }
+
+      // 2. Verbal & Quantitative (130–170)
+      if (
+        adaptiveTrajectory?.stageSummaries &&
+        adaptiveTrajectory.stageSummaries.length > 0
+      ) {
+        for (const summary of adaptiveTrajectory.stageSummaries) {
+          cards.push({
+            key: `gre-stage-${summary.stageIndex}`,
+            title: summary.stageIndex === 1 ? "Verbal" : "Quantitative",
+            score: summary.domainScore,
+            maxScore: 170,
+            subtitle: formatGreTierLabel(summary.routedTier),
+          });
+        }
+        return cards;
+      }
+
+      // Linear GRE fallback when adaptiveTrajectory is absent
+      const verbalSections = sectionResults.filter(
+        (sr) =>
+          sr.section.title.toLowerCase().includes("verbal") ||
+          /-v\d+/i.test(sr.sectionId),
+      );
+      const quantSections = sectionResults.filter(
+        (sr) =>
+          sr.section.title.toLowerCase().includes("quant") ||
+          /-q\d+/i.test(sr.sectionId),
+      );
+
+      if (verbalSections.length > 0) {
+        const avgVerbal = Math.round(
+          verbalSections.reduce((sum, s) => sum + (s.scaledScore ?? 130), 0) /
+            verbalSections.length,
+        );
+        cards.push({
+          key: "gre-verbal-linear",
+          title: "Verbal",
+          score: avgVerbal,
+          maxScore: 170,
+          subtitle: "130–170 Scale",
+        });
+      }
+      if (quantSections.length > 0) {
+        const avgQuant = Math.round(
+          quantSections.reduce((sum, s) => sum + (s.scaledScore ?? 130), 0) /
+            quantSections.length,
+        );
+        cards.push({
+          key: "gre-quant-linear",
+          title: "Quantitative",
+          score: avgQuant,
+          maxScore: 170,
+          subtitle: "130–170 Scale",
+        });
+      }
+      return cards;
+    }
+
+    return [];
+  }, [
+    isSatCategory,
+    isGreCategory,
+    adaptiveTrajectory,
+    greAwaSectionResult,
+    effectivePendingAuditSet,
+    sectionStats,
+    sectionResults,
+  ]);
+
   const scoreCard = React.useMemo(() => {
     const category = metadata.category.toUpperCase();
     const percentileLabel = formatOrdinalPercentile(testSummary?.percentile);
@@ -767,9 +948,18 @@ export default function UnifiedAnalyticsDashboard({
     }
 
     if (category === "GRE") {
+      const vqCards = measureScoreCards.filter(
+        (c) => c.title === "Verbal" || c.title === "Quantitative",
+      );
+      const derivedComposite =
+        adaptiveTrajectory?.compositeScore ??
+        (vqCards.length === 2
+          ? Number(vqCards[0].score) + Number(vqCards[1].score)
+          : null);
+
       return {
         label: "Total (V+Q)",
-        score: testSummary?.compositeScore ?? null,
+        score: testSummary?.compositeScore ?? derivedComposite,
         maxScore: 340,
         subtext: percentileLabel,
         isPendingAudit: false,
@@ -788,6 +978,7 @@ export default function UnifiedAnalyticsDashboard({
     sectionResults,
     testSummary,
     adaptiveTrajectory,
+    measureScoreCards,
     rawPendingAuditSet,
     isApCategory,
   ]);
@@ -825,13 +1016,6 @@ export default function UnifiedAnalyticsDashboard({
     return Array.from(new Set(ticks));
   }, [maxNavQuestionIdx]);
 
-  const hasAdaptiveScores =
-    isSatCategory &&
-    Boolean(
-      adaptiveTrajectory?.stageSummaries &&
-      adaptiveTrajectory.stageSummaries.length > 0,
-    );
-
   const getSatModuleAbbreviation = (sr: SectionResultData, index: number) => {
     const id = (sr.sectionId || "").toLowerCase();
     const title = (sr.section?.title || "").toLowerCase();
@@ -867,6 +1051,8 @@ export default function UnifiedAnalyticsDashboard({
     return isModule2 ? "RW2" : "RW1";
   };
 
+  const isCompactSectionTab = isSatCategory || isGreCategory;
+
   return (
     <div className="flex flex-col items-center gap-4 w-full min-w-0">
       {/* COMBINED CARD: Scorecard Header + Uniform Target Key & Mode Toggle + Synchronized Pacing Graph */}
@@ -874,9 +1060,11 @@ export default function UnifiedAnalyticsDashboard({
         key={`chart-${activeSectionId}`}
         className="rounded-none w-full border border-slate-200 dark:border-slate-800 shadow-sm min-w-0"
       >
-        <CardHeader className="flex flex-col items-stretch justify-between space-y-0 border-b border-slate-200 dark:border-slate-800 p-0 md:flex-row">
-          <div className="flex md:flex-col flex-row flex-wrap justify-between md:justify-center items-center md:items-start gap-2 px-4 py-3">
-            <CardTitle>{metadata.title || "Exam Results"}</CardTitle>
+        <CardHeader className="flex flex-col items-stretch justify-between space-y-0 border-b border-slate-200 dark:border-slate-800 p-0 xl:flex-row">
+          <div className="flex xl:flex-col flex-row flex-wrap justify-between xl:justify-center items-center xl:items-start gap-2 px-4 py-3 xl:max-w-xs 2xl:max-w-sm">
+            <CardTitle className="leading-snug">
+              {metadata.title || "Exam Results"}
+            </CardTitle>
             <CardDescription className="hidden md:block">
               {chartMode === "bars"
                 ? "Time spent per question in the selected section"
@@ -884,10 +1072,10 @@ export default function UnifiedAnalyticsDashboard({
             </CardDescription>
           </div>
 
-          <div className="flex flex-col md:flex-row items-stretch">
-            {/* Section Selector Buttons */}
-            <div className="flex flex-row overflow-x-auto md:overflow-visible no-scrollbar">
-              {displaySectionResults.map((sr, idx) => {
+          <div className="flex flex-col xl:flex-row items-stretch">
+            {/* Selectable Section Tabs */}
+            <div className="flex flex-row overflow-x-auto sm:overflow-visible no-scrollbar">
+              {selectableSectionResults.map((sr, idx) => {
                 const stats = sectionStats[sr.sectionId];
                 const isCurrent = activeSectionId === sr.sectionId;
                 const isSectionPendingAudit = effectivePendingAuditSet.has(
@@ -900,7 +1088,7 @@ export default function UnifiedAnalyticsDashboard({
                     ? stats
                       ? `${stats.percentage.toFixed(0)}%`
                       : "0%"
-                    : isApCalcCategory
+                    : isApCalcCategory || isGreCategory
                       ? `${sr.numCorrect}/${sr.totalQuestions}`
                       : sr.scaledScore !== null && sr.scaledScore !== undefined
                         ? sr.scaledScore
@@ -910,21 +1098,36 @@ export default function UnifiedAnalyticsDashboard({
 
                 const sectionTitle = isSatCategory
                   ? getSatModuleAbbreviation(sr, idx)
-                  : sr.section.title.replace(/ - Section \d+/i, "");
+                  : isGreCategory
+                    ? getGreSectionLabel(sr)
+                    : sr.section.title.replace(/ - Section \d+/i, "");
+
+                const showSubAccuracy =
+                  !isSectionPendingAudit &&
+                  (isApCalcCategory || isGreCategory) &&
+                  Boolean(stats);
 
                 return (
                   <button
                     key={sr.sectionId}
                     type="button"
+                    aria-pressed={isCurrent}
                     data-active={isCurrent ? "true" : "false"}
-                    className={`min-h-14 flex flex-1 flex-col items-center justify-center gap-1 border-r last:border-r-0 md:last:border-r border-t border-slate-200 dark:border-slate-800 transition-colors hover:bg-muted/50 data-[active=true]:bg-muted/50 md:border-t-0 md:border-l ${
-                      isSatCategory
-                        ? "px-2.5 sm:px-3 py-2.5 md:min-w-16 lg:min-w-20 lg:px-6"
-                        : "px-3 sm:px-4 py-2.5 md:min-w-36 lg:px-6"
+                    title={sr.section.title}
+                    className={`min-h-14 flex flex-1 flex-col items-center justify-center gap-1 border-r last:border-r-0 xl:last:border-r border-t border-slate-200 dark:border-slate-800 transition-colors cursor-pointer hover:bg-blue-500/5 data-[active=true]:bg-blue-500/12 dark:data-[active=true]:bg-blue-500/15 data-[active=true]:shadow-[inset_0_-2px_0_0_#2563eb] dark:data-[active=true]:shadow-[inset_0_-2px_0_0_#60a5fa] xl:border-t-0 xl:border-l ${
+                      isCompactSectionTab
+                        ? "px-1.5 sm:px-3 py-2.5 sm:min-w-20 xl:min-w-20 2xl:min-w-24 xl:px-3"
+                        : "px-3 sm:px-4 py-2.5 md:min-w-36 xl:px-5"
                     }`}
                     onClick={() => setSelectedSectionId(sr.sectionId)}
                   >
-                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-tight line-clamp-1">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-tight whitespace-nowrap ${
+                        isCurrent
+                          ? "text-blue-700 dark:text-blue-300"
+                          : "text-muted-foreground"
+                      }`}
+                    >
                       {sectionTitle}
                     </span>
 
@@ -933,23 +1136,23 @@ export default function UnifiedAnalyticsDashboard({
                         Under Review
                       </span>
                     ) : (
-                      <span className="text-lg sm:text-xl md:text-2xl font-bold leading-none">
+                      <span className="text-base sm:text-xl md:text-2xl font-bold leading-none">
                         {displayScore}
                       </span>
                     )}
 
-                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-mono">
-                      {!isSectionPendingAudit && isApCalcCategory && stats && (
-                        <span className="font-semibold text-foreground/75">
+                    <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] text-muted-foreground font-mono whitespace-nowrap">
+                      {showSubAccuracy && stats && (
+                        <span className="hidden sm:inline font-semibold text-foreground/75">
                           {stats.percentage.toFixed(0)}%
                         </span>
                       )}
-                      {!isSectionPendingAudit &&
-                        isApCalcCategory &&
-                        stats?.formattedTime && <span>•</span>}
+                      {showSubAccuracy && stats?.formattedTime && (
+                        <span className="hidden sm:inline">•</span>
+                      )}
                       {stats?.formattedTime && (
                         <span className="flex items-center gap-1">
-                          <Clock className="w-2.5 h-2.5" />
+                          <Clock className="w-2.5 h-2.5 shrink-0" />
                           {stats.formattedTime}
                         </span>
                       )}
@@ -959,76 +1162,90 @@ export default function UnifiedAnalyticsDashboard({
               })}
             </div>
 
-            {/* Adaptive Stage Summaries */}
-            {hasAdaptiveScores && (
-              <div className="flex flex-row border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 bg-muted/20">
-                {adaptiveTrajectory!.stageSummaries.map((summary) => {
-                  const domainTitle =
-                    summary.stageIndex === 1
-                      ? "Reading & Writing"
-                      : "Mathematics";
-                  const tierLabel =
-                    summary.routedTier === "easy"
-                      ? "Standard Module"
-                      : "Higher-Difficulty Module";
-
-                  return (
-                    <div
-                      key={summary.stageIndex}
-                      className="flex flex-1 flex-col gap-1 justify-center items-center px-3 sm:px-6 py-2.5 text-center border-r last:border-r-0 md:last:border-r border-slate-200 dark:border-slate-800 md:min-w-32 lg:min-w-34"
-                    >
-                      <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-tight line-clamp-1">
-                        {domainTitle}
-                      </span>
-                      <span className="text-lg sm:text-xl md:text-2xl font-black leading-none text-foreground">
-                        {summary.domainScore}
-                        <span className="text-[10px] text-muted-foreground font-normal ml-0.5">
-                          /800
+            {/* Domain / Measure Scorecards + Composite Score Card */}
+            {(measureScoreCards.length > 0 || scoreCard.score !== null) && (
+              <div className="flex flex-col sm:flex-row border-t xl:border-t-0 xl:border-l border-slate-200 dark:border-slate-800">
+                {measureScoreCards.length > 0 && (
+                  <div className="flex flex-row flex-1 bg-muted/20">
+                    {measureScoreCards.map((card) => (
+                      <div
+                        key={card.key}
+                        className="flex flex-1 flex-col gap-1 justify-center items-center px-2 sm:px-4 py-2.5 text-center border-r last:border-r-0 sm:last:border-r border-slate-200 dark:border-slate-800 sm:min-w-26 xl:min-w-26 2xl:min-w-30"
+                      >
+                        <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-tight whitespace-nowrap">
+                          {card.title}
                         </span>
-                      </span>
-                      <span className="text-[10px] font-semibold text-muted-foreground">
-                        {tierLabel}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
 
-            {/* Composite Score Card */}
-            {scoreCard.score !== null && (
-              <div
-                className={`flex flex-col gap-1 justify-center items-center px-4 sm:px-6 py-2.5 text-center border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 md:min-w-36 lg:min-w-44 shrink-0 ${
-                  scoreCard.isPendingAudit ? "bg-amber-500/10" : "bg-primary/5"
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-wider ${
-                    scoreCard.isPendingAudit
-                      ? "text-amber-700 dark:text-amber-300"
-                      : "text-primary"
-                  }`}
-                >
-                  {scoreCard.label}
-                </span>
-                <span
-                  className={`text-2xl md:text-3xl font-black leading-none ${
-                    scoreCard.isPendingAudit
-                      ? "text-amber-700 dark:text-amber-300"
-                      : "text-primary md:text-foreground"
-                  }`}
-                >
-                  {scoreCard.score}
-                  {scoreCard.maxScore && (
-                    <span className="text-xs text-muted-foreground font-normal ml-0.5">
-                      /{scoreCard.maxScore}
+                        {card.isPendingAudit ? (
+                          <span className="inline-flex items-center px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap">
+                            {card.score}
+                          </span>
+                        ) : (
+                          <span className="text-lg sm:text-xl md:text-2xl font-black leading-none text-foreground">
+                            {card.score}
+                            {card.maxScore && (
+                              <span className="text-[10px] text-muted-foreground font-normal ml-0.5">
+                                /{card.maxScore}
+                              </span>
+                            )}
+                          </span>
+                        )}
+
+                        {card.formattedTime ? (
+                          <span className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono whitespace-nowrap">
+                            <Clock className="w-2.5 h-2.5 shrink-0" />
+                            {card.formattedTime}
+                          </span>
+                        ) : (
+                          card.subtitle && (
+                            <span className="text-[10px] font-semibold text-muted-foreground whitespace-nowrap">
+                              {card.subtitle}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Composite Score Card */}
+                {scoreCard.score !== null && (
+                  <div
+                    className={`flex flex-col gap-1 justify-center items-center px-4 sm:px-5 py-2.5 text-center border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 sm:min-w-34 xl:min-w-34 2xl:min-w-40 shrink-0 ${
+                      scoreCard.isPendingAudit
+                        ? "bg-amber-500/10"
+                        : "bg-primary/5"
+                    }`}
+                  >
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${
+                        scoreCard.isPendingAudit
+                          ? "text-amber-700 dark:text-amber-300"
+                          : "text-primary"
+                      }`}
+                    >
+                      {scoreCard.label}
                     </span>
-                  )}
-                </span>
-                {scoreCard.subtext && (
-                  <span className="text-[10px] text-muted-foreground font-semibold mt-0.5 max-w-48 leading-tight">
-                    {scoreCard.subtext}
-                  </span>
+                    <span
+                      className={`text-2xl md:text-3xl font-black leading-none ${
+                        scoreCard.isPendingAudit
+                          ? "text-amber-700 dark:text-amber-300"
+                          : "text-primary xl:text-foreground"
+                      }`}
+                    >
+                      {scoreCard.score}
+                      {scoreCard.maxScore && (
+                        <span className="text-xs text-muted-foreground font-normal ml-0.5">
+                          /{scoreCard.maxScore}
+                        </span>
+                      )}
+                    </span>
+                    {scoreCard.subtext && (
+                      <span className="text-[10px] text-muted-foreground font-semibold mt-0.5 max-w-48 leading-tight">
+                        {scoreCard.subtext}
+                      </span>
+                    )}
+                  </div>
                 )}
               </div>
             )}
@@ -1137,7 +1354,7 @@ export default function UnifiedAnalyticsDashboard({
           ) : chartMode === "timeline" ? (
             <SectionPacingTimeline
               metadata={effectiveMetadata}
-              sectionResults={displaySectionResults}
+              sectionResults={selectableSectionResults}
               responses={displayResponses}
               activeSectionId={activeSectionId}
               pendingAuditSectionIds={effectivePendingAuditIds}

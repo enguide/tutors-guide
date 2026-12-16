@@ -19,6 +19,7 @@ import {
   Hourglass,
 } from "lucide-react";
 import { QuestionExplanationEngine } from "./QuestionExplanationEngine";
+import { FrqStudentResponsePanel } from "./FrqStudentResponsePanel";
 
 interface QuestionResultCardProps {
   item: EnrichedResponseItem;
@@ -33,6 +34,14 @@ function isApCsaCategory(category?: string): boolean {
   return normalized === "ap_csa" || normalized === "ap_cs_a";
 }
 
+function isRichFrqResponseType(responseType: string): boolean {
+  return (
+    responseType === "FRQ_HANDWRITTEN" ||
+    responseType === "FRQ_CODE" ||
+    responseType === "FRQ_PROSE"
+  );
+}
+
 export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
   item,
   category = "SAT",
@@ -43,11 +52,18 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
   const [showSolution, setShowSolution] = useState(false);
 
   const isApCsa = isApCsaCategory(category);
+  const respType = String(item.responseType);
+  const isRichFrq = isRichFrqResponseType(respType);
   const timeSpent = item.timeSpentOnResponse ?? 0;
   const isPacingRisk = timeSpent > targetSeconds * 1.5;
   const hasStimulus = Boolean(
     item.passageText && item.passageText.trim().length > 0,
   );
+
+  const hasCropPending = Boolean(
+    item.frqArtifacts?.some((a) => a.crops.some((c) => c.needsHumanAudit)),
+  );
+  const effectivePendingAudit = isPendingAudit || hasCropPending;
 
   const renderExamActionBar = () => (
     <div className="flex items-stretch bg-neutral-100 dark:bg-neutral-800 h-9 select-none overflow-hidden rounded-sm w-full">
@@ -65,9 +81,10 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
         isApCsa ? "bluebook-code-theme " : ""
       }rounded-none border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden`}
     >
+      {/* Top Status & Telemetry Header */}
       <div className="px-4 sm:px-5 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/60 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2 flex-wrap">
-          {isPendingAudit ? (
+          {effectivePendingAudit ? (
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-sm bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35">
               <Hourglass size={12} /> Under Review
             </span>
@@ -135,7 +152,7 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
           <button
             type="button"
             onClick={() => setShowSolution((prev) => !prev)}
-            className={`min-h-9 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-sm border transition-colors select-none ${
+            className={`min-h-9 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-sm border transition-colors select-none cursor-pointer ${
               showSolution
                 ? "bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 border-neutral-300 dark:border-neutral-700 hover:bg-neutral-300/70"
                 : "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
@@ -154,6 +171,7 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
         </div>
       </div>
 
+      {/* Main Card Body */}
       <div className="p-4 sm:p-6 md:p-8">
         {hasStimulus ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:divide-x lg:divide-neutral-200 dark:lg:divide-neutral-800">
@@ -189,14 +207,14 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
                 />
               </div>
 
-              {renderExamOptions(
-                item,
-                showSolution,
-                isPendingAudit,
-                category,
-                testId,
-                isApCsa,
-              )}
+              {!isRichFrq &&
+                renderExamOptions(
+                  item,
+                  showSolution,
+                  category,
+                  testId,
+                  isApCsa,
+                )}
             </div>
           </div>
         ) : (
@@ -211,15 +229,25 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
               />
             </div>
 
-            {renderExamOptions(
-              item,
-              showSolution,
-              isPendingAudit,
-              category,
-              testId,
-              isApCsa,
-            )}
+            {!isRichFrq &&
+              renderExamOptions(
+                item,
+                showSolution,
+                category,
+                testId,
+                isApCsa,
+              )}
           </div>
+        )}
+
+        {/* Dedicated Full-Width FRQ Response Showcase (Below Question, Above Explanation) */}
+        {isRichFrq && (
+          <FrqStudentResponsePanel
+            item={item}
+            showSolution={showSolution}
+            isPendingAudit={effectivePendingAudit}
+            category={category}
+          />
         )}
 
         {showSolution && (item.explanation || item.sampleSolution) && (
@@ -241,91 +269,11 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
 function renderExamOptions(
   item: EnrichedResponseItem,
   showSolution: boolean,
-  isPendingAudit: boolean,
   category?: string,
   testId?: string,
   isApCsa = false,
 ) {
   const respType = item.responseType as string;
-
-  if (respType === "FRQ_HANDWRITTEN") {
-    return (
-      <div className="pt-2 space-y-3 font-sans">
-        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          Handwritten Packet Status
-        </label>
-
-        {isPendingAudit ? (
-          <div className="p-3.5 rounded-sm border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-medium flex items-center gap-2">
-            <Hourglass size={14} className="shrink-0" />
-            <span>
-              Your scanned response sheets for this question are currently under
-              tutor rubric review. Scores will update automatically once grading
-              is complete.
-            </span>
-          </div>
-        ) : showSolution ? (
-          <div className="p-3.5 rounded-sm border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs space-y-1.5">
-            <span className="text-[10px] uppercase font-bold text-neutral-500 block">
-              Graded Rubric Notes
-            </span>
-            <p className="font-mono text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              {item.frqUserAnswer || "Evaluated via rubric checklist."}
-            </p>
-          </div>
-        ) : (
-          <div className="p-3 rounded-sm border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 text-xs text-muted-foreground font-mono">
-            Handwritten FRQ graded. Click &ldquo;Reveal Solution&rdquo; to view
-            rubric breakdown and worked solution.
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (respType === "FRQ_CODE" || respType === "FRQ_PROSE") {
-    const isCode = respType === "FRQ_CODE";
-    return (
-      <div className="pt-2 space-y-3 font-sans">
-        <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          {isCode ? "Your Code Response" : "Your Written Response"}
-        </label>
-
-        <div className="rounded-sm border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 overflow-hidden">
-          {isCode ? (
-            <pre className="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed text-neutral-900 dark:text-neutral-100 overflow-x-auto whitespace-pre">
-              <code>{item.frqUserAnswer || "[Blank]"}</code>
-            </pre>
-          ) : (
-            <p className="p-3.5 text-xs sm:text-sm leading-relaxed text-neutral-900 dark:text-neutral-100 whitespace-pre-wrap">
-              {item.frqUserAnswer || "[Blank]"}
-            </p>
-          )}
-        </div>
-
-        {isPendingAudit ? (
-          <div className="p-3 rounded-sm border border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-medium flex items-center gap-2">
-            <Hourglass size={14} className="shrink-0" />
-            <span>
-              Your response is currently under rubric review. Final score and
-              rubric feedback will appear once grading is complete.
-            </span>
-          </div>
-        ) : showSolution ? (
-          <div className="p-3.5 rounded-sm border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 text-xs space-y-1.5">
-            <span className="text-[10px] uppercase font-bold text-neutral-500 block">
-              Rubric Evaluation Summary
-            </span>
-            <p className="font-mono text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              {item.isCorrect
-                ? "Full Credit Awarded"
-                : "Evaluated via Rubric Checklist"}
-            </p>
-          </div>
-        ) : null}
-      </div>
-    );
-  }
 
   if (respType === "FR") {
     return (
@@ -440,7 +388,7 @@ function renderExamOptions(
     );
   }
 
-  // Handle Single-Select (MC) and Multi-Select (MS)
+  // Handle Single-Select (MC), Multi-Select (MS), and Select-in-Passage
   const selectedSet = new Set(
     (item.selectedOptionId ?? "")
       .split(",")

@@ -362,7 +362,7 @@ async function TestsLibraryContent() {
                                   href={`/tests/${category.toLowerCase()}/${test.testId}/results`}
                                   className="min-h-9 px-2.5 bg-primary/10 border border-primary/20 text-xs font-semibold text-primary hover:bg-primary/20 inline-flex items-center gap-1 transition-colors"
                                 >
-                                  <span>Telemetry</span>
+                                  <span>Results</span>
                                   <ArrowRight size={12} />
                                 </Link>
                               </div>

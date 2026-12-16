@@ -21,6 +21,9 @@ import {
   SectionResultData,
   TestSummaryData,
   AdaptiveTrajectoryData,
+  FrqResponseArtifact,
+  FrqSubCropArtifact,
+  FrqReviewedCriterion,
 } from "@/types/analytics";
 
 export const instant = false;
@@ -47,6 +50,45 @@ function parseCategorySlug(slug: string): Category | null {
 async function handleSignOut() {
   "use server";
   await signOut({ redirectTo: "/login" });
+}
+
+function parseStoredRubricCriteria(rawRubric: unknown): {
+  subPartNotes?: string;
+  criteria: FrqReviewedCriterion[];
+} {
+  const normalizeItem = (item: any): FrqReviewedCriterion => ({
+    id: item?.id,
+    criterion: String(item?.criterion ?? ""),
+    earned: Boolean(item?.earned),
+    points: Number(item?.points ?? 0),
+    pointsPossible: Number(
+      item?.pointsPossible ?? (Number(item?.points) > 0 ? item.points : 1),
+    ),
+    reason: item?.reason,
+    expectedLatex: item?.expectedLatex,
+    requiredUnits: item?.requiredUnits,
+    requiresJustification: item?.requiresJustification,
+    allowConsequentialCarryover: item?.allowConsequentialCarryover,
+  });
+
+  if (Array.isArray(rawRubric)) {
+    return {
+      criteria: rawRubric.map(normalizeItem),
+    };
+  }
+
+  if (rawRubric && typeof rawRubric === "object") {
+    const obj = rawRubric as Record<string, any>;
+    return {
+      subPartNotes:
+        typeof obj.subPartNotes === "string" ? obj.subPartNotes : undefined,
+      criteria: Array.isArray(obj.criteria)
+        ? obj.criteria.map(normalizeItem)
+        : [],
+    };
+  }
+
+  return { criteria: [] };
 }
 
 function AnalyticsLoadingSkeleton({
@@ -327,15 +369,30 @@ async function ResultsDataContent({
         testId,
         profileId: targetProfileId,
       },
+      orderBy: [{ pageNumber: "asc" }, { createdAt: "asc" }],
       select: {
+        id: true,
         sectionId: true,
+        questionId: true,
         status: true,
+        pageNumber: true,
+        fullSheetUrl: true,
+        deskewedSheetUrl: true,
+        pprSnapshot: true,
         crops: {
-          where: {
+          orderBy: { subPartLabel: "asc" },
+          select: {
+            id: true,
+            subPartLabel: true,
+            cropUrl: true,
+            transcription: true,
+            pointsAwarded: true,
+            pointsPossible: true,
             needsHumanAudit: true,
-            reviewedAt: null,
+            reviewedAt: true,
+            reviewerNotes: true,
+            rubricBreakdown: true,
           },
-          select: { id: true },
         },
       },
     }),
@@ -384,10 +441,79 @@ async function ResultsDataContent({
     }
   }
 
+  // Group FRQ submissions and cropped sub-parts by `${sectionId}::${questionId}`
+  const frqArtifactsByKey = new Map<string, FrqResponseArtifact[]>();
+  for (const sub of frqSubmissionRecords) {
+    const key = `${sub.sectionId}::${sub.questionId}`;
+    const existing = frqArtifactsByKey.get(key) ?? [];
+
+    const mappedCrops: FrqSubCropArtifact[] = sub.crops.map((c) => {
+      const { subPartNotes, criteria } = parseStoredRubricCriteria(
+        c.rubricBreakdown,
+      );
+
+      return {
+        id: c.id,
+        subPartLabel: c.subPartLabel,
+        cropUrl: c.cropUrl,
+        transcription: c.transcription,
+        pointsAwarded: c.pointsAwarded,
+        pointsPossible: c.pointsPossible,
+        needsHumanAudit: Boolean(c.needsHumanAudit && !c.reviewedAt),
+        reviewerNotes: c.reviewerNotes,
+        subPartNotes,
+        criteria,
+      };
+    });
+
+    existing.push({
+      submissionId: sub.id,
+      status: sub.status,
+      pageNumber: sub.pageNumber,
+      fullSheetUrl: sub.fullSheetUrl,
+      deskewedSheetUrl: sub.deskewedSheetUrl,
+      pprSnapshot: sub.pprSnapshot,
+      crops: mappedCrops,
+    });
+
+    frqArtifactsByKey.set(key, existing);
+  }
+
   const enrichedResponses: EnrichedResponseItem[] = userResponseRecords.map(
     (r) => {
       const entry = questionMap.get(r.questionId);
       const qMeta = entry?.question;
+
+      // Support both direct questionId matches and atomic sub-part items (parentQuestionId + subPartLabel)
+      const directArtifacts = frqArtifactsByKey.get(
+        `${r.sectionId}::${r.questionId}`,
+      );
+      const parentQuestionId = qMeta?.parentQuestionId;
+      const normalizedSubLabel = qMeta?.subPartLabel?.trim().toUpperCase();
+
+      const parentArtifacts =
+        !directArtifacts?.length && parentQuestionId
+          ? (frqArtifactsByKey.get(`${r.sectionId}::${parentQuestionId}`) ?? [])
+              .map((artifact) => ({
+                ...artifact,
+                crops: normalizedSubLabel
+                  ? artifact.crops.filter(
+                      (c) =>
+                        c.subPartLabel.trim().toUpperCase() ===
+                        normalizedSubLabel,
+                    )
+                  : artifact.crops,
+              }))
+              .filter((artifact) => artifact.crops.length > 0)
+          : [];
+
+      const resolvedFrqArtifacts =
+        directArtifacts && directArtifacts.length > 0
+          ? directArtifacts
+          : parentArtifacts.length > 0
+            ? parentArtifacts
+            : undefined;
+
       return {
         id: r.id,
         questionId: r.questionId,
@@ -418,6 +544,7 @@ async function ResultsDataContent({
         containsGraph: Boolean(qMeta?.containsGraph),
         containsChart: Boolean(qMeta?.containsChart),
         containsDiagram: Boolean(qMeta?.containsDiagram),
+        frqArtifacts: resolvedFrqArtifacts,
       };
     },
   );
@@ -505,7 +632,7 @@ async function ResultsDataContent({
             sub.status === "UPLOADED" ||
             sub.status === "CROPPED" ||
             sub.status === "PENDING_AUDIT" ||
-            sub.crops.length > 0,
+            sub.crops.some((c) => c.needsHumanAudit && !c.reviewedAt),
         )
         .map((sub) => sub.sectionId),
     ),
