@@ -25,6 +25,7 @@ import { CalculatorToolbar } from "../tools/CalculatorToolbar";
 import { FormulaSheetModal } from "../tools/FormulaSheetModal";
 import { TestPreFlightModal } from "./TestPreFlightModal";
 import { SectionCaptureModal } from "./SectionCaptureModal";
+import { GREViewportStage } from "./shells/gre/GREViewportStage";
 import { completeTestSection } from "@/actions/completeTestSection";
 import { finalizeTestFrqCapture } from "@/actions/frqCapture";
 import { Category } from "@prisma/client";
@@ -114,14 +115,57 @@ export const ExamClient: React.FC<ExamClientProps> = ({
 
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isQuittingWithSave, setIsQuittingWithSave] = useState(false);
   const [isTestCaptureOpen, setIsTestCaptureOpen] = useState(false);
 
   const effectiveTimeLimitSeconds = Math.round(
     frontmatter.timeLimit * accommodations.timeMultiplier,
   );
 
+  const isResumingThisSection = useMemo(() => {
+    if (
+      serverCheckpoint &&
+      serverCheckpoint.timeRemainingSeconds < effectiveTimeLimitSeconds
+    ) {
+      return true;
+    }
+    if (serverResponses.length > 0) {
+      return true;
+    }
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem(
+          `test_progress_${testId}_${frontmatter.sectionId}`,
+        );
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (
+            parsed.secondsRemaining &&
+            parsed.secondsRemaining < effectiveTimeLimitSeconds
+          ) {
+            return true;
+          }
+        }
+      } catch {}
+    }
+    return false;
+  }, [
+    serverCheckpoint,
+    serverResponses,
+    testId,
+    frontmatter.sectionId,
+    effectiveTimeLimitSeconds,
+  ]);
+
+  const effectivelyStarted =
+    isSectionStarted || (examCat === "GRE" && isResumingThisSection);
+
   const isTimerActuallyRunning =
-    !isPreFlightOpen && isSectionStarted && !isSubmitting && !isTestCaptureOpen;
+    !isPreFlightOpen &&
+    effectivelyStarted &&
+    !isSubmitting &&
+    !isQuittingWithSave &&
+    !isTestCaptureOpen;
 
   const {
     activeQuestion,
@@ -164,41 +208,6 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     serverResponses,
   });
 
-  const isResumingThisSection = useMemo(() => {
-    if (
-      serverCheckpoint &&
-      serverCheckpoint.timeRemainingSeconds < effectiveTimeLimitSeconds
-    ) {
-      return true;
-    }
-    if (serverResponses.length > 0) {
-      return true;
-    }
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem(
-          `test_progress_${testId}_${frontmatter.sectionId}`,
-        );
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (
-            parsed.secondsRemaining &&
-            parsed.secondsRemaining < effectiveTimeLimitSeconds
-          ) {
-            return true;
-          }
-        }
-      } catch {}
-    }
-    return false;
-  }, [
-    serverCheckpoint,
-    serverResponses,
-    testId,
-    frontmatter.sectionId,
-    effectiveTimeLimitSeconds,
-  ]);
-
   useExamNavigationLock({
     enabled: isTimerActuallyRunning,
     onAttemptBack: () => {
@@ -232,6 +241,46 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   const handleBeginSection = () => {
     setIsSectionStarted(true);
   };
+
+  const handleQuitWithSave = useCallback(async () => {
+    if (isQuittingWithSave || isSubmitting) return;
+    setIsQuittingWithSave(true);
+
+    try {
+      const finalNavHistory = getFinalizedNavigationHistory();
+      await fetch("/api/exam/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          checkpoint: {
+            testId,
+            sectionId: frontmatter.sectionId,
+            timeRemainingSeconds: secondsRemaining,
+            lastQuestionIndex: currentIndex,
+            navigationHistory: finalNavHistory,
+            accommodations,
+            clientUpdatedAt: Date.now(),
+          },
+        }),
+        keepalive: true,
+      });
+    } catch {
+      // LocalStorage buffer is already up to date; safe to exit
+    }
+
+    // Full navigation tears down Next.js Router Cache so clicking "Resume"
+    // on /dashboard always mounts fresh server checkpoint state.
+    window.location.assign("/dashboard");
+  }, [
+    isQuittingWithSave,
+    isSubmitting,
+    testId,
+    frontmatter.sectionId,
+    secondsRemaining,
+    currentIndex,
+    accommodations,
+    getFinalizedNavigationHistory,
+  ]);
 
   const handleSubmitSection = useCallback(async () => {
     if (isSubmitting) return;
@@ -392,19 +441,32 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     );
   }
 
-  if (isSubmitting && !isTestCaptureOpen) {
+  if ((isSubmitting || isQuittingWithSave) && !isTestCaptureOpen) {
     const TransitionComponent = theme.Transition || BaseModuleTransition;
-    return (
+    const transitionNode = (
       <TransitionComponent
         category={examCat}
         testTitle={metadata.title}
-        sectionTitle={frontmatter.sectionTitle}
+        sectionTitle={
+          isQuittingWithSave
+            ? "Saving Progress & Returning to Dashboard"
+            : frontmatter.sectionTitle
+        }
       />
+    );
+    return examCat === "GRE" ? (
+      <GREViewportStage
+        colorInversion={Boolean(accommodations?.colorInversion)}
+      >
+        {transitionNode}
+      </GREViewportStage>
+    ) : (
+      transitionNode
     );
   }
 
   if (isPreFlightOpen) {
-    return (
+    const preFlightNode = (
       <TestPreFlightModal
         category={examCat}
         testTitle={metadata.title}
@@ -416,24 +478,53 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         onStartExam={handleAccommodationsConfirmed}
       />
     );
+    return examCat === "GRE" ? (
+      <GREViewportStage
+        colorInversion={Boolean(accommodations?.colorInversion)}
+      >
+        {preFlightNode}
+      </GREViewportStage>
+    ) : (
+      preFlightNode
+    );
   }
 
   if (!isSectionStarted && theme.Directions) {
-    const DirectionsComponent = theme.Directions;
-    return (
-      <DirectionsComponent
-        category={examCat}
-        testTitle={metadata.title}
-        sectionTitle={frontmatter.sectionTitle}
-        questionCount={questions.length}
-        timeLimitSeconds={
-          isResumingThisSection ? secondsRemaining : effectiveTimeLimitSeconds
-        }
-        config={effectiveConfig}
-        isResuming={isResumingThisSection}
-        onBeginSection={handleBeginSection}
-      />
-    );
+    if (!(examCat === "GRE" && isResumingThisSection)) {
+      const DirectionsComponent = theme.Directions;
+      const totalLogicalSections =
+        metadata.isAdaptive || metadata.stages?.length
+          ? totalModules
+          : metadata.sections.length || 1;
+
+      const directionsNode = (
+        <DirectionsComponent
+          category={examCat}
+          testTitle={metadata.title}
+          sectionTitle={frontmatter.sectionTitle}
+          questionCount={questions.length}
+          timeLimitSeconds={
+            isResumingThisSection ? secondsRemaining : effectiveTimeLimitSeconds
+          }
+          config={effectiveConfig}
+          isResuming={isResumingThisSection}
+          sectionOrder={frontmatter.sectionOrder}
+          totalSections={totalLogicalSections}
+          isFirstSectionOfTest={!isExamAttemptStarted}
+          sectionStructureSummary={metadata.description}
+          onBeginSection={handleBeginSection}
+        />
+      );
+      return examCat === "GRE" ? (
+        <GREViewportStage
+          colorInversion={Boolean(accommodations?.colorInversion)}
+        >
+          {directionsNode}
+        </GREViewportStage>
+      ) : (
+        directionsNode
+      );
+    }
   }
 
   const activeAnswer = activeQuestion ? answers[activeQuestion.id] : undefined;
@@ -457,6 +548,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           activeQuestion,
           activeAnswer,
           answers,
+          navigationHistory,
           isCrossOutMode,
           isTTSPlaying,
           isTTSSupported,
@@ -477,6 +569,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           toggleTTS: handleToggleTTS,
           openReviewModal: () => setIsReviewOpen(true),
           submitSection: handleSubmitSection,
+          quitWithSave: handleQuitWithSave,
         }}
       />
 

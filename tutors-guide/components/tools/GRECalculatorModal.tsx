@@ -25,6 +25,7 @@ export const GRECalculatorModal: React.FC<GRECalculatorModalProps> = ({
 
   // Position state for drag behavior
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 120, y: 100 });
+  const calcRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
   const dragStartRef = useRef<{ mouseX: number; mouseY: number; startX: number; startY: number }>({
     mouseX: 0,
@@ -45,14 +46,52 @@ export const GRECalculatorModal: React.FC<GRECalculatorModalProps> = ({
     actionFn();
   };
 
-  // Global mouse handlers for window dragging
+  // Clamp initial placement inside the 1024x768 GRE stage whenever opened
+  useEffect(() => {
+    if (!isOpen) return;
+    const stageEl = document.querySelector<HTMLElement>('[data-gre-stage="true"]');
+    const bounds = stageEl
+      ? stageEl.getBoundingClientRect()
+      : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+
+    const calcWidth = calcRef.current?.offsetWidth || 208;
+    const calcHeight = calcRef.current?.offsetHeight || 360;
+
+    setPosition((prev) => {
+      const defaultX = bounds.left + 80;
+      const defaultY = bounds.top + 96;
+      const candidateX = prev.x < bounds.left || prev.x > bounds.right - calcWidth ? defaultX : prev.x;
+      const candidateY = prev.y < bounds.top || prev.y > bounds.bottom - calcHeight ? defaultY : prev.y;
+
+      return {
+        x: Math.max(bounds.left + 6, Math.min(bounds.right - calcWidth - 6, candidateX)),
+        y: Math.max(bounds.top + 6, Math.min(bounds.bottom - calcHeight - 6, candidateY)),
+      };
+    });
+  }, [isOpen]);
+
+  // Global mouse handlers for window dragging bounded to the GRE stage
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (isDraggingRef.current) {
+        const stageEl = document.querySelector<HTMLElement>('[data-gre-stage="true"]');
+        const bounds = stageEl
+          ? stageEl.getBoundingClientRect()
+          : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+
+        const calcWidth = calcRef.current?.offsetWidth || 208;
+        const calcHeight = calcRef.current?.offsetHeight || 360;
+
         const deltaX = e.clientX - dragStartRef.current.mouseX;
         const deltaY = e.clientY - dragStartRef.current.mouseY;
-        const nextX = Math.max(10, Math.min(window.innerWidth - 220, dragStartRef.current.startX + deltaX));
-        const nextY = Math.max(10, Math.min(window.innerHeight - 380, dragStartRef.current.startY + deltaY));
+        const nextX = Math.max(
+          bounds.left + 6,
+          Math.min(bounds.right - calcWidth - 6, dragStartRef.current.startX + deltaX)
+        );
+        const nextY = Math.max(
+          bounds.top + 6,
+          Math.min(bounds.bottom - calcHeight - 6, dragStartRef.current.startY + deltaY)
+        );
         setPosition({ x: nextX, y: nextY });
       }
     };
@@ -187,6 +226,7 @@ export const GRECalculatorModal: React.FC<GRECalculatorModalProps> = ({
 
   return (
     <div
+      ref={calcRef}
       style={{
         display: isOpen ? "flex" : "none",
         left: `${position.x}px`,

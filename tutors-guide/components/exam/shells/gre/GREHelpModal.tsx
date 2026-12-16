@@ -30,18 +30,25 @@ export const GREHelpModal: React.FC<GREHelpModalProps> = ({
   const minutes = Math.round(timeLimitSeconds / 60);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white text-[#111111] font-sans select-none">
+    <div className="absolute inset-0 z-50 flex flex-col bg-white text-[#111111] font-sans select-none">
       {/* Top ETS Charcoal Bar with Single Return Button */}
-      <div className="h-[52px] bg-gradient-to-b from-[#494949] to-[#2b2b2b] text-white px-3 sm:px-5 flex items-center justify-between border-b border-[#1b1b1b] shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex items-baseline font-bold tracking-tight">
-            <span className="text-[#c5c5c5] text-lg mr-0.5">*</span>
-            <span className="text-white text-[21px] leading-none font-extrabold">
+      <div className="h-[58px] bg-gradient-to-b from-[#4a4a4a] via-[#383838] to-[#272727] text-white pl-4 pr-[4px] flex items-center justify-between gap-2 border-b-[2px] border-[#6b3654] shrink-0">
+        <div className="flex items-center gap-4">
+          <div className="flex items-baseline tracking-tight select-none">
+            <span className="text-[#c8c8c8] text-[22px] leading-none font-bold mr-[1px]">
+              *
+            </span>
+            <span className="text-[#c8c8c8] text-[25px] leading-none font-extrabold tracking-[-0.03em]">
               gre
             </span>
-            <span className="text-[#c5c5c5] text-xs ml-0.5">.</span>
+            <span className="text-[#c8c8c8] text-[14px] leading-none font-bold ml-[1px]">
+              .
+            </span>
+            <span className="text-[#a8a8a8] text-[8px] leading-none ml-[1px]">
+              ®
+            </span>
           </div>
-          <span className="text-xs sm:text-[13px] font-bold text-white">
+          <span className="text-[13px] font-bold text-white">
             {testTitle}
           </span>
         </div>
@@ -49,7 +56,7 @@ export const GREHelpModal: React.FC<GREHelpModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="h-[42px] w-[64px] rounded-[3px] bg-gradient-to-b from-[#4e7092] to-[#334d68] hover:from-[#597da1] hover:to-[#3c5977] border border-[#1e2e3f] shadow-[inset_0_1px_0_rgba(255,255,255,0.26)] text-white flex flex-col items-center justify-center gap-[2px] text-[11.5px] font-semibold leading-none cursor-pointer"
+          className="h-[48px] w-[68px] rounded-[4px] bg-gradient-to-b from-[#4b7fb2] via-[#3b6a98] to-[#2c537a] hover:from-[#568cc1] hover:to-[#34608c] border border-[#193047] shadow-[inset_0_1px_0_rgba(255,255,255,0.32)] text-white flex flex-col items-center justify-center gap-[3px] text-[12px] font-bold leading-none cursor-pointer"
         >
           <span>Return</span>
           <EtsButtonIcon name="back" />
@@ -57,7 +64,7 @@ export const GREHelpModal: React.FC<GREHelpModalProps> = ({
       </div>
 
       {/* Pale Rose Sub-Header Strip */}
-      <div className="h-[26px] bg-[#f2e7ea] border-b border-[#9d9d9d] shrink-0" />
+      <div className="h-[28px] bg-[#f2e7ea] border-b border-[#a8a8a8] shrink-0" />
 
       {/* Three ETS Help Tabs */}
       <div className="px-3 pt-2 bg-white flex items-end gap-1 shrink-0">

@@ -790,12 +790,6 @@ export function useTestProgress({
           if (currentSet.has(cleanOpt)) {
             currentSet.delete(cleanOpt);
           } else {
-            if (
-              typeof activeQuestion.maxSelections === "number" &&
-              currentSet.size >= activeQuestion.maxSelections
-            ) {
-              return prevAnswers;
-            }
             currentSet.add(cleanOpt);
           }
 

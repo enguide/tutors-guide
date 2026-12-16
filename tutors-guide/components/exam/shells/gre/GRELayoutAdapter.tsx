@@ -1,14 +1,19 @@
 // components/exam/shells/gre/GRELayoutAdapter.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { TestShellLayoutProps } from "@/types/examLayout";
 import { QuestionFrontmatter } from "@/types/content";
 import { MarkdownQuestionRenderer } from "@/components/MarkdownQuestionRenderer";
 import { QuestionOptions } from "../../QuestionOptions";
 import { GREHeader } from "./GREHeader";
-import { GREReviewModal } from "./GREReviewModal";
+import { GREReviewScreen } from "./GREReviewScreen";
 import { GREHelpModal } from "./GREHelpModal";
+import { GREConfirmationScreen } from "./GREConfirmationScreen";
+import { GREViewportStage } from "./GREViewportStage";
+
+type GreCanvasView = "question" | "review" | "exit-section" | "quit-save";
 
 function extractEtsPromptParts(q: QuestionFrontmatter): {
   topBanner: string | null;
@@ -58,18 +63,60 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   state,
   actions,
 }) => {
-  const [isGreReviewOpen, setIsGreReviewOpen] = useState(false);
+  const router = useRouter();
+  const [activeView, setActiveView] = useState<GreCanvasView>("question");
+  const [reviewSelectedIndex, setReviewSelectedIndex] = useState<number>(
+    state.currentIndex,
+  );
   const [isGreHelpOpen, setIsGreHelpOpen] = useState(false);
+  const [isSavingAndQuitting, setIsSavingAndQuitting] = useState(false);
 
   const { frontmatter, content: passageContent } = section;
   const questions = frontmatter.questions;
   const activeQuestion = state.activeQuestion;
   const isLastQuestion = state.currentIndex === questions.length - 1;
 
+  // Track every question index the candidate has visited in this section
+  const encounteredIndices = useMemo(() => {
+    const visited = new Set<number>([state.currentIndex]);
+    for (const entry of state.navigationHistory || []) {
+      if (typeof entry.qIdx === "number") {
+        visited.add(entry.qIdx);
+      }
+    }
+    questions.forEach((q, idx) => {
+      const ans = state.answers[q.id];
+      if (
+        ans &&
+        (ans.selectedOptionId ||
+          (ans.frqUserAnswer && ans.frqUserAnswer.trim().length > 0) ||
+          ans.flagged)
+      ) {
+        visited.add(idx);
+      }
+    });
+    return visited;
+  }, [state.currentIndex, state.navigationHistory, state.answers, questions]);
+
+  const openEtsReviewPage = () => {
+    setReviewSelectedIndex(state.currentIndex);
+    setActiveView("review");
+  };
+
+  const handleConfirmQuitWithSave = async () => {
+    if (isSavingAndQuitting) return;
+    setIsSavingAndQuitting(true);
+    if (actions.quitWithSave) {
+      await actions.quitWithSave();
+    } else {
+      router.push("/dashboard");
+    }
+  };
+
   const totalLogicalSections = metadata.isAdaptive
     ? Math.max(
         ...(metadata.sections || []).map((s) => s.order),
-        frontmatter.sectionOrder
+        frontmatter.sectionOrder,
       )
     : metadata.sections.length;
 
@@ -86,10 +133,8 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const { topBanner, stem, bottomPill } = extractEtsPromptParts(activeQuestion);
 
   return (
-    <div
-      className={`flex flex-col h-screen w-screen overflow-hidden bg-white text-[#111111] select-none font-sans ${
-        state.accommodations?.colorInversion ? "invert hue-rotate-180" : ""
-      }`}
+    <GREViewportStage
+      colorInversion={Boolean(state.accommodations?.colorInversion)}
     >
       {/* 1. ETS Charcoal Toolbar & Sub-Header */}
       <GREHeader
@@ -102,59 +147,153 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         isFlagged={Boolean(state.activeAnswer?.flagged)}
         showCalculator={effectiveConfig.calculator !== "none"}
         isLastQuestion={isLastQuestion}
+        mode={activeView}
+        canGoToSelectedQuestion={encounteredIndices.has(reviewSelectedIndex)}
+        isConfirmProcessing={isSavingAndQuitting}
         onToggleCalculator={actions.toggleCalculator}
-        onOpenReview={() => setIsGreReviewOpen(true)}
+        onExitSection={() => setActiveView("exit-section")}
+        onQuitWithSave={() => setActiveView("quit-save")}
+        onConfirmExitSection={() => actions.submitSection()}
+        onConfirmQuitWithSave={handleConfirmQuitWithSave}
+        onCancelConfirmScreen={() => {
+          if (!isSavingAndQuitting) {
+            setActiveView("question");
+          }
+        }}
+        onOpenReview={openEtsReviewPage}
         onOpenHelp={() => setIsGreHelpOpen(true)}
         onToggleFlag={actions.toggleFlag}
         onPrev={() => actions.setCurrentIndex((idx) => Math.max(0, idx - 1))}
         onNext={() => {
           if (isLastQuestion) {
-            setIsGreReviewOpen(true);
+            openEtsReviewPage();
           } else {
             actions.setCurrentIndex((idx) =>
-              Math.min(questions.length - 1, idx + 1)
+              Math.min(questions.length - 1, idx + 1),
             );
+          }
+        }}
+        onReturnFromReview={() => setActiveView("question")}
+        onGoToSelectedQuestion={() => {
+          if (encounteredIndices.has(reviewSelectedIndex)) {
+            actions.setCurrentIndex(reviewSelectedIndex);
+            setActiveView("question");
           }
         }}
       />
 
-      {/* 2. ETS Framed White Content Canvas */}
-      <main className="flex-1 overflow-hidden m-[2px] border border-black bg-white flex flex-col">
-        {isSplitView && activeStimulus ? (
-          <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
-            {/* Left Pane: Navy Passage Banner + Indented Serif Passage */}
-            <div className="overflow-y-auto border-b lg:border-b-0 lg:border-r-2 border-black flex flex-col bg-white">
-              <div className="bg-[#000080] text-white text-xs font-sans px-2.5 py-1 shrink-0">
-                Question {activeQuestion.questionNumber} is based on this
-                passage.
+      {/* 2. ETS Active Canvas: Confirmation Page, Review Page, or Question Workspace */}
+      {activeView === "exit-section" || activeView === "quit-save" ? (
+        <GREConfirmationScreen variant={activeView} />
+      ) : activeView === "review" ? (
+        <GREReviewScreen
+          questions={questions}
+          answers={state.answers}
+          encounteredIndices={encounteredIndices}
+          selectedIndex={reviewSelectedIndex}
+          onSelectIndex={setReviewSelectedIndex}
+          onGoToIndex={(idx) => {
+            actions.setCurrentIndex(idx);
+            setActiveView("question");
+          }}
+        />
+      ) : (
+        <main className="flex-1 overflow-hidden m-[2px] border border-black bg-white flex flex-col">
+          {isSplitView && activeStimulus ? (
+            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+              {/* Left Pane: Navy Passage Banner + Indented Serif Passage */}
+              <div className="overflow-y-auto border-b md:border-b-0 md:border-r-2 border-black flex flex-col bg-white">
+                <div className="bg-[#000080] text-white text-[12.5px] font-[Arial,Helvetica,sans-serif] px-2.5 py-[3px] shrink-0">
+                  Question {activeQuestion.questionNumber} is based on this
+                  passage.
+                </div>
+                <div className="px-5 py-4 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3 [&>p]:indent-6">
+                  <MarkdownQuestionRenderer
+                    content={activeStimulus}
+                    category={category}
+                    testId={metadata.id}
+                    manifestBasePath={manifestBasePath}
+                  />
+                </div>
               </div>
-              <div className="p-5 sm:p-6 font-serif text-[16px] leading-[1.55] text-[#111111] [&_*]:!text-[#111111] [&>p]:indent-6 [&>p+p]:mt-3">
-                <MarkdownQuestionRenderer
-                  content={activeStimulus}
-                  category={category}
-                  testId={metadata.id}
-                  manifestBasePath={manifestBasePath}
-                />
-              </div>
-            </div>
 
-            {/* Right Pane: Instruction Box + Stem + Options + Bottom Pill */}
-            <div className="overflow-y-auto p-5 sm:p-6 flex flex-col justify-between bg-white">
-              <div className="space-y-5">
-                {topBanner && (
-                  <div className="bg-[#d6d6d6] px-4 py-2.5 text-[13px] leading-snug text-[#111111] [&_*]:!text-[#111111] font-sans">
+              {/* Right Pane: Instruction Box + Stem + Options + Bottom Pill */}
+              <div className="overflow-y-auto px-5 pt-3 pb-3 flex flex-col justify-between bg-white">
+                <div>
+                  {topBanner && (
+                    <div className="bg-[#d6d6d6] px-4 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] font-[Arial,Helvetica,sans-serif] mb-6">
+                      <MarkdownQuestionRenderer
+                        content={topBanner}
+                        category={category}
+                        testId={metadata.id}
+                        manifestBasePath={manifestBasePath}
+                        disableFigureViewer
+                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3">
                     <MarkdownQuestionRenderer
-                      content={topBanner}
+                      content={stem}
                       category={category}
                       testId={metadata.id}
                       manifestBasePath={manifestBasePath}
-                      disableFigureViewer
-                      className="prose-p:m-0"
                     />
+                  </div>
+
+                  <div className="mt-4">
+                    <QuestionOptions
+                      question={activeQuestion}
+                      selectedOptionId={state.activeAnswer?.selectedOptionId}
+                      frqAnswer={state.activeAnswer?.frqUserAnswer}
+                      eliminatedOptions={state.activeAnswer?.eliminatedOptions}
+                      isCrossOutMode={state.isCrossOutMode}
+                      variant="gre"
+                      category={category}
+                      testId={metadata.id}
+                      sectionId={section.frontmatter.sectionId}
+                      manifestBasePath={manifestBasePath}
+                      onSelectOption={actions.selectOption}
+                      onSetFrqAnswer={actions.setFrqAnswer}
+                      onCommitFrqAnswer={actions.commitFrqAnswer}
+                      onToggleEliminate={actions.toggleEliminateOption}
+                    />
+                  </div>
+                </div>
+
+                {/* Centered Bottom Instruction Pill */}
+                <div className="pt-6 pb-[4px] flex justify-center">
+                  <div className="bg-[#d6d6d6] px-6 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] font-[Arial,Helvetica,sans-serif]">
+                    {bottomPill}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Single-Column Centered ETS Workspace */
+            <div className="flex-1 overflow-y-auto px-6 pt-3 pb-3 flex flex-col justify-between bg-white">
+              <div className="w-full max-w-[760px] mx-auto">
+                {topBanner && (
+                  <div className="flex justify-center">
+                    <div className="bg-[#d6d6d6] px-7 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] font-[Arial,Helvetica,sans-serif] max-w-[635px] w-full text-center">
+                      <MarkdownQuestionRenderer
+                        content={topBanner}
+                        category={category}
+                        testId={metadata.id}
+                        manifestBasePath={manifestBasePath}
+                        disableFigureViewer
+                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35]"
+                      />
+                    </div>
                   </div>
                 )}
 
-                <div className="font-serif text-[16px] leading-[1.55] text-[#111111] [&_*]:!text-[#111111]">
+                <div
+                  className={`${
+                    topBanner ? "mt-[84px]" : "mt-8"
+                  } font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3`}
+                >
                   <MarkdownQuestionRenderer
                     content={stem}
                     category={category}
@@ -163,100 +302,38 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   />
                 </div>
 
-                <QuestionOptions
-                  question={activeQuestion}
-                  selectedOptionId={state.activeAnswer?.selectedOptionId}
-                  frqAnswer={state.activeAnswer?.frqUserAnswer}
-                  eliminatedOptions={state.activeAnswer?.eliminatedOptions}
-                  isCrossOutMode={state.isCrossOutMode}
-                  variant="gre"
-                  category={category}
-                  testId={metadata.id}
-                  sectionId={section.frontmatter.sectionId}
-                  manifestBasePath={manifestBasePath}
-                  onSelectOption={actions.selectOption}
-                  onSetFrqAnswer={actions.setFrqAnswer}
-                  onCommitFrqAnswer={actions.commitFrqAnswer}
-                  onToggleEliminate={actions.toggleEliminateOption}
-                />
+                <div className="mt-[30px]">
+                  <QuestionOptions
+                    question={activeQuestion}
+                    selectedOptionId={state.activeAnswer?.selectedOptionId}
+                    frqAnswer={state.activeAnswer?.frqUserAnswer}
+                    eliminatedOptions={state.activeAnswer?.eliminatedOptions}
+                    isCrossOutMode={state.isCrossOutMode}
+                    variant="gre"
+                    category={category}
+                    testId={metadata.id}
+                    sectionId={section.frontmatter.sectionId}
+                    manifestBasePath={manifestBasePath}
+                    onSelectOption={actions.selectOption}
+                    onSetFrqAnswer={actions.setFrqAnswer}
+                    onCommitFrqAnswer={actions.commitFrqAnswer}
+                    onToggleEliminate={actions.toggleEliminateOption}
+                  />
+                </div>
               </div>
 
               {/* Centered Bottom Instruction Pill */}
-              <div className="pt-8 pb-1 flex justify-center">
-                <div className="bg-[#d6d6d6] px-5 py-2 text-[13px] text-[#111111] font-sans">
+              <div className="pt-6 pb-[4px] flex justify-center">
+                <div className="bg-[#d6d6d6] px-6 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] font-[Arial,Helvetica,sans-serif]">
                   {bottomPill}
                 </div>
               </div>
             </div>
-          </div>
-        ) : (
-          /* Single-Column Centered ETS Workspace */
-          <div className="flex-1 overflow-y-auto px-5 sm:px-10 py-4 flex flex-col justify-between bg-white">
-            <div className="w-full max-w-3xl mx-auto space-y-8">
-              {topBanner && (
-                <div className="flex justify-center">
-                  <div className="bg-[#d6d6d6] px-6 py-2.5 text-[13px] leading-snug text-[#111111] [&_*]:!text-[#111111] font-sans max-w-2xl w-full text-center">
-                    <MarkdownQuestionRenderer
-                      content={topBanner}
-                      category={category}
-                      testId={metadata.id}
-                      manifestBasePath={manifestBasePath}
-                      disableFigureViewer
-                      className="prose-p:m-0"
-                    />
-                  </div>
-                </div>
-              )}
+          )}
+        </main>
+      )}
 
-              <div className="pt-2 font-serif text-[16px] leading-[1.6] text-[#111111] [&_*]:!text-[#111111]">
-                <MarkdownQuestionRenderer
-                  content={stem}
-                  category={category}
-                  testId={metadata.id}
-                  manifestBasePath={manifestBasePath}
-                />
-              </div>
-
-              <QuestionOptions
-                question={activeQuestion}
-                selectedOptionId={state.activeAnswer?.selectedOptionId}
-                frqAnswer={state.activeAnswer?.frqUserAnswer}
-                eliminatedOptions={state.activeAnswer?.eliminatedOptions}
-                isCrossOutMode={state.isCrossOutMode}
-                variant="gre"
-                category={category}
-                testId={metadata.id}
-                sectionId={section.frontmatter.sectionId}
-                manifestBasePath={manifestBasePath}
-                onSelectOption={actions.selectOption}
-                onSetFrqAnswer={actions.setFrqAnswer}
-                onCommitFrqAnswer={actions.commitFrqAnswer}
-                onToggleEliminate={actions.toggleEliminateOption}
-              />
-            </div>
-
-            <div className="pt-8 pb-1 flex justify-center">
-              <div className="bg-[#d6d6d6] px-5 py-2 text-[13px] text-[#111111] font-sans">
-                {bottomPill}
-              </div>
-            </div>
-          </div>
-        )}
-      </main>
-
-      {/* 3. ETS Review Screen Modal */}
-      <GREReviewModal
-        isOpen={isGreReviewOpen}
-        sectionTitle={frontmatter.sectionTitle}
-        questions={questions}
-        answers={state.answers}
-        currentIndex={state.currentIndex}
-        onClose={() => setIsGreReviewOpen(false)}
-        onJumpToQuestion={(idx) => actions.setCurrentIndex(idx)}
-        onSubmitSection={actions.openReviewModal}
-      />
-
-      {/* 4. ETS Help Modal */}
+      {/* 3. ETS Help Modal */}
       <GREHelpModal
         isOpen={isGreHelpOpen}
         testTitle={metadata.title}
@@ -265,6 +342,6 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         questionCount={questions.length}
         onClose={() => setIsGreHelpOpen(false)}
       />
-    </div>
+    </GREViewportStage>
   );
 };

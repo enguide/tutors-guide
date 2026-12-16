@@ -66,7 +66,7 @@ export const GREReviewModal: React.FC<GREReviewModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 font-sans">
+    <div className="absolute inset-0 z-50 bg-black/50 flex items-center justify-center p-4 font-sans">
       <div className="bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-sm shadow-xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="bg-[#183059] text-white px-5 py-3.5 flex items-center justify-between">

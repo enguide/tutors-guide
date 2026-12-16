@@ -1,5 +1,8 @@
 // types/examLayout.ts
-import type { SyncStatus } from "@/hooks/useTestProgress";
+import type {
+  NavigationHistoryEntry,
+  SyncStatus,
+} from "@/hooks/useTestProgress";
 import { SupportedExamCategory, SectionExamConfig } from "@/types/examConfig";
 import {
   QuestionFrontmatter,
@@ -18,6 +21,7 @@ export interface TestShellExamState {
   activeAnswer: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   answers: Record<string, any>;
+  navigationHistory?: NavigationHistoryEntry[];
   isCrossOutMode: boolean;
   isTTSPlaying: boolean;
   isTTSSupported: boolean;
@@ -39,6 +43,7 @@ export interface TestShellExamActions {
   toggleTTS: () => void;
   openReviewModal: () => void;
   submitSection: () => void;
+  quitWithSave?: () => Promise<void> | void;
 }
 
 export interface TestShellLayoutProps {

@@ -12,8 +12,9 @@ import { BaseLayoutAdapter } from "./shells/BaseLayoutAdapter";
 import { SectionReviewModal } from "./SectionReviewModal";
 import { ACTReviewModalAdapter } from "./themes/act/ACTReviewModalAdapter";
 
-// Directions Modals
+// Directions Modals & Screens
 import { SectionDirectionsModal } from "./SectionDirectionsModal";
+import { GREDirectionsScreen } from "./shells/gre/GREDirectionsScreen";
 
 // Authentic Intermission Screens
 import { SATIntermissionScreen } from "./themes/sat/SATIntermissionScreen";
@@ -75,7 +76,7 @@ export const PRESENTATION_REGISTRY: Record<string, ExamPresentationTheme> = {
 
   // GRE (ETS PowerPrep)
   GRE: {
-    Directions: SectionDirectionsModal,
+    Directions: GREDirectionsScreen,
     autoStartSection: false,
     Shell: GRELayoutAdapter,
     Review: SectionReviewModal,
