@@ -1,0 +1,119 @@
+"filename", "language", "TypeScript", "Prisma", "TypeScript JSX", "LaTeX", "Markdown", "JSON", "PostCSS", "comment", "blank", "total"
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\completeTestSection.ts", "TypeScript", 185, 0, 0, 0, 0, 0, 0, 2, 12, 199
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\institutional.ts", "TypeScript", 42, 0, 0, 0, 0, 0, 0, 0, 4, 46
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\joinOrg.ts", "TypeScript", 46, 0, 0, 0, 0, 0, 0, -2, 4, 48
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\observability.ts", "TypeScript", 179, 0, 0, 0, 0, 0, 0, 3, 20, 202
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\passwordReset.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 2, 10
+"c:\Users\bullw\Coding_Projects\tutors-guide\actions\siteAdmin.ts", "TypeScript", 1164, 0, 0, 0, 0, 0, 0, 1, 135, 1300
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\checkout\route.ts", "TypeScript", 60, 0, 0, 0, 0, 0, 0, 0, 4, 64
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\exam\sync\route.ts", "TypeScript", 18, 0, 0, 0, 0, 0, 0, 0, 1, 19
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\api\webhooks\stripe\route.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 4, 20
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\page.tsx", "TypeScript JSX", 0, 0, 32, 0, 0, 0, 0, -1, 4, 35
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\globals.css", "PostCSS", 0, 0, 0, 0, 0, 0, 122, 9, 10, 141
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\join\page.tsx", "TypeScript JSX", 0, 0, 85, 0, 0, 0, 0, 0, 13, 98
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\login\page.tsx", "TypeScript JSX", 0, 0, 9, 0, 0, 0, 0, 0, 2, 11
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\page.tsx", "TypeScript JSX", 0, 0, 29, 0, 0, 0, 0, -1, 6, 34
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\reset-password\page.tsx", "TypeScript JSX", 0, 0, 14, 0, 0, 0, 0, 0, 3, 17
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\[sectionId]\page.tsx", "TypeScript JSX", 0, 0, 6, 0, 0, 0, 0, -1, 2, 7
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\BreakClient.tsx", "TypeScript JSX", 0, 0, 2, 0, 0, 0, 0, 0, 0, 2
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\results\page.tsx", "TypeScript JSX", 0, 0, 119, 0, 0, 0, 0, -26, 7, 100
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\AuditQueueClient.tsx", "TypeScript JSX", 0, 0, 99, 0, 0, 0, 0, 0, 4, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\page.tsx", "TypeScript JSX", 0, 0, 1, 0, 0, 0, 0, 0, 1, 2
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\FrqSandboxClient.tsx", "TypeScript JSX", 0, 0, 15, 0, 0, 0, 0, 0, 1, 16
+"c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\student\[studentId]\page.tsx", "TypeScript JSX", 0, 0, -1, 0, 0, 0, 0, 0, -2, -3
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ActionableDiagnosticPanel.tsx", "TypeScript JSX", 0, 0, -52, 0, 0, 0, 0, -11, 1, -62
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\CodeTraceRail.tsx", "TypeScript JSX", 0, 0, 327, 0, 0, 0, 0, 19, 47, 393
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\MissedConceptsChecklist.tsx", "TypeScript JSX", 0, 0, 49, 0, 0, 0, 0, 0, 4, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionExplanationEngine.tsx", "TypeScript JSX", 0, 0, 178, 0, 0, 0, 0, 1, 19, 198
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionResultCard.tsx", "TypeScript JSX", 0, 0, 169, 0, 0, 0, 0, -26, 9, 152
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ReferenceCodeBlock.tsx", "TypeScript JSX", 0, 0, 249, 0, 0, 0, 0, 9, 21, 279
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionPacingTimeline.tsx", "TypeScript JSX", 0, 0, 183, 0, 0, 0, 0, 1, -4, 180
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionSelectorBar.tsx", "TypeScript JSX", 0, 0, 147, 0, 0, 0, 0, 0, 15, 162
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TestAnalyticsClient.tsx", "TypeScript JSX", 0, 0, 14, 0, 0, 0, 0, -15, 5, 4
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\UnifiedAnalyticsDashboard.tsx", "TypeScript JSX", 0, 0, 224, 0, 0, 0, 0, 0, 7, 231
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ExamCountdownWidget.tsx", "TypeScript JSX", 0, 0, 2, 0, 0, 0, 0, 0, 0, 2
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\BluebookTextInput.tsx", "TypeScript JSX", 0, 0, 492, 0, 0, 0, 0, 1, 47, 540
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamClient.tsx", "TypeScript JSX", 0, 0, 135, 0, 0, 0, 0, 3, 5, 143
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\QuestionOptions.tsx", "TypeScript JSX", 0, 0, 349, 0, 0, 0, 0, 13, 23, 385
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\presentationRegistry.ts", "TypeScript", 17, 0, 0, 0, 0, 0, 0, 0, 2, 19
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APDirectionsModal.tsx", "TypeScript JSX", 0, 0, 177, 0, 0, 0, 0, 3, 21, 201
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APHeader.tsx", "TypeScript JSX", 0, 0, 14, 0, 0, 0, 0, 0, 1, 15
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APLayoutAdapter.tsx", "TypeScript JSX", 0, 0, 41, 0, 0, 0, 0, -5, 4, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREConfirmDialog.tsx", "TypeScript JSX", 0, 0, 65, 0, 0, 0, 0, 4, 7, 76
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREConfirmationScreen.tsx", "TypeScript JSX", 0, 0, 45, 0, 0, 0, 0, 1, 5, 51
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREDirectionsScreen.tsx", "TypeScript JSX", 0, 0, 382, 0, 0, 0, 0, 6, 22, 410
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREHeader.tsx", "TypeScript JSX", 0, 0, 478, 0, 0, 0, 0, 5, 34, 517
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREHelpModal.tsx", "TypeScript JSX", 0, 0, 223, 0, 0, 0, 0, 5, 20, 248
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRELayoutAdapter.tsx", "TypeScript JSX", 0, 0, 212, 0, 0, 0, 0, 5, 16, 233
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREReviewModal.tsx", "TypeScript JSX", 0, 0, 165, 0, 0, 0, 0, 4, 13, 182
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREReviewScreen.tsx", "TypeScript JSX", 0, 0, 253, 0, 0, 0, 0, 4, 25, 282
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRESelectInPassage.tsx", "TypeScript JSX", 0, 0, 118, 0, 0, 0, 0, 1, 16, 135
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREViewportStage.tsx", "TypeScript JSX", 0, 0, 23, 0, 0, 0, 0, 1, 3, 27
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREWritingEditor.tsx", "TypeScript JSX", 0, 0, 178, 0, 0, 0, 0, 3, 22, 203
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\TierPricingGrid.tsx", "TypeScript JSX", 0, 0, 42, 0, 0, 0, 0, -2, 0, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\AdminStudentAttemptsManager.tsx", "TypeScript JSX", 0, 0, 634, 0, 0, 0, 0, 2, 29, 665
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ContentPreviewViewer.tsx", "TypeScript JSX", 0, 0, 334, 0, 0, 0, 0, 4, 22, 360
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\PlatformAdminConsole.tsx", "TypeScript JSX", 0, 0, 1031, 0, 0, 0, 0, 16, 69, 1116
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ProfileEditModal.tsx", "TypeScript JSX", 0, 0, 522, 0, 0, 0, 0, 9, 37, 568
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\RosterTable.tsx", "TypeScript JSX", 0, 0, 11, 0, 0, 0, 0, 0, 1, 12
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\TutorStudentDiagnosticsView.tsx", "TypeScript JSX", 0, 0, 285, 0, 0, 0, 0, 5, 22, 312
+"c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\GRECalculatorModal.tsx", "TypeScript JSX", 0, 0, 33, 0, 0, 0, 0, 1, 6, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\config\pricing.ts", "TypeScript", 29, 0, 0, 0, 0, 0, 0, 0, 0, 29
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\Analytical Writing and MST Scoring Reference.tex", "LaTeX", 0, 0, 0, 168, 0, 0, 0, 15, 28, 211
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\GRE Quantatative Reasoning.tex", "LaTeX", 0, 0, 0, 700, 0, 0, 0, 85, 138, 923
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\GRE Verbal Reasoning.tex", "LaTeX", 0, 0, 0, 805, 0, 0, 0, 96, 114, 1015
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\metadata.json", "JSON", 0, 0, 0, 0, 0, 53, 0, 0, 1, 54
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\s1-mc.md", "Markdown", 0, 0, 0, 0, 2921, 0, 0, 0, 417, 3338
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\s2-frq.md", "Markdown", 0, 0, 0, 0, 742, 0, 0, 0, 103, 845
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\metadata.json", "JSON", 0, 0, 0, 0, 0, 53, 0, 0, 1, 54
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\s1-mc.md", "Markdown", 0, 0, 0, 0, 71, 0, 0, 0, 4, 75
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\s2-wr.md", "Markdown", 0, 0, 0, 0, 117, 0, 0, 0, 7, 124
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\awa-issue.md", "Markdown", 0, 0, 0, 0, 34, 0, 0, 0, 0, 34
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\metadata.json", "JSON", 0, 0, 0, 0, 0, 205, 0, 0, 0, 205
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s1-routing.md", "Markdown", 0, 0, 0, 0, 736, 0, 0, 0, 92, 828
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-easy.md", "Markdown", 0, 0, 0, 0, 865, 0, 0, 0, 104, 969
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-hard.md", "Markdown", 0, 0, 0, 0, 921, 0, 0, 0, 119, 1040
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-medium.md", "Markdown", 0, 0, 0, 0, 898, 0, 0, 0, 111, 1009
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s1-routing.md", "Markdown", 0, 0, 0, 0, 705, 0, 0, 0, 92, 797
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-easy.md", "Markdown", 0, 0, 0, 0, 886, 0, 0, 0, 116, 1002
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-hard.md", "Markdown", 0, 0, 0, 0, 885, 0, 0, 0, 116, 1001
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-medium.md", "Markdown", 0, 0, 0, 0, 888, 0, 0, 0, 117, 1005
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\metadata.json", "JSON", 0, 0, 0, 0, 0, 218, 0, 0, 1, 219
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s1-routing.md", "Markdown", 0, 0, 0, 0, 92, 0, 0, 0, 5, 97
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-easy.md", "Markdown", 0, 0, 0, 0, 90, 0, 0, 0, 5, 95
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-hard.md", "Markdown", 0, 0, 0, 0, 97, 0, 0, 0, 6, 103
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-medium.md", "Markdown", 0, 0, 0, 0, 94, 0, 0, 0, 5, 99
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s1-routing.md", "Markdown", 0, 0, 0, 0, 114, 0, 0, 0, 7, 121
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-easy.md", "Markdown", 0, 0, 0, 0, 116, 0, 0, 0, 6, 122
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-hard.md", "Markdown", 0, 0, 0, 0, 126, 0, 0, 0, 5, 131
+"c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-medium.md", "Markdown", 0, 0, 0, 0, 116, 0, 0, 0, 6, 122
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\1_Architecture_andDirectorySpecs.md", "Markdown", 0, 0, 0, 0, 40, 0, 0, 0, 0, 40
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\2_CoreDataLayers_and_Types.md", "Markdown", 0, 0, 0, 0, -10, 0, 0, 0, -52, -62
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\3_ServerActions_and_APIs.md", "Markdown", 0, 0, 0, 0, 42, 0, 0, 0, -45, -3
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\4_ExamEngine_and_Shells.md", "Markdown", 0, 0, 0, 0, 58, 0, 0, 0, -30, 28
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\5_TestScoring_Adaptation_and_DomainLogic.md", "Markdown", 0, 0, 0, 0, 148, 0, 0, 0, 54, 202
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analytics_and_UI_Components.md", "Markdown", 0, 0, 0, 0, 163, 0, 0, 0, 42, 205
+"c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analyutics_and_UI_Components.md", "Markdown", 0, 0, 0, 0, -98, 0, 0, 0, -20, -118
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useCaptureSync.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTestProgress.ts", "TypeScript", 127, 0, 0, 0, 0, 0, 0, -2, 9, 134
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\accommodations\registry.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\adaptive\branchingController.ts", "TypeScript", 45, 0, 0, 0, 0, 0, 0, 7, 7, 59
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\analytics\actionableDiagnostics.ts", "TypeScript", 150, 0, 0, 0, 0, 0, 0, 6, 25, 181
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\examConfigRegistry.ts", "TypeScript", 22, 0, 0, 0, 0, 0, 0, 0, 1, 23
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\formulaSheetRegistry.ts", "TypeScript", 72, 0, 0, 0, 0, 0, 0, 0, 3, 75
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\adaptiveScorer.ts", "TypeScript", 90, 0, 0, 0, 0, 0, 0, -7, 6, 89
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\mathEvaluator.ts", "TypeScript", 88, 0, 0, 0, 0, 0, 0, 11, 16, 115
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\scoringEngine.ts", "TypeScript", 56, 0, 0, 0, 0, 0, 0, 1, 3, 60
+"c:\Users\bullw\Coding_Projects\tutors-guide\lib\validation\profile.ts", "TypeScript", 63, 0, 0, 0, 0, 0, 0, 1, 8, 72
+"c:\Users\bullw\Coding_Projects\tutors-guide\prisma\schema.prisma", "Prisma", 0, 8, 0, 0, 0, 0, 0, 0, 1, 9
+"c:\Users\bullw\Coding_Projects\tutors-guide\proxy.ts", "TypeScript", 9, 0, 0, 0, 0, 0, 0, 1, 2, 12
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\convert-gre-latex.ts", "TypeScript", 822, 0, 0, 0, 0, 0, 0, 28, 88, 938
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateGreScoring.ts", "TypeScript", 231, 0, 0, 0, 0, 0, 0, 17, 37, 285
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateSatScoring.ts", "TypeScript", 6, 0, 0, 0, 0, 0, 0, 0, 1, 7
+"c:\Users\bullw\Coding_Projects\tutors-guide\scripts\validate-content.ts", "TypeScript", 282, 0, 0, 0, 0, 0, 0, 6, 20, 308
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\analytics.ts", "TypeScript", 1, 0, 0, 0, 0, 0, 0, 0, 0, 1
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\content.ts", "TypeScript", 35, 0, 0, 0, 0, 0, 0, 15, 3, 53
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examConfig.ts", "TypeScript", 12, 0, 0, 0, 0, 0, 0, 0, 2, 14
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examLayout.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 10
+"c:\Users\bullw\Coding_Projects\tutors-guide\types\examPresentation.ts", "TypeScript", 5, 0, 0, 0, 0, 0, 0, 0, 0, 5
+"Total", "-", 3914, 8, 8142, 1673, 11857, 529, 122, 331, 2742, 29318

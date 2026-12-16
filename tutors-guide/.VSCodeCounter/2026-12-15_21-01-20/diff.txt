@@ -1,0 +1,207 @@
+Date : 2026-12-15 21:01:20
+Directory : c:\Users\bullw\Coding_Projects\tutors-guide
+Total : 117 files,  26245 codes, 331 comments, 2742 blanks, all 29318 lines
+
+Languages
++----------------+------------+------------+------------+------------+------------+
+| language       | files      | code       | comment    | blank      | total      |
++----------------+------------+------------+------------+------------+------------+
+| Markdown       |         28 |     11,857 |          0 |      1,392 |     13,249 |
+| TypeScript JSX |         48 |      8,142 |         38 |        635 |      8,815 |
+| TypeScript     |         32 |      3,914 |         88 |        421 |      4,423 |
+| LaTeX          |          3 |      1,673 |        196 |        280 |      2,149 |
+| JSON           |          4 |        529 |          0 |          3 |        532 |
+| PostCSS        |          1 |        122 |          9 |         10 |        141 |
+| Prisma         |          1 |          8 |          0 |          1 |          9 |
++----------------+------------+------------+------------+------------+------------+
+
+Directories
++--------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                         | files      | code       | comment    | blank      | total      |
++--------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                            |        117 |     26,245 |        331 |      2,742 |     29,318 |
+| . (Files)                                                                                                    |          1 |          9 |          1 |          2 |         12 |
+| actions                                                                                                      |          6 |      1,624 |          4 |        177 |      1,805 |
+| app                                                                                                          |         16 |        626 |        -20 |         60 |        666 |
+| app (Files)                                                                                                  |          2 |        151 |          8 |         16 |        175 |
+| app\api                                                                                                      |          3 |         94 |          0 |          9 |        103 |
+| app\api\checkout                                                                                             |          1 |         60 |          0 |          4 |         64 |
+| app\api\exam                                                                                                 |          1 |         18 |          0 |          1 |         19 |
+| app\api\exam\sync                                                                                            |          1 |         18 |          0 |          1 |         19 |
+| app\api\webhooks                                                                                             |          1 |         16 |          0 |          4 |         20 |
+| app\api\webhooks\stripe                                                                                      |          1 |         16 |          0 |          4 |         20 |
+| app\dashboard                                                                                                |          1 |         32 |         -1 |          4 |         35 |
+| app\join                                                                                                     |          1 |         85 |          0 |         13 |         98 |
+| app\login                                                                                                    |          1 |          9 |          0 |          2 |         11 |
+| app\reset-password                                                                                           |          1 |         14 |          0 |          3 |         17 |
+| app\tests                                                                                                    |          3 |        127 |        -27 |          9 |        109 |
+| app\tests\[category]                                                                                         |          3 |        127 |        -27 |          9 |        109 |
+| app\tests\[category]\[testId]                                                                                |          3 |        127 |        -27 |          9 |        109 |
+| app\tests\[category]\[testId]\[sectionId]                                                                    |          1 |          6 |         -1 |          2 |          7 |
+| app\tests\[category]\[testId]\break                                                                          |          1 |          2 |          0 |          0 |          2 |
+| app\tests\[category]\[testId]\results                                                                        |          1 |        119 |        -26 |          7 |        100 |
+| app\tgadmin                                                                                                  |          4 |        114 |          0 |          4 |        118 |
+| app\tgadmin\frq-audit                                                                                        |          2 |        100 |          0 |          5 |        105 |
+| app\tgadmin\frq-sandbox                                                                                      |          1 |         15 |          0 |          1 |         16 |
+| app\tgadmin\student                                                                                          |          1 |         -1 |          0 |         -2 |         -3 |
+| app\tgadmin\student\[studentId]                                                                              |          1 |         -1 |          0 |         -2 |         -3 |
+| components                                                                                                   |         37 |      7,749 |         67 |        596 |      8,412 |
+| components\analytics                                                                                         |         10 |      1,488 |        -22 |        124 |      1,590 |
+| components\dashboard                                                                                         |          1 |          2 |          0 |          0 |          2 |
+| components\exam                                                                                              |         18 |      3,367 |         54 |        286 |      3,707 |
+| components\exam (Files)                                                                                      |          4 |        993 |         17 |         77 |      1,087 |
+| components\exam\shells                                                                                       |         14 |      2,374 |         37 |        209 |      2,620 |
+| components\exam\shells\ap                                                                                    |          3 |        232 |         -2 |         26 |        256 |
+| components\exam\shells\gre                                                                                   |         11 |      2,142 |         39 |        183 |      2,364 |
+| components\storefront                                                                                        |          1 |         42 |         -2 |          0 |         40 |
+| components\tgadmin                                                                                           |          6 |      2,817 |         36 |        180 |      3,033 |
+| components\tools                                                                                             |          1 |         33 |          1 |          6 |         40 |
+| config                                                                                                       |          1 |         29 |          0 |          0 |         29 |
+| content                                                                                                      |         28 |     13,716 |        196 |      1,726 |     15,638 |
+| content\raw                                                                                                  |          3 |      1,673 |        196 |        280 |      2,149 |
+| content\raw\gre                                                                                              |          3 |      1,673 |        196 |        280 |      2,149 |
+| content\tests                                                                                                |         25 |     12,043 |          0 |      1,446 |     13,489 |
+| content\tests\ap_csa                                                                                         |          3 |      3,716 |          0 |        521 |      4,237 |
+| content\tests\ap_csa\ap-csa-practice-1                                                                       |          3 |      3,716 |          0 |        521 |      4,237 |
+| content\tests\ap_csp                                                                                         |          3 |        241 |          0 |         12 |        253 |
+| content\tests\ap_csp\ap-csp-sample-1                                                                         |          3 |        241 |          0 |         12 |        253 |
+| content\tests\gre                                                                                            |         19 |      8,086 |          0 |        913 |      8,999 |
+| content\tests\gre\gre-diagnostic-adaptive-1                                                                  |         10 |      7,023 |          0 |        867 |      7,890 |
+| content\tests\gre\gre-diagnostic-sample-1                                                                    |          9 |      1,063 |          0 |         46 |      1,109 |
+| documentation                                                                                                |          7 |        343 |          0 |        -51 |        292 |
+| hooks                                                                                                        |          2 |        143 |         -2 |         10 |        151 |
+| lib                                                                                                          |          9 |        594 |         19 |         70 |        683 |
+| lib (Files)                                                                                                  |          2 |         94 |          0 |          4 |         98 |
+| lib\accommodations                                                                                           |          1 |          8 |          0 |          1 |          9 |
+| lib\adaptive                                                                                                 |          1 |         45 |          7 |          7 |         59 |
+| lib\analytics                                                                                                |          1 |        150 |          6 |         25 |        181 |
+| lib\scoring                                                                                                  |          3 |        234 |          5 |         25 |        264 |
+| lib\validation                                                                                               |          1 |         63 |          1 |          8 |         72 |
+| prisma                                                                                                       |          1 |          8 |          0 |          1 |          9 |
+| scripts                                                                                                      |          4 |      1,341 |         51 |        146 |      1,538 |
+| types                                                                                                        |          5 |         63 |         15 |          5 |         83 |
++--------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++--------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| filename                                                                                                     | language       | code       | comment    | blank      | total      |
++--------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\completeTestSection.ts                                   | TypeScript     |        185 |          2 |         12 |        199 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\institutional.ts                                         | TypeScript     |         42 |          0 |          4 |         46 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\joinOrg.ts                                               | TypeScript     |         46 |         -2 |          4 |         48 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\observability.ts                                         | TypeScript     |        179 |          3 |         20 |        202 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\passwordReset.ts                                         | TypeScript     |          8 |          0 |          2 |         10 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\actions\siteAdmin.ts                                             | TypeScript     |      1,164 |          1 |        135 |      1,300 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\checkout\route.ts                                        | TypeScript     |         60 |          0 |          4 |         64 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\exam\sync\route.ts                                       | TypeScript     |         18 |          0 |          1 |         19 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\api\webhooks\stripe\route.ts                                 | TypeScript     |         16 |          0 |          4 |         20 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\dashboard\page.tsx                                           | TypeScript JSX |         32 |         -1 |          4 |         35 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\globals.css                                                  | PostCSS        |        122 |          9 |         10 |        141 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\join\page.tsx                                                | TypeScript JSX |         85 |          0 |         13 |         98 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\login\page.tsx                                               | TypeScript JSX |          9 |          0 |          2 |         11 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\page.tsx                                                     | TypeScript JSX |         29 |         -1 |          6 |         34 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\reset-password\page.tsx                                      | TypeScript JSX |         14 |          0 |          3 |         17 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\[sectionId]\page.tsx               | TypeScript JSX |          6 |         -1 |          2 |          7 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\break\BreakClient.tsx              | TypeScript JSX |          2 |          0 |          0 |          2 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tests\[category]\[testId]\results\page.tsx                   | TypeScript JSX |        119 |        -26 |          7 |        100 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\AuditQueueClient.tsx                       | TypeScript JSX |         99 |          0 |          4 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-audit\page.tsx                                   | TypeScript JSX |          1 |          0 |          1 |          2 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\frq-sandbox\FrqSandboxClient.tsx                     | TypeScript JSX |         15 |          0 |          1 |         16 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\app\tgadmin\student\[studentId]\page.tsx                         | TypeScript JSX |         -1 |          0 |         -2 |         -3 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ActionableDiagnosticPanel.tsx               | TypeScript JSX |        -52 |        -11 |          1 |        -62 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\CodeTraceRail.tsx                           | TypeScript JSX |        327 |         19 |         47 |        393 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\MissedConceptsChecklist.tsx                 | TypeScript JSX |         49 |          0 |          4 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionExplanationEngine.tsx               | TypeScript JSX |        178 |          1 |         19 |        198 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\QuestionResultCard.tsx                      | TypeScript JSX |        169 |        -26 |          9 |        152 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\ReferenceCodeBlock.tsx                      | TypeScript JSX |        249 |          9 |         21 |        279 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionPacingTimeline.tsx                   | TypeScript JSX |        183 |          1 |         -4 |        180 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\SectionSelectorBar.tsx                      | TypeScript JSX |        147 |          0 |         15 |        162 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\TestAnalyticsClient.tsx                     | TypeScript JSX |         14 |        -15 |          5 |          4 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\analytics\UnifiedAnalyticsDashboard.tsx               | TypeScript JSX |        224 |          0 |          7 |        231 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\dashboard\ExamCountdownWidget.tsx                     | TypeScript JSX |          2 |          0 |          0 |          2 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\BluebookTextInput.tsx                            | TypeScript JSX |        492 |          1 |         47 |        540 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\ExamClient.tsx                                   | TypeScript JSX |        135 |          3 |          5 |        143 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\QuestionOptions.tsx                              | TypeScript JSX |        349 |         13 |         23 |        385 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\presentationRegistry.ts                          | TypeScript     |         17 |          0 |          2 |         19 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APDirectionsModal.tsx                  | TypeScript JSX |        177 |          3 |         21 |        201 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APHeader.tsx                           | TypeScript JSX |         14 |          0 |          1 |         15 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\ap\APLayoutAdapter.tsx                    | TypeScript JSX |         41 |         -5 |          4 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREConfirmDialog.tsx                  | TypeScript JSX |         65 |          4 |          7 |         76 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREConfirmationScreen.tsx             | TypeScript JSX |         45 |          1 |          5 |         51 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREDirectionsScreen.tsx               | TypeScript JSX |        382 |          6 |         22 |        410 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREHeader.tsx                         | TypeScript JSX |        478 |          5 |         34 |        517 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREHelpModal.tsx                      | TypeScript JSX |        223 |          5 |         20 |        248 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRELayoutAdapter.tsx                  | TypeScript JSX |        212 |          5 |         16 |        233 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREReviewModal.tsx                    | TypeScript JSX |        165 |          4 |         13 |        182 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREReviewScreen.tsx                   | TypeScript JSX |        253 |          4 |         25 |        282 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GRESelectInPassage.tsx                | TypeScript JSX |        118 |          1 |         16 |        135 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREViewportStage.tsx                  | TypeScript JSX |         23 |          1 |          3 |         27 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\exam\shells\gre\GREWritingEditor.tsx                  | TypeScript JSX |        178 |          3 |         22 |        203 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\storefront\TierPricingGrid.tsx                        | TypeScript JSX |         42 |         -2 |          0 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\AdminStudentAttemptsManager.tsx               | TypeScript JSX |        634 |          2 |         29 |        665 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ContentPreviewViewer.tsx                      | TypeScript JSX |        334 |          4 |         22 |        360 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\PlatformAdminConsole.tsx                      | TypeScript JSX |      1,031 |         16 |         69 |      1,116 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\ProfileEditModal.tsx                          | TypeScript JSX |        522 |          9 |         37 |        568 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\RosterTable.tsx                               | TypeScript JSX |         11 |          0 |          1 |         12 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tgadmin\TutorStudentDiagnosticsView.tsx               | TypeScript JSX |        285 |          5 |         22 |        312 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\components\tools\GRECalculatorModal.tsx                          | TypeScript JSX |         33 |          1 |          6 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\config\pricing.ts                                                | TypeScript     |         29 |          0 |          0 |         29 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\Analytical Writing and MST Scoring Reference.tex | LaTeX          |        168 |         15 |         28 |        211 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\GRE Quantatative Reasoning.tex                   | LaTeX          |        700 |         85 |        138 |        923 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\raw\gre\GRE Verbal Reasoning.tex                         | LaTeX          |        805 |         96 |        114 |      1,015 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\metadata.json             | JSON           |         53 |          0 |          1 |         54 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\s1-mc.md                  | Markdown       |      2,921 |          0 |        417 |      3,338 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csa\ap-csa-practice-1\s2-frq.md                 | Markdown       |        742 |          0 |        103 |        845 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\metadata.json               | JSON           |         53 |          0 |          1 |         54 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\s1-mc.md                    | Markdown       |         71 |          0 |          4 |         75 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\ap_csp\ap-csp-sample-1\s2-wr.md                    | Markdown       |        117 |          0 |          7 |        124 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\awa-issue.md         | Markdown       |         34 |          0 |          0 |         34 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\metadata.json        | JSON           |        205 |          0 |          0 |        205 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s1-routing.md  | Markdown       |        736 |          0 |         92 |        828 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-easy.md     | Markdown       |        865 |          0 |        104 |        969 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-hard.md     | Markdown       |        921 |          0 |        119 |      1,040 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\quant-s2-medium.md   | Markdown       |        898 |          0 |        111 |      1,009 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s1-routing.md | Markdown       |        705 |          0 |         92 |        797 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-easy.md    | Markdown       |        886 |          0 |        116 |      1,002 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-hard.md    | Markdown       |        885 |          0 |        116 |      1,001 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-adaptive-1\verbal-s2-medium.md  | Markdown       |        888 |          0 |        117 |      1,005 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\metadata.json          | JSON           |        218 |          0 |          1 |        219 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s1-routing.md    | Markdown       |         92 |          0 |          5 |         97 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-easy.md       | Markdown       |         90 |          0 |          5 |         95 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-hard.md       | Markdown       |         97 |          0 |          6 |        103 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\quant-s2-medium.md     | Markdown       |         94 |          0 |          5 |         99 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s1-routing.md   | Markdown       |        114 |          0 |          7 |        121 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-easy.md      | Markdown       |        116 |          0 |          6 |        122 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-hard.md      | Markdown       |        126 |          0 |          5 |        131 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\content\tests\gre\gre-diagnostic-sample-1\verbal-s2-medium.md    | Markdown       |        116 |          0 |          6 |        122 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\1_Architecture_andDirectorySpecs.md                | Markdown       |         40 |          0 |          0 |         40 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\2_CoreDataLayers_and_Types.md                      | Markdown       |        -10 |          0 |        -52 |        -62 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\3_ServerActions_and_APIs.md                        | Markdown       |         42 |          0 |        -45 |         -3 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\4_ExamEngine_and_Shells.md                         | Markdown       |         58 |          0 |        -30 |         28 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\5_TestScoring_Adaptation_and_DomainLogic.md        | Markdown       |        148 |          0 |         54 |        202 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analytics_and_UI_Components.md                   | Markdown       |        163 |          0 |         42 |        205 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\documentation\6_Analyutics_and_UI_Components.md                  | Markdown       |        -98 |          0 |        -20 |       -118 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useCaptureSync.ts                                          | TypeScript     |         16 |          0 |          1 |         17 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\hooks\useTestProgress.ts                                         | TypeScript     |        127 |         -2 |          9 |        134 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\accommodations\registry.ts                                   | TypeScript     |          8 |          0 |          1 |          9 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\adaptive\branchingController.ts                              | TypeScript     |         45 |          7 |          7 |         59 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\analytics\actionableDiagnostics.ts                           | TypeScript     |        150 |          6 |         25 |        181 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\examConfigRegistry.ts                                        | TypeScript     |         22 |          0 |          1 |         23 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\formulaSheetRegistry.ts                                      | TypeScript     |         72 |          0 |          3 |         75 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\adaptiveScorer.ts                                    | TypeScript     |         90 |         -7 |          6 |         89 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\mathEvaluator.ts                                     | TypeScript     |         88 |         11 |         16 |        115 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\scoring\scoringEngine.ts                                     | TypeScript     |         56 |          1 |          3 |         60 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\lib\validation\profile.ts                                        | TypeScript     |         63 |          1 |          8 |         72 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\prisma\schema.prisma                                             | Prisma         |          8 |          0 |          1 |          9 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\proxy.ts                                                         | TypeScript     |          9 |          1 |          2 |         12 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\convert-gre-latex.ts                                     | TypeScript     |        822 |         28 |         88 |        938 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateGreScoring.ts                                    | TypeScript     |        231 |         17 |         37 |        285 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\simulateSatScoring.ts                                    | TypeScript     |          6 |          0 |          1 |          7 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\scripts\validate-content.ts                                      | TypeScript     |        282 |          6 |         20 |        308 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\analytics.ts                                               | TypeScript     |          1 |          0 |          0 |          1 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\content.ts                                                 | TypeScript     |         35 |         15 |          3 |         53 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examConfig.ts                                              | TypeScript     |         12 |          0 |          2 |         14 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examLayout.ts                                              | TypeScript     |         10 |          0 |          0 |         10 |
+| c:\Users\bullw\Coding_Projects\tutors-guide\types\examPresentation.ts                                        | TypeScript     |          5 |          0 |          0 |          5 |
+| Total                                                                                                        |                |     26,245 |        331 |      2,742 |     29,318 |
++--------------------------------------------------------------------------------------------------------------+----------------+------------+------------+------------+------------+
