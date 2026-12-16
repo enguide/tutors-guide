@@ -12,6 +12,7 @@ import { GREReviewScreen } from "./GREReviewScreen";
 import { GREHelpModal } from "./GREHelpModal";
 import { GREConfirmationScreen } from "./GREConfirmationScreen";
 import { GREWritingEditor } from "./GREWritingEditor";
+import { GRESelectInPassage } from "./GRESelectInPassage";
 import { GREViewportStage } from "./GREViewportStage";
 
 type GreCanvasView = "question" | "review" | "exit-section" | "quit-save";
@@ -39,7 +40,9 @@ function extractEtsPromptParts(q: QuestionFrontmatter): {
   }
 
   let bottomPill = "Select one answer choice.";
-  if (q.questionType === "TC_MULTI") {
+  if (q.questionType === "SELECT_IN_PASSAGE") {
+    bottomPill = "Select a sentence in the passage.";
+  } else if (q.questionType === "TC_MULTI") {
     bottomPill = "Select one entry from each column.";
   } else if (q.questionType === "MS") {
     bottomPill =
@@ -77,6 +80,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const activeQuestion = state.activeQuestion;
   const isLastQuestion = state.currentIndex === questions.length - 1;
   const isWritingSection = activeQuestion.questionType === "FRQ_PROSE";
+  const isSelectInPassage = activeQuestion.questionType === "SELECT_IN_PASSAGE";
 
   // Track every question index the candidate has visited in this section
   const encounteredIndices = useMemo(() => {
@@ -133,6 +137,30 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
       (effectiveConfig.layout === "split-passage" || Boolean(activeStimulus)));
 
   const { topBanner, stem, bottomPill } = extractEtsPromptParts(activeQuestion);
+
+  const isShortSingleLineStem =
+    stem.trim().length > 0 &&
+    stem.trim().length <= 75 &&
+    !stem.includes("\n");
+  const isCenteredSingleStem =
+    Boolean(activeQuestion.quantComparison && isShortSingleLineStem) ||
+    (!topBanner && isShortSingleLineStem);
+
+  const renderBottomPill = () => (
+    <div className="pt-6 pb-[4px] flex justify-center">
+      <div className="bg-[#d6d6d6] px-6 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] font-[Arial,Helvetica,sans-serif]">
+        {isSelectInPassage ? (
+          <>
+            Select a sentence{" "}
+            <span className="underline underline-offset-2">in the passage</span>
+            .
+          </>
+        ) : (
+          bottomPill
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <GREViewportStage
@@ -203,14 +231,14 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
           }}
         />
       ) : (
-        <main className="flex-1 overflow-hidden m-0 border border-black bg-white flex flex-col">
+        <main className="flex-1 overflow-hidden m-[2px] border border-black bg-white flex flex-col">
           {isWritingSection ? (
             /* Analytical Writing (Analyze an Issue) Two-Card ETS Workspace */
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-[2px] gap-[2px] bg-white">
               {/* Left Card: 1px Black Outer Box + 1px Framed Quotation Box + Task Directions */}
-              <div className="w-full md:w-[40%] overflow-y-auto border border-black  bg-white shrink-0">
+              <div className="w-full md:w-[37.5%] overflow-y-auto border border-black p-[2px] bg-white shrink-0">
                 {activeStimulus && (
-                  <div className="border border-[#333333] px-2.5 py-2 mb-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.25] text-[#111111] [&_*]:!text-[#111111] [&_p]:m-0 [&_p]:text-[17.5px] [&_p]:leading-[1.25]">
+                  <div className="border border-[#333333] px-2.5 py-2 mb-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] [&_p]:m-0 [&_p]:text-[17.5px] [&_p]:leading-[1.35]">
                     <MarkdownQuestionRenderer
                       content={activeStimulus}
                       category={category}
@@ -220,7 +248,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   </div>
                 )}
 
-                <div className="px-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.25] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.25] [&_p]:mb-3">
+                <div className="px-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.35] [&_p]:mb-3">
                   <MarkdownQuestionRenderer
                     content={activeQuestion.prompt}
                     category={category}
@@ -240,24 +268,37 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
             </div>
           ) : isSplitView && activeStimulus ? (
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
-              {/* Left Pane: Navy Passage Banner + Indented Serif Passage */}
+              {/* Left Pane: Navy Passage Banner + Interactive or Static Passage / Data Table */}
               <div className="overflow-y-auto border-b md:border-b-0 md:border-r-2 border-black flex flex-col bg-white">
                 <div className="bg-[#000080] text-white text-[12.5px] font-[Arial,Helvetica,sans-serif] px-2.5 py-[3px] shrink-0">
                   Question {activeQuestion.questionNumber} is based on this
                   passage.
                 </div>
-                <div className="px-5 py-4 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3 [&>p]:indent-6">
-                  <MarkdownQuestionRenderer
-                    content={activeStimulus}
+
+                {isSelectInPassage && activeQuestion.options ? (
+                  <GRESelectInPassage
+                    passage={activeStimulus}
+                    options={activeQuestion.options}
+                    selectedOptionId={state.activeAnswer?.selectedOptionId}
                     category={category}
                     testId={metadata.id}
                     manifestBasePath={manifestBasePath}
+                    onSelectOption={actions.selectOption}
                   />
-                </div>
+                ) : (
+                  <div className="px-3 py-4 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3 [&>p]:indent-6">
+                    <MarkdownQuestionRenderer
+                      content={activeStimulus}
+                      category={category}
+                      testId={metadata.id}
+                      manifestBasePath={manifestBasePath}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Right Pane: Instruction Box + Stem + Options + Bottom Pill */}
-              <div className="overflow-y-auto px-5 pt-3 pb-3 flex flex-col justify-between bg-white">
+              <div className="overflow-y-auto px-7 pt-3 pb-3 flex flex-col justify-between bg-white">
                 <div>
                   {topBanner && (
                     <div className="bg-[#d6d6d6] px-4 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] font-[Arial,Helvetica,sans-serif] mb-6">
@@ -281,38 +322,36 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                     />
                   </div>
 
-                  <div className="mt-4">
-                    <QuestionOptions
-                      question={activeQuestion}
-                      selectedOptionId={state.activeAnswer?.selectedOptionId}
-                      frqAnswer={state.activeAnswer?.frqUserAnswer}
-                      eliminatedOptions={state.activeAnswer?.eliminatedOptions}
-                      isCrossOutMode={state.isCrossOutMode}
-                      variant="gre"
-                      category={category}
-                      testId={metadata.id}
-                      sectionId={section.frontmatter.sectionId}
-                      manifestBasePath={manifestBasePath}
-                      onSelectOption={actions.selectOption}
-                      onSetFrqAnswer={actions.setFrqAnswer}
-                      onCommitFrqAnswer={actions.commitFrqAnswer}
-                      onToggleEliminate={actions.toggleEliminateOption}
-                    />
-                  </div>
+                  {!isSelectInPassage && (
+                    <div className="mt-4">
+                      <QuestionOptions
+                        question={activeQuestion}
+                        selectedOptionId={state.activeAnswer?.selectedOptionId}
+                        frqAnswer={state.activeAnswer?.frqUserAnswer}
+                        eliminatedOptions={state.activeAnswer?.eliminatedOptions}
+                        isCrossOutMode={state.isCrossOutMode}
+                        variant="gre"
+                        category={category}
+                        testId={metadata.id}
+                        sectionId={section.frontmatter.sectionId}
+                        manifestBasePath={manifestBasePath}
+                        onSelectOption={actions.selectOption}
+                        onSetFrqAnswer={actions.setFrqAnswer}
+                        onCommitFrqAnswer={actions.commitFrqAnswer}
+                        onToggleEliminate={actions.toggleEliminateOption}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Centered Bottom Instruction Pill */}
-                <div className="pt-6 pb-[4px] flex justify-center">
-                  <div className="bg-[#d6d6d6] px-6 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] font-[Arial,Helvetica,sans-serif]">
-                    {bottomPill}
-                  </div>
-                </div>
+                {renderBottomPill()}
               </div>
             </div>
           ) : (
             /* Single-Column Centered ETS Workspace */
             <div className="flex-1 overflow-y-auto px-6 pt-3 pb-3 flex flex-col justify-between bg-white">
-              <div className="w-full max-w-[760px] mx-auto">
+              <div className="w-full max-w-[640px] mx-auto">
                 {topBanner && (
                   <div className="flex justify-center">
                     <div className="bg-[#d6d6d6] px-7 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] font-[Arial,Helvetica,sans-serif] max-w-[635px] w-full text-center">
@@ -328,20 +367,30 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   </div>
                 )}
 
-                <div
-                  className={`${
-                    topBanner ? "mt-[84px]" : "mt-8"
-                  } font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3`}
-                >
-                  <MarkdownQuestionRenderer
-                    content={stem}
-                    category={category}
-                    testId={metadata.id}
-                    manifestBasePath={manifestBasePath}
-                  />
-                </div>
+                {stem.trim().length > 0 && (
+                  <div
+                    className={`${
+                      topBanner
+                        ? "mt-[84px]"
+                        : activeQuestion.quantComparison
+                          ? "mt-6"
+                          : "mt-10"
+                    } ${
+                      isCenteredSingleStem
+                        ? "w-fit max-w-full mx-auto text-center [&_p]:text-center"
+                        : "w-full text-left"
+                    } font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.4] text-[#111111] [&_*]:!text-[#111111] [&_p]:text-[17.5px] [&_p]:leading-[1.4] [&_p]:mb-3`}
+                  >
+                    <MarkdownQuestionRenderer
+                      content={stem}
+                      category={category}
+                      testId={metadata.id}
+                      manifestBasePath={manifestBasePath}
+                    />
+                  </div>
+                )}
 
-                <div className="mt-[30px]">
+                <div className={stem.trim().length > 0 ? "mt-[28px]" : "mt-10"}>
                   <QuestionOptions
                     question={activeQuestion}
                     selectedOptionId={state.activeAnswer?.selectedOptionId}
@@ -362,11 +411,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
               </div>
 
               {/* Centered Bottom Instruction Pill */}
-              <div className="pt-6 pb-[4px] flex justify-center">
-                <div className="bg-[#d6d6d6] px-6 py-[7px] text-[14.5px] leading-[1.35] text-[#111111] font-[Arial,Helvetica,sans-serif]">
-                  {bottomPill}
-                </div>
-              </div>
+              {renderBottomPill()}
             </div>
           )}
         </main>

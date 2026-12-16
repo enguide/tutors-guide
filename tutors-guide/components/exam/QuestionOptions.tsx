@@ -168,7 +168,7 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                 value={numPart}
                 onChange={(e) => updateFraction(e.target.value, denPart)}
                 onBlur={onCommitFrqAnswer}
-                className="w-28 h-8 px-2 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+                className="w-28 h-8 px-2 text-center font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
               />
               <div className="w-32 h-[1.5px] bg-[#111111]" />
               <input
@@ -179,7 +179,7 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
                 value={denPart}
                 onChange={(e) => updateFraction(numPart, e.target.value)}
                 onBlur={onCommitFrqAnswer}
-                className="w-28 h-8 px-2 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+                className="w-28 h-8 px-2 text-center font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
               />
             </div>
           </div>
@@ -197,7 +197,7 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
             value={frqAnswer}
             onChange={(e) => onSetFrqAnswer(e.target.value)}
             onBlur={onCommitFrqAnswer}
-            className="w-36 h-9 px-3 text-center font-serif text-[16px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
+            className="w-36 h-9 px-3 text-center font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] border border-[#222222] bg-white text-[#111111] focus:outline-2 focus:outline-[#4a90e2]"
           />
         </div>
       );
@@ -343,15 +343,19 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
           .map((s) => s.trim())
           .filter(Boolean),
       );
-      const isCenteredColumn =
-        !question.stimulus && !question.passage && question.maxSelections === 2;
+      const hasCompactOptions =
+        question.options?.every((o) => o.text.trim().length <= 28) ?? false;
+      const isCenteredCheckboxColumn =
+        !question.stimulus &&
+        !question.passage &&
+        (question.maxSelections === 2 || hasCompactOptions);
 
       return (
         <div
           className={
-            isCenteredColumn
+            isCenteredCheckboxColumn
               ? "w-fit max-w-full mx-auto space-y-2.5"
-              : "w-full space-y-2.5"
+              : "w-full px-6 space-y-2.5"
           }
         >
           {question.options?.map((option) => {
@@ -411,13 +415,18 @@ export const QuestionOptions: React.FC<QuestionOptionsProps> = ({
         </div>
       );
     }
+    // C2. Select-in-Passage (Handled interactively inside the left passage pane)
+    if (question.questionType === "SELECT_IN_PASSAGE") {
+      return null;
+    }
 
     // D. Quantitative Comparison & Standard Single-Select MC (ETS Ellipse Radio Buttons)
-    const isCenteredSingleCol =
-      !question.stimulus &&
-      !question.passage &&
+    const isShortSingleCol =
       !question.quantComparison &&
-      (question.options?.every((o) => o.text.length < 24) ?? false);
+      (question.options?.every((o) => o.text.trim().length <= 28) ?? false);
+    const isCenteredSingleCol =
+      (!question.stimulus && !question.passage && isShortSingleCol) ||
+      (Boolean(question.stimulus || question.passage) && isShortSingleCol);
 
     return (
       <div className="space-y-5">

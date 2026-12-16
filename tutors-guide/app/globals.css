@@ -800,3 +800,20 @@ span[data-rw-ans="true"] {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* app/globals.css — Scoped strictly to ETS GRE viewport */
+.gre-theme .katex {
+  font-size: 1.02em;
+}
+
+.gre-theme table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.gre-theme th,
+.gre-theme td {
+  padding: 4px 6px;
+  white-space: normal;
+}

@@ -1,19 +1,24 @@
 // lib/scoring/mathEvaluator.ts
 
-export type ChoiceQuestionType = "MC" | "MS" | "TC_MULTI";
+export type ChoiceQuestionType = "MC" | "MS" | "TC_MULTI" | "SELECT_IN_PASSAGE";
 export type EvaluableQuestionType = ChoiceQuestionType | "FR";
 
 export function isChoiceQuestionType(
   type?: string | null,
 ): type is ChoiceQuestionType {
-  return type === "MC" || type === "MS" || type === "TC_MULTI";
+  return (
+    type === "MC" ||
+    type === "MS" ||
+    type === "TC_MULTI" ||
+    type === "SELECT_IN_PASSAGE"
+  );
 }
 
 /**
  * Normalizes a discrete choice selection into its canonical database representation:
- * - MC:       "A"
- * - MS:       "A,C,E" (deduplicated, sorted alphabetically)
- * - TC_MULTI: "B|E|G" (positional blank order preserved; returns "" if any blank is unfilled)
+ * - MC / SELECT_IN_PASSAGE: "A" / "S2"
+ * - MS:                     "A,C,E" (deduplicated, sorted alphabetically)
+ * - TC_MULTI:               "B|E|G" (positional blank order preserved; returns "" if any blank is unfilled)
  */
 export function normalizeChoiceSelection(
   type: ChoiceQuestionType,
@@ -21,7 +26,7 @@ export function normalizeChoiceSelection(
 ): string {
   if (raw === null || raw === undefined) return "";
 
-  if (type === "MC") {
+  if (type === "MC" || type === "SELECT_IN_PASSAGE") {
     const val = Array.isArray(raw) ? raw[0] : raw;
     return String(val ?? "")
       .trim()
@@ -147,7 +152,7 @@ function evaluateSingleNumericKey(
 
 /**
  * Evaluates whether a student's answer matches the official answer key.
- * - MC: Exact option letter match (case-insensitive)
+ * - MC / SELECT_IN_PASSAGE: Exact option/sentence ID match (case-insensitive)
  * - MS: Exact set match after canonical alphabetical sorting (all-or-nothing)
  * - TC_MULTI: Exact positional tuple match across all blanks (all-or-nothing)
  * - FR: Numeric/fractional equivalence with multi-key (" | " or " OR ") support
@@ -166,7 +171,7 @@ export function evaluateAnswer(
     );
     if (!normUser) return false;
 
-    // Support multiple accepted keys for MC/MS via " | " (not TC_MULTI, which uses "|")
+    // Support multiple accepted keys for MC/MS/SELECT_IN_PASSAGE via " | " (not TC_MULTI, which uses "|")
     if (
       responseType !== "TC_MULTI" &&
       typeof correctKey === "string" &&
