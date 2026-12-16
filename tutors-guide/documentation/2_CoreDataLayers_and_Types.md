@@ -49,7 +49,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 
 - **Dependencies & Imports:** None.
 
-- **Key Logic & Edge Cases:** Strict configuration decoupling enables dynamic testing behavior—for instance, GRE quant sections lock into `"gre-basic"` and `"quant-comparison"`, SAT Math sections load `"desmos-graphing"` and `"single-column"`, and AP CS sections configure `"ap-csa-java"` or `"ap-csp-ref"` reference sheets.
+- **Key Logic & Edge Cases:** Strict configuration decoupling enables dynamic testing behavior—for instance, GRE quant sections lock into `"gre-basic"` and `"single-column"` (with per-question `"quant-comparison"` overrides), SAT Math sections load `"desmos-graphing"` and `"single-column"`, and AP CS sections configure `"ap-csa-java"` or `"ap-csp-ref"` reference sheets.
 
 ---
 
@@ -74,11 +74,11 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `LinearCurveMapping`, `APGradeCutoffs`, `DifficultyWeightMatrix`, `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `ExamScoringConfig` (Interfaces)
 
 - **Type Definitions & Shapes:**
-  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer` (single string, number, or ordered `string[]` for `MS` / `TC_MULTI`), `prompt`, `stimulus` (unmarked passage prose or problem context, or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional `sampleSolution` (reference implementation displayed in post-test review and content previews), optional layout override (`"split" | "single" | "quant-comparison"`), GRE structured fields (`blankGroups`, `minSelections`, `maxSelections`, `quantComparison`, `isFractionEntry`), and AP CS free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`).
-  - `AdaptiveRoutingRule` & `AdaptiveStage`: Dictate dynamic stage movement (`threshold`, `onPass`, `onFail`), enabling multi-stage tests like the Digital SAT and section-adaptive GRE.
+  - `QuestionFrontmatter`: Contains parsed frontmatter per question, including `id`, `correctAnswer` (single string, number, or ordered `string[]` for `MS` / `TC_MULTI`), `prompt`, `stimulus` (unmarked passage prose, Analytical Writing issue statement, or problem context, or fallback `passage`), `domain`, `skill`, `difficulty` (`"Easy" | "Medium" | "Hard"`), `explanation`, optional `sampleSolution` (reference implementation displayed in post-test review and content previews), optional layout override (`"split" | "single" | "quant-comparison"`), GRE structured fields (`blankGroups`, `minSelections`, `maxSelections`, `quantComparison`, `isFractionEntry`), and free-response fields (`starterCode`, `codeLanguage`, `pprCodeSnippet`, `maxCharacters`, `points`, `subPartLabel`, `subParts`).
+  - `AdaptiveRoutingRule` & `AdaptiveStage`: Dictate dynamic stage movement (`threshold`, `onPass`, `onFail`, and optional multi-tier `tiers` array), enabling multi-stage tests like the Digital SAT and section-adaptive GRE.
   - `DifficultyWeightMatrix` & `AdaptiveScoringConfig`: Configure module-tier item weights (`routing`, `hard`, `easy` $\times$ `Easy`, `Medium`, `Hard`), domain-specific normalized ability equating curves (`domainCurves`), and raw branch overrides (`branchRawCurves`).
   - `ExamScoringConfig`: Controls the evaluation engine strategy (`scaleType`: `"SAT_ADAPTIVE" | "SAT_LINEAR" | "ACT_CONCORDANCE" | "AP_WEIGHTED" | "GRE_SECTION" | "ACADEMIC_MASTERY"`), optional `percentileTable` overrides, `adaptiveConfig`, section multipliers (`apWeights`), GRE curves (`greConfig`), and raw-to-scaled mappings (`curves`).
-  - `FrqSubPartDefinition` & `FrqRubricCriterion`: Define structured free-response sub-parts (`label`, `points`, `rubricNotes`) and atomic single-point scoring criteria (`id`, `description`, `points`, `expectedLatex`, `numericTolerance`, `requiredUnits`, `requiresJustification`, `allowConsequentialCarryover`) parsed from section Markdown frontmatter for deterministic CAS checking and human/AI rubric evaluation.
+  - `FrqSubPartDefinition` & `FrqRubricCriterion`: Define structured free-response sub-parts (`label`, `points`, `rubricNotes`) and atomic scoring criteria (`id`, `description`, `points`, `expectedLatex`, `numericTolerance`, `requiredUnits`, `requiresJustification`, `allowConsequentialCarryover`) parsed from section Markdown frontmatter for deterministic CAS checking and human/AI rubric evaluation.
 
 - **Dependencies & Imports:** `SectionExamConfig`, `SupportedExamCategory` from `./examConfig`.
 
@@ -96,8 +96,8 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `TestShellLayoutProps` (Interface)
 
 - **Type Definitions & Shapes:**
-  - `TestShellExamState`: Tracks real-time test execution state (`currentIndex`, `totalQuestions`, `secondsRemaining`, `syncStatus`, `activeQuestion`, `activeAnswer`, `answers` dictionary, cross-out state, TTS playback status, and active accommodations).
-  - `TestShellExamActions`: Standardized action handlers dispatched by shell controls (`selectOption`, `setFrqAnswer`, `toggleEliminateOption`, `toggleFlag`, `toggleCrossOut`, `toggleCalculator`, `openFormulaSheet`, `toggleTTS`, `openReviewModal`).
+  - `TestShellExamState`: Tracks real-time test execution state (`currentIndex`, `totalQuestions`, `secondsRemaining`, `syncStatus`, `activeQuestion`, `activeAnswer`, `answers` dictionary, `navigationHistory`, cross-out state, TTS playback status, and active accommodations).
+  - `TestShellExamActions`: Standardized action handlers dispatched by shell controls (`selectOption`, `setFrqAnswer`, `commitFrqAnswer`, `toggleEliminateOption`, `toggleFlag`, `toggleCrossOut`, `toggleCalculator`, `openFormulaSheet`, `toggleTTS`, `openReviewModal`, `submitSection`, `quitWithSave`).
   - `TestShellLayoutProps`: Unified prop interface fed into category adapters (`SATLayoutAdapter`, `ACTLayoutAdapter`, `APLayoutAdapter`, `GRELayoutAdapter`), binding test content, config, state, and handlers.
 
 - **Dependencies & Imports:**
@@ -125,7 +125,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 - **Type Definitions & Shapes:**
   - `EnrichedResponseItem`: Blends student response choices with question frontmatter (`domain`, `skill`, `difficulty`, `explanation`, `sampleSolution`, `passageText`) alongside behavioral telemetry (`timeSpentOnResponse`, `usedCalculator`, `changedAnswer`).
   - `SectionResultData`: Captures section totals, raw and scaled scores, remaining time, and `navigationHistory` step timestamps (`{ time: number; qIdx: number }[]`).
-  - `AdaptiveTrajectoryData`: Details multi-stage routing results (baseline section vs. routed tier `"hard" | "easy"`, raw counts, composite scores).
+  - `AdaptiveTrajectoryData`: Details multi-stage routing results (baseline section vs. routed tier `"hard" | "medium" | "easy"`, raw counts, composite scores).
   - `CATEGORY_PACING_TARGETS`: Target pacing benchmarks in seconds per question across SAT (RW: 71s, Math: 95s), ACT (English: 36s, Math: 60s, Reading/Science: 52s), GRE, and AP Calc.
 
 - **Dependencies & Imports:** `Category`, `QuestionType` from `@prisma/client`.
@@ -159,13 +159,24 @@ This section provides a comprehensive breakdown of the application's foundationa
   - `DirectionsProps`, `ReviewProps`, `IntermissionProps`, `TransitionProps`, `ExamPresentationTheme` (Interfaces)
 
 - **Type Definitions & Shapes:**
+  - `DirectionsProps`: Receives `category: SupportedExamCategory`, `testTitle`, `sectionTitle`, `questionCount`, `timeLimitSeconds`, `config: SectionExamConfig`, `isResuming?`, optional GRE section-context fields (`sectionOrder?`, `totalSections?`, `isFirstSectionOfTest?`, `sectionStructureSummary?`), and `onBeginSection: () => void`.
+  - `ReviewProps`: Controls section review overlays (`isOpen`, `onClose`, `onSubmit`, `isSubmitting?`, `category?`, `sectionTitle?`, `testId?`, `sectionId?`, `questions`, `answers`, `onJumpToQuestion`).
+  - `IntermissionProps`: Controls scheduled break views (`testId?`, `category: SupportedExamCategory`, `remainingSeconds?`, `formattedTime`, `isMounted`, `onResumeEarly: () => void`).
+  - `TransitionProps`: Controls module transition overlays (`category: SupportedExamCategory`, `testTitle?`, `sectionTitle?`).
   - `ExamPresentationTheme`: Bundles `Directions?: React.FC<DirectionsProps> | null`, `Shell: React.FC<TestShellLayoutProps>`, `Review: React.FC<ReviewProps>`, `Intermission?: React.FC<IntermissionProps>`, `Transition?: React.FC<TransitionProps>`, and `autoStartSection?: boolean` (when `true`, launches directly into the section shell without a blocking directions screen).
+
+- **Dependencies & Imports:**
+  - `SupportedExamCategory`, `SectionExamConfig` from `./examConfig`
+  - `TestShellLayoutProps` from `./examLayout`
+  - `QuestionFrontmatter` from `./content`
+
+- **Key Logic & Edge Cases:** Preserves strict `SupportedExamCategory` parameter typing across `DirectionsProps`, `IntermissionProps`, and `TransitionProps` so contravariant function assignments in `components/exam/presentationRegistry.ts` compile cleanly under `strictFunctionTypes`.
 
 ---
 
 ### `types/nerdamer.d.ts`
 
-- **Purpose & Scope:** Ambient TypeScript module declarations for the `nerdamer` Computer Algebra System library and its submodules (`nerdamer/Algebra`, `nerdamer/Calculus`, `nerdamer/Solve`) used by `lib/frq/casVerifier.ts`.[cite: 29, 30]
+- **Purpose & Scope:** Ambient TypeScript module declarations for the `nerdamer` Computer Algebra System library and its submodules (`nerdamer/Algebra`, `nerdamer/Calculus`, `nerdamer/Solve`) used by `lib/frq/casVerifier.ts`.
 
 ---
 
@@ -281,7 +292,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 #### `SkillReviewProgress`
 
 - **Purpose:** Database-backed persistence for the student's **Missed Concepts, Rules & Study Checklist**, supporting cross-device sync, temporal completion tracking, and read-only tutor observability.
-- **Fields:** `id`, `profileId` (FK to `Profile`, `onDelete: Cascade`), `testId` (FK to `Test`, `onDelete: Cascade`), `skillKey` (`"${domainName}\vert{}\vert{}\vert{}${skillName}"`), `domainName`, `skillName`, `isReviewed` (`Boolean`, default `true`), `firstCompletedAt` (`DateTime`, preserved across re-toggles), `lastCompletedAt` (`DateTime`, updated on each completion), `updatedAt`.
+- **Fields:** `id`, `profileId` (FK to `Profile`, `onDelete: Cascade`), `testId` (FK to `Test`, `onDelete: Cascade`), `skillKey` (`"${domainName}|||${skillName}"`), `domainName`, `skillName`, `isReviewed` (`Boolean`, default `true`), `firstCompletedAt` (`DateTime`, preserved across re-toggles), `lastCompletedAt` (`DateTime`, updated on each completion), `updatedAt`.
 - **Constraints:** `@@unique([profileId, testId, skillKey])` and `@@index([profileId, testId])`.
 
 ---
@@ -300,7 +311,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 
 - **Purpose:** Stores uploaded full-page handwritten document scans or typed FRQ metadata and student context.
 
-- **Fields:** `id`, `status` (`FrqSubmissionStatus`), `fullSheetUrl` (`String?`, optional for typed AP CS FRQs), `storageKey`, `mimeType`, `fileSizeBytes`, `deskewedSheetUrl`, `processingError`, `pprSnapshot` (`String?`, optional student PPR context), `pageNumber` (page 1 vs. 2 indexing), `detectedExamCode`, `detectedQuestion`, foreign keys to `Profile`, `Test`, `Section`, `questionId`, and `captureSessionId`.
+- **Fields:** `id`, `status` (`FrqSubmissionStatus`), `fullSheetUrl` (`String?`, optional for typed AP CS and GRE AWA FRQs), `storageKey`, `mimeType`, `fileSizeBytes`, `deskewedSheetUrl`, `processingError`, `pprSnapshot` (`String?`, optional student PPR context), `pageNumber` (page 1 vs. 2 indexing; `0` for typed FRQs), `detectedExamCode`, `detectedQuestion`, foreign keys to `Profile`, `Test`, `Section`, `questionId`, and `captureSessionId`.
 
 - **Constraints:** `@@unique([profileId, testId, sectionId, questionId, pageNumber])` guarantees deduplication per page.
 

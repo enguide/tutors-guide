@@ -22,10 +22,6 @@ This document provides a comprehensive structural overview of the standardized t
 
 ## 2. Directory Architecture Map
 
-## 2. Directory Architecture Map
-
-## 2. Directory Architecture Map
-
 ```text
 ├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews, site admin CRUD)
 ├── app/                 # Next.js App Router (pages, nested layouts, API routes)
@@ -39,16 +35,18 @@ This document provides a comprehensive structural overview of the standardized t
 │   ├── reset-password/  # Token-verified password reset completion page
 │   ├── scan/            # Mobile optical capture & QR ingestion flow
 │   ├── settings/        # Account preferences, 2FA security, and mentor management
-│   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId])
+│   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId], break, results)
 │   ├── tgadmin/         # Role-separated portal (Site Admin Console, Org Admin Pools, Tutor Roster, FRQ Audit, FRQ Sandbox, Content Preview)
-│   ├── globals.css      # Global Tailwind CSS variables, theme tokens, and .bluebook-code-theme styles
+│   ├── globals.css      # Global Tailwind CSS variables, theme tokens, .bluebook-code-theme, and .gre-theme styles
 │   ├── layout.tsx       # Root application shell, fonts, and global providers
 │   └── page.tsx         # Public landing / storefront entry page
 ├── components/          # Reusable React UI component library
 │   ├── analytics/       # Data visualization, pacing grids, accuracy charts, timelines, study checklists
 │   ├── checkout/        # Embedded Stripe checkout form & tier selection UI
 │   ├── dashboard/       # Diagnostic widgets, prep momentum, score target gauges
-│   ├── exam/            # Core test engine (shells, layouts, modals, BluebookTextInput, FRQ runner)
+│   ├── exam/            # Core test engine (shells, presentationRegistry, BluebookTextInput, QuestionOptions, FRQ runner)
+│   │   ├── shells/      # Category layout adapters (sat/, act/, ap/, gre/ including GREViewportStage, GREHeader, GREWritingEditor, GRESelectInPassage, GREEndOfSectionScreen)
+│   │   └── themes/      # Intermission & module transition overlays (sat/, act/, gre/GREModuleTransition, base/)
 │   ├── mentorship/      # Tutor-student linking & consent UI cards
 │   ├── navigation/      # Role-aware student and staff inspection navigation bars
 │   ├── scanner/         # Mobile camera capture view & optical quality indicators
@@ -95,14 +93,14 @@ This document provides a comprehensive structural overview of the standardized t
 
 ### A. Dynamic Exam Runner Engine (`app/tests/`, `components/exam/`, `lib/adaptive/`)
 
-* **Multi-Program Shell Architecture:** Houses tailored interface shells mimicking the actual testing interfaces for **SAT** (Bluebook-style), **ACT** (TestNav), **AP Examinations** (**AP Calculus**, **AP Computer Science A**, and **AP Computer Science Principles** via the Bluebook AP layout with direct section start, `APDirectionsModal`, in-canvas `APCheckYourWorkScreen`, `BluebookTextInput` for typed code/prose responses, and test-wide end-of-exam `SectionCaptureModal` for handwritten FRQs), and **GRE** (ETS PowerPrep). Adapters (`SATLayoutAdapter`, `ACTLayoutAdapter`, `APLayoutAdapter`, `GRELayoutAdapter`) standardize interface mechanics around unified layouts (`SplitPassageLayout`, `SingleColumnLayout`).
-* **Distraction-Free Typed Inputs (`BluebookTextInput`):** Provides dedicated modes for `prose` (rich-text editor with bold, italic, underline, special symbols, clipboard actions, undo/redo, and character count), `code` (monospace editor with 4-space `Tab`/`Shift+Tab` indentation), and `grid-in`, while suppressing spellcheck, autocomplete, writing suggestions, and browser/extension text assistance.
-* **Adaptive Multi-Stage Branching:** Managed by `lib/adaptive/branchingController.ts`. Specifically configured for tests like the Digital SAT (`sat-diagnostic-adaptive-1`), orchestrating transitions from Routing Module 1 (`m1`) to Easy (`m2-easy`) or Hard (`m2-hard`) Section 2 variants based on real-time routing performance.
+* **Multi-Program Shell Architecture:** Houses tailored interface shells mimicking the actual testing interfaces for **SAT** (Bluebook-style), **ACT** (TestNav), **AP Examinations** (**AP Calculus**, **AP Computer Science A**, and **AP Computer Science Principles** via the Bluebook AP layout with direct section start, `APDirectionsModal`, in-canvas `APCheckYourWorkScreen`, `BluebookTextInput` for typed code/prose responses, and test-wide end-of-exam `SectionCaptureModal` for handwritten FRQs), and **GRE** (ETS PowerPrep `1024 × 768` fixed viewport stage with `GREDirectionsScreen`, two-card `GREWritingEditor` for Analytical Writing `FRQ_PROSE`, inline `GRESelectInPassage` sentence selection, centered Quantitative Comparison and Numeric Entry layouts, `GREReviewScreen`, `GREEndOfSectionScreen`, and `GREModuleTransition`). Adapters (`SATLayoutAdapter`, `ACTLayoutAdapter`, `APLayoutAdapter`, `GRELayoutAdapter`) and `presentationRegistry.ts` standardize interface mechanics around unified contracts (`TestShellLayoutProps`, `ExamPresentationTheme`).
+* **Distraction-Free Typed Inputs (`BluebookTextInput` & `GREWritingEditor`):** `BluebookTextInput` provides dedicated modes for `prose` (rich-text editor with bold, italic, underline, special symbols, clipboard actions, undo/redo, and character count), `code` (monospace editor with 4-space `Tab`/`Shift+Tab` indentation), and `grid-in`, while `GREWritingEditor` provides the ETS Analytical Writing plain-text editor with `Cut`/`Paste`/`Undo`/`Redo` controls—both suppressing spellcheck, autocomplete, writing suggestions, and browser/extension text assistance.
+* **Adaptive Multi-Stage Branching:** Managed by `lib/adaptive/branchingController.ts`. Supports both 2-tier multistage adaptive exams like the Digital SAT (`sat-diagnostic-adaptive-1`: Module 1 routing to Easy/Hard Module 2) and 5-section 3-tier section-adaptive GRE forms (`gre-diagnostic-adaptive-1`: Section 1 Analytical Writing `FRQ_PROSE` $\to$ Section 2 Verbal Routing $\to$ Section 3 Verbal Easy/Medium/Hard $\to$ Section 4 Quantitative Routing $\to$ Section 5 Quantitative Easy/Medium/Hard).
 * **Resilient State Persistence:** Driven by `app/api/exam/sync/route.ts`, `actions/completeTestSection.ts`, and `SectionCheckpoint` records in Prisma, pairing `localStorage` buffering and offline retry queues with non-blocking REST syncs to prevent state loss during network drops or accidental page reloads.
 
-### B. Free Response Question (FRQ) Ingestion, Typed Editors & Audit Pipeline (`app/scan/`, `actions/frq*`, `components/exam/BluebookTextInput.tsx`, `lib/cv/`, `lib/frq/`)
+### B. Free Response Question (FRQ) Ingestion, Typed Editors & Audit Pipeline (`app/scan/`, `actions/frq*`, `components/exam/BluebookTextInput.tsx`, `components/exam/shells/gre/GREWritingEditor.tsx`, `lib/cv/`, `lib/frq/`)
 
-* **Typed AP CS Free-Response Pipeline (`FRQ_CODE` & `FRQ_PROSE`):** Captures student code and prose responses directly in `BluebookTextInput`, stores nullable `cropUrl` sub-part records (`FrqSubCrop`) with typed text and PPR context, and routes responses to `/tgadmin/frq-audit` (`TYPED_FRQ_GRADING`) without requiring mobile QR scanning.
+* **Typed Free-Response Pipeline (`FRQ_CODE` & `FRQ_PROSE`):** Captures AP CS student code/prose responses in `BluebookTextInput` and GRE Analytical Writing essays in `GREWritingEditor`, stores nullable `cropUrl` sub-part records (`FrqSubCrop`) with typed text and optional PPR context, and routes responses to `/tgadmin/frq-audit` (`TYPED_FRQ_GRADING`) without requiring mobile QR scanning.
 * **End-of-Exam Cross-Device Hand-Off (`FRQ_HANDWRITTEN`):** When an exam containing `FRQ_HANDWRITTEN` questions concludes, `ExamClient.tsx` launches `SectionCaptureModal.tsx` with a test-wide manifest across all FRQ sections (`getOrCreateCaptureSession({ testId })`), displaying a mobile QR pairing code alongside a real-time required-sheets checklist and desktop upload fallback.
 * **Zero-Tap Mobile Ingestion:** The student's mobile device opens `app/scan/[token]/page.tsx` (`MobileCameraContainer.tsx` + `components/scanner/MobileCameraView.tsx`) using `h-dvh` safe-area layout, a top Question/Sheet dot matrix progress tracker, a `1.2s` (`6 × 200ms`) steady-frame lock with a `50ms` 3-frame sharpest-burst capture, fiducial-guided 4-digit Code-128C (`QQPP`) barcode decoding (`lib/frq/code128.ts`, `lib/frq/manifest.ts`), automatic S3 upload on verified barcode lock, and an auto-closing completion screen (`window.close()` after 4s).
 * **Fiducial Registration & Homography Cropping:** `lib/cv/fiducials.ts` detects the 4 `8mm × 8mm` corner registration targets (using white-paper quiet-zone halos, corner area consistency, diagonal symmetry, and the Top-Left L-cutout orientation signature), while `lib/frq/cropper.ts` warps the image onto a canonical `1700 × 2200` (200 DPI US Letter) canvas and extracts individual sub-part crops.
@@ -110,11 +108,11 @@ This document provides a comprehensive structural overview of the standardized t
 
 ### C. Scoring, Reference Sheets & Curve Engine (`lib/scoring/`, `lib/formulaSheetRegistry.ts`)
 
-* **Strategy Registry Architecture (`scoringEngine.ts`):** Decouples exam evaluation into pluggable, category-specific strategies (`SAT_ADAPTIVE`, `SAT_LINEAR`, `ACT_CONCORDANCE`, `AP_WEIGHTED`, `GRE_SECTION`, and `ACADEMIC_MASTERY`), supporting `AP_CALC`, `AP_CSA`, and `AP_CSP` alongside other exam programs.
+* **Strategy Registry Architecture (`scoringEngine.ts`):** Decouples exam evaluation into pluggable, category-specific strategies (`SAT_ADAPTIVE`, `SAT_LINEAR`, `ACT_CONCORDANCE`, `AP_WEIGHTED`, `GRE_SECTION`, and `ACADEMIC_MASTERY`), supporting `AP_CALC`, `AP_CSA`, and `AP_CSP` alongside other exam programs, and excluding GRE Analytical Writing (`*-awa`) from the 260–340 Verbal + Quantitative composite calculation.
 * **Reference & Formula Sheet Registry (`formulaSheetRegistry.ts`):** Centralizes Markdown and LaTeX reference sheets (`SAT_FORMULA_SHEET`, `AP_CALCULUS_SHEET`, `AP_CSA_JAVA_QUICK_REFERENCE`, and `AP_CSP_REFERENCE_SHEET`) keyed by `formulaSheetId`.
-* **Psychometric Multistage Equating (`adaptiveScorer.ts`):** Implements item-difficulty weighting (`Easy`, `Medium`, `Hard` across routing, hard, and easy modules) and domain-specific Bluebook equating curves (`RW` vs. `Math`) with an authentic `460–610` branch overlap zone, standardized $\theta$-proxy ability metrics, and Standard Error of Measurement (SEM) bands.
+* **Psychometric Multistage Equating (`adaptiveScorer.ts`):** Implements item-difficulty weighting (`Easy`, `Medium`, `Hard` across routing, hard, and easy modules), domain-specific Bluebook equating curves (`RW` vs. `Math`) with an authentic `460–610` branch overlap zone, 3-tier GRE `130–170` branch curves (`easy`, `medium`, `hard`), standardized $\theta$-proxy ability metrics, and Standard Error of Measurement (SEM) bands.
 * **Linear & Weighted Scaling (`curveEngine.ts`, `percentileEngine.ts`):** Supports raw-to-scaled lookup interpolation, AP MC/FRQ multipliers, ACT rounded composites, GRE section-adaptive/linear scaling, and national percentile mapping.
-* **Mathematical Answer Parsing (`mathEvaluator.ts`):** Evaluates student-produced responses (grid-ins), handling fractions, equivalent decimals, negative bounds, LaTeX fractions, and multi-key tolerances without human intervention.
+* **Mathematical & Choice Answer Parsing (`mathEvaluator.ts`):** Evaluates student-produced responses (grid-ins), handling fractions, equivalent decimals, negative bounds, LaTeX fractions, and multi-key tolerances, as well as single-choice (`MC`), multi-select (`MS`), multi-blank (`TC_MULTI`), and passage-sentence (`SELECT_IN_PASSAGE`) items.
 
 ### D. Deep Analytics & Telemetry Engine (`components/analytics/`, `lib/telemetry/`)
 
@@ -140,7 +138,7 @@ This document provides a comprehensive structural overview of the standardized t
             ▼ (lib/contentLoader.ts)
     [Exam Runner Shell] ──(hooks/useTestProgress)──► [lib/telemetry/timeTracking]
             │                                                      │
-            ├──────(Typed FRQs: BluebookTextInput)                   │
+            ├──────(Typed FRQs: BluebookTextInput / GREWritingEditor)
             ├──────(Handwritten FRQs: Mobile/CV Sync)              ▼
             ▼ (/api/exam/sync & completeTestSection)    [actions/observability]
     [Prisma Postgres DB]

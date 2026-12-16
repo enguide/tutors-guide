@@ -188,7 +188,7 @@ This section covers the operational business logic layer of the application, enc
 
 ### `actions/completeTestSection.ts`
 
-- **Purpose & Scope:** The central exam completion action. Grades multiple-choice, grid-in, and free-response questions, calculates section scaled scores, deletes in-flight checkpoints, resolves multi-stage adaptive branching, sets intermission cookies, hydrates item-level difficulty metadata across completed stages, and synthesizes composite test scores.
+- **Purpose & Scope:** The central exam completion action. Grades multiple-choice, multi-select, multi-blank, select-in-passage, grid-in, and free-response questions, calculates section scaled scores, deletes in-flight checkpoints, resolves multi-stage adaptive branching, sets intermission cookies, hydrates item-level difficulty metadata across completed stages, and synthesizes composite test scores.
 
 - **Exports:**
   - `completeTestSection(payload: CompleteSectionPayload): Promise<CompleteSectionResult>`
@@ -208,20 +208,22 @@ This section covers the operational business logic layer of the application, enc
 
 - **Dependencies & Imports:**
   - `cookies` from `next/headers`, `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
-  - `evaluateAnswer` from `@/lib/scoring/mathEvaluator`.
+  - `evaluateAnswer`, `isChoiceQuestionType`, `normalizeCorrectAnswerKey` from `@/lib/scoring/mathEvaluator`.
   - `getSectionById`, `getTestMetadata` from `@/lib/contentLoader`.
   - `evaluateNextExamRoute` from `@/lib/adaptive/branchingController`.
   - `ItemScoringRecord` from `@/lib/scoring/adaptiveScorer`.
   - `calculateSectionScaledScore`, `synthesizeExamComposite` from `@/lib/scoring/scoringEngine`.
+  - `Category`, `FrqSubmissionStatus`, `Prisma`, `QuestionType` from `@prisma/client`.
 
 - **Key Logic & Edge Cases:**
   - **Role & Re-submission Guards:** Rejects submissions if user role is not `STUDENT`, or if an immutable `Result` already exists for this `[testId, profileId, sectionId]`.
+  - **Runtime `QuestionType` Enum Validation (`assertValidQuestionType`):** Validates `q.questionType` against `Object.values(QuestionType)` before building Prisma `Response` upserts so invalid or stale enum values throw a descriptive error naming the exact `questionId`.
   - **FRQ Score Aggregation:** Queries `frqSubmission` and child `FrqSubCrop` records. If FRQ crops exist, sums awarded sub-part points, concatenates sub-part transcriptions, and evaluates overall question correctness against total possible points.
   - **Dwell Time Derivation:** Computes per-question dwell times (`timeSpentOnResponse`) strictly from intervals between sequential navigation timestamps (`deriveTimeSpentFromNavigationHistory`), accounting for accommodation time multipliers.
   - **Batched Transaction Pipeline (`prisma.$transaction([...])`):** Aggregates question `Response` upserts, immutable `Result` creation, and `SectionCheckpoint` eviction into an array of deferred Prisma promises committed in a single atomic round-trip.
-  - **Adaptive Branching & Item-Weighted Composite Synthesis:** Evaluates `evaluateNextExamRoute` to route to an easy/hard second module or trigger an intermission cookie. When `isTestComplete` triggers on adaptive exams, merges in-memory `questions` metadata from the current section with `getSectionById` frontmatter from prior sections and persisted `Response` records to pass `itemRecordsBySection` into `synthesizeExamComposite`, upserting the final `TestSummary`.
-  - **Typed FRQ Audit Routing (`FRQ_CODE` & `FRQ_PROSE`):** For typed free-response items without pre-existing `FrqSubCrop` scores, initializes a `pageNumber: 0` `FrqSubmission` (`PENDING_AUDIT`) with `pprSnapshot` and upserts a `cropUrl: null` `FrqSubCrop` (`auditReason: "TYPED_FRQ_GRADING"`) populated from the question's frontmatter `criteria` or fallback rubric notes so it enters `/tgadmin/frq-audit` immediately upon section submission.
-  - **Multi-Format Choice Normalization:** Uses `isChoiceQuestionType` and `normalizeCorrectAnswerKey` from `@/lib/scoring/mathEvaluator` to grade and normalize single-choice (`MC`), multi-select (`MS`), and multi-blank (`TC_MULTI`) responses.
+  - **Adaptive Branching & Item-Weighted Composite Synthesis:** Evaluates `evaluateNextExamRoute` to route to an easy/medium/hard second module or trigger an intermission cookie. When `isTestComplete` triggers on adaptive exams, merges in-memory `questions` metadata from the current section with `getSectionById` frontmatter from prior sections and persisted `Response` records to pass `itemRecordsBySection` into `synthesizeExamComposite`, upserting the final `TestSummary`.
+  - **Typed FRQ Audit Routing (`FRQ_CODE` & `FRQ_PROSE`):** For typed free-response items (including AP CS code/prose items and GRE Analytical Writing `FRQ_PROSE` essays) without pre-existing `FrqSubCrop` scores, initializes a `pageNumber: 0` `FrqSubmission` (`PENDING_AUDIT`) with `pprSnapshot` and upserts a `cropUrl: null` `FrqSubCrop` (`auditReason: "TYPED_FRQ_GRADING"`) populated from the question's frontmatter `criteria` or fallback rubric notes so it enters `/tgadmin/frq-audit` immediately upon section submission.
+  - **Multi-Format Choice Normalization:** Uses `isChoiceQuestionType` and `normalizeCorrectAnswerKey` from `@/lib/scoring/mathEvaluator` to grade and normalize single-choice (`MC`), multi-select (`MS`), multi-blank (`TC_MULTI`), and passage-sentence (`SELECT_IN_PASSAGE`) responses via `student.selectedOptionId`.
 
 ---
 
@@ -296,7 +298,7 @@ This section covers the operational business logic layer of the application, enc
 - **Key Logic & Edge Cases:**
   - **Site Admin Exclusivity (`Role.ADMIN`):** Both `getPendingAuditCrops()` and `resolveCropAudit()` enforce `role === Role.ADMIN` (blocking `TUTOR` and `ORG_ADMIN` from viewing or grading the platform FRQ audit queue).
   - **Atomic Criterion Resolution & Parent Status Sync:** Updates `pointsAwarded`, `transcription`, `rubricBreakdown`, `reviewerNotes`, links `reviewedById`, and clears `needsHumanAudit: false`. Transitions the parent `FrqSubmission` status to `FrqSubmissionStatus.EVALUATED` once zero crops on that sheet remain flagged.
-  - **Post-Audit Score Re-Aggregation:** If the student has already finalized the exam (`Result` rows exist), re-sums all `FrqSubCrop` points and transcriptions into `Response` and `Result.scaledScore` per FRQ section and re-synthesizes `TestSummary.compositeScore` (using `category.toLowerCase()` across `ap_calc`, `ap_csa`, `ap_csp`, and other categories) before calling `revalidatePath("/tgadmin/frq-audit")`.
+  - **Post-Audit Score Re-Aggregation:** If the student has already finalized the exam (`Result` rows exist), re-sums all `FrqSubCrop` points and transcriptions into `Response` and `Result.scaledScore` per FRQ section and re-synthesizes `TestSummary.compositeScore` (using `category.toLowerCase()` across `ap_calc`, `ap_csa`, `ap_csp`, `gre`, and other categories) before calling `revalidatePath("/tgadmin/frq-audit")`.
 
 ---
 

@@ -6,7 +6,7 @@ This section covers the core runtime domain logic in `lib/`: multi-stage branchi
 
 ### `lib/adaptive/branchingController.ts`
 
-- **Purpose & Scope:** The deterministic routing engine that governs exam progression. Determines whether an exam continues linearly, branches into an adaptive Hard/Easy module (e.g., Digital SAT multistage testing), enters a scheduled intermission, or concludes the full test session.
+- **Purpose & Scope:** The deterministic routing engine that governs exam progression. Determines whether an exam continues linearly, branches into an adaptive Hard/Medium/Easy module (e.g., Digital SAT multistage testing or section-adaptive GRE), enters a scheduled intermission, or concludes the full test session.
 
 - **Exports:**
   - `evaluateNextExamRoute(metadata, currentSectionId, currentSectionRawScore, submittedSectionIds): BranchingResult`
@@ -19,14 +19,15 @@ This section covers the core runtime domain logic in `lib/`: multi-stage branchi
   - `submittedSectionIds`: `string[]` — Array of section IDs already finalized in PostgreSQL.
 
 - **Return Value / Emitted State:**
-  - `BranchingResult`: `{ nextSectionId: string | null; isIntermission: boolean; intermissionDuration: number; isTestComplete: boolean; tierSelected?: "hard" | "easy" }`.
+  - `BranchingResult`: `{ nextSectionId: string | null; isIntermission: boolean; intermissionDuration: number; isTestComplete: boolean; tierSelected?: "hard" | "medium" | "easy" }`.
 
 - **Dependencies & Imports:**
   - `TestMetadata` from `@/types/content`.
 
 - **Key Logic & Edge Cases:**
-  - **Module 1 Baseline Routing:** If `currentSectionId` matches an adaptive baseline stage (`st.sectionId`), compares `currentSectionRawScore >= stage.routing.threshold`. If passed, routes to `stage.routing.onPass` (Hard tier); otherwise routes to `stage.routing.onFail` (Easy tier).
-  - **Module 2 Inter-Stage Transitions:** If the completed section is a routed branch target (`onPass` or `onFail`), it looks up the next sequential stage (`stageIndex + 1`). If another stage exists (e.g., transition from Reading & Writing to Math), it routes to that stage's baseline Section 1; if no stages remain, it sets `isTestComplete: true`.
+  - **Module 1 Baseline Routing:** If `currentSectionId` matches an adaptive baseline stage (`st.sectionId`), evaluates multi-tier `stage.routing.tiers` (sorted descending by `minScore`, e.g., GRE Easy / Medium / Hard) when present, or falls back to 2-tier `currentSectionRawScore >= stage.routing.threshold` (`onPass` vs. `onFail`).
+  - **Module 2 Inter-Stage Transitions:** If the completed section is a routed branch target (`onPass`, `onFail`, or a `tiers[].targetSectionId`), looks up the next sequential stage (`stageIndex + 1`). If another stage exists (e.g., transition from Reading & Writing to Math, or GRE Verbal to GRE Quantitative), routes to that stage's baseline section; if no stages remain, sets `isTestComplete: true`.
+  - **Unscored Prelude Sections (e.g., GRE Analytical Writing):** Linear sections preceding the first adaptive stage (such as `gre-t1-awa`) advance sequentially via `metadata.sections` into Stage 1's routing module.
   - **Intermission Scheduling:** Reads `hasIntermissionAfter` and `intermissionDuration` (defaulting to 600s / 10 minutes) directly from the manifest section definition to flag breaks.
   - **Linear Fallback:** If the exam is not adaptive, locates the current section's index in `metadata.sections` and advances to `sections[currentIndex + 1]`, concluding when all sections are present in `submittedSectionIds`.
 
@@ -179,7 +180,6 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
 - **Key Logic & Edge Cases:**
   - **Two-Slot Sheet Pagination:** Maps `FRQ_HANDWRITTEN` sub-parts (`A, B, C, D...`) onto 2-slot physical sheets (`pageNumber = Math.floor(idx / 2) + 1`, `slotIndex = idx % 2`) with composite keys (`{sectionId}::{questionId}::p{pageNumber}`).
-  - **Multi-Format Code Parsing & Validation:** `parseSelfDescribingSheetQr` parses 4-digit Code-128C `QQPP` strings (`"0101"`), pipe-delimited strings, and legacy semicolon key-value QR strings; `matchQrAgainstManifest` resolves sequential booklet page numbers (`1..12`) back to question-relative sheet indices (`1` or `2`) and flags `WRONG_FORM` or `NOT_IN_TEST` mismatches.
   - **Atomic Question Grouping (`parentQuestionId`):** Groups flattened atomic FRQ sub-part items sharing `parentQuestionId` onto a single physical `ManifestQuestion` and records `atomicQuestionId` on each `ManifestSubPart` before paginating two sub-parts per physical sheet.
   - **Multi-Format Code Parsing & Validation:** `parseSelfDescribingSheetQr` parses 4-digit Code-128C `QQPP` strings (`"0101"`), 3- and 4-segment pipe-delimited strings (`formId|questionNumber|pageNumber` and `formId|sectionId|questionNumber|pageNumber`), and legacy semicolon key-value QR strings; `matchQrAgainstManifest` resolves sequential booklet page numbers (`1..12`) back to question-relative sheet indices (`1` or `2`) and flags `WRONG_FORM` or `NOT_IN_TEST` mismatches.
 
@@ -257,7 +257,7 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
 ### `lib/scoring/adaptiveScorer.ts`
 
-- **Purpose & Scope:** Psychometric multistage adaptive scoring engine for the Digital SAT (and section-adaptive GRE). Computes difficulty-weighted ability scores across routing and branched modules and maps normalized ability onto Bluebook-calibrated 200–800 domain scales.
+- **Purpose & Scope:** Psychometric multistage adaptive scoring engine for the Digital SAT and section-adaptive GRE. Computes difficulty-weighted ability scores across routing and branched modules and maps normalized ability onto calibrated 200–800 (SAT) or 130–170 (GRE) domain scales.
 
 - **Exports:**
   - `calculateSATDomainScore(params): SATDomainCalculationResult`
@@ -267,12 +267,12 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - Interfaces: `ItemScoringRecord`, `StageScoreSummary`, `AdaptiveScoreSynthesis`, `SATDomainCalculationResult`
 
 - **Parameters / Inputs:**
-  - `metadata`: `TestMetadata` — Contains `stages`, routing thresholds (`threshold`, `onPass`, `onFail`), and optional `scoring.adaptiveConfig`.
+  - `metadata`: `TestMetadata` — Contains `stages`, routing thresholds (`threshold`, `onPass`, `onFail`, or `tiers`), and optional `scoring.adaptiveConfig`.
   - `resultsMap`: `Map<string, { numCorrect: number; totalQuestions: number }>` — Section-level raw counts.
   - `itemRecordsBySection?`: `Map<string, ItemScoringRecord[]>` — Optional item-level correctness, `difficulty`, and `domain` records.
 
 - **Return Value / Emitted State:**
-  - `AdaptiveScoreSynthesis`: `{ compositeScore, stageSummaries, trajectoryDescription }`, where each `StageScoreSummary` includes `domainScore` (200–800), `routedTier` (`"hard" | "easy"`), `domainKey` (`"rw" | "math" | "general"`), `weightedEarned`, `weightedMax`, `normalizedAbility` (0–100), `abilityTheta` (-3.00 to +3.00 IRT-proxy), and `equatingBand` (SEM interval).
+  - `AdaptiveScoreSynthesis`: `{ compositeScore, stageSummaries, trajectoryDescription }`, where each `StageScoreSummary` includes `domainScore` (200–800 for SAT; 130–170 for GRE), `routedTier` (`"hard" | "medium" | "easy"`), `domainKey` (`"rw" | "math" | "general"`), `weightedEarned`, `weightedMax`, `normalizedAbility` (0–100), `abilityTheta` (-3.00 to +3.00 IRT-proxy), and `equatingBand` (SEM interval).
 
 - **Dependencies & Imports:**
   - `AdaptiveDomainCurveSet`, `AdaptiveScoringConfig`, `DifficultyWeightMatrix`, `QuestionDifficulty`, `TestMetadata` from `@/types/content`.
@@ -311,6 +311,7 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
 - **Key Logic & Edge Cases:**
   - **Strategy Registry Dispatch:** Resolves `metadata.scoring.scaleType` (with category-based fallback) to dedicated handlers: `satAdaptiveStrategy` (`SAT_ADAPTIVE` / `SAT_LINEAR`), `actConcordanceStrategy` (`ACT_CONCORDANCE`), `apWeightedStrategy` (`AP_WEIGHTED`, supporting `AP_CALC`, `AP_CSA`, and `AP_CSP` 1–5 composite cutoffs), `greSectionStrategy` (`GRE_SECTION`, supporting both multistage adaptive and linear 130–170 forms), and `academicMasteryStrategy` (`ACADEMIC_MASTERY`).
+  - **GRE Analytical Writing Exclusion (`isGreAwaSection`):** Filters out `*-awa` sections inside `greSectionStrategy` and returns `null` from `calculateSectionScaledScore` for GRE Analytical Writing sections so the 0–6 human-graded essay score is tracked independently via `FrqSubCrop` and never inflates or distorts the 260–340 Verbal + Quantitative composite score.
   - **Strict Type Safety:** Enforces `APGradeCutoffs` typing for AP 1–5 composite cutoffs and supports form-level `percentileTable` overrides via `lookupPercentile`.
 
 ---
@@ -331,9 +332,10 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 - **Key Logic & Edge Cases:**
   - **Fail-Closed Lifecycle Resolution (`resolveTestStatus`):** Returns `"published"` **only** when `metadata.status` is explicitly `"published"`, `"archived"` when `"archived"`, and defaults all omitted or unrecognized values to `"draft"` so unfinished exams are never accidentally exposed to students.
   - **Cross-Request `"use cache"` Caching:** Marks `getTestMetadata`, `getSectionContent`, `getSectionById`, `discoverAllContent`, and `getAllAvailableTests` with Next.js `"use cache"` to eliminate uncached filesystem I/O warnings during Next.js 16 navigation.
-  - **Sample AP CS Exams (`content/tests/`):**
+  - **Sample AP CS & GRE Exams (`content/tests/`):**
     - `content/tests/ap_csa/ap-csa-sample-1/`: Abridged AP CSA mock test (`s1-mc.md` Java MCQs + `s2-frq.md` `FRQ_CODE` Java method completion items with `starterCode` and `ap-csa-java` quick reference sheet).
     - `content/tests/ap_csp/ap-csp-sample-1/`: Abridged AP CSP mock test (`s2-wr.md` combining `FRQ_PROSE` Create PT written responses with `pprCodeSnippet` and an `FRQ_CODE` code input sandbox question).
+    - `content/tests/gre/gre-diagnostic-adaptive-1/`: 5-section section-adaptive GRE diagnostic (`awa.md` Analytical Writing `FRQ_PROSE`, `verbal-s1-routing.md`, `verbal-s2-{easy,medium,hard}.md`, `quant-s1-routing.md`, and `quant-s2-{easy,medium,hard}.md`).
 
 ---
 
@@ -414,7 +416,7 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
 ### `lib/scoring/mathEvaluator.ts`
 
-- **Purpose & Scope:** Deterministic answer normalizer and evaluator supporting single-choice (`MC`), multi-select (`MS`), multi-blank (`TC_MULTI`), numeric/algebraic free-response (`FR`), and multi-key answer specifications.
+- **Purpose & Scope:** Deterministic answer normalizer and evaluator supporting single-choice (`MC`), passage-sentence (`SELECT_IN_PASSAGE`), multi-select (`MS`), multi-blank (`TC_MULTI`), numeric/algebraic free-response (`FR`), and multi-key answer specifications.
 
 - **Exports:**
   - `isChoiceQuestionType(type?: string | null): type is ChoiceQuestionType`
@@ -422,10 +424,10 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - `normalizeCorrectAnswerKey(questionType: string, correctAnswer): string`
   - `parseMathValue(raw: string | number | null | undefined): number | null`
   - `evaluateAnswer(responseType: EvaluableQuestionType, userAnswer?, correctKey?): boolean`
-  - Types: `ChoiceQuestionType` (`"MC" | "MS" | "TC_MULTI"`), `EvaluableQuestionType` (`ChoiceQuestionType | "FR"`)
+  - Types: `ChoiceQuestionType` (`"MC" | "MS" | "TC_MULTI" | "SELECT_IN_PASSAGE"`), `EvaluableQuestionType` (`ChoiceQuestionType | "FR"`)
 
 - **Key Logic & Edge Cases:**
-  - **Canonical Choice Serialization:** Normalizes `MC` to uppercase letter (`"A"`), `MS` to deduplicated alphabetically sorted CSV (`"A,C,E"`), and `TC_MULTI` to positional pipe-delimited tuples (`"B|E|G"`), rejecting incomplete blank tuples (`""`).
+  - **Canonical Choice Serialization:** Normalizes `MC` and `SELECT_IN_PASSAGE` to uppercase identifiers (`"A"`, `"S2"`), `MS` to deduplicated alphabetically sorted CSV (`"A,C,E"`), and `TC_MULTI` to positional pipe-delimited tuples (`"B|E|G"`), rejecting incomplete blank tuples (`""`).
   - **Numeric, Fraction & LaTeX Parsing:** Parses integers, comma-grouped numbers (`"1,200"`), negative/standard fractions (`"-3/4"`), and `\frac{a}{b}` / `\dfrac{a}{b}` expressions, comparing within a `0.0001` floating-point tolerance and splitting alternative keys on `" | "` or `" OR "`.
 
 ---

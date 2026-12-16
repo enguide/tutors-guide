@@ -1,6 +1,6 @@
 # Technical Documentation: Analytics, UI Components & Staff Interfaces
 
-This section covers the post-exam diagnostics experience, interactive data visualization layer (`components/analytics/`), staff FRQ audit and sandbox interfaces (`app/tgadmin/frq-*`), and theme-adaptive code presentation styles (`app/globals.css`).
+This section covers the post-exam diagnostics experience, interactive data visualization layer (`components/analytics/`), staff FRQ audit and sandbox interfaces (`app/tgadmin/frq-*`), and theme-adaptive presentation styles (`app/globals.css`).
 
 ---
 
@@ -18,9 +18,9 @@ This section covers the post-exam diagnostics experience, interactive data visua
   - `responses`: `EnrichedResponseItem[]` — Item-level student responses enriched with frontmatter metadata.
   - `adaptiveTrajectory?`: `AdaptiveTrajectoryData | null` — Multi-stage adaptive routing summaries.
   - `stickyTopClass?`: `string` — Sticky offset class docking the controller bar beneath the active navbar (defaults to `"top-16"`).
-  - `pendingAuditSectionIds?: string[]` — Sections with unreviewed handwritten or typed FRQs excluded from error analysis.
-  - `initialSkillReviews?: SkillReviewRecord[]` — PostgreSQL-hydrated `SkillReviewProgress` records for the target student.
-  - `readOnlyChecklist?: boolean` — `true` when inspected by a `TUTOR` or `ADMIN` via `?studentId=...`.
+  - `pendingAuditSectionIds?`: `string[]` — Sections with unreviewed handwritten or typed FRQs excluded from error analysis.
+  - `initialSkillReviews?`: `SkillReviewRecord[]` — PostgreSQL-hydrated `SkillReviewProgress` records for the target student.
+  - `readOnlyChecklist?`: `boolean` — `true` when inspected by a `TUTOR` or `ADMIN` via `?studentId=...`.
   - `initialTab?: AnalyticsTab` — Supports deep-linking directly into `?tab=action-plan` or `?tab=review` from the student dashboard.
 - **Dependencies & Imports:**
   - `UnifiedAnalyticsDashboard` from `@/components/analytics/UnifiedAnalyticsDashboard`.
@@ -80,7 +80,7 @@ This section covers the post-exam diagnostics experience, interactive data visua
   - `Clock` from `lucide-react`.
 - **Key Logic & Edge Cases:**
   - **Breakpoint Stability (`useDesktopBreakpoint`):** Uses `window.matchMedia("(min-width: 1024px)")` rather than raw `window.resize` listeners so mobile address-bar expansion/retraction during vertical scrolling (which mutates `innerHeight`) never triggers unnecessary re-renders or animation replays.
-  - **Category-Aware Scorecard & SAT Module Abbreviations:** Dynamically formats composite/overall scores across `SAT` (`/1600` + stage summaries), `ACT` (`/36`), `AP_CALC` / `AP_CSA` / `AP_CSP` (`/5` + raw points), `GRE` (`/340`), and `ACADEMIC` (`%` + `pts earned`), abbreviating SAT section tabs (`RW1`, `RW2`, `M1`, `M2`) for compact horizontal fit.
+  - **Category-Aware Scorecard & SAT Module Abbreviations:** Dynamically formats composite/overall scores across `SAT` (`/1600` + stage summaries), `ACT` (`/36`), `AP_CALC` / `AP_CSA` / `AP_CSP` (`/5` + raw points), `GRE` (`/340` Verbal + Quantitative composite alongside section-level `130–170` scores), and `ACADEMIC` (`%` + `pts earned`), abbreviating SAT section tabs (`RW1`, `RW2`, `M1`, `M2`) for compact horizontal fit.
   - **Dynamic Pacing Corridor & Outlier Clamping:** Computes per-question `targetPacingSeconds` (factoring in accommodation `timeMultiplier`), renders a `0.65×–1.5×` target zone (`ReferenceArea`) and dashed target line (`ReferenceLine`), and clamps dwell-time outliers at `2.5×` target pace (`timeAxisCap`, rounded to the nearest `10s`) while preserving exact unclamped seconds in hover tooltips.
   - **Responsive Bar Orientation & Below-Chart Legend:** Renders a horizontal `<BarChart>` (`initialDimension={{ width: 960, height: 300 }}`) on desktop (`lg+`) and a vertical `<BarChart>` (`Q1`–`Qn` along the Y-axis, `30px` row step) on mobile/tablet, with the Correct/Missed legend strip anchored below the chart.
   - **Section-Synchronized Bottom Row:** Renders a 1/3-width `Question Navigation Timeline` (`stepAfter` `<LineChart>`) beside a 2/3-width `<TopicSkillAccuracyAccordion responses={activeResponses} />` on `lg+` viewports (stacked on mobile), both synchronized to the active scorecard section tab.
@@ -145,11 +145,11 @@ This section covers the post-exam diagnostics experience, interactive data visua
 
 ---
 
-## 5. Staff FRQ Audit, Sandbox & Code Presentation Styling
+## 5. Staff FRQ Audit, Sandbox & Scoped Theme Presentation Styling
 
 ### `app/tgadmin/frq-audit/page.tsx` & `app/tgadmin/frq-audit/AuditQueueClient.tsx`
 
-- **Purpose & Scope:** Site Admin (`Role.ADMIN`) human-grading workspace supporting handwritten crop review (`FRQ_HANDWRITTEN`), typed code review (`FRQ_CODE` rendered in a monospace `<pre><code>` panel), typed prose review (`FRQ_PROSE`), and Personalized Project Reference (`pprSnapshot`) context display.
+- **Purpose & Scope:** Site Admin (`Role.ADMIN`) human-grading workspace supporting handwritten crop review (`FRQ_HANDWRITTEN`), typed code review (`FRQ_CODE` rendered in a monospace `<pre><code>` panel), typed prose review (`FRQ_PROSE`, including AP CSP written responses and GRE Analytical Writing essays), and Personalized Project Reference (`pprSnapshot`) context display.
 - **Key Logic & Edge Cases:**
   - **Theme-Token Contrast Adaptation:** Uses semantic CSS variables (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`) across `FrqAuditPage` and `AuditQueueClient` and renders rubric checklist descriptions directly with `text-foreground` / `text-emerald-950 dark:text-emerald-50` rather than `.prose` wrappers, ensuring high-contrast legibility in both light and `.dark` themes without specificity collisions.
   - **One-Click Criterion Scoring & Overrides:** Allows graders to toggle individual rubric criteria, grant full/zero credit in one click, or override total points before invoking `resolveCropAudit`.
@@ -175,11 +175,14 @@ This section covers the post-exam diagnostics experience, interactive data visua
 
 ---
 
-### `app/globals.css` — `.bluebook-code-theme`
+### `app/globals.css` — `.bluebook-code-theme` & `.gre-theme`
 
-- **Purpose & Scope:** Scoped CSS ruleset styling inline code pills (`:not(pre) > code`) and multi-line fenced code blocks (`pre`, `pre code`, `.bluebook-option-code pre`) in AP CS stimuli, prompts, and multiple-choice options.
+- **Purpose & Scope:** Scoped CSS rulesets in `app/globals.css` isolating Bluebook code formatting and ETS GRE PowerPrep typography/table geometry without leaking across other exam categories (`SAT`, `ACT`, `AP_CALC`).
 - **Key Logic & Edge Cases:**
-  - **Backtick Suppression & Dynamic Theme Blending:** Suppresses `@tailwindcss/typography` default pseudo-element backticks (`content: none !important`) and blends surface fills dynamically using `color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%)` so code blocks adapt seamlessly to both light and `.dark` themes.
+  - **`.bluebook-code-theme`:** Styles inline code pills (`:not(pre) > code`) and multi-line fenced code blocks (`pre`, `pre code`, `.bluebook-option-code pre`) in AP CS stimuli, prompts, and multiple-choice options. Suppresses `@tailwindcss/typography` default pseudo-element backticks (`content: none !important`) and blends surface fills dynamically using `color-mix(in oklab, var(--muted) 78%, var(--foreground) 9%)` for light and `.dark` theme parity.
+  - **`.gre-theme`:** Attached to `GREViewportStage` (`components/exam/shells/gre/GREViewportStage.tsx`). Scales KaTeX expressions via `.gre-theme .katex { font-size: 1.02em; }` (overriding KaTeX's default `1.21em` so inline numbers and equations match `17.5px` Times New Roman prose) and applies compact cell padding (`.gre-theme table`, `th`, `td { padding: 4px 6px; white-space: normal; }`) so 4-column Data Interpretation tables fit cleanly inside the 50% split pane without horizontal clipping.
+
+---
 
 ## 6. Question Review Card, Explanation Engine & Reference Solutions
 

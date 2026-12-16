@@ -17,7 +17,7 @@ This section documents the exam runtime environment, comprising the dynamic test
 - **Parameters / Props:**
   - `params`: `Promise<{ category: string; testId: string; sectionId: string }>`
 
-- **Cross-Section Handwritten FRQ Detection (`hasHandwrittenFrqs`):** Scans the active section and sibling sections in `metadata.sections` specifically for `questionType === "FRQ_HANDWRITTEN"` so `ExamClient` knows whether to launch the test-wide `SectionCaptureModal` upon completing the final section. Exams containing only typed `FRQ_CODE` or `FRQ_PROSE` items (such as `ap-csa-sample-1` and `ap-csp-sample-1`) proceed directly to the results page without triggering the mobile QR capture modal.
+- **Cross-Section Handwritten FRQ Detection (`hasHandwrittenFrqs`):** Scans the active section and sibling sections in `metadata.sections` specifically for `questionType === "FRQ_HANDWRITTEN"` so `ExamClient` knows whether to launch the test-wide `SectionCaptureModal` upon completing the final section. Exams containing only typed `FRQ_CODE` or `FRQ_PROSE` items (such as `ap-csa-sample-1`, `ap-csp-sample-1`, and `gre-diagnostic-adaptive-1`) proceed directly to the results page without triggering the mobile QR capture modal.
 
 - **Return Value / Emitted State:** Renders `<ExamClient/>` populated with resolved section configs, metadata, markdown content, and in-flight server checkpoint state.
 
@@ -38,14 +38,15 @@ This section documents the exam runtime environment, comprising the dynamic test
 
 ---
 
-### `components/exam/ExamClient.tsx`
+### `components/exam/ExamClient.tsx` & `app/tests/[category]/[testId]/break/BreakClient.tsx`
 
-- **Purpose & Scope:** Client-side top-level coordinator for active test sessions. Manages pre-flight accessibility accommodation modals, section directions, test submission orchestration, text-to-speech audio synthesis, handwritten FRQ mobile hand-off, and modal toggling.
+- **Purpose & Scope:** Client-side top-level coordinator (`ExamClient`) for active test sessions and scheduled break countdown controller (`BreakClient`). Manages pre-flight accessibility accommodation modals, section directions, test submission orchestration, text-to-speech audio synthesis, handwritten FRQ mobile hand-off, intermission resumption, and modal toggling.
 
 - **Exports:**
   - `ExamClient: React.FC<ExamClientProps>`
+  - `BreakClient: React.FC<BreakClientProps>`
 
-- **Parameters / Props:**
+- **Parameters / Props (`ExamClientProps`):**
   - `metadata`: `TestMetadata` — Global test metadata, titles, and scoring configurations.
   - `section`: `ParsedSection` — Parsed section frontmatter and stimulus content.
   - `effectiveConfig`: `SectionExamConfig` — Cascade-resolved tool and layout flags.
@@ -56,13 +57,15 @@ This section documents the exam runtime environment, comprising the dynamic test
   - `serverResponses?`: `ServerResponseRecord[]` — Prior saved question answers.
   - `hasHandwrittenFrqs?`: `boolean` — Controls whether `SectionCaptureModal` launches at the conclusion of the final section.
 
-- **Return Value / Emitted State:** Renders `<ExamErrorBoundary>` wrapping `<TestShellLayout>`, `<CalculatorToolbar>`, `<FormulaSheetModal>`, `<SectionReviewModal>`, `<TestPreFlightModal>`, `<SectionDirectionsModal>`, and `<SectionCaptureModal>`.
+- **Return Value / Emitted State:** `ExamClient` renders `<ExamErrorBoundary>` wrapping `<TestShellLayout>`, `<CalculatorToolbar>`, `<FormulaSheetModal>`, `<SectionReviewModal>`, `<TestPreFlightModal>`, `<SectionDirectionsModal>`, and `<SectionCaptureModal>`. `BreakClient` normalizes the dynamic route `category` string to `SupportedExamCategory` and renders the theme's `Intermission` screen.
 
 - **Dependencies & Imports:**
   - `useRouter` from `next/navigation`.
   - `useTestProgress` from `@/hooks/useTestProgress`.
   - `useTextToSpeech` from `@/hooks/useTextToSpeech`.
   - `completeTestSection` from `@/actions/completeTestSection`.
+  - `clearBreakCookieAction` from `@/actions/breakActions`.
+  - `resolveExamTheme` from `@/components/exam/presentationRegistry`.
   - `TestShellLayout` from `./shells/TestShellLayout`.
 
 - **Key Logic & Edge Cases:**
@@ -70,12 +73,12 @@ This section documents the exam runtime environment, comprising the dynamic test
   - **Accommodations Multiplier Integration:** Computes `effectiveTimeLimitSeconds = frontmatter.timeLimit * accommodations.timeMultiplier`. When accommodations are confirmed in `<TestPreFlightModal>`, resets the running timer via `resetTimeLimit` and writes settings to `localStorage`.
   - **Submission Routing Matrix:** Upon `completeTestSection` resolution:
     - If `result.isTestComplete` or no `nextSectionId`: Clears test storage buffers and launches `SectionCaptureModal` if `hasHandwrittenFrqs` is `true`, or routes directly to `/tests/[category]/[testId]/results`.
-    - If `result.isIntermission`: Routes to the scheduled break screen (`/tests/[category]/[testId]/break`).
+    - If `result.isIntermission`: Routes to the scheduled break screen (`/tests/[category]/[testId]/break`), where `BreakClient` normalizes `examCat = (category.toUpperCase() || "SAT") as SupportedExamCategory` before rendering `<IntermissionComponent/>`.
     - Otherwise: Advances to the next section module (`/tests/[category]/[testId]/[nextSectionId]`).
 
 ---
 
-## 2. Distraction-Free Typed Input Component
+## 2. Distraction-Free Typed Input Component & Option Renderer
 
 ### `components/exam/BluebookTextInput.tsx`
 
@@ -101,6 +104,23 @@ This section documents the exam runtime environment, comprising the dynamic test
   - **Strict No-Assist Attribute Bundle (`STRICT_NO_ASSIST_ATTRS`):** Applies `spellCheck={false}`, `autoComplete="off"`, `autoCorrect="off"`, `autoCapitalize="off"`, `writingsuggestions="false"`, `data-gramm="false"`, `data-gramm_editor="false"`, `data-enable-grammarly="false"`, `data-lt-active="false"`, and `data-ms-editor="false"` to every `<input>`, `<textarea>`, and `contentEditable` surface.
   - **Code Mode (`mode="code"`):** Renders a resizable monospace `<textarea>` (`font-mono text-[15px] sm:text-base leading-[1.65]`) with 4-space `Tab` insertion and `Shift+Tab` outdenting (guarding against IME composition via `e.nativeEvent.isComposing`).
   - **Streamlined Prose Mode (`mode="prose"`):** Renders a `contentEditable` serif editor (`text-[15.5px] sm:text-[16px] leading-[1.7]`) paired with a Bluebook formatting toolbar containing **Bold (`B`)**, **Italic (`I`)**, **Underline (`U`)**, a 24-symbol **Special Character (`Ω`)** popover, **Cut / Copy / Paste** clipboard controls, **Undo / Redo**, 4-space `Tab`/`Shift+Tab` handling, and a plain-text character counter.
+
+---
+
+### `components/exam/QuestionOptions.tsx`
+
+- **Purpose & Scope:** Unified answer-choice and response-entry renderer supporting `sat`, `ap`, `act`, and `gre` presentation variants across multiple-choice (`MC`), multi-select (`MS`), multi-blank text completion (`TC_MULTI`), select-in-passage (`SELECT_IN_PASSAGE`), numeric/fraction free-response (`FR`), and free-response (`FRQ_HANDWRITTEN`, `FRQ_CODE`, `FRQ_PROSE`) items.
+
+- **Exports:**
+  - `QuestionOptions: React.FC<QuestionOptionsProps>`
+  - `QuestionOptionVariant` (`"sat" | "ap" | "act" | "gre"`)
+
+- **Key Logic & Edge Cases:**
+  - **GRE PowerPrep Presentation (`variant === "gre"`):**
+    - Renders centered single-column (`max-w-[235px]`) and 2- or 3-column (`max-w-[500px]` / `max-w-[710px]`) bordered choice tables for single-blank and `TC_MULTI` Text Completion items with `bg-black text-white` active cells.
+    - Renders ETS `15px × 15px` square checkboxes with corner-to-corner diagonal crosses for `MS` Multi-Select and Sentence Equivalence items, centering compact single-column option blocks (`w-fit max-w-full mx-auto`) while preserving left alignment with `px-6` margins for multi-sentence Data Interpretation statements.
+    - Renders side-by-side underlined **Quantity A** / **Quantity B** panels above centered `22px × 14px` ellipse radio buttons for Quantitative Comparison items, centers compact single-column MC option blocks, and centers single-box and stacked-fraction `FR` Numeric Entry inputs.
+    - Returns `null` for `SELECT_IN_PASSAGE` items because sentence selection occurs directly inside the left passage pane (`GRESelectInPassage`).
 
 ---
 
@@ -142,7 +162,7 @@ This section documents the exam runtime environment, comprising the dynamic test
   - **Non-Blocking Coalesced Sync (`/api/exam/sync`):** Dispatches background writes via `fetch("/api/exam/sync", { method: "POST", keepalive: true })` instead of Next.js Server Actions to avoid locking the Next.js Router transition pipeline. Question answer changes debounce at `600ms` and coalesce any pending checkpoint snapshot into the same single request, while standalone navigation/heartbeat checkpoints debounce at `1500ms` (with a `10s` periodic heartbeat).
   - **Referentially Stable Action Handlers (`latestRef`):** Stores volatile state (`secondsRemaining`, `answers`, `navigationHistory`, `currentIndex`) in a ref and runs `localStorage` persistence in post-commit `useEffect` hooks so `selectOption` and navigation handlers do not recreate on every timer tick.
   - **Offline Queueing & Exponential Backoff:** When offline or on transient failure, autosave payloads accumulate in `offlineQueueRef`. Upon re-establishing connectivity (`window.addEventListener("online")`), `flushOfflineQueue` processes queued records sequentially with exponential backoff (`1s` up to `10s`), treating HTTP `409` (already submitted) as terminal.
-  - **Multi-Part Choice & FRQ Change Tracking:** `selectOption` supports `MC` single-choice, `MS` multi-select (sorted comma-delimited tokens respecting `minSelections`/`maxSelections`), and `TC_MULTI` multi-blank slots (`blankIndex:optionId` serialized as pipe-delimited `"A|D"`), deferring `initialSelectedOptionId` baseline capture until multi-part selections are complete. `commitFrqAnswer` locks in a trimmed `committedFrqAnswer` baseline upon question navigation or blur so subsequent edits register `changedAnswer: true`.
+  - **Multi-Part Choice & FRQ Change Tracking:** `selectOption` supports `MC` and `SELECT_IN_PASSAGE` single-choice selections, `MS` multi-select (sorted comma-delimited tokens respecting `minSelections`/`maxSelections`), and `TC_MULTI` multi-blank slots (`blankIndex:optionId` serialized as pipe-delimited `"A|D"`), deferring `initialSelectedOptionId` baseline capture until multi-part selections are complete. `commitFrqAnswer` locks in a trimmed `committedFrqAnswer` baseline upon question navigation or blur so subsequent edits register `changedAnswer: true`.
 
 ---
 
@@ -199,28 +219,22 @@ This section documents the exam runtime environment, comprising the dynamic test
 
 ---
 
-## 4. Shell Layer & Layout Routing
+## 4. Shell Layer & Presentation Registry
 
-### `components/exam/shells/TestShellLayout.tsx`
+### `components/exam/presentationRegistry.ts` & `components/exam/shells/TestShellLayout.tsx`
 
-- **Purpose & Scope:** Dynamic layout router component mapping the target exam category (`SAT`, `ACT`, `AP_CALC`, `AP_CSA`, `AP_CSP`, `GRE`) to its dedicated test shell adapter.
+- **Purpose & Scope:** Central theme registry (`PRESENTATION_REGISTRY`) and dynamic layout router mapping each exam category (`SAT`, `ACT`, `AP_CALC`, `AP_CSA`, `AP_CSP`, `GRE`, `DEFAULT`) to its full `ExamPresentationTheme` (directions modal/screen, active shell adapter, review screen/modal, intermission screen, and module transition overlay).
 
 - **Exports:**
-  - `TestShellLayout: React.FC<TestShellLayoutProps>`
+  - `PRESENTATION_REGISTRY: Record<string, ExamPresentationTheme>` (`components/exam/presentationRegistry.ts`)
+  - `resolveExamTheme(category?: string): ExamPresentationTheme` (`components/exam/presentationRegistry.ts`)
+  - `TestShellLayout: React.FC<TestShellLayoutProps>` (`components/exam/shells/TestShellLayout.tsx`)
 
-- **Parameters / Props:**
-  - `props`: `TestShellLayoutProps` (contains category, metadata, section, effectiveConfig, state, actions).
-
-- **Return Value / Emitted State:** Renders the matched adapter component, falling back to `BaseLayoutAdapter` if unspecified.
-
-- **Dependencies & Imports:**
-  - `SATLayoutAdapter`, `ACTLayoutAdapter`, `GRELayoutAdapter`, `APLayoutAdapter`, `BaseLayoutAdapter`.
-
-- **Key Logic & Edge Cases:** Maintains a declarative `LAYOUT_REGISTRY` mapping:
-  - `SAT` $\to$ `SATLayoutAdapter` (Bluebook emulation)
-  - `ACT` $\to$ `ACTLayoutAdapter` (TestNav emulation)
-  - `AP_CALC`, `AP_CSA`, `AP_CSP` $\to$ `APLayoutAdapter` (Bluebook AP emulation)
-  - `GRE` $\to$ `GRELayoutAdapter` (ETS PowerPrep emulation)
+- **Key Logic & Edge Cases:** Maintains a declarative category mapping:
+  - `SAT` $\to$ `SATLayoutAdapter`, `SATIntermissionScreen`, `SATModuleTransition` (`autoStartSection: true`)
+  - `ACT` $\to$ `SectionDirectionsModal`, `ACTLayoutAdapter`, `ACTReviewModalAdapter`, `ACTIntermissionScreen`, `BaseModuleTransition`
+  - `AP_CALC`, `AP_CSA`, `AP_CSP` $\to$ `APLayoutAdapter`, `SATIntermissionScreen`, `SATModuleTransition` (`autoStartSection: true`)
+  - `GRE` $\to$ `GREDirectionsScreen`, `GRELayoutAdapter`, `SectionReviewModal`, `BaseIntermissionScreen`, `GREModuleTransition`
 
 ---
 
@@ -335,23 +349,27 @@ This section documents the exam runtime environment, comprising the dynamic test
 
 ---
 
-### `components/exam/shells/gre/GRELayoutAdapter.tsx`
+### `components/exam/shells/gre/GRELayoutAdapter.tsx` (and Companion ETS PowerPrep Shell Components)
 
-- **Purpose & Scope:** Emulates the ETS GRE PowerPrep test interface, featuring the classic top toolbar, hideable clock, compact action clusters, and quantitative comparison support.
+- **Purpose & Scope:** Emulates the official ETS GRE PowerPrep / iBT delivery interface across Analytical Writing, Verbal Reasoning, and Quantitative Reasoning, featuring a fixed `1024 × 768` desktop stage, mode-aware charcoal toolbar with custom SVG icons, pale-rose sub-header with hideable clock, two-card Analytical Writing workspace, inline sentence selection, in-canvas review/end-of-section/confirmation screens, and rotating-dot submission overlays.
 
-- **Exports:**
-  - `GRELayoutAdapter: React.FC<TestShellLayoutProps>`
-
-- **Parameters / Props:** Standard `TestShellLayoutProps`.
-
-- **Return Value / Emitted State:** High-density GRE interface with top-anchored controls, collapsible timer display, single-column work area, and bottom status bar.
-
-- **Dependencies & Imports:**
-  - `MarkdownQuestionRenderer`, `QuestionOptions`.
-  - `Clock`, `Eye`, `EyeOff`, `Calculator`, `Bookmark`, `List`, `ChevronLeft`, `ChevronRight` from `lucide-react`.
+- **Exports & Companion Components:**
+  - `GRELayoutAdapter: React.FC<TestShellLayoutProps>` (`components/exam/shells/gre/GRELayoutAdapter.tsx`)
+  - `GREViewportStage` (`components/exam/shells/gre/GREViewportStage.tsx`)
+  - `GREHeader` & `EtsButtonIcon` (`components/exam/shells/gre/GREHeader.tsx`)
+  - `GREDirectionsScreen` (`components/exam/shells/gre/GREDirectionsScreen.tsx`)
+  - `GREWritingEditor` (`components/exam/shells/gre/GREWritingEditor.tsx`)
+  - `GRESelectInPassage` (`components/exam/shells/gre/GRESelectInPassage.tsx`)
+  - `GREReviewScreen` (`components/exam/shells/gre/GREReviewScreen.tsx`)
+  - `GREEndOfSectionScreen` (`components/exam/shells/gre/GREEndOfSectionScreen.tsx`)
+  - `GREConfirmationScreen` (`components/exam/shells/gre/GREConfirmationScreen.tsx`)
+  - `GREHelpModal` (`components/exam/shells/gre/GREHelpModal.tsx`)
+  - `GREModuleTransition` & `GRELoadingSpinner` (`components/exam/themes/gre/GREModuleTransition.tsx`)
 
 - **Key Logic & Edge Cases:**
-  - **Timer Masking:** Features the authentic ETS PowerPrep `Eye` / `EyeOff` toggle button, masking the clock (`--:--`) to help students manage testing anxiety.
-  - **Top-Anchored Action Cluster:** Groups all tools (Calculator, Review List, Bookmark, Back, Next) directly in the top header toolbar rather than a bottom footer dock.
-  - **ETS-Authentic `SELECT_IN_PASSAGE` Sentence Highlighting:** Renders reading passages as clean, unannotated prose without inline `[S#]` markers. When `questionType === "SELECT_IN_PASSAGE"`, segments `stimulus` via exact substring matching against `options[].text` into interactive sentence spans that highlight on hover/click while hiding the right-hand radio-button list.
-  - **Quantitative Comparison & Multi-Blank / Sentence Equivalence Support:** Renders side-by-side **Quantity A** / **Quantity B** panels when `layout === "quant-comparison"`, multi-column blank tables (`blankGroups`) for `TC_MULTI`, and 2-choice checkbox pairs (`minSelections: 2, maxSelections: 2`) for `MS` Sentence Equivalence items.
+  - **ETS Fixed Viewport & Scoped Styling (`GREViewportStage`):** Mounts a `1024px × 768px` centered white stage (`data-gre-stage="true"`, `.gre-theme`) over a `#bbbbbb` backdrop with `colorInversion` support (`invert hue-rotate-180`).
+  - **Mode-Aware Charcoal Toolbar & Pale-Rose Sub-Header (`GREHeader`):** Renders custom SVG `EtsButtonIcon` toolbar buttons tailored to six active modes (`question`, `directions`, `review`, `end-of-section`, `exit-section`, `quit-save`), displays only `Help` and `Next` during Analytical Writing, shows `Review`, `Return`, and `Continue` on `end-of-section`, and includes the `Hide Time` / `Show Time` clock toggle on the `29px` `#f2e7ea` sub-header strip.
+  - **Two-Card Analytical Writing Workspace (`GREWritingEditor`):** Renders `FRQ_PROSE` sections as two independent `1px solid #000000` cards separated by a `2px` white gap—the left card (`w-[37.5%]`) housing a `1px` framed issue quotation box above task directions, and the right card housing a `#dcdcdc` toolbar (`Cut`, `Paste`, `Undo`, `Redo` with 50-step undo/redo history and system + internal clipboard fallback) above a plain-text `Times New Roman` `17.5px` `<textarea>` with a `2px` inset `#3b6a98` focus ring and strict no-assist attributes.
+  - **Inline `SELECT_IN_PASSAGE` Sentence Selection (`GRESelectInPassage`):** Segments clean, unannotated passage paragraphs (`<div className="indent-6 mb-3">` to prevent `<p>`-inside-`<p>` hydration errors) against `options[].text` into clickable inline sentence spans (`bg-black text-white` when selected, no hover highlight), paired with the underlined `"Select a sentence in the passage."` bottom instruction pill.
+  - **Single-Column & Split-Pane Quant/Verbal Geometry:** Centers single-line Quantitative Comparison conditions and short single-line prompts inside a `max-w-[640px]` column, scopes `.gre-theme .katex { font-size: 1.02em; }` to match `17.5px` serif text, and uses `px-3` left / `px-7` right split-pane padding so 4-column Data Interpretation tables fit without horizontal overflow.
+  - **End-of-Section Flow & Submission Overlay (`GREEndOfSectionScreen` & `GREModuleTransition`):** Selecting `Next` on the final question of any section (or during Analytical Writing) opens `GREEndOfSectionScreen` (`Review`, `Return`, `Continue`); confirming `Continue` or `Exit Section` displays a `#6e6e6e/75` stage overlay with `<GRELoadingSpinner/>` while `completeTestSection` and `GREModuleTransition` advance to the next section.
