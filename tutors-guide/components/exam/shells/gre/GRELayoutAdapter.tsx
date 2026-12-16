@@ -11,11 +11,18 @@ import { GREHeader } from "./GREHeader";
 import { GREReviewScreen } from "./GREReviewScreen";
 import { GREHelpModal } from "./GREHelpModal";
 import { GREConfirmationScreen } from "./GREConfirmationScreen";
+import { GREEndOfSectionScreen } from "./GREEndOfSectionScreen";
 import { GREWritingEditor } from "./GREWritingEditor";
 import { GRESelectInPassage } from "./GRESelectInPassage";
 import { GREViewportStage } from "./GREViewportStage";
+import { GRELoadingSpinner } from "../../themes/gre/GREModuleTransition";
 
-type GreCanvasView = "question" | "review" | "exit-section" | "quit-save";
+type GreCanvasView =
+  | "question"
+  | "review"
+  | "end-of-section"
+  | "exit-section"
+  | "quit-save";
 
 function extractEtsPromptParts(q: QuestionFrontmatter): {
   topBanner: string | null;
@@ -74,6 +81,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   );
   const [isGreHelpOpen, setIsGreHelpOpen] = useState(false);
   const [isSavingAndQuitting, setIsSavingAndQuitting] = useState(false);
+  const [isSubmittingSection, setIsSubmittingSection] = useState(false);
 
   const { frontmatter, content: passageContent } = section;
   const questions = frontmatter.questions;
@@ -107,6 +115,12 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const openEtsReviewPage = () => {
     setReviewSelectedIndex(state.currentIndex);
     setActiveView("review");
+  };
+
+  const handleProceedToNextSection = () => {
+    if (isSubmittingSection) return;
+    setIsSubmittingSection(true);
+    actions.submitSection();
   };
 
   const handleConfirmQuitWithSave = async () => {
@@ -176,18 +190,17 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         secondsRemaining={state.secondsRemaining}
         isFlagged={Boolean(state.activeAnswer?.flagged)}
         showCalculator={effectiveConfig.calculator !== "none"}
-        isLastQuestion={isLastQuestion}
         isWritingSection={isWritingSection}
         mode={activeView}
         canGoToSelectedQuestion={encounteredIndices.has(reviewSelectedIndex)}
-        isConfirmProcessing={isSavingAndQuitting}
+        isConfirmProcessing={isSavingAndQuitting || isSubmittingSection}
         onToggleCalculator={actions.toggleCalculator}
         onExitSection={() => setActiveView("exit-section")}
         onQuitWithSave={() => setActiveView("quit-save")}
-        onConfirmExitSection={() => actions.submitSection()}
+        onConfirmExitSection={handleProceedToNextSection}
         onConfirmQuitWithSave={handleConfirmQuitWithSave}
         onCancelConfirmScreen={() => {
-          if (!isSavingAndQuitting) {
+          if (!isSavingAndQuitting && !isSubmittingSection) {
             setActiveView("question");
           }
         }}
@@ -196,10 +209,8 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         onToggleFlag={actions.toggleFlag}
         onPrev={() => actions.setCurrentIndex((idx) => Math.max(0, idx - 1))}
         onNext={() => {
-          if (isWritingSection) {
-            setActiveView("exit-section");
-          } else if (isLastQuestion) {
-            openEtsReviewPage();
+          if (isWritingSection || isLastQuestion) {
+            setActiveView("end-of-section");
           } else {
             actions.setCurrentIndex((idx) =>
               Math.min(questions.length - 1, idx + 1),
@@ -215,8 +226,10 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         }}
       />
 
-      {/* 2. ETS Active Canvas: Confirmation Page, Review Page, AWA Editor, or Question Workspace */}
-      {activeView === "exit-section" || activeView === "quit-save" ? (
+      {/* 2. ETS Active Canvas: End of Section, Confirmation Page, Review Page, AWA Editor, or Question Workspace */}
+      {activeView === "end-of-section" ? (
+        <GREEndOfSectionScreen isWritingSection={isWritingSection} />
+      ) : activeView === "exit-section" || activeView === "quit-save" ? (
         <GREConfirmationScreen variant={activeView} />
       ) : activeView === "review" ? (
         <GREReviewScreen
@@ -426,6 +439,13 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
         questionCount={questions.length}
         onClose={() => setIsGreHelpOpen(false)}
       />
+
+      {/* 4. ETS Gray Stage Overlay & Rotating Dot Spinner During Section Submission */}
+      {isSubmittingSection && (
+        <div className="absolute inset-0 z-50 bg-[#6e6e6e]/75 flex items-center justify-center select-none">
+          <GRELoadingSpinner />
+        </div>
+      )}
     </GREViewportStage>
   );
 };

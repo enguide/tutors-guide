@@ -7,6 +7,7 @@ export type GREHeaderMode =
   | "question"
   | "directions"
   | "review"
+  | "end-of-section"
   | "exit-section"
   | "quit-save";
 
@@ -20,7 +21,6 @@ interface GREHeaderProps {
   isFlagged?: boolean;
   showCalculator?: boolean;
   showQuitWithSave?: boolean;
-  isLastQuestion?: boolean;
   isWritingSection?: boolean;
   mode?: GREHeaderMode;
   canGoToSelectedQuestion?: boolean;
@@ -198,7 +198,6 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
   isFlagged = false,
   showCalculator = false,
   showQuitWithSave = true,
-  isLastQuestion = false,
   isWritingSection = false,
   mode = "question",
   canGoToSelectedQuestion = true,
@@ -221,6 +220,7 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
   const [isTimerHidden, setIsTimerHidden] = useState(false);
   const isDirectionsMode = mode === "directions";
   const isReviewMode = mode === "review";
+  const isEndOfSectionMode = mode === "end-of-section";
   const isExitSectionMode = mode === "exit-section";
   const isQuitSaveMode = mode === "quit-save";
 
@@ -279,7 +279,41 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
         </div>
 
         {/* Right: Mode-Specific ETS Toolbar Buttons */}
-        {isExitSectionMode ? (
+        {isEndOfSectionMode ? (
+          <div className="flex items-center gap-[4px] shrink-0">
+            {!isWritingSection && (
+              <button
+                type="button"
+                disabled={isConfirmProcessing}
+                onClick={onOpenReview}
+                className={charcoalBtnEnabled}
+              >
+                <span>Review</span>
+                <EtsButtonIcon name="review" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={isConfirmProcessing}
+              onClick={onCancelConfirmScreen}
+              className={returnBtnClass}
+            >
+              <span>Return</span>
+              <EtsButtonIcon name="back" />
+            </button>
+
+            <button
+              type="button"
+              disabled={isConfirmProcessing}
+              onClick={onConfirmExitSection}
+              className={continueBtnClass}
+            >
+              <span>Continue</span>
+              <EtsButtonIcon name="continue" />
+            </button>
+          </div>
+        ) : isExitSectionMode ? (
           <div className="flex items-center gap-[4px] shrink-0">
             <button
               type="button"
@@ -445,7 +479,7 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
               onClick={isNextDisabled ? undefined : onNext}
               className={isNextDisabled ? navBtnDisabled : navBtnEnabled}
             >
-              <span>{!isDirectionsMode && isLastQuestion ? "Review" : "Next"}</span>
+              <span>Next</span>
               <EtsButtonIcon name="next" disabled={isNextDisabled} />
             </button>
 
@@ -469,7 +503,7 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
           <span className="font-bold">
             Section {sectionOrder} of {totalSections}
           </span>
-          {!isDirectionsMode && totalQuestions > 0 && (
+          {!isDirectionsMode && !isEndOfSectionMode && totalQuestions > 0 && (
             <>
               <span className="text-[#444444]">|</span>
               <span className="font-normal">

@@ -24,6 +24,7 @@ import { BaseIntermissionScreen } from "./themes/base/BaseIntermissionScreen";
 // Module Transition Screens
 import { SATModuleTransition } from "./themes/sat/SATModuleTransition";
 import { BaseModuleTransition } from "./themes/base/BaseModuleTransition";
+import { GREModuleTransition } from "./themes/gre/GREModuleTransition";
 
 export const PRESENTATION_REGISTRY: Record<string, ExamPresentationTheme> = {
   // Digital SAT (Bluebook Layout, In-canvas Check Your Work, Direct Start)
@@ -81,7 +82,7 @@ export const PRESENTATION_REGISTRY: Record<string, ExamPresentationTheme> = {
     Shell: GRELayoutAdapter,
     Review: SectionReviewModal,
     Intermission: BaseIntermissionScreen,
-    Transition: BaseModuleTransition,
+    Transition: GREModuleTransition,
   },
 
   // Fallback for Collegiate Academic Courses & Chapter Quizzes
