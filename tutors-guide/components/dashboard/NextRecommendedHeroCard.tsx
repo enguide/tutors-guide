@@ -1,6 +1,9 @@
 // components/dashboard/NextRecommendedHeroCard.tsx
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight, PlayCircle } from "lucide-react";
+import { Sparkles, ArrowRight, PlayCircle, Loader2 } from "lucide-react";
 
 export interface NextTestTarget {
   category: string;
@@ -20,8 +23,12 @@ export function NextRecommendedHeroCard({
   nextTest,
   launchUrl,
 }: NextRecommendedHeroCardProps) {
+  const [isLaunching, setIsLaunching] = useState(false);
+
   if (nextTest && launchUrl) {
     const isInProgress = Boolean(nextTest.isInProgress);
+    const ctaLabel = isInProgress ? "Resume Exam" : "Launch Exam";
+    const loadingLabel = isInProgress ? "Resuming..." : "Launching...";
 
     return (
       <div
@@ -68,14 +75,37 @@ export function NextRecommendedHeroCard({
 
         <Link
           href={launchUrl}
-          className={`w-full sm:w-auto min-h-11 px-6 py-3 text-xs font-bold inline-flex items-center justify-center gap-2 rounded-none transition-colors shrink-0 ${
+          prefetch={false}
+          aria-disabled={isLaunching}
+          aria-busy={isLaunching}
+          onClick={(e) => {
+            if (isLaunching) {
+              e.preventDefault();
+              return;
+            }
+            setIsLaunching(true);
+          }}
+          className={`w-full sm:w-auto sm:min-w-40 min-h-11 px-6 py-3 text-xs font-bold inline-flex items-center justify-center gap-2 rounded-none transition-colors shrink-0 ${
             isInProgress
-              ? "bg-blue-600 hover:bg-blue-700 text-white"
-              : "bg-primary text-primary-foreground hover:bg-primary/90"
+              ? isLaunching
+                ? "bg-blue-600/80 text-white pointer-events-none cursor-wait"
+                : "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+              : isLaunching
+                ? "bg-primary/80 text-primary-foreground pointer-events-none cursor-wait"
+                : "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
           }`}
         >
-          <span>{isInProgress ? "Resume Exam" : "Launch Exam"}</span>
-          <ArrowRight size={14} />
+          {isLaunching ? (
+            <>
+              <Loader2 size={14} className="animate-spin shrink-0" />
+              <span>{loadingLabel}</span>
+            </>
+          ) : (
+            <>
+              <span>{ctaLabel}</span>
+              <ArrowRight size={14} className="shrink-0" />
+            </>
+          )}
         </Link>
       </div>
     );

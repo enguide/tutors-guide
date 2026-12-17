@@ -1,7 +1,7 @@
 // hooks/useTestProgress.ts
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { QuestionFrontmatter } from "@/types/content";
 import type {
   AutosavePayload,
@@ -71,6 +71,13 @@ interface UseTestProgressProps {
   serverResponses?: ServerResponseRecord[];
 }
 
+const LONG_FORM_FRQ_TYPES = new Set<string>(["FRQ_CODE", "FRQ_PROSE"]);
+const DISCRETE_DEBOUNCE_MS = 1000;
+const FRQ_DEBOUNCE_MS = 8000;
+const FRQ_MAX_WAIT_MS = 30000;
+const SERVER_HEARTBEAT_SECONDS = 60;
+const LOCAL_SNAPSHOT_SECONDS = 10;
+
 function readStoredSnapshot(key: string): StoredCache | null {
   if (typeof window === "undefined") return null;
   try {
@@ -87,7 +94,6 @@ function normalizeFrqBaseline(val?: string | null): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
-// Pure helper function for initial state reconciliation
 function resolveInitialProgressState({
   storageKey,
   totalAdjustedSeconds,
@@ -125,7 +131,6 @@ function resolveInitialProgressState({
     };
   }
 
-  // Hydrate baselines for any local answers loaded from storage
   const normalizedLocalAnswers: StudentAnswers = {};
   if (local?.answers) {
     for (const [qId, ans] of Object.entries(local.answers)) {
@@ -262,7 +267,11 @@ export function useTestProgress({
     timeLimitSeconds * timeExtensionMultiplier,
   );
 
-  // Lazy state initializers execute once on mount without touching refs during render
+// Per-client jitter (0..59s) so concurrent students spread idle heartbeats evenly
+  const [heartbeatOffset] = useState(() =>
+    Math.floor(Math.random() * SERVER_HEARTBEAT_SECONDS),
+  );
+
   const [initialState] = useState(() =>
     resolveInitialProgressState({
       storageKey,
@@ -284,7 +293,6 @@ export function useTestProgress({
     NavigationHistoryEntry[]
   >(initialState.navigationHistory);
 
-  // Network Resilience State
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(() => {
     if (typeof window !== "undefined" && !navigator.onLine) return "offline";
     return "synced";
@@ -300,6 +308,13 @@ export function useTestProgress({
   const autosaveTimeoutRef = useRef<{
     [questionId: string]: ReturnType<typeof setTimeout>;
   }>({});
+  const firstPendingSaveAtRef = useRef<{ [questionId: string]: number }>({});
+  const pendingAutosaveMetaRef = useRef<{
+    [questionId: string]: {
+      answer: StudentAnswers[string];
+      index: number;
+    };
+  }>({});
   const checkpointTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -309,7 +324,6 @@ export function useTestProgress({
   const endTimeRef = useRef<number | null>(null);
   const hasExpiredRef = useRef<boolean>(false);
 
-  // Keep latest volatile values in a ref so callbacks stay referentially stable across ticks
   const latestRef = useRef({
     answers,
     secondsRemaining,
@@ -354,9 +368,10 @@ export function useTestProgress({
     }
   }, [storageKey, isTimerRunning, answers, currentIndex, navigationHistory]);
 
-  // Periodic LocalStorage snapshot every 10 seconds
+  // Periodic localStorage snapshot every 10 seconds
   useEffect(() => {
-    if (!isTimerRunning || secondsRemaining % 10 !== 0) return;
+    if (!isTimerRunning || secondsRemaining % LOCAL_SNAPSHOT_SECONDS !== 0)
+      return;
     if (typeof window === "undefined") return;
     try {
       localStorage.setItem(
@@ -373,7 +388,6 @@ export function useTestProgress({
     } catch {}
   }, [storageKey, isTimerRunning, secondsRemaining]);
 
-  // Dispatch background section checkpoint upsert via non-blocking route handler
   const triggerCheckpointSync = useCallback(
     (
       remainingTime: number,
@@ -409,7 +423,6 @@ export function useTestProgress({
     [testId, sectionId],
   );
 
-  // Flush queued autosaves to Postgres with exponential retry
   const flushOfflineQueue = useCallback(async () => {
     if (isFlushingRef.current || offlineQueueRef.current.length === 0) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
@@ -450,7 +463,7 @@ export function useTestProgress({
     setSyncStatus(isCleared ? "synced" : "offline");
   }, []);
 
-  // Listen to browser network connectivity events (stable listener—never torn down on ticks)
+  // Listen to browser network connectivity events
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -480,7 +493,6 @@ export function useTestProgress({
     };
   }, [flushOfflineQueue, triggerCheckpointSync]);
 
-  // Clean up pending debounce timers on unmount
   useEffect(() => {
     const autosaveTimers = autosaveTimeoutRef.current;
     return () => {
@@ -531,89 +543,217 @@ export function useTestProgress({
     setSecondsRemaining(newTotalSeconds);
   }, []);
 
-  // Commits the active question's typed FRQ value as its baseline so subsequent edits
-  // (e.g., returning to the question and changing "120" to "145") register as changedAnswer.
-  const commitFrqAnswer = useCallback((questionIdOverride?: string) => {
-    const { currentIndex: idx, questions: qs } = latestRef.current;
-    const targetQId = questionIdOverride ?? qs[idx]?.id;
-    if (!targetQId) return;
+  const executeAutosave = useCallback(
+    async (questionId: string) => {
+      const pending = pendingAutosaveMetaRef.current[questionId];
+      if (!pending) return;
 
-    setAnswers((prevAnswers) => {
-      const currentAnswer = prevAnswers[targetQId];
-      if (!currentAnswer || currentAnswer.frqUserAnswer === undefined) {
-        return prevAnswers;
+      delete pendingAutosaveMetaRef.current[questionId];
+      delete firstPendingSaveAtRef.current[questionId];
+
+      if (autosaveTimeoutRef.current[questionId]) {
+        clearTimeout(autosaveTimeoutRef.current[questionId]);
+        delete autosaveTimeoutRef.current[questionId];
       }
 
-      const trimmed = currentAnswer.frqUserAnswer.trim();
-      if (!trimmed) {
-        return prevAnswers;
-      }
+      const {
+        questions: currentQuestions,
+        totalAdjustedSeconds: currentTotalSec,
+        secondsRemaining: currentSecRem,
+        navigationHistory: currentNavHistory,
+        currentIndex: currentIdx,
+      } = latestRef.current;
 
-      // If no baseline has been committed yet, lock in the initial completed entry
-      if (currentAnswer.committedFrqAnswer === undefined) {
-        return {
-          ...prevAnswers,
-          [targetQId]: {
-            ...currentAnswer,
-            committedFrqAnswer: trimmed,
-          },
-        };
-      }
+      const targetQuestion = currentQuestions[pending.index];
+      if (!targetQuestion) return;
 
-      // If a baseline already existed and the new committed value differs, mark changed
-      const didChange = trimmed !== currentAnswer.committedFrqAnswer;
-      if (!didChange && currentAnswer.committedFrqAnswer === trimmed) {
-        return prevAnswers;
-      }
+      // Compute dwell time once per debounced sync instead of once per keystroke
+      const elapsed = Math.max(0, currentTotalSec - currentSecRem);
+      const dwellTimes = calculateTimeSpentFromNavHistory(
+        currentNavHistory,
+        elapsed,
+        currentQuestions.length,
+      );
+      const calculatedTimeSpent = dwellTimes[pending.index] ?? 0;
 
-      return {
-        ...prevAnswers,
-        [targetQId]: {
-          ...currentAnswer,
-          committedFrqAnswer: trimmed,
-          changedAnswer: currentAnswer.changedAnswer || didChange,
-        },
+      const normalizedKey = normalizeCorrectAnswerKey(
+        targetQuestion.questionType,
+        targetQuestion.correctAnswer,
+      );
+
+      const payload: AutosavePayload = {
+        testId,
+        sectionId,
+        questionId,
+        sectionOrder,
+        responseOrder: targetQuestion.questionNumber,
+        responseType: targetQuestion.questionType as QuestionType,
+        selectedOptionId: pending.answer.selectedOptionId,
+        frqUserAnswer: pending.answer.frqUserAnswer,
+        correctAnswerKey: normalizedKey,
+        timeSpentOnResponse: calculatedTimeSpent,
+        usedCalculator: pending.answer.usedCalculator || false,
+        changedAnswer: pending.answer.changedAnswer || false,
       };
-    });
-  }, []);
+
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        offlineQueueRef.current.push(payload);
+        setSyncStatus("offline");
+        return;
+      }
+
+      // Coalesce any pending checkpoint sync into the same single network request
+      if (checkpointTimeoutRef.current) {
+        clearTimeout(checkpointTimeoutRef.current);
+        checkpointTimeoutRef.current = null;
+      }
+      const coalescedCheckpoint: CheckpointPayload = {
+        testId,
+        sectionId,
+        timeRemainingSeconds: currentSecRem,
+        lastQuestionIndex: currentIdx,
+        navigationHistory: currentNavHistory,
+        clientUpdatedAt: Date.now(),
+      };
+      pendingCheckpointRef.current = null;
+
+      setSyncStatus("saving");
+      try {
+        const ok = await postExamSync({
+          response: payload,
+          checkpoint: coalescedCheckpoint,
+        });
+        if (!ok) {
+          offlineQueueRef.current.push(payload);
+          setSyncStatus("retrying");
+          flushOfflineQueue();
+        } else {
+          setSyncStatus(
+            offlineQueueRef.current.length > 0 ? "retrying" : "synced",
+          );
+        }
+      } catch {
+        offlineQueueRef.current.push(payload);
+        setSyncStatus("offline");
+      }
+    },
+    [testId, sectionId, sectionOrder, flushOfflineQueue],
+  );
+
+  const scheduleAutosave = useCallback(
+    (
+      questionId: string,
+      updatedAnswer: StudentAnswers[string],
+      index: number,
+    ) => {
+      const targetQuestion = latestRef.current.questions[index];
+      if (!targetQuestion) return;
+
+      pendingAutosaveMetaRef.current[questionId] = {
+        answer: updatedAnswer,
+        index,
+      };
+
+      if (autosaveTimeoutRef.current[questionId]) {
+        clearTimeout(autosaveTimeoutRef.current[questionId]);
+      }
+
+      const isLongForm = LONG_FORM_FRQ_TYPES.has(targetQuestion.questionType);
+      const baseDelay = isLongForm ? FRQ_DEBOUNCE_MS : DISCRETE_DEBOUNCE_MS;
+      const now = Date.now();
+
+      if (isLongForm && !firstPendingSaveAtRef.current[questionId]) {
+        firstPendingSaveAtRef.current[questionId] = now;
+      }
+
+      const elapsedPending = isLongForm
+        ? now - (firstPendingSaveAtRef.current[questionId] ?? now)
+        : 0;
+
+      const delay =
+        isLongForm && elapsedPending >= FRQ_MAX_WAIT_MS ? 0 : baseDelay;
+
+      autosaveTimeoutRef.current[questionId] = setTimeout(() => {
+        void executeAutosave(questionId);
+      }, delay);
+    },
+    [executeAutosave],
+  );
+
+  // Commits the active question's typed FRQ value as its baseline and flushes any pending sync
+  const commitFrqAnswer = useCallback(
+    (questionIdOverride?: string) => {
+      const {
+        currentIndex: idx,
+        questions: qs,
+        answers: currentAnswers,
+      } = latestRef.current;
+      const targetQId = questionIdOverride ?? qs[idx]?.id;
+      if (!targetQId) return;
+
+      const currentAnswer = currentAnswers[targetQId];
+      if (currentAnswer && currentAnswer.frqUserAnswer !== undefined) {
+        const trimmed = currentAnswer.frqUserAnswer.trim();
+        if (trimmed) {
+          if (currentAnswer.committedFrqAnswer === undefined) {
+            setAnswers((prev) => ({
+              ...prev,
+              [targetQId]: {
+                ...prev[targetQId],
+                committedFrqAnswer: trimmed,
+              },
+            }));
+          } else if (trimmed !== currentAnswer.committedFrqAnswer) {
+            setAnswers((prev) => ({
+              ...prev,
+              [targetQId]: {
+                ...prev[targetQId],
+                committedFrqAnswer: trimmed,
+                changedAnswer: true,
+              },
+            }));
+          }
+        }
+      }
+
+      // Immediately flush any pending debounced FRQ autosave on blur/navigation
+      if (pendingAutosaveMetaRef.current[targetQId]) {
+        void executeAutosave(targetQId);
+      }
+    },
+    [executeAutosave],
+  );
 
   const setCurrentIndex = useCallback(
     (updater: number | ((prev: number) => number)) => {
-      setCurrentIndexState((prevIdx) => {
-        const nextIdx =
-          typeof updater === "function" ? updater(prevIdx) : updater;
-        if (nextIdx !== prevIdx) {
-          const {
-            totalAdjustedSeconds: totalSec,
-            secondsRemaining: remSec,
-            questions: qs,
-          } = latestRef.current;
+      const {
+        currentIndex: prevIdx,
+        totalAdjustedSeconds: totalSec,
+        secondsRemaining: remSec,
+        questions: qs,
+        navigationHistory: prevHistory,
+      } = latestRef.current;
 
-          // Commit any typed FRQ response on the question being navigated away from
-          const departingQuestion = qs[prevIdx];
-          if (departingQuestion) {
-            commitFrqAnswer(departingQuestion.id);
-          }
+      const nextIdx =
+        typeof updater === "function" ? updater(prevIdx) : updater;
+      if (nextIdx === prevIdx) return;
 
-          const elapsed = Math.max(0, totalSec - remSec);
-          const nextEntry: NavigationHistoryEntry = {
-            time: elapsed,
-            qIdx: nextIdx,
-          };
+      // Commit & flush any typed FRQ response on the departing question
+      const departingQuestion = qs[prevIdx];
+      if (departingQuestion) {
+        commitFrqAnswer(departingQuestion.id);
+      }
 
-          setNavigationHistory((prevHistory) => {
-            const lastEntry = prevHistory[prevHistory.length - 1];
-            const updatedHistory =
-              lastEntry && lastEntry.qIdx === nextIdx
-                ? prevHistory
-                : [...prevHistory, nextEntry];
+      const elapsed = Math.max(0, totalSec - remSec);
+      const lastEntry = prevHistory[prevHistory.length - 1];
+      const updatedHistory =
+        lastEntry && lastEntry.qIdx === nextIdx
+          ? prevHistory
+          : [...prevHistory, { time: elapsed, qIdx: nextIdx }];
 
-            triggerCheckpointSync(remSec, nextIdx, updatedHistory);
-            return updatedHistory;
-          });
-        }
-        return nextIdx;
-      });
+      setCurrentIndexState(nextIdx);
+      setNavigationHistory(updatedHistory);
+      triggerCheckpointSync(remSec, nextIdx, updatedHistory);
     },
     [commitFrqAnswer, triggerCheckpointSync],
   );
@@ -653,104 +793,23 @@ export function useTestProgress({
     return () => clearInterval(timer);
   }, [isTimerRunning]);
 
-  // Periodic server checkpoint heartbeat every 10 seconds
+  // Jittered periodic server checkpoint heartbeat (every 60s per student)
   useEffect(() => {
-    if (!isTimerRunning || secondsRemaining <= 0 || secondsRemaining % 10 !== 0)
+    if (
+      !isTimerRunning ||
+      secondsRemaining <= 0 ||
+      (secondsRemaining + heartbeatOffset) % SERVER_HEARTBEAT_SECONDS !== 0
+    ) {
       return;
+    }
     const { currentIndex: idx, navigationHistory: hist } = latestRef.current;
     triggerCheckpointSync(secondsRemaining, idx, hist);
-  }, [isTimerRunning, secondsRemaining, triggerCheckpointSync]);
-
-  const scheduleAutosave = useCallback(
-    (
-      questionId: string,
-      updatedAnswer: StudentAnswers[string],
-      index: number,
-      currentNavHistory: NavigationHistoryEntry[],
-      currentSecondsRemaining: number,
-    ) => {
-      if (autosaveTimeoutRef.current[questionId]) {
-        clearTimeout(autosaveTimeoutRef.current[questionId]);
-      }
-
-      const currentQuestions = latestRef.current.questions;
-      const currentTotalSec = latestRef.current.totalAdjustedSeconds;
-      const targetQuestion = currentQuestions[index];
-      if (!targetQuestion) return;
-
-      const elapsed = Math.max(0, currentTotalSec - currentSecondsRemaining);
-      const dwellTimes = calculateTimeSpentFromNavHistory(
-        currentNavHistory,
-        elapsed,
-        currentQuestions.length,
-      );
-      const calculatedTimeSpent = dwellTimes[index] ?? 0;
-
-      const normalizedKey = normalizeCorrectAnswerKey(
-        targetQuestion.questionType,
-        targetQuestion.correctAnswer,
-      );
-
-      const payload: AutosavePayload = {
-        testId,
-        sectionId,
-        questionId,
-        sectionOrder,
-        responseOrder: targetQuestion.questionNumber,
-        responseType: targetQuestion.questionType as QuestionType,
-        selectedOptionId: updatedAnswer.selectedOptionId,
-        frqUserAnswer: updatedAnswer.frqUserAnswer,
-        correctAnswerKey: normalizedKey,
-        timeSpentOnResponse: calculatedTimeSpent,
-        usedCalculator: updatedAnswer.usedCalculator || false,
-        changedAnswer: updatedAnswer.changedAnswer || false,
-      };
-
-      autosaveTimeoutRef.current[questionId] = setTimeout(async () => {
-        if (typeof navigator !== "undefined" && !navigator.onLine) {
-          offlineQueueRef.current.push(payload);
-          setSyncStatus("offline");
-          return;
-        }
-
-        // Coalesce any pending checkpoint sync into the same single network request
-        if (checkpointTimeoutRef.current) {
-          clearTimeout(checkpointTimeoutRef.current);
-          checkpointTimeoutRef.current = null;
-        }
-        const coalescedCheckpoint: CheckpointPayload = {
-          testId,
-          sectionId,
-          timeRemainingSeconds: latestRef.current.secondsRemaining,
-          lastQuestionIndex: latestRef.current.currentIndex,
-          navigationHistory: latestRef.current.navigationHistory,
-          clientUpdatedAt: Date.now(),
-        };
-        pendingCheckpointRef.current = null;
-
-        setSyncStatus("saving");
-        try {
-          const ok = await postExamSync({
-            response: payload,
-            checkpoint: coalescedCheckpoint,
-          });
-          if (!ok) {
-            offlineQueueRef.current.push(payload);
-            setSyncStatus("retrying");
-            flushOfflineQueue();
-          } else {
-            setSyncStatus(
-              offlineQueueRef.current.length > 0 ? "retrying" : "synced",
-            );
-          }
-        } catch {
-          offlineQueueRef.current.push(payload);
-          setSyncStatus("offline");
-        }
-      }, 600);
-    },
-    [testId, sectionId, sectionOrder, flushOfflineQueue],
-  );
+  }, [
+    isTimerRunning,
+    secondsRemaining,
+    heartbeatOffset,
+    triggerCheckpointSync,
+  ]);
 
   // Referentially stable option selection handler supporting MC, MS, and TC_MULTI
   const selectOption = useCallback(
@@ -758,8 +817,7 @@ export function useTestProgress({
       const {
         currentIndex: idx,
         questions: qs,
-        secondsRemaining: remSec,
-        navigationHistory: navHist,
+        answers: currentAnswers,
       } = latestRef.current;
 
       const activeQuestion = qs[idx];
@@ -767,104 +825,96 @@ export function useTestProgress({
 
       const qId = activeQuestion.id;
       const qType = activeQuestion.questionType;
+      const currentAnswer = currentAnswers[qId] || {};
 
-      setAnswers((prevAnswers) => {
-        const currentAnswer = prevAnswers[qId] || {};
+      let nextEliminated = currentAnswer.eliminatedOptions || [];
+      if (nextEliminated.includes(optionId)) {
+        nextEliminated = nextEliminated.filter((id) => id !== optionId);
+      }
 
-        let nextEliminated = currentAnswer.eliminatedOptions || [];
-        if (nextEliminated.includes(optionId)) {
-          nextEliminated = nextEliminated.filter((id) => id !== optionId);
-        }
+      let nextSelectedOptionId: string | undefined;
 
-        let nextSelectedOptionId: string | undefined;
+      if (qType === "MS") {
+        const cleanOpt = optionId.trim().toUpperCase();
+        const currentSet = new Set(
+          (currentAnswer.selectedOptionId ?? "")
+            .split(",")
+            .map((s) => s.trim().toUpperCase())
+            .filter(Boolean),
+        );
 
-        if (qType === "MS") {
-          const cleanOpt = optionId.trim().toUpperCase();
-          const currentSet = new Set(
-            (currentAnswer.selectedOptionId ?? "")
-              .split(",")
-              .map((s) => s.trim().toUpperCase())
-              .filter(Boolean),
-          );
-
-          if (currentSet.has(cleanOpt)) {
-            currentSet.delete(cleanOpt);
-          } else {
-            currentSet.add(cleanOpt);
-          }
-
-          const serialized = Array.from(currentSet).sort().join(",");
-          nextSelectedOptionId = serialized.length > 0 ? serialized : undefined;
-        } else if (qType === "TC_MULTI") {
-          // Expects compound token `${blankIndex}:${optionId}` (e.g. "0:B", "1:E")
-          const [rawIdx, rawChoice] = optionId.split(":");
-          const blankIdx = Number(rawIdx);
-          const choiceId = (rawChoice ?? "").trim().toUpperCase();
-          const blankCount = activeQuestion.blankGroups?.length ?? 2;
-
-          const existingSlots = (currentAnswer.selectedOptionId ?? "").split(
-            "|",
-          );
-          const slots = Array.from({ length: blankCount }, (_, i) =>
-            (existingSlots[i] ?? "").trim().toUpperCase(),
-          );
-
-          if (
-            !Number.isNaN(blankIdx) &&
-            blankIdx >= 0 &&
-            blankIdx < blankCount
-          ) {
-            slots[blankIdx] = slots[blankIdx] === choiceId ? "" : choiceId;
-          }
-
-          nextSelectedOptionId = slots.some(Boolean)
-            ? slots.join("|")
-            : undefined;
+        if (currentSet.has(cleanOpt)) {
+          currentSet.delete(cleanOpt);
         } else {
-          const isDeselecting = currentAnswer.selectedOptionId === optionId;
-          nextSelectedOptionId = isDeselecting ? undefined : optionId;
+          currentSet.add(cleanOpt);
         }
 
-        // For multi-part questions, only lock in baseline once the initial selection is complete
-        const isCompleteSelection =
-          qType === "TC_MULTI"
+        const serialized = Array.from(currentSet).sort().join(",");
+        nextSelectedOptionId = serialized.length > 0 ? serialized : undefined;
+      } else if (qType === "TC_MULTI") {
+        const [rawIdx, rawChoice] = optionId.split(":");
+        const blankIdx = Number(rawIdx);
+        const choiceId = (rawChoice ?? "").trim().toUpperCase();
+        const blankCount = activeQuestion.blankGroups?.length ?? 2;
+
+        const existingSlots = (currentAnswer.selectedOptionId ?? "").split("|");
+        const slots = Array.from({ length: blankCount }, (_, i) =>
+          (existingSlots[i] ?? "").trim().toUpperCase(),
+        );
+
+        if (
+          !Number.isNaN(blankIdx) &&
+          blankIdx >= 0 &&
+          blankIdx < blankCount
+        ) {
+          slots[blankIdx] = slots[blankIdx] === choiceId ? "" : choiceId;
+        }
+
+        nextSelectedOptionId = slots.some(Boolean)
+          ? slots.join("|")
+          : undefined;
+      } else {
+        const isDeselecting = currentAnswer.selectedOptionId === optionId;
+        nextSelectedOptionId = isDeselecting ? undefined : optionId;
+      }
+
+      const isCompleteSelection =
+        qType === "TC_MULTI"
+          ? Boolean(
+              nextSelectedOptionId &&
+              nextSelectedOptionId.split("|").every((s) => s.length > 0),
+            )
+          : qType === "MS" && typeof activeQuestion.minSelections === "number"
             ? Boolean(
                 nextSelectedOptionId &&
-                nextSelectedOptionId.split("|").every((s) => s.length > 0),
+                nextSelectedOptionId.split(",").filter(Boolean).length >=
+                  activeQuestion.minSelections,
               )
-            : qType === "MS" && typeof activeQuestion.minSelections === "number"
-              ? Boolean(
-                  nextSelectedOptionId &&
-                  nextSelectedOptionId.split(",").filter(Boolean).length >=
-                    activeQuestion.minSelections,
-                )
-              : Boolean(nextSelectedOptionId);
+            : Boolean(nextSelectedOptionId);
 
-        const baselineOptionId =
-          currentAnswer.initialSelectedOptionId ??
-          (isCompleteSelection ? nextSelectedOptionId : undefined);
+      const baselineOptionId =
+        currentAnswer.initialSelectedOptionId ??
+        (isCompleteSelection ? nextSelectedOptionId : undefined);
 
-        const isDivergent =
-          Boolean(baselineOptionId) &&
-          Boolean(nextSelectedOptionId) &&
-          isCompleteSelection &&
-          nextSelectedOptionId !== baselineOptionId;
+      const isDivergent =
+        Boolean(baselineOptionId) &&
+        Boolean(nextSelectedOptionId) &&
+        isCompleteSelection &&
+        nextSelectedOptionId !== baselineOptionId;
 
-        const updatedQuestionAnswer: StudentAnswers[string] = {
-          ...currentAnswer,
-          selectedOptionId: nextSelectedOptionId,
-          initialSelectedOptionId: baselineOptionId,
-          eliminatedOptions: nextEliminated,
-          changedAnswer: Boolean(currentAnswer.changedAnswer || isDivergent),
-        };
+      const updatedQuestionAnswer: StudentAnswers[string] = {
+        ...currentAnswer,
+        selectedOptionId: nextSelectedOptionId,
+        initialSelectedOptionId: baselineOptionId,
+        eliminatedOptions: nextEliminated,
+        changedAnswer: Boolean(currentAnswer.changedAnswer || isDivergent),
+      };
 
-        scheduleAutosave(qId, updatedQuestionAnswer, idx, navHist, remSec);
-
-        return {
-          ...prevAnswers,
-          [qId]: updatedQuestionAnswer,
-        };
-      });
+      setAnswers((prev) => ({
+        ...prev,
+        [qId]: updatedQuestionAnswer,
+      }));
+      scheduleAutosave(qId, updatedQuestionAnswer, idx);
     },
     [scheduleAutosave],
   );
@@ -874,41 +924,34 @@ export function useTestProgress({
       const {
         currentIndex: idx,
         questions: qs,
-        secondsRemaining: remSec,
-        navigationHistory: navHist,
+        answers: currentAnswers,
       } = latestRef.current;
 
       const activeQuestion = qs[idx];
       if (!activeQuestion) return;
 
       const qId = activeQuestion.id;
+      const currentAnswer = currentAnswers[qId] || {};
+      const trimmedVal = val.trim();
 
-      setAnswers((prevAnswers) => {
-        const currentAnswer = prevAnswers[qId] || {};
-        const trimmedVal = val.trim();
+      const hasCommittedBaseline =
+        currentAnswer.committedFrqAnswer !== undefined;
+      const isDivergent =
+        hasCommittedBaseline &&
+        trimmedVal.length > 0 &&
+        trimmedVal !== currentAnswer.committedFrqAnswer;
 
-        // Only register a change if a previous response was already committed
-        // (via input blur or question navigation) and the new non-empty value differs.
-        const hasCommittedBaseline =
-          currentAnswer.committedFrqAnswer !== undefined;
-        const isDivergent =
-          hasCommittedBaseline &&
-          trimmedVal.length > 0 &&
-          trimmedVal !== currentAnswer.committedFrqAnswer;
+      const updatedQuestionAnswer: StudentAnswers[string] = {
+        ...currentAnswer,
+        frqUserAnswer: val,
+        changedAnswer: Boolean(currentAnswer.changedAnswer || isDivergent),
+      };
 
-        const updatedQuestionAnswer: StudentAnswers[string] = {
-          ...currentAnswer,
-          frqUserAnswer: val,
-          changedAnswer: Boolean(currentAnswer.changedAnswer || isDivergent),
-        };
-
-        scheduleAutosave(qId, updatedQuestionAnswer, idx, navHist, remSec);
-
-        return {
-          ...prevAnswers,
-          [qId]: updatedQuestionAnswer,
-        };
-      });
+      setAnswers((prev) => ({
+        ...prev,
+        [qId]: updatedQuestionAnswer,
+      }));
+      scheduleAutosave(qId, updatedQuestionAnswer, idx);
     },
     [scheduleAutosave],
   );
@@ -998,31 +1041,26 @@ export function useTestProgress({
     const {
       currentIndex: idx,
       questions: qs,
-      secondsRemaining: remSec,
-      navigationHistory: navHist,
+      answers: currentAnswers,
     } = latestRef.current;
 
     const activeQuestion = qs[idx];
     if (!activeQuestion) return;
 
     const qId = activeQuestion.id;
+    const currentAnswer = currentAnswers[qId] || {};
+    if (currentAnswer.usedCalculator) return;
 
-    setAnswers((prevAnswers) => {
-      const currentAnswer = prevAnswers[qId] || {};
-      if (currentAnswer.usedCalculator) return prevAnswers;
+    const updatedQuestionAnswer: StudentAnswers[string] = {
+      ...currentAnswer,
+      usedCalculator: true,
+    };
 
-      const updatedQuestionAnswer: StudentAnswers[string] = {
-        ...currentAnswer,
-        usedCalculator: true,
-      };
-
-      scheduleAutosave(qId, updatedQuestionAnswer, idx, navHist, remSec);
-
-      return {
-        ...prevAnswers,
-        [qId]: updatedQuestionAnswer,
-      };
-    });
+    setAnswers((prev) => ({
+      ...prev,
+      [qId]: updatedQuestionAnswer,
+    }));
+    scheduleAutosave(qId, updatedQuestionAnswer, idx);
   }, [scheduleAutosave]);
 
   const getFinalizedNavigationHistory =

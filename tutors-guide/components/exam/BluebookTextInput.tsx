@@ -139,7 +139,7 @@ export const BluebookTextInput: React.FC<BluebookTextInputProps> = ({
         onBlur={onBlur}
         aria-label="Code response editor"
         {...STRICT_NO_ASSIST_ATTRS}
-        className="w-full min-h-[260px] p-4 rounded-none border border-border bg-card text-foreground font-mono text-[15px] sm:text-base leading-[1.65] tracking-normal outline-none focus:border-muted-foreground/60 transition-colors resize-y"
+        className="w-full min-h-65 p-4 rounded-none border border-border bg-card text-foreground font-mono text-[15px] sm:text-base leading-[1.65] tracking-normal outline-none focus:border-muted-foreground/60 transition-colors resize-y"
       />
     );
   }
@@ -531,7 +531,7 @@ const BluebookProseEditor: React.FC<BluebookProseEditorProps> = ({
             onBlur?.();
           }}
           {...STRICT_NO_ASSIST_ATTRS}
-          className="w-full min-h-[240px] p-4 bg-card text-foreground font-serif text-[15.5px] sm:text-[16px] leading-[1.7] outline-none overflow-y-auto"
+          className="w-full min-h-60 p-4 bg-card text-foreground font-serif text-[15.5px] sm:text-[16px] leading-[1.7] outline-none overflow-y-auto"
         />
       </div>
     </div>

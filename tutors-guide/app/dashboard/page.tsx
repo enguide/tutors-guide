@@ -2,7 +2,6 @@
 
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import {
   getAllAvailableTests,
@@ -119,10 +118,7 @@ async function DashboardOverviewContent({
     ),
   );
 
-  if (!rawProgram && availableCategoryTabs.length > 0) {
-    redirect(`/dashboard?program=${availableCategoryTabs[0]}`);
-  }
-
+  // Resolve active program directly in a single pass (no server redirect inside Suspense)
   const activeProgram = resolveActiveCategory(userEntitlements, rawProgram);
 
   const [
@@ -378,9 +374,13 @@ async function DashboardOverviewContent({
       };
     })();
 
+  // Ignore any orphaned checkpoints whose section already has a finalized Result row
   const checkpointByTest = new Map<string, string>();
   for (const cp of userSectionCheckpoints) {
-    checkpointByTest.set(cp.testId, cp.sectionId);
+    const finished = completedSectionsByTest.get(cp.testId);
+    if (!finished?.has(cp.sectionId)) {
+      checkpointByTest.set(cp.testId, cp.sectionId);
+    }
   }
 
   const allCategoryTests = availableTestsByCategory[activeProgram] || [];
@@ -413,23 +413,17 @@ async function DashboardOverviewContent({
           t.testId,
         );
         if (meta && meta.sections) {
-          const resumeSection =
-            (activeDraftSectionId &&
-              meta.sections.find((s) => s.id === activeDraftSectionId)) ||
-            meta.sections.find((s) => !finishedSections.has(s.id));
-
-          if (resumeSection) {
-            nextTest = {
-              category: activeProgram.toLowerCase(),
-              testId: t.testId,
-              title: t.title,
-              firstSectionId: resumeSection.id,
-              isInProgress: true,
-              completedSectionCount: finishedSections.size,
-            };
-            nextLaunchUrl = `/tests/${activeProgram.toLowerCase()}/${t.testId}/${resumeSection.id}`;
-            break;
-          }
+          nextTest = {
+            category: activeProgram.toLowerCase(),
+            testId: t.testId,
+            title: t.title,
+            firstSectionId: activeDraftSectionId || t.firstSectionId,
+            isInProgress: true,
+            completedSectionCount: finishedSections.size,
+          };
+          // Delegate exact section/branch resolution to TestEntryPage (single source of truth)
+          nextLaunchUrl = `/tests/${activeProgram.toLowerCase()}/${t.testId}`;
+          break;
         }
       }
     }
@@ -531,16 +525,180 @@ async function DashboardOverviewContent({
 function DashboardSkeleton() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-pulse">
-      <div className="h-14 bg-card border border-border rounded-none" />
-      <div className="h-28 bg-card border border-border rounded-none" />
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div className="h-52 bg-card border border-border rounded-none" />
-        <div className="h-52 bg-card border border-border rounded-none" />
-        <div className="h-52 bg-card border border-border rounded-none md:col-span-2 lg:col-span-1" />
+      {/* Header & Program Switcher (matches border-b divider & placement) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-2">
+          <div className="h-7 w-56 sm:w-64 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          <div className="h-3.5 w-72 sm:w-96 max-w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+        </div>
+
+        {/* Modest 2-3 tab placeholder so it doesn't over-promise 7 programs */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="h-3 w-16 bg-slate-100 dark:bg-slate-900 rounded-none mr-1 hidden sm:block" />
+          <div className="flex items-center border border-border bg-card">
+            <div className="h-9 w-14 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-9 w-14 border-l border-border bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-9 w-16 border-l border-border bg-slate-100 dark:bg-slate-900 rounded-none hidden sm:block" />
+          </div>
+        </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
-        <div className="lg:col-span-8 h-52 bg-card border border-border rounded-none" />
-        <div className="lg:col-span-4 h-52 bg-card border border-border rounded-none" />
+
+      {/* Primary Action Hero Card */}
+      <div className="bg-card border border-blue-500/30 dark:border-blue-500/25 rounded-none p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-2.5 min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="h-3.5 w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-5 w-24 bg-slate-100 dark:bg-slate-900 border border-border rounded-none" />
+          </div>
+          <div className="h-6 w-72 sm:w-96 max-w-full bg-slate-200 dark:bg-slate-800 rounded-none" />
+          <div className="h-3.5 w-64 sm:w-80 max-w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+        </div>
+
+        <div className="h-10 w-36 sm:w-40 bg-blue-600/25 dark:bg-blue-500/20 rounded-none shrink-0" />
+      </div>
+
+      {/* Core Readiness KPIs (1 col mobile -> 2 col tablet -> 3 col desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+        {/* Card 1: Recent Performance */}
+        <div className="bg-card border border-border rounded-none p-5 flex flex-col min-h-56">
+          <div className="h-3.5 w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          <div className="flex-1 flex flex-col items-center justify-center gap-2 py-8">
+            <div className="h-3.5 w-52 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-3.5 w-36 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+        </div>
+
+        {/* Card 2: Target Score */}
+        <div className="bg-card border border-border rounded-none p-5 flex flex-col justify-between gap-4 min-h-56">
+          <div className="flex items-start justify-between gap-2">
+            <div className="space-y-2">
+              <div className="h-3 w-32 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="flex items-center gap-2">
+                <div className="h-6 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              </div>
+            </div>
+            <div className="h-8 w-24 border border-border bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+          </div>
+
+          <div className="border border-dashed border-border p-4 flex flex-col items-center justify-center gap-2">
+            <div className="h-3.5 w-44 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-3 w-52 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+
+          <div className="h-3.5 w-28 bg-slate-100 dark:bg-slate-900 rounded-none" />
+        </div>
+
+        {/* Card 3: Target Exam Runway */}
+        <div className="bg-card border border-border rounded-none p-5 flex flex-col justify-between gap-4 min-h-56 md:col-span-2 lg:col-span-1">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-3 w-32 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-8 w-16 border border-border bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="h-6 w-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-5 w-20 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            </div>
+          </div>
+
+          <div className="border border-dashed border-border p-4 flex flex-col items-center justify-center gap-2">
+            <div className="h-3.5 w-40 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-3 w-48 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="h-3.5 w-36 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-3 w-16 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+        </div>
+      </div>
+
+      {/* Effort & Cadence Telemetry */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+        {/* Left: Preparation Time Bank */}
+        <div className="lg:col-span-8 bg-card border border-border rounded-none p-5 sm:p-6 flex flex-col justify-between gap-6 min-h-56">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 border border-border bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+              <div className="space-y-1.5">
+                <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-3 w-64 sm:w-80 max-w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="h-8 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-8 w-16 border border-border bg-slate-100 dark:bg-slate-900 rounded-none" />
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-end justify-between gap-2">
+              <div className="space-y-1.5">
+                <div className="h-3 w-28 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                <div className="h-7 w-24 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              </div>
+              <div className="space-y-1.5 flex flex-col items-end">
+                <div className="h-5 w-10 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-3 w-20 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              </div>
+            </div>
+
+            <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-900 border border-border/60 rounded-none" />
+
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <div className="flex items-center gap-4">
+                <div className="h-3 w-28 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                <div className="h-3 w-32 bg-slate-100 dark:bg-slate-900 rounded-none hidden sm:block" />
+              </div>
+              <div className="h-3 w-16 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/60">
+            <div className="h-3 w-56 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-3 w-28 bg-slate-100 dark:bg-slate-900 rounded-none hidden sm:block" />
+          </div>
+        </div>
+
+        {/* Right: Diagnostic Cadence / Baseline Needed */}
+        <div className="lg:col-span-4 bg-card border border-border rounded-none p-5 sm:p-6 flex flex-col justify-between gap-6 min-h-56">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 border border-border bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+            <div className="h-3 w-28 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          </div>
+
+          <div className="space-y-2">
+            <div className="h-5 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-3.5 w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-3.5 w-4/5 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/60">
+            <div className="h-3 w-24 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-3.5 w-36 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          </div>
+        </div>
+      </div>
+
+      {/* Horizontal 3-Up Quick Navigation */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="bg-card border border-border rounded-none p-5 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-9 h-9 border border-border bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+              <div className="space-y-1.5 min-w-0">
+                <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="h-3 w-44 max-w-full bg-slate-100 dark:bg-slate-900 rounded-none" />
+              </div>
+            </div>
+            <div className="w-4 h-4 bg-slate-100 dark:bg-slate-900 rounded-none shrink-0" />
+          </div>
+        ))}
       </div>
     </main>
   );

@@ -123,40 +123,47 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
   } = payload;
 
   try {
-    // 1. Strict one-way guard: Verify section has not already been finalized
-    const existingResult = await prisma.result.findUnique({
-      where: {
-        testId_profileId_sectionId: {
-          testId,
-          profileId,
-          sectionId,
+    const sectionHasAnyFrq = questions.some(
+      (q) =>
+        q.questionType === "FRQ_HANDWRITTEN" || isTypedAuditFrq(q.questionType),
+    );
+
+    // 1–3. Parallelize guard check, metadata lookup, and conditional FRQ submission lookup
+    const [existingResult, metadata, frqSubmissions] = await Promise.all([
+      prisma.result.findUnique({
+        where: {
+          testId_profileId_sectionId: {
+            testId,
+            profileId,
+            sectionId,
+          },
         },
-      },
-    });
+        select: { id: true },
+      }),
+      getTestMetadata(category.toLowerCase(), testId),
+      sectionHasAnyFrq
+        ? prisma.frqSubmission.findMany({
+            where: {
+              profileId,
+              testId,
+              sectionId,
+            },
+            include: {
+              crops: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
 
     if (existingResult) {
       return { success: false, error: "Section already submitted." };
     }
 
-    // 2. Fetch test metadata upfront for scoring and routing
-    const metadata = await getTestMetadata(category.toLowerCase(), testId);
     if (!metadata) {
       throw new Error(
         "Unable to resolve test metadata for scoring and routing.",
       );
     }
-
-    // 3. Fetch existing optical FRQ submissions & crops for this student in this section
-    const frqSubmissions = await prisma.frqSubmission.findMany({
-      where: {
-        profileId,
-        testId,
-        sectionId,
-      },
-      include: {
-        crops: true,
-      },
-    });
 
     // Map target questionId (supporting both atomic `${parentId}${part}` and parentId)
     const frqScoreMap = new Map<
@@ -238,7 +245,6 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
         totalEarnedRawScore += frqData.earned;
         if (isCorrect) numCorrect++;
       } else if (isTypedFrq) {
-        // Newly submitted typed FRQ enters human audit queue; points possible tracked for re-aggregation
         const primaryPart = q.subParts?.[0];
         const criteriaSource =
           primaryPart?.criteria && primaryPart.criteria.length > 0
@@ -299,15 +305,19 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
           transcriptions: [studentAnswerText],
         });
       } else if (!isHandwrittenFrq) {
-        const isChoice = isChoiceQuestionType(q.questionType);
-        const evalType = isChoiceQuestionType(q.questionType)
-          ? q.questionType
-          : "FR";
-        isCorrect = evaluateAnswer(
-          evalType,
-          isChoice ? student?.selectedOptionId : student?.frqUserAnswer,
-          q.correctAnswer,
-        );
+        if (isChoiceQuestionType(q.questionType)) {
+          isCorrect = evaluateAnswer(
+            q.questionType,
+            student?.selectedOptionId,
+            q.correctAnswer,
+          );
+        } else {
+          isCorrect = evaluateAnswer(
+            "FR",
+            student?.frqUserAnswer,
+            q.correctAnswer,
+          );
+        }
         if (isCorrect) {
           numCorrect++;
           totalEarnedRawScore += 1;
@@ -428,71 +438,75 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
 
     await prisma.$transaction(transactionBatch);
 
-    // 8. Create/update typed FRQ audit submissions & crops for human grading
-    for (const item of typedAuditItems) {
-      const submission = await prisma.frqSubmission.upsert({
-        where: {
-          profileId_testId_sectionId_questionId_pageNumber: {
-            profileId,
-            testId,
-            sectionId,
-            questionId: item.question.id,
-            pageNumber: 0,
-          },
-        },
-        create: {
-          profileId,
-          testId,
-          sectionId,
-          questionId: item.question.id,
-          pageNumber: 0,
-          status: FrqSubmissionStatus.PENDING_AUDIT,
-          pprSnapshot: item.pprSnapshot,
-        },
-        update: {
-          status: FrqSubmissionStatus.PENDING_AUDIT,
-          pprSnapshot: item.pprSnapshot,
-        },
-      });
+    // 8. Create/update typed FRQ audit submissions & crops in parallel
+    if (typedAuditItems.length > 0) {
+      await Promise.all(
+        typedAuditItems.map(async (item) => {
+          const submission = await prisma.frqSubmission.upsert({
+            where: {
+              profileId_testId_sectionId_questionId_pageNumber: {
+                profileId,
+                testId,
+                sectionId,
+                questionId: item.question.id,
+                pageNumber: 0,
+              },
+            },
+            create: {
+              profileId,
+              testId,
+              sectionId,
+              questionId: item.question.id,
+              pageNumber: 0,
+              status: FrqSubmissionStatus.PENDING_AUDIT,
+              pprSnapshot: item.pprSnapshot,
+            },
+            update: {
+              status: FrqSubmissionStatus.PENDING_AUDIT,
+              pprSnapshot: item.pprSnapshot,
+            },
+          });
 
-      const existingCrop = await prisma.frqSubCrop.findFirst({
-        where: {
-          frqSubmissionId: submission.id,
-          subPartLabel: item.subPartLabel,
-        },
-        select: { id: true },
-      });
+          const existingCrop = await prisma.frqSubCrop.findFirst({
+            where: {
+              frqSubmissionId: submission.id,
+              subPartLabel: item.subPartLabel,
+            },
+            select: { id: true },
+          });
 
-      if (existingCrop) {
-        await prisma.frqSubCrop.update({
-          where: { id: existingCrop.id },
-          data: {
-            transcription: item.studentAnswerText,
-            pointsAwarded: 0,
-            pointsPossible: item.pointsPossible,
-            rubricBreakdown: item.rubricPayload,
-            needsHumanAudit: true,
-            auditReason: "TYPED_FRQ_GRADING",
-            reviewedAt: null,
-            reviewedById: null,
-          },
-        });
-      } else {
-        await prisma.frqSubCrop.create({
-          data: {
-            frqSubmissionId: submission.id,
-            subPartLabel: item.subPartLabel,
-            cropUrl: null,
-            storageKey: null,
-            transcription: item.studentAnswerText,
-            pointsAwarded: 0,
-            pointsPossible: item.pointsPossible,
-            rubricBreakdown: item.rubricPayload,
-            needsHumanAudit: true,
-            auditReason: "TYPED_FRQ_GRADING",
-          },
-        });
-      }
+          if (existingCrop) {
+            await prisma.frqSubCrop.update({
+              where: { id: existingCrop.id },
+              data: {
+                transcription: item.studentAnswerText,
+                pointsAwarded: 0,
+                pointsPossible: item.pointsPossible,
+                rubricBreakdown: item.rubricPayload,
+                needsHumanAudit: true,
+                auditReason: "TYPED_FRQ_GRADING",
+                reviewedAt: null,
+                reviewedById: null,
+              },
+            });
+          } else {
+            await prisma.frqSubCrop.create({
+              data: {
+                frqSubmissionId: submission.id,
+                subPartLabel: item.subPartLabel,
+                cropUrl: null,
+                storageKey: null,
+                transcription: item.studentAnswerText,
+                pointsAwarded: 0,
+                pointsPossible: item.pointsPossible,
+                rubricBreakdown: item.rubricPayload,
+                needsHumanAudit: true,
+                auditReason: "TYPED_FRQ_GRADING",
+              },
+            });
+          }
+        }),
+      );
     }
 
     // 9. Resolve next exam route (linear or adaptive branching)
@@ -549,32 +563,33 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
         const priorSectionIds = submittedSectionIds.filter(
           (id) => id !== sectionId,
         );
-        await Promise.all(
-          priorSectionIds.map(async (secId) => {
-            const parsed = await getSectionById(
-              category.toLowerCase(),
-              testId,
-              secId,
-            );
-            if (parsed?.frontmatter?.questions) {
-              for (const q of parsed.frontmatter.questions) {
-                questionMetaMap.set(q.id, {
-                  difficulty: q.difficulty,
-                  domain: q.domain,
-                });
-              }
-            }
-          }),
-        );
 
-        const allResponses = await prisma.response.findMany({
-          where: { testId, profileId },
-          select: {
-            questionId: true,
-            sectionId: true,
-            isCorrect: true,
-          },
-        });
+        const [priorSections, allResponses] = await Promise.all([
+          Promise.all(
+            priorSectionIds.map((secId) =>
+              getSectionById(category.toLowerCase(), testId, secId),
+            ),
+          ),
+          prisma.response.findMany({
+            where: { testId, profileId },
+            select: {
+              questionId: true,
+              sectionId: true,
+              isCorrect: true,
+            },
+          }),
+        ]);
+
+        for (const parsed of priorSections) {
+          if (parsed?.frontmatter?.questions) {
+            for (const q of parsed.frontmatter.questions) {
+              questionMetaMap.set(q.id, {
+                difficulty: q.difficulty,
+                domain: q.domain,
+              });
+            }
+          }
+        }
 
         itemRecordsBySection = new Map<string, ItemScoringRecord[]>();
         for (const r of allResponses) {

@@ -268,13 +268,15 @@ export const ExamClient: React.FC<ExamClientProps> = ({
       // LocalStorage buffer is already up to date; safe to exit
     }
 
-    // Full navigation tears down Next.js Router Cache so clicking "Resume"
-    // on /dashboard always mounts fresh server checkpoint state.
-    window.location.assign("/dashboard");
+    // Hard navigation intentionally tears down exam timers, nav locks, and Router Cache.
+    // Including ?program=... returns the student straight to their active exam's dashboard tab.
+    const targetProgram = encodeURIComponent(metadata.category.toUpperCase());
+    window.location.replace(`/dashboard?program=${targetProgram}`);
   }, [
     isQuittingWithSave,
     isSubmitting,
     testId,
+    metadata.category,
     frontmatter.sectionId,
     secondsRemaining,
     currentIndex,
@@ -430,7 +432,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
 
   if (!isMounted) {
     return (
-      <div className="flex flex-col h-[100dvh] w-screen overflow-hidden bg-background">
+      <div className="flex flex-col h-dvh w-screen overflow-hidden bg-background">
         <header className="h-14 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-6 flex items-center justify-between shrink-0">
           <div className="h-4 w-48 bg-neutral-200 dark:border-neutral-800 rounded animate-pulse" />
           <div className="h-6 w-20 bg-neutral-100 dark:bg-neutral-800 rounded-full animate-pulse" />

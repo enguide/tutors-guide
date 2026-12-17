@@ -34,8 +34,6 @@ export default async function TestEntryPage({ params }: TestEntryPageProps) {
     notFound();
   }
 
-  await ensureTestInDatabase(metadata);
-
   const profileId = session.user.id;
 
   // 1. Intermission Check: If an active break is running, hold on /break
@@ -58,11 +56,28 @@ export default async function TestEntryPage({ params }: TestEntryPageProps) {
     }),
   ]);
 
+  // Only sync test/section rows to Postgres on a brand-new attempt
+  if (existingResults.length === 0 && !activeDraftCheckpoint) {
+    await ensureTestInDatabase(metadata);
+  }
+
   const completedSectionIds = new Set(existingResults.map((r) => r.sectionId));
 
-  // 3. Draft Priority Guard: If an in-flight section draft exists on any device, resume it immediately
-  if (activeDraftCheckpoint && !completedSectionIds.has(activeDraftCheckpoint.sectionId)) {
-    redirect(`/tests/${category}/${testId}/${activeDraftCheckpoint.sectionId}`);
+  // 3. Draft Priority Guard & Self-Healing Cleanup
+  if (activeDraftCheckpoint) {
+    if (completedSectionIds.has(activeDraftCheckpoint.sectionId)) {
+      await prisma.sectionCheckpoint.deleteMany({
+        where: {
+          testId,
+          profileId,
+          sectionId: activeDraftCheckpoint.sectionId,
+        },
+      });
+    } else {
+      redirect(
+        `/tests/${category}/${testId}/${activeDraftCheckpoint.sectionId}`,
+      );
+    }
   }
 
   // 4. If no sections submitted yet and no active draft, launch Section 1
@@ -72,22 +87,33 @@ export default async function TestEntryPage({ params }: TestEntryPageProps) {
     redirect(`/tests/${category}/${testId}/${firstSection.id}`);
   }
 
-  // 5. Adaptive (CAT) Multi-Stage Evaluation
+  // 5. Adaptive (CAT) Multi-Stage Evaluation (supports 2-tier dSAT and 3-tier GRE)
   if (metadata.isAdaptive && metadata.stages && metadata.stages.length > 0) {
-    // Sort stages in order (Stage 1, Stage 2, etc.)
-    const sortedStages = [...metadata.stages].sort((a, b) => a.stageIndex - b.stageIndex);
+    const sortedStages = [...metadata.stages].sort(
+      (a, b) => a.stageIndex - b.stageIndex,
+    );
 
     for (const stage of sortedStages) {
-      const stageResult = existingResults.find((r) => r.sectionId === stage.sectionId);
+      const stageResult = existingResults.find(
+        (r) => r.sectionId === stage.sectionId,
+      );
 
       // Baseline module pending completion -> Resume baseline
       if (!stageResult) {
         redirect(`/tests/${category}/${testId}/${stage.sectionId}`);
       }
 
-      // Baseline module complete -> Check branched module
-      const passed = stageResult.rawScore >= stage.routing.threshold;
-      const branchedSectionId = passed ? stage.routing.onPass : stage.routing.onFail;
+      // Baseline module complete -> Resolve branched module
+      const sortedTiers = stage.routing.tiers
+        ? [...stage.routing.tiers].sort((a, b) => b.minScore - a.minScore)
+        : null;
+
+      const branchedSectionId = sortedTiers
+        ? (sortedTiers.find((t) => stageResult.rawScore >= t.minScore)
+            ?.targetSectionId ?? stage.routing.onFail)
+        : stageResult.rawScore >= stage.routing.threshold
+          ? stage.routing.onPass
+          : stage.routing.onFail;
 
       if (!completedSectionIds.has(branchedSectionId)) {
         redirect(`/tests/${category}/${testId}/${branchedSectionId}`);
@@ -108,7 +134,7 @@ export default async function TestEntryPage({ params }: TestEntryPageProps) {
   }
 
   const nextIncompleteSection = metadata.sections.find(
-    (sec) => !completedSectionIds.has(sec.id)
+    (sec) => !completedSectionIds.has(sec.id),
   );
 
   if (!nextIncompleteSection) {

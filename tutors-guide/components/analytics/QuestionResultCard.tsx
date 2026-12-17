@@ -187,7 +187,7 @@ export const QuestionResultCard: React.FC<QuestionResultCardProps> = ({
                   </>
                 )}
               </div>
-              <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 max-h-[600px] overflow-y-auto pr-1 sm:pr-2">
+              <div className="font-serif text-[15.5px] leading-[1.65] text-neutral-900 dark:text-neutral-100 max-h-150 overflow-y-auto pr-1 sm:pr-2">
                 <MarkdownQuestionRenderer
                   content={item.passageText!}
                   category={category}

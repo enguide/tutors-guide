@@ -1350,7 +1350,7 @@ export default function UnifiedAnalyticsDashboard({
 
         <CardContent className="px-2 sm:p-6 min-w-0 space-y-4">
           {!mounted ? (
-            <div className="h-[300px] w-full animate-pulse bg-muted/20" />
+            <div className="h-75 w-full animate-pulse bg-muted/20" />
           ) : chartMode === "timeline" ? (
             <SectionPacingTimeline
               metadata={effectiveMetadata}
@@ -1478,7 +1478,7 @@ export default function UnifiedAnalyticsDashboard({
                   <ChartContainer
                     config={topBarConfig}
                     initialDimension={DESKTOP_INITIAL_DIMENSION}
-                    className="aspect-auto h-[300px] pt-2 w-full min-w-0 focus:outline-none focus-visible:outline-none"
+                    className="aspect-auto h-75 pt-2 w-full min-w-0 focus:outline-none focus-visible:outline-none"
                   >
                     <BarChart
                       accessibilityLayer

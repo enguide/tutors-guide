@@ -805,7 +805,7 @@ export const SectionPacingTimeline: React.FC<SectionPacingTimelineProps> = ({
               <ChartContainer
                 config={timelineChartConfig}
                 initialDimension={DESKTOP_INITIAL_DIMENSION}
-                className="aspect-auto h-[300px] pt-2 w-full min-w-0 focus:outline-none focus-visible:outline-none"
+                className="aspect-auto h-75 pt-2 w-full min-w-0 focus:outline-none focus-visible:outline-none"
               >
                 <ScatterChart
                   margin={{ left: 12, right: 12, top: 14, bottom: 0 }}

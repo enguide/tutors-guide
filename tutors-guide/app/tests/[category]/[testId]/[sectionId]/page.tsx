@@ -28,6 +28,12 @@ interface ExamPageRouteProps {
   }>;
 }
 
+const CATEGORIES_WITHOUT_HANDWRITTEN_FRQS = new Set<string>([
+  "SAT",
+  "ACT",
+  "GRE",
+]);
+
 export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
   await connection();
 
@@ -49,8 +55,11 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     redirect(`/dashboard?notice=staff_restricted`);
   }
 
-  const metadata = await getTestMetadata(category, testId);
-  const section = await getSectionById(category, testId, sectionId);
+  // Load metadata and current section in parallel
+  const [metadata, section] = await Promise.all([
+    getTestMetadata(category, testId),
+    getSectionById(category, testId, sectionId),
+  ]);
 
   if (!metadata || !section) {
     notFound();
@@ -77,54 +86,24 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     );
   }
 
-  const alreadySubmitted = await prisma.result.findUnique({
-    where: {
-      testId_profileId_sectionId: {
-        testId,
-        profileId: session.user.id,
-        sectionId,
-      },
-    },
-    select: { id: true },
-  });
-
-  if (alreadySubmitted) {
-    redirect(`/tests/${category}/${testId}`);
-  }
-
-  await ensureTestInDatabase(metadata);
-
-  const isHandwrittenQuestion = (q: { questionType?: string }) =>
-    q.questionType === "FRQ_HANDWRITTEN";
-
-  let hasHandwrittenFrqs = section.frontmatter.questions.some(
-    isHandwrittenQuestion,
-  );
-
-  if (!hasHandwrittenFrqs && metadata.sections.length > 1) {
-    const otherSections = await Promise.all(
-      metadata.sections
-        .filter((s) => s.id !== sectionId)
-        .map((s) => getSectionById(category, testId, s.id)),
-    );
-    hasHandwrittenFrqs = otherSections.some((sec) =>
-      sec?.frontmatter?.questions?.some(isHandwrittenQuestion),
-    );
-  }
-
-  const manifestSection = metadata.sections.find((s) => s.id === sectionId);
-
-  const effectiveConfig = resolveSectionConfig(examCat, metadata.config, {
-    ...(manifestSection?.config || {}),
-    ...(section.frontmatter.config || {}),
-  });
-
+  // Run all section DB reads in one parallel batch (including alreadySubmitted)
   const [
+    alreadySubmitted,
     checkpointRecord,
     existingResponses,
     anyCompletedSection,
     anyPriorCheckpoint,
   ] = await Promise.all([
+    prisma.result.findUnique({
+      where: {
+        testId_profileId_sectionId: {
+          testId,
+          profileId: session.user.id,
+          sectionId,
+        },
+      },
+      select: { id: true },
+    }),
     prisma.sectionCheckpoint.findUnique({
       where: {
         profileId_testId_sectionId: {
@@ -169,9 +148,48 @@ export default async function ExamSectionPage({ params }: ExamPageRouteProps) {
     }),
   ]);
 
+  if (alreadySubmitted) {
+    redirect(`/tests/${category}/${testId}`);
+  }
+
   const isExamAttemptStarted = Boolean(
     anyCompletedSection || anyPriorCheckpoint || checkpointRecord,
   );
+
+  // Only sync test/section rows to Postgres on a brand-new attempt
+  if (!isExamAttemptStarted) {
+    await ensureTestInDatabase(metadata);
+  }
+
+  // Only scan sibling sections for FRQ_HANDWRITTEN on categories that support them
+  const isHandwrittenQuestion = (q: { questionType?: string }) =>
+    q.questionType === "FRQ_HANDWRITTEN";
+
+  let hasHandwrittenFrqs = section.frontmatter.questions.some(
+    isHandwrittenQuestion,
+  );
+
+  if (
+    !hasHandwrittenFrqs &&
+    !CATEGORIES_WITHOUT_HANDWRITTEN_FRQS.has(examCat) &&
+    metadata.sections.length > 1
+  ) {
+    const otherSections = await Promise.all(
+      metadata.sections
+        .filter((s) => s.id !== sectionId)
+        .map((s) => getSectionById(category, testId, s.id)),
+    );
+    hasHandwrittenFrqs = otherSections.some((sec) =>
+      sec?.frontmatter?.questions?.some(isHandwrittenQuestion),
+    );
+  }
+
+  const manifestSection = metadata.sections.find((s) => s.id === sectionId);
+
+  const effectiveConfig = resolveSectionConfig(examCat, metadata.config, {
+    ...(manifestSection?.config || {}),
+    ...(section.frontmatter.config || {}),
+  });
 
   const resolvedAccommodations: AccommodationSettings | null =
     (checkpointRecord?.accommodations as unknown as AccommodationSettings) ||
