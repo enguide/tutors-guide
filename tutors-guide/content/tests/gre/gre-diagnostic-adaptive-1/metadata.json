@@ -203,9 +203,22 @@
       }
     },
     {
+      "id": "gre-t1-q1",
+      "file": "quant-s1-routing.md",
+      "order": 3,
+      "title": "Quantitative Reasoning - Section 1",
+      "timeLimit": 1260,
+      "hasIntermissionAfter": false,
+      "config": {
+        "layout": "single-column",
+        "calculator": "gre-basic",
+        "hasFormulaSheet": false
+      }
+    },
+    {
       "id": "gre-t1-v2e",
       "file": "verbal-s2-easy.md",
-      "order": 3,
+      "order": 4,
       "title": "Verbal Reasoning - Section 2",
       "timeLimit": 1380,
       "hasIntermissionAfter": false,
@@ -218,7 +231,7 @@
     {
       "id": "gre-t1-v2m",
       "file": "verbal-s2-medium.md",
-      "order": 3,
+      "order": 4,
       "title": "Verbal Reasoning - Section 2",
       "timeLimit": 1380,
       "hasIntermissionAfter": false,
@@ -231,26 +244,13 @@
     {
       "id": "gre-t1-v2h",
       "file": "verbal-s2-hard.md",
-      "order": 3,
+      "order": 4,
       "title": "Verbal Reasoning - Section 2",
       "timeLimit": 1380,
       "hasIntermissionAfter": false,
       "config": {
         "layout": "split-passage",
         "calculator": "none",
-        "hasFormulaSheet": false
-      }
-    },
-    {
-      "id": "gre-t1-q1",
-      "file": "quant-s1-routing.md",
-      "order": 4,
-      "title": "Quantitative Reasoning - Section 1",
-      "timeLimit": 1260,
-      "hasIntermissionAfter": false,
-      "config": {
-        "layout": "single-column",
-        "calculator": "gre-basic",
         "hasFormulaSheet": false
       }
     },

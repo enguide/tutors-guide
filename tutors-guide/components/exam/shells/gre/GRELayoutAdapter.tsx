@@ -321,7 +321,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                         testId={metadata.id}
                         manifestBasePath={manifestBasePath}
                         disableFigureViewer
-                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35]"
+                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35] [&_strong]:font-normal [&_strong]:underline [&_strong]:underline-offset-2"
                       />
                     </div>
                   )}
@@ -374,7 +374,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                         testId={metadata.id}
                         manifestBasePath={manifestBasePath}
                         disableFigureViewer
-                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35]"
+                        className="not-prose text-[14.5px] leading-[1.35] [&_p]:m-0 [&_p]:text-[14.5px] [&_p]:leading-[1.35] [&_strong]:font-normal [&_strong]:underline [&_strong]:underline-offset-2"
                       />
                     </div>
                   </div>

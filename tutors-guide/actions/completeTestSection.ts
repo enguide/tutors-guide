@@ -521,12 +521,17 @@ export async function completeTestSection(payload: CompleteSectionPayload) {
     });
 
     const submittedSectionIds = submittedResults.map((r) => r.sectionId);
+    const sectionRawScores: Record<string, number> = {};
+    for (const r of submittedResults) {
+      sectionRawScores[r.sectionId] = r.numCorrect;
+    }
 
     const routingDecision = evaluateNextExamRoute(
       metadata,
       sectionId,
       numCorrect,
       submittedSectionIds,
+      sectionRawScores,
     );
 
     // 10. If an intermission follows this section, set the HTTP-only server cookie

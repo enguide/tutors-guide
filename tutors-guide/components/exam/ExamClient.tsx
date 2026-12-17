@@ -26,6 +26,7 @@ import { FormulaSheetModal } from "../tools/FormulaSheetModal";
 import { TestPreFlightModal } from "./TestPreFlightModal";
 import { SectionCaptureModal } from "./SectionCaptureModal";
 import { GREViewportStage } from "./shells/gre/GREViewportStage";
+import { GREReportOrCancelScreen } from "./shells/gre/GREReportOrCancelScreen";
 import { completeTestSection } from "@/actions/completeTestSection";
 import { finalizeTestFrqCapture } from "@/actions/frqCapture";
 import { Category } from "@prisma/client";
@@ -123,6 +124,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isQuittingWithSave, setIsQuittingWithSave] = useState(false);
   const [isTestCaptureOpen, setIsTestCaptureOpen] = useState(false);
+  const [isGreReportCancelOpen, setIsGreReportCancelOpen] = useState(false);
 
   const effectiveTimeLimitSeconds = Math.round(
     frontmatter.timeLimit * accommodations.timeMultiplier,
@@ -171,7 +173,8 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     effectivelyStarted &&
     !isSubmitting &&
     !isQuittingWithSave &&
-    !isTestCaptureOpen;
+    !isTestCaptureOpen &&
+    !isGreReportCancelOpen;
 
   const {
     activeQuestion,
@@ -344,6 +347,12 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           return;
         }
 
+        if (examCat === "GRE") {
+          setIsSubmitting(false);
+          setIsGreReportCancelOpen(true);
+          return;
+        }
+
         router.push(
           `/tests/${metadata.category.toLowerCase()}/${testId}/results`,
         );
@@ -369,6 +378,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     isSubmitting,
     testId,
     metadata,
+    examCat,
     frontmatter,
     resolvedSectionOrder,
     secondsRemaining,
@@ -457,6 +467,23 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         <main className="flex-1 bg-neutral-50 dark:bg-neutral-950" />
         <footer className="h-16 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shrink-0" />
       </div>
+    );
+  }
+
+  if (isGreReportCancelOpen) {
+    return (
+      <GREViewportStage
+        colorInversion={Boolean(accommodations?.colorInversion)}
+      >
+        <GREReportOrCancelScreen
+          testTitle={metadata.title}
+          onProceedToResults={() => {
+            router.push(
+              `/tests/${metadata.category.toLowerCase()}/${testId}/results`,
+            );
+          }}
+        />
+      </GREViewportStage>
     );
   }
 
