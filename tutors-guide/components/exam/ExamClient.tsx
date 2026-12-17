@@ -76,6 +76,12 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   );
 
   const { frontmatter } = section;
+  const manifestSection = metadata.sections?.find(
+    (s) => s.id === frontmatter.sectionId,
+  );
+  const resolvedSectionOrder =
+    manifestSection?.order ?? frontmatter.sectionOrder;
+
   const questions = frontmatter.questions;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const manifestBasePath = (metadata as any).assetBasePath;
@@ -196,7 +202,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   } = useTestProgress({
     testId,
     sectionId: frontmatter.sectionId,
-    sectionOrder: frontmatter.sectionOrder,
+    sectionOrder: resolvedSectionOrder,
     timeLimitSeconds: frontmatter.timeLimit,
     timeExtensionMultiplier: accommodations.timeMultiplier,
     questions,
@@ -241,6 +247,16 @@ export const ExamClient: React.FC<ExamClientProps> = ({
   const handleBeginSection = () => {
     setIsSectionStarted(true);
   };
+
+  const handleCalculatorTransfer = useCallback(
+    (value: string) => {
+      if (activeQuestion?.questionType === "FR") {
+        setFrqAnswer(value);
+        commitFrqAnswer(activeQuestion.id);
+      }
+    },
+    [activeQuestion, setFrqAnswer, commitFrqAnswer],
+  );
 
   const handleQuitWithSave = useCallback(async () => {
     if (isQuittingWithSave || isSubmitting) return;
@@ -297,7 +313,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         testTitle: metadata.title,
         category: metadata.category as Category,
         sectionId: frontmatter.sectionId,
-        sectionOrder: frontmatter.sectionOrder,
+        sectionOrder: resolvedSectionOrder,
         timeRemainingSeconds: secondsRemaining,
         navigationHistory: finalNavHistory,
         questions,
@@ -354,6 +370,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
     testId,
     metadata,
     frontmatter,
+    resolvedSectionOrder,
     secondsRemaining,
     questions,
     accommodations,
@@ -510,7 +527,7 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           }
           config={effectiveConfig}
           isResuming={isResumingThisSection}
-          sectionOrder={frontmatter.sectionOrder}
+          sectionOrder={resolvedSectionOrder}
           totalSections={totalLogicalSections}
           isFirstSectionOfTest={!isExamAttemptStarted}
           sectionStructureSummary={metadata.description}
@@ -580,6 +597,11 @@ export const ExamClient: React.FC<ExamClientProps> = ({
         isOpen={isCalculatorOpen}
         onClose={() => setIsCalculatorOpen(false)}
         onInteract={markCalculatorUsed}
+        onTransfer={
+          activeQuestion?.questionType === "FR"
+            ? handleCalculatorTransfer
+            : undefined
+        }
       />
 
       <FormulaSheetModal

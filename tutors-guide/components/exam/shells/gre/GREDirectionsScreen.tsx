@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from "react";
 import { DirectionsProps } from "@/types/examPresentation";
 import { EtsButtonIcon } from "./GREHeader";
+import { GREHelpModal } from "./GREHelpModal";
 
 type GreIntroStep = "overview" | "regulations" | "section";
 type GreSectionKind = "awa" | "verbal" | "quant";
@@ -42,6 +43,7 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
   const [step, setStep] = useState<GreIntroStep>(() =>
     isFirstSectionOfTest ? "overview" : "section",
   );
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const sectionKind = useMemo(
     () => detectGreSectionKind(sectionTitle, config.calculator),
@@ -52,7 +54,7 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
 
   const baseBtnLayout =
     "h-[48px] rounded-[4px] border flex flex-col items-center justify-center gap-[3px] font-[Arial,Helvetica,sans-serif] text-[13px] font-semibold leading-none tracking-normal select-none";
-  const plumBtnDisabled = `${baseBtnLayout} w-[98px] bg-gradient-to-b from-[#6e586c] via-[#5c485a] to-[#493847] border-[#231b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white cursor-default`;
+  const plumBtnDisabled = `${baseBtnLayout} w-[98px] bg-gradient-to-b from-[#4f464e] to-[#3a3339] border-[#231b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-[#8b949e] cursor-default`;
   const charcoalBtnEnabled = `${baseBtnLayout} w-[66px] bg-gradient-to-b from-[#5e5e5e] via-[#4d4d4d] to-[#3b3b3b] hover:from-[#6b6b6b] hover:to-[#474747] border-[#1f1f1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] text-white cursor-pointer`;
   const charcoalBtnDisabled = `${baseBtnLayout} w-[66px] bg-gradient-to-b from-[#4c4c4c] to-[#383838] border-[#1f1f1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-[#8b949e] cursor-default`;
   const navBtnDisabled = `${baseBtnLayout} w-[66px] bg-gradient-to-b from-[#485460] to-[#343d46] border-[#1e242a] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-[#8b949e] cursor-default`;
@@ -73,20 +75,36 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
       {/* 1. ETS Charcoal Header Bar */}
       <header className="shrink-0 z-30">
         <div className="h-[58px] bg-gradient-to-b from-[#4a4a4a] via-[#383838] to-[#272727] text-white pl-4 pr-[4px] flex items-center justify-between gap-2 border-b-[2px] border-[#6b3654] shrink-0">
-          {/* Left: *gre. Wordmark + Test Title */}
+          {/* Left: Compass Icon + gre Wordmark + Test Title */}
           <div className="flex items-center gap-4 min-w-0">
-            <div className="flex items-baseline tracking-tight shrink-0">
-              <span className="text-[#c8c8c8] text-[22px] leading-none font-bold mr-[1px]">
-                *
-              </span>
-              <span className="text-[#c8c8c8] text-[25px] leading-none font-extrabold tracking-[-0.03em]">
+            <div className="flex items-center shrink-0 select-none">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                className="self-start -mt-[1px] -mr-[2px] text-[#e0e0e0] shrink-0"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+                <polygon
+                  points="12,4 14.5,12 12,20 9.5,12"
+                  fill="currentColor"
+                />
+                <polygon
+                  points="4,12 12,9.5 20,12 12,14.5"
+                  fill="currentColor"
+                  fillOpacity="0.65"
+                />
+              </svg>
+              <span className="text-[#e0e0e0] text-[33px] leading-none font-semibold tracking-[-0.04em] font-[Arial,Helvetica,sans-serif]">
                 gre
-              </span>
-              <span className="text-[#c8c8c8] text-[14px] leading-none font-bold ml-[1px]">
-                .
-              </span>
-              <span className="text-[#a8a8a8] text-[8px] leading-none ml-[1px]">
-                ®
               </span>
             </div>
             <span className="text-[14px] font-bold text-white truncate">
@@ -103,22 +121,26 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                 className={continueBtnClass}
               >
                 <span>Continue</span>
-                <EtsButtonIcon name="continue"/>
+                <EtsButtonIcon name="continue" />
               </button>
             </div>
           ) : sectionKind === "awa" ? (
             <div className="flex items-center gap-[5px] shrink-0">
               <div className={`hidden sm:flex ${plumBtnDisabled}`}>
                 <span>Quit w/Save</span>
-                <EtsButtonIcon name="save"/>
+                <EtsButtonIcon disabled name="save" />
               </div>
-              <div className={`hidden md:flex ${charcoalBtnEnabled}`}>
+              <button
+                type="button"
+                onClick={() => setIsHelpOpen(true)}
+                className={`hidden md:flex ${charcoalBtnEnabled}`}
+              >
                 <span>Help</span>
-                <EtsButtonIcon name="help"/>
-              </div>
+                <EtsButtonIcon name="help" />
+              </button>
               <div className={navBtnDisabled}>
                 <span>Next</span>
-                <EtsButtonIcon disabled name="next"/>
+                <EtsButtonIcon disabled name="next" />
               </div>
               <button
                 type="button"
@@ -126,44 +148,48 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                 className={continueBtnClass}
               >
                 <span>Continue</span>
-                <EtsButtonIcon name="continue"/>
+                <EtsButtonIcon name="continue" />
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-[5px] shrink-0">
               <div className={plumBtnDisabled}>
                 <span>Exit Section</span>
-                <EtsButtonIcon name="exit"/>
+                <EtsButtonIcon disabled name="exit" />
               </div>
               <div className={`hidden sm:flex ${plumBtnDisabled}`}>
                 <span>Quit w/Save</span>
-                <EtsButtonIcon name="save"/>
+                <EtsButtonIcon disabled name="save" />
               </div>
               {sectionKind === "quant" && (
                 <div className={charcoalBtnDisabled}>
                   <span>Calc</span>
-                  <EtsButtonIcon disabled name="calc"/>
+                  <EtsButtonIcon disabled name="calc" />
                 </div>
               )}
               <div className={charcoalBtnDisabled}>
                 <span>Mark</span>
-                <EtsButtonIcon disabled name="mark-empty"/>
+                <EtsButtonIcon disabled name="mark-empty" />
               </div>
               <div className={charcoalBtnDisabled}>
                 <span>Review</span>
-                <EtsButtonIcon disabled name="review"/>
+                <EtsButtonIcon disabled name="review" />
               </div>
-              <div className={`hidden md:flex ${charcoalBtnEnabled}`}>
+              <button
+                type="button"
+                onClick={() => setIsHelpOpen(true)}
+                className={`hidden md:flex ${charcoalBtnEnabled}`}
+              >
                 <span>Help</span>
-                <EtsButtonIcon name="help"/>
-              </div>
+                <EtsButtonIcon name="help" />
+              </button>
               <div className={navBtnDisabled}>
                 <span>Back</span>
-                <EtsButtonIcon disabled name="back"/>
+                <EtsButtonIcon disabled name="back" />
               </div>
               <div className={navBtnDisabled}>
                 <span>Next</span>
-                <EtsButtonIcon disabled name="next"/>
+                <EtsButtonIcon disabled name="next" />
               </div>
               <button
                 type="button"
@@ -171,7 +197,7 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                 className={continueBtnClass}
               >
                 <span>Continue</span>
-                <EtsButtonIcon name="continue"/>
+                <EtsButtonIcon name="continue" />
               </button>
             </div>
           )}
@@ -208,9 +234,8 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                 </p>
                 <p>
                   After completing the test, you will be able to review every
-                  question, compare your selected responses against the
-                  correct answers, and inspect detailed step-by-step
-                  explanations.
+                  question, compare your selected responses against the correct
+                  answers, and inspect detailed step-by-step explanations.
                 </p>
                 <p className="pt-1">
                   Select <strong>Continue</strong> to proceed.
@@ -249,13 +274,12 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                   </li>
                   <li>
                     Remain at your workstation throughout each timed section;
-                    the section clock continues running if you step away while
-                    a section is active.
+                    the section clock continues running if you step away while a
+                    section is active.
                   </li>
                   <li>
                     Do not copy, screenshot, record, or distribute test
-                    questions or passages during or after your practice
-                    session.
+                    questions or passages during or after your practice session.
                   </li>
                 </ul>
 
@@ -300,8 +324,8 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                   <p>
                     You will be presented with a brief statement on a topic of
                     general interest along with specific instructions on how to
-                    respond. You have <strong>{minutes} minutes</strong> to
-                    plan and compose your essay.
+                    respond. You have <strong>{minutes} minutes</strong> to plan
+                    and compose your essay.
                   </p>
                   <p>Responses are evaluated on how effectively you:</p>
                   <ul className="list-disc pl-7 space-y-2">
@@ -312,8 +336,8 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                     <li>Maintain control of standard written English</li>
                   </ul>
                   <p>
-                    Select <strong>Continue</strong> to proceed. Timing for
-                    the task will start when you do so.
+                    Select <strong>Continue</strong> to proceed. Timing for the
+                    task will start when you do so.
                   </p>
                 </div>
               )}
@@ -322,8 +346,8 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                 <div className="mt-5 space-y-4 text-[14px] leading-[1.48] text-[#111111]">
                   <p>
                     For each question, select the best answer according to the
-                    directions provided. You may select <strong>Help</strong>{" "}
-                    at any time to view detailed instructions and tool
+                    directions provided. You may select <strong>Help</strong> at
+                    any time to view detailed instructions and tool
                     descriptions.
                   </p>
                   <p>
@@ -352,8 +376,8 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
               {sectionKind === "quant" && (
                 <div className="mt-5 space-y-4 text-[14px] leading-[1.46] text-[#111111]">
                   <p>
-                    For each question, select or enter the best answer
-                    according to the directions provided. You may select{" "}
+                    For each question, select or enter the best answer according
+                    to the directions provided. You may select{" "}
                     <strong>Help</strong> at any time to review tool and
                     navigation instructions.
                   </p>
@@ -384,17 +408,16 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
                   </p>
                   <p>
                     Geometric figures—such as lines, circles, triangles, and
-                    quadrilaterals—<strong>are not necessarily</strong> drawn
-                    to scale. Do not assume lengths, angle measures, or
-                    relative sizes based on visual appearance; base your answers
-                    on geometric reasoning.
+                    quadrilaterals—<strong>are not necessarily</strong> drawn to
+                    scale. Do not assume lengths, angle measures, or relative
+                    sizes based on visual appearance; base your answers on
+                    geometric reasoning.
                   </p>
                   <p>
                     Coordinate systems (such as <em>xy</em>-planes and number
-                    lines) and graphical data presentations (such as bar
-                    graphs, circle graphs, and line graphs) <strong>are</strong>{" "}
-                    drawn to scale, so you may read or estimate values from
-                    them.
+                    lines) and graphical data presentations (such as bar graphs,
+                    circle graphs, and line graphs) <strong>are</strong> drawn
+                    to scale, so you may read or estimate values from them.
                   </p>
                   <p>
                     Select <strong>Continue</strong> to proceed.
@@ -405,6 +428,16 @@ export const GREDirectionsScreen: React.FC<DirectionsProps> = ({
           )}
         </div>
       </main>
+
+      {/* 4. ETS Help Modal */}
+      <GREHelpModal
+        isOpen={isHelpOpen}
+        testTitle={testTitle}
+        sectionTitle={sectionTitle}
+        timeLimitSeconds={timeLimitSeconds}
+        questionCount={questionCount}
+        onClose={() => setIsHelpOpen(false)}
+      />
     </div>
   );
 };

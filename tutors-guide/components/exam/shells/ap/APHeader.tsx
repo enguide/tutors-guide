@@ -1,8 +1,14 @@
 // components/exam/shells/ap/APHeader.tsx
 "use client";
 
-import React, { useState } from "react";
-import { ChevronDown, ChevronUp, MoreVertical, Volume2 } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  MoreVertical,
+  Volume2,
+  LogOut,
+} from "lucide-react";
 import { SectionExamConfig } from "@/types/examConfig";
 import { APDirectionsModal } from "./APDirectionsModal";
 import { SATDashedDivider } from "../sat/SATDashedDivider";
@@ -23,6 +29,7 @@ export interface APHeaderProps {
   onToggleCalculator: () => void;
   onToggleFormulaSheet: () => void;
   onToggleTTS?: () => void;
+  onQuitWithSave?: () => void;
 }
 
 function formatClock(seconds: number): string {
@@ -99,12 +106,38 @@ export const APHeader: React.FC<APHeaderProps> = ({
   onToggleCalculator,
   onToggleFormulaSheet,
   onToggleTTS,
+  onQuitWithSave,
 }) => {
   const [isTimerHidden, setIsTimerHidden] = useState(false);
   const [isDirectionsOpen, setIsDirectionsOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
   const isTimeCritical = secondsRemaining <= 300;
   const hasCalculator = config.calculator !== "none";
+
+  useEffect(() => {
+    if (!isMoreOpen) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(e.target as Node)
+      ) {
+        setIsMoreOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMoreOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMoreOpen]);
 
   return (
     <>
@@ -228,20 +261,47 @@ export const APHeader: React.FC<APHeaderProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => setIsMoreOpen((prev) => !prev)}
-            aria-label="More options"
-            className="group relative p-1.5 sm:p-0 flex flex-col items-center justify-center text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white cursor-pointer transition-colors pt-1"
-          >
-            <MoreVertical className="w-5.5 h-5.5 sm:w-5 sm:h-5 sm:mb-0.5 stroke-[2.2]" />
-            <span className="hidden sm:inline text-[12px] font-medium tracking-tight">
-              More
-            </span>
+          {/* More Menu */}
+          <div ref={moreMenuRef} className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => setIsMoreOpen((prev) => !prev)}
+              aria-label="More options"
+              aria-expanded={isMoreOpen}
+              aria-haspopup="menu"
+              className="group relative p-1.5 sm:p-0 flex flex-col items-center justify-center text-neutral-800 dark:text-neutral-200 hover:text-black dark:hover:text-white cursor-pointer transition-colors pt-1"
+            >
+              <MoreVertical className="w-5.5 h-5.5 sm:w-5 sm:h-5 sm:mb-0.5 stroke-[2.2]" />
+              <span className="hidden sm:inline text-[12px] font-medium tracking-tight">
+                More
+              </span>
+              {isMoreOpen && (
+                <span className="absolute -bottom-1 inset-x-0 h-[2.5px] bg-[#1e1e1e] dark:bg-neutral-100 rounded-full" />
+              )}
+            </button>
+
             {isMoreOpen && (
-              <span className="absolute -bottom-1 inset-x-0 h-[2.5px] bg-[#1e1e1e] dark:bg-neutral-100 rounded-full" />
+              <div
+                role="menu"
+                className="absolute right-0 top-full mt-3 w-48 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 rounded-md shadow-lg py-1 z-50"
+              >
+                {onQuitWithSave && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsMoreOpen(false);
+                      onQuitWithSave();
+                    }}
+                    className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center gap-2.5 transition-colors cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4 text-neutral-500 dark:text-neutral-400 shrink-0" />
+                    <span>Save &amp; Quit</span>
+                  </button>
+                )}
+              </div>
             )}
-          </button>
+          </div>
         </div>
         <SATDashedDivider position="bottom" />
       </header>

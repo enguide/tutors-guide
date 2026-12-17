@@ -240,6 +240,7 @@ export const APLayoutAdapter: React.FC<TestShellLayoutProps> = ({
           onToggleCalculator={actions.toggleCalculator}
           onToggleFormulaSheet={actions.openFormulaSheet}
           onToggleTTS={actions.toggleTTS}
+          onQuitWithSave={actions.quitWithSave}
         />
       </div>
 

@@ -72,15 +72,39 @@ export function EtsButtonIcon({
   switch (name) {
     case "exit":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <rect x="4" y="2" width="9" height="14" stroke={fillMuted} strokeWidth="1.2" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="4"
+            y="2"
+            width="9"
+            height="14"
+            stroke={fillMuted}
+            strokeWidth="1.2"
+          />
           <path d="M8.5 2L13 3.6V14.4L8.5 16V2Z" fill={fillMuted} />
-          <circle cx="9.8" cy="9" r="0.85" fill="#4b3949" />
+          <circle
+            cx="9.8"
+            cy="9"
+            r="0.85"
+            fill={disabled ? "#3a3339" : "#4b3949"}
+          />
         </svg>
       );
     case "save":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M3 2.5H12.8L15 4.7V15.5H3V2.5Z"
             stroke={fillMuted}
@@ -88,13 +112,34 @@ export function EtsButtonIcon({
             fill="none"
           />
           <rect x="5.2" y="2.5" width="6.2" height="4.4" fill={fillMuted} />
-          <rect x="5.2" y="9.5" width="7.6" height="5.8" stroke={fillMuted} strokeWidth="1.2" />
+          <rect
+            x="5.2"
+            y="9.5"
+            width="7.6"
+            height="5.8"
+            stroke={fillMuted}
+            strokeWidth="1.2"
+          />
         </svg>
       );
     case "calc":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <rect x="3.5" y="1.8" width="11" height="14.4" rx="1" stroke={fillMuted} strokeWidth="1.2" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="3.5"
+            y="1.8"
+            width="11"
+            height="14.4"
+            rx="1"
+            stroke={fillMuted}
+            strokeWidth="1.2"
+          />
           <rect x="5.3" y="3.6" width="7.4" height="3" fill={fillMuted} />
           <circle cx="6.2" cy="9" r="0.95" fill={fillMuted} />
           <circle cx="9" cy="9" r="0.95" fill={fillMuted} />
@@ -109,14 +154,40 @@ export function EtsButtonIcon({
       );
     case "mark-empty":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3" width="11" height="11" stroke={fillMuted} strokeWidth="1.4" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="3.5"
+            y="3"
+            width="11"
+            height="11"
+            stroke={fillMuted}
+            strokeWidth="1.4"
+          />
         </svg>
       );
     case "mark-checked":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <rect x="3.5" y="3" width="11" height="11" stroke="#ffffff" strokeWidth="1.4" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="3.5"
+            y="3"
+            width="11"
+            height="11"
+            stroke="#ffffff"
+            strokeWidth="1.4"
+          />
           <path
             d="M5.6 8.6L8.1 11.1L12.6 5.8"
             stroke="#ffffff"
@@ -127,13 +198,25 @@ export function EtsButtonIcon({
       );
     case "review":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <path d="M5 2.5H13V15.5L9 12.4L5 15.5V2.5Z" fill={fillMuted} />
         </svg>
       );
     case "help":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle cx="9" cy="9" r="7" fill={fillMuted} />
           <text
             x="9"
@@ -150,7 +233,13 @@ export function EtsButtonIcon({
       );
     case "back":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M9.2 4.2L4.2 9L9.2 13.8V10.8H14V7.2H9.2V4.2Z"
             fill={fillPrimary}
@@ -159,7 +248,13 @@ export function EtsButtonIcon({
       );
     case "next":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M8.8 4.2L13.8 9L8.8 13.8V10.8H4V7.2H8.8V4.2Z"
             fill={fillPrimary}
@@ -168,7 +263,13 @@ export function EtsButtonIcon({
       );
     case "continue":
       return (
-        <svg width="24" height="18" viewBox="0 0 24 18" fill="none" aria-hidden="true">
+        <svg
+          width="24"
+          height="18"
+          viewBox="0 0 24 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M3 9H19.5M19.5 9L14.8 4.5M19.5 9L14.8 13.5"
             stroke="#ffffff"
@@ -179,9 +280,21 @@ export function EtsButtonIcon({
       );
     case "goto":
       return (
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
           <circle cx="9" cy="9" r="6" stroke={fillPrimary} strokeWidth="1.3" />
-          <circle cx="9" cy="9" r="3.4" stroke={fillPrimary} strokeWidth="1.1" />
+          <circle
+            cx="9"
+            cy="9"
+            r="3.4"
+            stroke={fillPrimary}
+            strokeWidth="1.1"
+          />
           <circle cx="9" cy="9" r="1.2" fill={fillPrimary} />
         </svg>
       );
@@ -229,6 +342,8 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
 
   const plumBtnClass = `${baseBtnLayout} w-[98px] bg-gradient-to-b from-[#6e586c] via-[#5c485a] to-[#493847] hover:from-[#7a6278] hover:to-[#544052] active:from-[#493847] active:to-[#6e586c] border-[#231b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white cursor-pointer`;
 
+  const plumBtnDisabled = `${baseBtnLayout} w-[98px] bg-gradient-to-b from-[#4f464e] to-[#3a3339] border-[#231b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] text-[#8b949e] cursor-default`;
+
   const plumQuitTestBtnClass = `${baseBtnLayout} w-[82px] bg-gradient-to-b from-[#6e586c] via-[#5c485a] to-[#493847] hover:from-[#7a6278] hover:to-[#544052] active:from-[#493847] active:to-[#6e586c] border-[#231b22] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] text-white cursor-pointer`;
 
   const charcoalBtnEnabled = `${baseBtnLayout} w-[66px] bg-gradient-to-b from-[#5e5e5e] via-[#4d4d4d] to-[#3b3b3b] hover:from-[#6b6b6b] hover:to-[#474747] active:from-[#3b3b3b] active:to-[#5e5e5e] border-[#1f1f1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] text-white cursor-pointer`;
@@ -257,20 +372,33 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
     <header className="select-none shrink-0 z-30 font-[Arial,Helvetica,sans-serif]">
       {/* 1. ETS Charcoal Top Bar (58px tall, flush right pr-[4px] + 2px plum bottom border) */}
       <div className="h-[58px] bg-gradient-to-b from-[#4a4a4a] via-[#383838] to-[#272727] text-white pl-4 pr-[4px] flex items-center justify-between gap-2 border-b-[2px] border-[#6b3654]">
-        {/* Left: *gre. Wordmark + Test Title */}
+        {/* Left: Compass Icon + gre Wordmark + Test Title */}
         <div className="flex items-center gap-4 min-w-0">
-          <div className="flex items-baseline tracking-tight shrink-0 select-none">
-            <span className="text-[#c8c8c8] text-[22px] leading-none font-bold mr-[1px]">
-              *
-            </span>
-            <span className="text-[#c8c8c8] text-[25px] leading-none font-extrabold tracking-[-0.03em]">
+          <div className="flex items-center shrink-0 select-none">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="self-start -mt-[1px] -mr-[2px] text-[#e0e0e0] shrink-0"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+              <polygon points="12,4 14.5,12 12,20 9.5,12" fill="currentColor" />
+              <polygon
+                points="4,12 12,9.5 20,12 12,14.5"
+                fill="currentColor"
+                fillOpacity="0.65"
+              />
+            </svg>
+            <span className="text-[#e0e0e0] text-[33px] leading-none font-semibold tracking-[-0.04em] font-[Arial,Helvetica,sans-serif]">
               gre
-            </span>
-            <span className="text-[#c8c8c8] text-[14px] leading-none font-bold ml-[1px]">
-              .
-            </span>
-            <span className="text-[#a8a8a8] text-[8px] leading-none ml-[1px]">
-              ®
             </span>
           </div>
           <span className="text-[14px] font-bold text-white truncate">
@@ -371,8 +499,12 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
             <button
               type="button"
               disabled={!canGoToSelectedQuestion}
-              onClick={canGoToSelectedQuestion ? onGoToSelectedQuestion : undefined}
-              className={canGoToSelectedQuestion ? goToBtnEnabled : goToBtnDisabled}
+              onClick={
+                canGoToSelectedQuestion ? onGoToSelectedQuestion : undefined
+              }
+              className={
+                canGoToSelectedQuestion ? goToBtnEnabled : goToBtnDisabled
+              }
             >
               <span>Go to Question</span>
               <EtsButtonIcon name="goto" disabled={!canGoToSelectedQuestion} />
@@ -402,21 +534,29 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
           <div className="flex items-center gap-[4px] shrink-0">
             <button
               type="button"
-              onClick={onExitSection ?? onOpenReview}
-              className={plumBtnClass}
+              disabled={isDirectionsMode}
+              onClick={
+                isDirectionsMode ? undefined : (onExitSection ?? onOpenReview)
+              }
+              className={isDirectionsMode ? plumBtnDisabled : plumBtnClass}
             >
               <span>Exit Section</span>
-              <EtsButtonIcon name="exit" />
+              <EtsButtonIcon name="exit" disabled={isDirectionsMode} />
             </button>
 
             {showQuitWithSave && (
               <button
                 type="button"
-                onClick={onQuitWithSave ?? onOpenReview}
-                className={`hidden sm:flex ${plumBtnClass}`}
+                disabled={isDirectionsMode}
+                onClick={
+                  isDirectionsMode
+                    ? undefined
+                    : (onQuitWithSave ?? onOpenReview)
+                }
+                className={`hidden sm:flex ${isDirectionsMode ? plumBtnDisabled : plumBtnClass}`}
               >
                 <span>Quit w/Save</span>
-                <EtsButtonIcon name="save" />
+                <EtsButtonIcon name="save" disabled={isDirectionsMode} />
               </button>
             )}
 
@@ -435,11 +575,15 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
               type="button"
               disabled={isDirectionsMode}
               onClick={isDirectionsMode ? undefined : onToggleFlag}
-              className={isDirectionsMode ? charcoalBtnDisabled : charcoalBtnEnabled}
+              className={
+                isDirectionsMode ? charcoalBtnDisabled : charcoalBtnEnabled
+              }
             >
               <span>Mark</span>
               <EtsButtonIcon
-                name={isFlagged && !isDirectionsMode ? "mark-checked" : "mark-empty"}
+                name={
+                  isFlagged && !isDirectionsMode ? "mark-checked" : "mark-empty"
+                }
                 disabled={isDirectionsMode}
               />
             </button>
@@ -448,7 +592,9 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
               type="button"
               disabled={isDirectionsMode}
               onClick={isDirectionsMode ? undefined : onOpenReview}
-              className={isDirectionsMode ? charcoalBtnDisabled : charcoalBtnEnabled}
+              className={
+                isDirectionsMode ? charcoalBtnDisabled : charcoalBtnEnabled
+              }
             >
               <span>Review</span>
               <EtsButtonIcon name="review" disabled={isDirectionsMode} />
@@ -527,16 +673,44 @@ export const GREHeader: React.FC<GREHeaderProps> = ({
             >
               {isTimerHidden ? (
                 <>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <circle cx="7" cy="7" r="5.5" stroke="#222222" strokeWidth="1.2" />
-                    <path d="M4.5 7H9.5M7 4.5V9.5" stroke="#222222" strokeWidth="1.2" />
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="7"
+                      cy="7"
+                      r="5.5"
+                      stroke="#222222"
+                      strokeWidth="1.2"
+                    />
+                    <path
+                      d="M4.5 7H9.5M7 4.5V9.5"
+                      stroke="#222222"
+                      strokeWidth="1.2"
+                    />
                   </svg>
                   <span>Show Time</span>
                 </>
               ) : (
                 <>
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                    <circle cx="7" cy="7" r="5.5" stroke="#222222" strokeWidth="1.2" />
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 14 14"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="7"
+                      cy="7"
+                      r="5.5"
+                      stroke="#222222"
+                      strokeWidth="1.2"
+                    />
                     <path d="M4.5 7H9.5" stroke="#222222" strokeWidth="1.2" />
                   </svg>
                   <span>Hide Time</span>

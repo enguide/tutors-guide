@@ -90,7 +90,12 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const isWritingSection = activeQuestion.questionType === "FRQ_PROSE";
   const isSelectInPassage = activeQuestion.questionType === "SELECT_IN_PASSAGE";
 
-  // Track every question index the candidate has visited in this section
+  const manifestSection = metadata.sections?.find(
+    (s) => s.id === frontmatter.sectionId,
+  );
+  const resolvedSectionOrder =
+    manifestSection?.order ?? frontmatter.sectionOrder;
+
   const encounteredIndices = useMemo(() => {
     const visited = new Set<number>([state.currentIndex]);
     for (const entry of state.navigationHistory || []) {
@@ -136,14 +141,16 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const totalLogicalSections = metadata.isAdaptive
     ? Math.max(
         ...(metadata.sections || []).map((s) => s.order),
-        frontmatter.sectionOrder,
+        resolvedSectionOrder,
       )
     : metadata.sections.length;
 
   const activeStimulus =
     activeQuestion.stimulus ||
     activeQuestion.passage ||
-    (passageContent && passageContent.trim().length > 0 ? passageContent : null);
+    (passageContent && passageContent.trim().length > 0
+      ? passageContent
+      : null);
 
   const isSplitView =
     activeQuestion.layout === "split" ||
@@ -153,9 +160,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
   const { topBanner, stem, bottomPill } = extractEtsPromptParts(activeQuestion);
 
   const isShortSingleLineStem =
-    stem.trim().length > 0 &&
-    stem.trim().length <= 75 &&
-    !stem.includes("\n");
+    stem.trim().length > 0 && stem.trim().length <= 75 && !stem.includes("\n");
   const isCenteredSingleStem =
     Boolean(activeQuestion.quantComparison && isShortSingleLineStem) ||
     (!topBanner && isShortSingleLineStem);
@@ -183,7 +188,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
       {/* 1. ETS Charcoal Toolbar & Sub-Header */}
       <GREHeader
         testTitle={metadata.title}
-        sectionOrder={frontmatter.sectionOrder}
+        sectionOrder={resolvedSectionOrder}
         totalSections={totalLogicalSections}
         currentIndex={state.currentIndex}
         totalQuestions={questions.length}
@@ -246,9 +251,7 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
       ) : (
         <main className="flex-1 overflow-hidden m-[2px] border border-black bg-white flex flex-col">
           {isWritingSection ? (
-            /* Analytical Writing (Analyze an Issue) Two-Card ETS Workspace */
             <div className="flex-1 flex flex-col md:flex-row overflow-hidden p-[2px] gap-[2px] bg-white">
-              {/* Left Card: 1px Black Outer Box + 1px Framed Quotation Box + Task Directions */}
               <div className="w-full md:w-[37.5%] overflow-y-auto border border-black p-[2px] bg-white shrink-0">
                 {activeStimulus && (
                   <div className="border border-[#333333] px-2.5 py-2 mb-2.5 font-['Times_New_Roman',Times,Georgia,serif] text-[17.5px] leading-[1.35] text-[#111111] [&_*]:!text-[#111111] [&_p]:m-0 [&_p]:text-[17.5px] [&_p]:leading-[1.35]">
@@ -271,7 +274,6 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                 </div>
               </div>
 
-              {/* Right Card: 1px Black Outer Box + Gray Toolbar + Edge-to-Edge Essay Canvas */}
               <GREWritingEditor
                 id={activeQuestion.id}
                 value={state.activeAnswer?.frqUserAnswer ?? ""}
@@ -281,7 +283,6 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
             </div>
           ) : isSplitView && activeStimulus ? (
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
-              {/* Left Pane: Navy Passage Banner + Interactive or Static Passage / Data Table */}
               <div className="overflow-y-auto border-b md:border-b-0 md:border-r-2 border-black flex flex-col bg-white">
                 <div className="bg-[#000080] text-white text-[12.5px] font-[Arial,Helvetica,sans-serif] px-2.5 py-[3px] shrink-0">
                   Question {activeQuestion.questionNumber} is based on this
@@ -310,7 +311,6 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                 )}
               </div>
 
-              {/* Right Pane: Instruction Box + Stem + Options + Bottom Pill */}
               <div className="overflow-y-auto px-7 pt-3 pb-3 flex flex-col justify-between bg-white">
                 <div>
                   {topBanner && (
@@ -341,7 +341,9 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                         question={activeQuestion}
                         selectedOptionId={state.activeAnswer?.selectedOptionId}
                         frqAnswer={state.activeAnswer?.frqUserAnswer}
-                        eliminatedOptions={state.activeAnswer?.eliminatedOptions}
+                        eliminatedOptions={
+                          state.activeAnswer?.eliminatedOptions
+                        }
                         isCrossOutMode={state.isCrossOutMode}
                         variant="gre"
                         category={category}
@@ -357,12 +359,10 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                   )}
                 </div>
 
-                {/* Centered Bottom Instruction Pill */}
                 {renderBottomPill()}
               </div>
             </div>
           ) : (
-            /* Single-Column Centered ETS Workspace */
             <div className="flex-1 overflow-y-auto px-6 pt-3 pb-3 flex flex-col justify-between bg-white">
               <div className="w-full max-w-[640px] mx-auto">
                 {topBanner && (
@@ -423,7 +423,6 @@ export const GRELayoutAdapter: React.FC<TestShellLayoutProps> = ({
                 </div>
               </div>
 
-              {/* Centered Bottom Instruction Pill */}
               {renderBottomPill()}
             </div>
           )}

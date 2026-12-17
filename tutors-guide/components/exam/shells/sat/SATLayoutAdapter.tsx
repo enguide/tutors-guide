@@ -68,7 +68,12 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
       if (state.isCalculatorOpen) actions.toggleCalculator();
       if (state.isFormulaSheetOpen) actions.openFormulaSheet();
     }
-  }, [isReviewActive, state.isCalculatorOpen, state.isFormulaSheetOpen, actions]);
+  }, [
+    isReviewActive,
+    state.isCalculatorOpen,
+    state.isFormulaSheetOpen,
+    actions,
+  ]);
 
   // --- 1. Desktop Horizontal Split Drag (Left / Right) ---
   const handleMouseDownSplitX = useCallback((e: React.MouseEvent) => {
@@ -79,11 +84,14 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
   }, []);
 
   // --- 2. Mobile Vertical Split Drag (Top / Bottom) ---
-  const handleStartSplitY = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    isDraggingSplitY.current = true;
-    document.body.style.cursor = "row-resize";
-    document.body.style.userSelect = "none";
-  }, []);
+  const handleStartSplitY = useCallback(
+    (e: React.MouseEvent | React.TouchEvent) => {
+      isDraggingSplitY.current = true;
+      document.body.style.cursor = "row-resize";
+      document.body.style.userSelect = "none";
+    },
+    [],
+  );
 
   useEffect(() => {
     const handleMove = (e: MouseEvent | TouchEvent) => {
@@ -142,8 +150,8 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
     state.activeQuestion?.layout === "split"
       ? true
       : state.activeQuestion?.layout === "single"
-      ? false
-      : effectiveConfig.layout === "split-passage" || Boolean(activeStimulus);
+        ? false
+        : effectiveConfig.layout === "split-passage" || Boolean(activeStimulus);
 
   const renderItemActionBar = () => (
     <div className="flex items-stretch justify-between bg-neutral-100 dark:bg-neutral-800 h-9 select-none overflow-hidden shrink-0">
@@ -157,11 +165,13 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
           onClick={actions.toggleFlag}
           className="h-full flex items-center gap-2 px-3 text-xs font-sans text-neutral-900 dark:text-neutral-100 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
         >
-          <ItemBookmarkRibbon 
-            isFlagged={isFlagged} 
-            className="w-3.5 h-4 shrink-0 text-neutral-600 dark:text-neutral-400" 
+          <ItemBookmarkRibbon
+            isFlagged={isFlagged}
+            className="w-3.5 h-4 shrink-0 text-neutral-600 dark:text-neutral-400"
           />
-          <span className={`text-sm ${isFlagged ? "font-bold" : "font-normal"}`}>
+          <span
+            className={`text-sm ${isFlagged ? "font-bold" : "font-normal"}`}
+          >
             Mark for Review
           </span>
         </button>
@@ -200,6 +210,7 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
           isToolsDisabled={isReviewActive}
           onToggleCalculator={actions.toggleCalculator}
           onToggleFormulaSheet={actions.openFormulaSheet}
+          onQuitWithSave={actions.quitWithSave}
         />
       </div>
 
@@ -303,12 +314,14 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
               <div
                 key={state.activeQuestion.id}
                 style={{
-                  width: typeof window !== "undefined" && window.innerWidth >= 768
-                    ? `calc(${100 - splitRatioX}% - 4px)`
-                    : undefined,
-                  height: typeof window !== "undefined" && window.innerWidth < 768
-                    ? `calc(${100 - splitRatioY}% - 8px)`
-                    : undefined,
+                  width:
+                    typeof window !== "undefined" && window.innerWidth >= 768
+                      ? `calc(${100 - splitRatioX}% - 4px)`
+                      : undefined,
+                  height:
+                    typeof window !== "undefined" && window.innerWidth < 768
+                      ? `calc(${100 - splitRatioY}% - 8px)`
+                      : undefined,
                 }}
                 className="w-full flex-1 md:flex-initial min-h-0 overflow-y-auto p-4 sm:p-6 md:p-10 bg-white dark:bg-neutral-900"
               >
@@ -413,7 +426,7 @@ export const SATLayoutAdapter: React.FC<TestShellLayoutProps> = ({
               setIsReviewActive(true);
             } else {
               actions.setCurrentIndex((idx) =>
-                Math.min(questions.length - 1, idx + 1)
+                Math.min(questions.length - 1, idx + 1),
               );
             }
           }}
