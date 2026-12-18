@@ -80,24 +80,86 @@ async function DashboardOverviewContent({
     searchParamsPromise,
   ]);
 
+  const userId = session?.user?.id ?? null;
+
+  // Stage 1: Fetch all independent data in parallel (including live DB enrollments & reviewed skills)
+  const [
+    activeEnrollments,
+    availableTestsByCategory,
+    userSectionResults,
+    userSectionCheckpoints,
+    userFrqSubmissions,
+    allReviewedRows,
+  ] = await Promise.all([
+    userId
+      ? prisma.enrollment.findMany({
+          where: {
+            profileId: userId,
+            status: EnrollmentStatus.ACTIVE,
+            licensePool: {
+              expiresAt: { gt: new Date() },
+            },
+          },
+          select: {
+            licensePool: {
+              select: { categories: true },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    getAllAvailableTests(),
+    userId
+      ? prisma.result.findMany({
+          where: { profileId: userId },
+          select: {
+            testId: true,
+            sectionId: true,
+            numCorrect: true,
+            totalQuestions: true,
+          },
+        })
+      : Promise.resolve([]),
+    userId
+      ? prisma.sectionCheckpoint.findMany({
+          where: { profileId: userId },
+          select: { testId: true, sectionId: true, updatedAt: true },
+        })
+      : Promise.resolve([]),
+    userId
+      ? prisma.frqSubmission.findMany({
+          where: { profileId: userId },
+          select: {
+            testId: true,
+            sectionId: true,
+            status: true,
+            crops: {
+              where: {
+                needsHumanAudit: true,
+                reviewedAt: null,
+              },
+              select: { id: true },
+            },
+          },
+        })
+      : Promise.resolve([]),
+    userId
+      ? prisma.skillReviewProgress.findMany({
+          where: {
+            profileId: userId,
+            isReviewed: true,
+          },
+          select: {
+            testId: true,
+            skillKey: true,
+            lastCompletedAt: true,
+          },
+        })
+      : Promise.resolve([]),
+  ]);
+
   let userEntitlements: string[] = session?.user?.entitlements || [];
 
-  if (session?.user?.id) {
-    const activeEnrollments = await prisma.enrollment.findMany({
-      where: {
-        profileId: session.user.id,
-        status: EnrollmentStatus.ACTIVE,
-        licensePool: {
-          expiresAt: { gt: new Date() },
-        },
-      },
-      select: {
-        licensePool: {
-          select: { categories: true },
-        },
-      },
-    });
-
+  if (userId) {
     const dbEntitlements = new Set<string>();
     for (const enrollment of activeEnrollments) {
       for (const cat of enrollment.licensePool.categories) {
@@ -121,80 +183,54 @@ async function DashboardOverviewContent({
   // Resolve active program directly in a single pass (no server redirect inside Suspense)
   const activeProgram = resolveActiveCategory(userEntitlements, rawProgram);
 
-  const [
-    availableTestsByCategory,
-    completedSummaries,
-    responseAggregates,
-    userSectionResults,
-    userSectionCheckpoints,
-    userFrqSubmissions,
-  ] = await Promise.all([
-    getAllAvailableTests(),
-    session?.user?.id
-      ? prisma.testSummary.findMany({
-          where: {
-            profileId: session.user.id,
-            category: activeProgram,
-          },
-          orderBy: { completedAt: "desc" },
-          select: {
-            testId: true,
-            testTitle: true,
-            compositeScore: true,
-            percentile: true,
-            completedAt: true,
-            category: true,
-          },
-        })
-      : Promise.resolve([]),
-    session?.user?.id
-      ? prisma.response.aggregate({
-          where: {
-            profileId: session.user.id,
-            test: { category: activeProgram },
-          },
-          _count: { id: true },
-          _sum: { timeSpentOnResponse: true },
-        })
-      : Promise.resolve({
-          _count: { id: 0 },
-          _sum: { timeSpentOnResponse: 0 },
-        }),
-    session?.user?.id
-      ? prisma.result.findMany({
-          where: { profileId: session.user.id },
-          select: {
-            testId: true,
-            sectionId: true,
-            numCorrect: true,
-            totalQuestions: true,
-          },
-        })
-      : Promise.resolve([]),
-    session?.user?.id
-      ? prisma.sectionCheckpoint.findMany({
-          where: { profileId: session.user.id },
-          select: { testId: true, sectionId: true, updatedAt: true },
-        })
-      : Promise.resolve([]),
-    session?.user?.id
-      ? prisma.frqSubmission.findMany({
-          where: { profileId: session.user.id },
-          select: {
-            testId: true,
-            sectionId: true,
-            status: true,
-            crops: {
-              where: {
-                needsHumanAudit: true,
-                reviewedAt: null,
-              },
-              select: { id: true },
+  // Stage 2: Fetch activeProgram-dependent aggregates and incorrect responses in parallel
+  const [completedSummaries, responseAggregates, programIncorrectResponses] =
+    await Promise.all([
+      userId
+        ? prisma.testSummary.findMany({
+            where: {
+              profileId: userId,
+              category: activeProgram,
             },
-          },
-        })
-      : Promise.resolve([]),
-  ]);
+            orderBy: { completedAt: "desc" },
+            select: {
+              testId: true,
+              testTitle: true,
+              compositeScore: true,
+              percentile: true,
+              completedAt: true,
+              category: true,
+            },
+          })
+        : Promise.resolve([]),
+      userId
+        ? prisma.response.aggregate({
+            where: {
+              profileId: userId,
+              test: { category: activeProgram },
+            },
+            _count: { id: true },
+            _sum: { timeSpentOnResponse: true },
+          })
+        : Promise.resolve({
+            _count: { id: 0 },
+            _sum: { timeSpentOnResponse: 0 },
+          }),
+      userId
+        ? prisma.response.findMany({
+            where: {
+              profileId: userId,
+              test: { category: activeProgram },
+              isCorrect: false,
+            },
+            select: {
+              testId: true,
+              sectionId: true,
+              questionId: true,
+            },
+          })
+        : Promise.resolve([]),
+    ]);
 
   const recentSummary = completedSummaries[0] || null;
   const completedTestIds = new Set(completedSummaries.map((s) => s.testId));
@@ -285,44 +321,25 @@ async function DashboardOverviewContent({
     return null;
   })();
 
-  // Compute DB-backed Study Action Plan checklist progress for the most recent exam
+  // Compute DB-backed Study Action Plan checklist progress using already-fetched arrays
   const recentChecklistProgress =
     await (async (): Promise<ChecklistProgressSummary | null> => {
-      if (!recentSummary || !session?.user?.id) return null;
+      if (!recentSummary || !userId) return null;
 
       const pendingSections =
         pendingAuditSectionsByTest.get(recentSummary.testId) ??
         new Set<string>();
 
-      const [incorrectResponses, reviewedRows] = await Promise.all([
-        prisma.response.findMany({
-          where: {
-            profileId: session.user.id,
-            testId: recentSummary.testId,
-            isCorrect: false,
-          },
-          select: {
-            sectionId: true,
-            questionId: true,
-          },
-        }),
-        prisma.skillReviewProgress.findMany({
-          where: {
-            profileId: session.user.id,
-            testId: recentSummary.testId,
-            isReviewed: true,
-          },
-          select: {
-            skillKey: true,
-            lastCompletedAt: true,
-          },
-        }),
-      ]);
-
-      const gradedMisses = incorrectResponses.filter(
-        (r) => !pendingSections.has(r.sectionId),
+      const gradedMisses = programIncorrectResponses.filter(
+        (r) =>
+          r.testId === recentSummary.testId &&
+          !pendingSections.has(r.sectionId),
       );
       if (gradedMisses.length === 0) return null;
+
+      const reviewedRows = allReviewedRows.filter(
+        (row) => row.testId === recentSummary.testId,
+      );
 
       const uniqueSectionIds = Array.from(
         new Set(gradedMisses.map((r) => r.sectionId)),

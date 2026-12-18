@@ -1,4 +1,5 @@
 // lib/auth.ts
+import { cache } from "react";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -7,7 +8,7 @@ import { prisma } from "./prisma";
 import { authConfig } from "./auth.config";
 import { EnrollmentStatus } from "@prisma/client";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const nextAuth = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
@@ -106,7 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!isValidToken) throw new Error("INVALID_2FA_CODE");
         }
 
-        // Aggregate unique entitlement strings across all active license pools[cite: 35]
+        // Aggregate unique entitlement strings across all active license pools
         const entitlementSet = new Set<string>();
         for (const enrollment of profile.enrollments) {
           for (const token of enrollment.licensePool.categories) {
@@ -126,3 +127,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
 });
+
+export const { handlers, signIn, signOut } = nextAuth;
+export const auth = cache(nextAuth.auth);

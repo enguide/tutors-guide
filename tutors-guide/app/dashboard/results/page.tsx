@@ -15,7 +15,6 @@ import {
   Hourglass,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Category } from "@prisma/client";
 
 export const instant = false;
 
@@ -23,15 +22,6 @@ interface ResultsArchivePageProps {
   searchParams: Promise<{
     program?: string;
   }>;
-}
-
-interface SummaryRow {
-  testId: string;
-  testTitle: string;
-  compositeScore: number | null;
-  percentile: string | null;
-  completedAt: Date;
-  category: Category;
 }
 
 interface SectionResultRow {
@@ -49,7 +39,10 @@ function formatCompositeScore(category: string, score: number | null): string {
   return String(score);
 }
 
-function projectApScoreFromMcAccuracy(mcCorrect: number, mcTotal: number): number {
+function projectApScoreFromMcAccuracy(
+  mcCorrect: number,
+  mcTotal: number
+): number {
   const mcAccuracy = mcTotal > 0 ? mcCorrect / mcTotal : 0;
   const projectedFrqRaw = Math.round(mcAccuracy * 54);
   const projectedCompositeRaw = mcCorrect * 1.2 + projectedFrqRaw;
@@ -72,10 +65,12 @@ async function ResultsArchiveContent({
     searchParamsPromise,
   ]);
 
-  const [completedSummaries, sectionResults, frqSubmissions] = session?.user?.id
+  const userId = session?.user?.id ?? null;
+
+  const [completedSummaries, sectionResults, frqSubmissions] = userId
     ? await Promise.all([
         prisma.testSummary.findMany({
-          where: { profileId: session.user.id },
+          where: { profileId: userId },
           orderBy: { completedAt: "desc" },
           select: {
             testId: true,
@@ -87,7 +82,7 @@ async function ResultsArchiveContent({
           },
         }),
         prisma.result.findMany({
-          where: { profileId: session.user.id },
+          where: { profileId: userId },
           select: {
             testId: true,
             sectionId: true,
@@ -96,7 +91,7 @@ async function ResultsArchiveContent({
           },
         }),
         prisma.frqSubmission.findMany({
-          where: { profileId: session.user.id },
+          where: { profileId: userId },
           select: {
             testId: true,
             sectionId: true,
@@ -112,6 +107,11 @@ async function ResultsArchiveContent({
         }),
       ])
     : [[], [], []];
+
+  // O(1) lookup for test summaries inside telemetry loop
+  const summaryByTestId = new Map(
+    completedSummaries.map((s) => [s.testId, s])
+  );
 
   // Track which sections per test still have pending FRQ audits
   const pendingAuditSectionsByTest = new Map<string, Set<string>>();
@@ -160,19 +160,27 @@ async function ResultsArchiveContent({
     }
 
     const pendingSections = pendingAuditSectionsByTest.get(testId);
-    const hasPendingFrqAudit = Boolean(pendingSections && pendingSections.size > 0);
+    const hasPendingFrqAudit = Boolean(
+      pendingSections && pendingSections.size > 0
+    );
 
     // Exclude pending-audit FRQ sections from accuracy calculations so unaudited 0s don't skew percentages
     const gradedSections = hasPendingFrqAudit
       ? sections.filter((s) => !pendingSections!.has(s.sectionId))
       : sections;
 
-    const totalCorrect = gradedSections.reduce((sum, s) => sum + s.numCorrect, 0);
-    const totalQs = gradedSections.reduce((sum, s) => sum + s.totalQuestions, 0);
+    const totalCorrect = gradedSections.reduce(
+      (sum, s) => sum + s.numCorrect,
+      0
+    );
+    const totalQs = gradedSections.reduce(
+      (sum, s) => sum + s.totalQuestions,
+      0
+    );
     const accuracyPercent =
       totalQs > 0 ? Math.round((totalCorrect / totalQs) * 100) : null;
 
-    const summaryRecord = completedSummaries.find((s) => s.testId === testId);
+    const summaryRecord = summaryByTestId.get(testId);
     const isApCalc = summaryRecord?.category.toUpperCase() === "AP_CALC";
     const projectedApScore =
       hasPendingFrqAudit && isApCalc && totalQs > 0
@@ -202,7 +210,9 @@ async function ResultsArchiveContent({
   const filteredSummaries =
     activeFilter === "ALL"
       ? completedSummaries
-      : completedSummaries.filter((s) => s.category.toUpperCase() === activeFilter);
+      : completedSummaries.filter(
+          (s) => s.category.toUpperCase() === activeFilter
+        );
 
   const totalAttempts = filteredSummaries.length;
 
@@ -215,7 +225,8 @@ async function ResultsArchiveContent({
 
     if (activeFilter !== "ALL") {
       const top = finalizedSummaries.reduce(
-        (max, s) => (s.compositeScore && s.compositeScore > max ? s.compositeScore : max),
+        (max, s) =>
+          s.compositeScore && s.compositeScore > max ? s.compositeScore : max,
         0
       );
       return top > 0 ? formatCompositeScore(activeFilter, top) : "—";
@@ -225,13 +236,15 @@ async function ResultsArchiveContent({
       (s) => s.category.toUpperCase() !== "ACADEMIC"
     );
     const highestStd = standardized.reduce(
-      (max, s) => (s.compositeScore && s.compositeScore > max ? s.compositeScore : max),
+      (max, s) =>
+        s.compositeScore && s.compositeScore > max ? s.compositeScore : max,
       0
     );
     if (highestStd > 0) return String(highestStd);
 
     const highestAcad = finalizedSummaries.reduce(
-      (max, s) => (s.compositeScore && s.compositeScore > max ? s.compositeScore : max),
+      (max, s) =>
+        s.compositeScore && s.compositeScore > max ? s.compositeScore : max,
       0
     );
     return highestAcad > 0 ? `${highestAcad}%` : "—";
@@ -243,7 +256,9 @@ async function ResultsArchiveContent({
       .map((s) => telemetryByTest.get(s.testId)?.accuracyPercent)
       .filter((v): v is number => v !== null && v !== undefined);
     if (accuracies.length === 0) return null;
-    const avg = Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length);
+    const avg = Math.round(
+      accuracies.reduce((a, b) => a + b, 0) / accuracies.length
+    );
     return `${avg}%`;
   })();
 
@@ -254,10 +269,11 @@ async function ResultsArchiveContent({
         <div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
             <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" />
-            <span>Diagnostic Results & Telemetry</span>
+            <span>Diagnostic Results &amp; Telemetry</span>
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Historical testing log, adaptive module routing, and deep question triage reviews.
+            Historical testing log, adaptive module routing, and deep question
+            triage reviews.
           </p>
         </div>
 
@@ -312,7 +328,9 @@ async function ResultsArchiveContent({
             {highestDisplay}
           </div>
           <div className="text-xs text-muted-foreground">
-            {activeFilter === "ALL" ? "Top standardized performance" : `Peak ${activeFilter} score`}
+            {activeFilter === "ALL"
+              ? "Top standardized performance"
+              : `Peak ${activeFilter} score`}
           </div>
         </div>
 
@@ -334,10 +352,12 @@ async function ResultsArchiveContent({
       {/* Empty State vs. Responsive Archive */}
       {filteredSummaries.length === 0 ? (
         <div className="p-8 sm:p-12 border border-dashed border-border bg-card text-center space-y-3 rounded-none">
-          <p className="text-base font-bold text-foreground">No Diagnostic Records Found</p>
+          <p className="text-base font-bold text-foreground">
+            No Diagnostic Records Found
+          </p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
-            You have not completed any diagnostic exams in this view yet. Head over to the testing
-            library to launch your next simulation.
+            You have not completed any diagnostic exams in this view yet. Head
+            over to the testing library to launch your next simulation.
           </p>
           <div className="pt-2">
             <Link
@@ -417,7 +437,10 @@ async function ResultsArchiveContent({
                     )}
                     {!isPendingAudit && summary.percentile && (
                       <span className="px-2 py-0.5 bg-muted/50 border border-border text-muted-foreground">
-                        Percentile: <strong className="text-foreground">{summary.percentile}</strong>
+                        Percentile:{" "}
+                        <strong className="text-foreground">
+                          {summary.percentile}
+                        </strong>
                       </span>
                     )}
                     {telemetry?.accuracyPercent !== null &&
@@ -426,7 +449,8 @@ async function ResultsArchiveContent({
                           <Target size={10} className="text-primary" />
                           {isPendingAudit ? "MC:" : "Raw:"}{" "}
                           <strong className="text-foreground">
-                            {telemetry.numCorrect}/{telemetry.totalQuestions} ({telemetry.accuracyPercent}%)
+                            {telemetry.numCorrect}/{telemetry.totalQuestions} (
+                            {telemetry.accuracyPercent}%)
                           </strong>
                         </span>
                       )}
@@ -443,7 +467,7 @@ async function ResultsArchiveContent({
                       href={resultsHref}
                       className="w-full min-h-10 py-2 bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors"
                     >
-                      <span>Inspect Question Triage & Telemetry</span>
+                      <span>Inspect Question Triage &amp; Telemetry</span>
                       <ArrowRight size={13} />
                     </Link>
                   </div>
@@ -476,10 +500,16 @@ async function ResultsArchiveContent({
                       telemetry?.projectedApScore !== undefined
                       ? `Est. ${telemetry.projectedApScore}`
                       : "Under Review"
-                    : formatCompositeScore(summary.category, summary.compositeScore);
+                    : formatCompositeScore(
+                        summary.category,
+                        summary.compositeScore
+                      );
 
                   return (
-                    <tr key={summary.testId} className="hover:bg-muted/20 transition-colors">
+                    <tr
+                      key={summary.testId}
+                      className="hover:bg-muted/20 transition-colors"
+                    >
                       <td className="py-3.5 px-4 font-bold text-foreground">
                         {summary.testTitle}
                       </td>
@@ -521,12 +551,16 @@ async function ResultsArchiveContent({
                           : "—"}
                       </td>
                       <td className="py-3.5 px-4 text-center text-muted-foreground font-mono">
-                        {isPendingAudit ? "Pending Audit" : summary.percentile ?? "—"}
+                        {isPendingAudit
+                          ? "Pending Audit"
+                          : summary.percentile ?? "—"}
                       </td>
                       <td className="py-3.5 px-4 text-muted-foreground font-mono">
                         <div className="flex items-center gap-1.5">
                           <Calendar size={12} />
-                          <span>{new Date(summary.completedAt).toLocaleDateString()}</span>
+                          <span>
+                            {new Date(summary.completedAt).toLocaleDateString()}
+                          </span>
                         </div>
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -553,23 +587,107 @@ async function ResultsArchiveContent({
 function ResultsArchiveSkeleton() {
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 animate-pulse">
-      <div className="space-y-2 border-b border-border pb-5">
-        <div className="h-7 w-64 bg-card border border-border rounded-none" />
-        <div className="h-4 w-full max-w-md bg-card border border-border rounded-none" />
+      {/* Header & Filter Pills */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-5">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-slate-200 dark:bg-slate-800 rounded-none shrink-0" />
+            <div className="h-7 w-64 sm:w-80 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          </div>
+          <div className="h-3.5 w-full max-w-md bg-slate-100 dark:bg-slate-900 rounded-none" />
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="h-8 w-16 bg-slate-200 dark:bg-slate-800 rounded-none" />
+          <div className="h-8 w-20 bg-card border border-border rounded-none" />
+          <div className="h-8 w-16 bg-card border border-border rounded-none" />
+        </div>
       </div>
 
+      {/* Aggregate KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="h-24 bg-card border border-border rounded-none" />
-        <div className="h-24 bg-card border border-border rounded-none" />
-        <div className="h-24 bg-card border border-border rounded-none" />
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="bg-card border border-border p-4 sm:p-5 rounded-none space-y-2.5"
+          >
+            <div className="h-3 w-32 bg-slate-100 dark:bg-slate-900 rounded-none" />
+            <div className="h-8 w-20 bg-slate-200 dark:bg-slate-800 rounded-none" />
+            <div className="h-3 w-40 bg-slate-100 dark:bg-slate-900 rounded-none" />
+          </div>
+        ))}
       </div>
 
-      <div className="h-64 bg-card border border-border rounded-none" />
+      {/* Mobile Stacked Telemetry Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="bg-card border border-border p-4 rounded-none space-y-3"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-2 flex-1">
+                <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-none" />
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-16 bg-slate-100 dark:bg-slate-900 border border-border rounded-none" />
+                  <div className="h-3.5 w-20 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                </div>
+              </div>
+              <div className="space-y-1 flex flex-col items-end">
+                <div className="h-2.5 w-10 bg-slate-100 dark:bg-slate-900 rounded-none" />
+                <div className="h-7 w-12 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="h-5 w-24 bg-slate-100 dark:bg-slate-900 border border-border rounded-none" />
+              <div className="h-5 w-28 bg-slate-100 dark:bg-slate-900 border border-border rounded-none" />
+            </div>
+
+            <div className="pt-2 border-t border-border">
+              <div className="h-10 w-full bg-slate-200 dark:bg-slate-800 rounded-none" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Ledger Table (>= 768px) */}
+      <div className="hidden md:block border border-border bg-card rounded-none overflow-hidden">
+        <div className="h-10 border-b border-border bg-muted/40 px-4 flex items-center justify-between gap-4">
+          {["w-28", "w-28", "w-14", "w-24", "w-20", "w-28", "w-16"].map(
+            (widthClass, idx) => (
+              <div
+                key={idx}
+                className={`h-3 ${widthClass} bg-slate-200 dark:bg-slate-800 rounded-none`}
+              />
+            )
+          )}
+        </div>
+
+        <div className="divide-y divide-border">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="py-3.5 px-4 flex items-center justify-between gap-4"
+            >
+              <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-5 w-20 bg-slate-100 dark:bg-slate-900 border border-border rounded-none" />
+              <div className="h-4 w-12 bg-slate-200 dark:bg-slate-800 rounded-none" />
+              <div className="h-4 w-24 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-4 w-16 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-4 w-24 bg-slate-100 dark:bg-slate-900 rounded-none" />
+              <div className="h-8 w-20 bg-slate-200 dark:bg-slate-800 border border-border rounded-none" />
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   );
 }
 
-export default function ResultsArchivePage({ searchParams }: ResultsArchivePageProps) {
+export default function ResultsArchivePage({
+  searchParams,
+}: ResultsArchivePageProps) {
   return (
     <Suspense fallback={<ResultsArchiveSkeleton />}>
       <ResultsArchiveContent searchParamsPromise={searchParams} />
