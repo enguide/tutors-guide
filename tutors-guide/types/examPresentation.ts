@@ -17,6 +17,8 @@ export interface DirectionsProps {
   isFirstSectionOfTest?: boolean;
   sectionStructureSummary?: string;
   onBeginSection: () => void;
+  onExitSection?: () => void;
+  onQuitWithSave?: () => void | Promise<void>;
 }
 
 export interface ReviewProps {

@@ -559,6 +559,8 @@ export const ExamClient: React.FC<ExamClientProps> = ({
           isFirstSectionOfTest={!isExamAttemptStarted}
           sectionStructureSummary={metadata.description}
           onBeginSection={handleBeginSection}
+          onExitSection={handleSubmitSection}
+          onQuitWithSave={handleQuitWithSave}
         />
       );
       return examCat === "GRE" ? (
