@@ -1,6 +1,6 @@
 # Technical Documentation: Server Actions & API Handlers
 
-This section covers the operational business logic layer of the application, encompassing API route handlers (REST, Server-Sent Events, webhooks) and Next.js Server Actions handling exam execution, in-flight state persistence, handwritten and typed FRQ capture, licensing, staff observability, and identity management.
+This section covers the operational business logic layer of the application, encompassing API route handlers (REST, Server-Sent Events, webhooks) and Next.js Server Actions handling exam execution, in-flight state persistence, handwritten and typed FRQ capture, licensing, two-factor authentication, staff observability, and identity management.
 
 ---
 
@@ -511,3 +511,35 @@ This section covers the operational business logic layer of the application, enc
   - **Tenant & Pool Integrity Guards:** Enforces unique `stripeCustomerId` and uppercase `inviteCode` constraints; prevents lowering `seatLimit` below active allocated seats unless `forceSeatOverride` is passed; unlinks `orgId`/`schoolId` on profile records before deleting organizations or schools; and deletes dependent enrollments inside a transaction when deleting a license pool.
   - **Profile & Enrollment Mutations (`updateUserProfileAndEnrollments`):** Prevents self-demotion or demotion of the final `Role.ADMIN`, supports inline creation of a new `Organization` or `School` (`newOrgName` / `newSchoolName`), enforces pool seat capacity unless `forceSeatOverride` is set, and applies batch enrollment creates/updates/deletes atomically.
   - **Student Attempt & Result Remediation (`updateStudentTestResult`, `deleteStudentTestSection`, `deleteStudentTestAttempt`):** Allows admins to adjust section `numCorrect`, `totalQuestions`, `rawScore`, `scaledScore`, and `timeRemainingSeconds`, recalculating or clearing `TestSummary` via `isAttemptComplete` and `synthesizeExamComposite`. Deleting a section or full attempt cascades across `FrqSubmission`, `CaptureSession`, `SectionCheckpoint`, `Response`, `Result`, `TestSummary`, and `SkillReviewProgress`.
+
+---
+
+### `actions/twoFactor.ts`
+
+- **Purpose & Scope:** Server Action module powering TOTP two-factor authentication enrollment, verification, and password-verified disablement on the unified `/settings` page.
+
+- **Exports:**
+  - `generateTotpSetup(): Promise<{ success: true; secret: string; otpauthUrl: string } | { success: false; error: string }>`
+  - `enableTotp(secret: string, code: string): Promise<{ success: boolean; error?: string }>`
+  - `disableTotp(currentPassword: string): Promise<{ success: boolean; error?: string }>`
+
+- **Parameters / Props:**
+  - `generateTotpSetup`: Authenticated session only.
+  - `enableTotp`: `secret` (`string`), `code` (`string`, 6-digit authenticator code).
+  - `disableTotp`: `currentPassword` (`string`).
+
+- **Return Value / Emitted State:**
+  - `generateTotpSetup`: Returns a Base32 `secret` and `otpauth://` URI labeled with `issuer: "The Tutors Guide"` and the user's email for QR rendering via `qrcode.react`.
+  - `enableTotp` / `disableTotp`: `{ success: true }` or `{ success: false, error: string }`.
+
+- **Dependencies & Imports:**
+  - `auth` from `@/lib/auth`, `prisma` from `@/lib/prisma`.
+  - `bcrypt` from `bcryptjs`.
+  - `generateSecret`, `generateURI`, `verify` from `otplib`.
+  - `revalidatePath` from `next/cache`.
+
+- **Key Logic & Edge Cases:**
+  - **`otplib` v13 Top-Level Helpers:** Uses the pre-configured top-level `generateSecret`, `generateURI`, and `verify` functions rather than instantiating `new TOTP()` directly, preventing `CryptoPluginMissingError` in Node/Vercel runtimes.
+  - **Setup Verification Gate:** `enableTotp` strips whitespace, validates a 6-digit numeric format, and verifies the token against the candidate `secret` (`await verify({ secret, token })`) before setting `twoFactorAuthActivated: true` and saving `twoFactorAuthSecret`.
+  - **Password Re-Verification on Disable:** `disableTotp` requires the user's current password (`bcrypt.compare`) before clearing `twoFactorAuthSecret` and setting `twoFactorAuthActivated: false`, then calls `revalidatePath("/settings")`.
+```[cite: 22]

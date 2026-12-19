@@ -1,6 +1,6 @@
 # Technical Documentation: Analytics, UI Components & Staff Interfaces
 
-This section covers the post-exam diagnostics experience, interactive data visualization layer (`components/analytics/`), staff FRQ audit and sandbox interfaces (`app/tgadmin/frq-*`), and theme-adaptive presentation styles (`app/globals.css`).
+This section covers the post-exam diagnostics experience, interactive data visualization layer (`components/analytics/`), student navigation and unified settings UI (`components/navigation/`, `components/settings/`), staff FRQ audit and sandbox interfaces (`app/tgadmin/frq-*`), and theme-adaptive presentation styles (`app/globals.css`).
 
 ---
 
@@ -206,3 +206,41 @@ This section covers the post-exam diagnostics experience, interactive data visua
 - **Key Logic & Edge Cases:**
   - **Tabbed Reference Solution Mode:** When `sampleSolution` is present (in post-test `QuestionResultCard` or `/tgadmin/content-preview`), displays a mode switcher between **Explanation & Walkthrough** and **Reference Solution**.
   - **Dedicated Java Code Card (`ReferenceCodeBlock`):** Strips outer Markdown code fences, renders selectable code alongside a `select-none` line-number gutter (`text-[14px] sm:text-[15px] leading-[1.42]`), applies single-pass Java token highlighting (keywords, types, strings/chars, numbers, and `//` comments) isolated from `remark-math`/`rehype-katex`, and provides a one-click **Copy Code** button.
+
+---
+
+## 7. Student Navigation, Unified Settings & Two-Factor Security UI
+
+### `components/navigation/StudentNavbar.tsx`
+
+- **Purpose & Scope:** Sticky primary navigation header for authenticated students across `/dashboard` and `/settings`.
+- **Key Logic & Edge Cases:**
+  - **Consolidated 4-Tab Bar:** Displays **Overview** (`/dashboard`), **Practice Tests** (`/dashboard/tests`), **My Results** (`/dashboard/results`), and **Settings** (`/settings`, active on `pathname.startsWith("/settings")`), keeping mobile and desktop spacing compact while hiding inactive tab labels below `lg` (`1024px`).
+
+---
+
+### `app/settings/layout.tsx`, `app/settings/page.tsx` & Legacy Redirects
+
+- **Purpose & Scope:** Unified student settings hub consolidating **Account Security** (`#security`) and **Mentorship & Privacy** (`#mentors`) into a single server-rendered page with anchor navigation and an org-aware loading skeleton (`SettingsSkeleton`).
+- **Key Logic & Edge Cases:**
+  - **Auth Gate (`layout.tsx`):** Redirects unauthenticated visitors to `/login?callbackUrl=/settings`.
+  - **Parallel Data Loading (`page.tsx`):** Fetches `getStudentMentorshipLinks()`, `getStudentOrgAffiliation()`, and `prisma.profile.findUnique({ select: { twoFactorAuthActivated: true } })` concurrently via `Promise.all`.
+  - **Legacy Route Compatibility:** `app/settings/mentors/page.tsx` redirects to `/settings#mentors`, and `app/settings/security/page.tsx` redirects to `/settings#security`.
+
+---
+
+### `components/settings/TwoFactorSecurityCard.tsx`
+
+- **Purpose & Scope:** Interactive client card managing TOTP two-factor authentication enrollment, verification, and password-verified disablement.
+- **Exports:**
+  - `TwoFactorSecurityCard: React.FC<TwoFactorSecurityCardProps>`
+- **Dependencies & Imports:**
+  - `QRCodeSVG` from `qrcode.react`.
+  - `InputOTP`, `InputOTPGroup`, `InputOTPSlot` from `@/components/ui/input-otp` and `REGEXP_ONLY_DIGITS` from `input-otp`.
+  - `Switch` from `@/components/ui/switch`.
+  - `generateTotpSetup`, `enableTotp`, `disableTotp` from `@/actions/twoFactor`.
+- **Key Logic & Edge Cases:**
+  - **High-Contrast Labeled Pill Toggle:** Wraps `shadcn/ui`'s pill-shaped `<Switch>` alongside a clickable `OFF` / `SETUP` / `CONFIRM` / `ON` monospace label (`data-[state=unchecked]:bg-slate-700`, `data-[state=checked]:bg-emerald-500`, white thumb with shadow) so the toggle reads clearly in dark mode.
+  - **Two-Step Enrollment Drawer:** Flipping the switch ON calls `generateTotpSetup()`, opens the QR code (`QRCodeSVG`) and copyable Base32 manual key, and collects the 6-digit code via `InputOTP` (sharp-cornered `rounded-none` slots matching the app theme) before calling `enableTotp(secret, code)`. Canceling or toggling back snaps the switch cleanly to its prior state.
+  - **Password-Verified Disablement:** Flipping the switch OFF opens a confirmation drawer requiring the user's current password (`disableTotp(currentPassword)`).
+```[cite: 12]

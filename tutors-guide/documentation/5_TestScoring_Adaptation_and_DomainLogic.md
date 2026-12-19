@@ -341,14 +341,15 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
 
 ### `lib/auth.ts` & `lib/auth.config.ts`
 
-- **Purpose & Scope:** NextAuth v5 configuration and Credentials authentication provider handling bcrypt password verification, optional TOTP two-factor authentication (`otplib`), JWT session claims (`id`, `role`, `orgId`, `entitlements`), and mid-session entitlement refreshes.
+- **Purpose & Scope:** NextAuth v5 configuration and Credentials authentication provider handling bcrypt password verification, optional TOTP two-factor authentication (`otplib`), JWT session claims (`id`, `role`, `orgId`, `entitlements`), React `cache()` request memoization, and mid-session entitlement refreshes.
 
 - **Exports:**
   - `authConfig` (`lib/auth.config.ts`)
   - `handlers`, `auth`, `signIn`, `signOut` (`lib/auth.ts`)
 
 - **Key Logic & Edge Cases:**
-  - **2FA Verification (`TOTP`):** When `profile.twoFactorAuthActivated` is true, throws `"2FA_REQUIRED"` if no `twoFactorCode` is provided and `"INVALID_2FA_CODE"` on TOTP verification failure.
+  - **Request-Scoped Memoization (`cache`):** Wraps `nextAuth.auth` in React's `cache()` so multiple calls to `auth()` across layouts and nested server components during the same render pass share a single JWT decode.
+  - **2FA Verification (`CredentialsSignin` Subclasses + `otplib` v13 `verify`):** Defines `TwoFactorRequiredError` (`code = "2FA_REQUIRED"`) and `InvalidTwoFactorCodeError` (`code = "INVALID_2FA_CODE"`) extending `CredentialsSignin` so NextAuth v5 reliably forwards `res.code` to the client. Uses `otplib`'s pre-configured top-level `verify({ secret, token })` helper rather than `new TOTP()` to avoid `CryptoPluginMissingError` in Node/Vercel runtimes.
   - **Active Pool Entitlement Aggregation & Dynamic JWT Refresh:** Aggregates unique entitlement strings (`licensePool.categories`) across all `ACTIVE`, non-expired `Enrollment` rows at sign-in and re-queries PostgreSQL whenever `trigger === "update"` is invoked on the session so mid-session purchases or org joins take effect immediately without re-login.
 
 ---
@@ -533,3 +534,4 @@ $$\begin{bmatrix} 0 & 1 & 0 \\ 1 & -4 & 1 \\ 0 & 1 & 0 \end{bmatrix}$$
   - **EXIF Auto-Orientation & Downsampled Fiducial Detection:** Applies `.rotate()` before downsampling to `maxWidth = 850` (`lanczos2`) for fast fiducial detection, then scales corner coordinates back to full source resolution before solving the 8-DOF projective homography.
   - **Fail-Closed Retake Status (`NEEDS_RETAKE`):** Marks the submission `NEEDS_RETAKE` with actionable `processingError` messages when fewer than 4 corner fiducials are detected, perspective is degenerate/collinear, or the decoded barcode/QR belongs to a different exam form (`WRONG_FORM` / `NOT_IN_TEST`).
   - **Barcode Auto-Correction & Deduplication:** If the decoded footer Code-128 barcode or fallback `jsQR` code maps to a different section, question, or page than the client metadata indicated, auto-corrects `(sectionId, questionId, pageNumber)`, deletes any colliding `FrqSubmission` row inside a transaction, and flags `CODE_MISMATCH_AUTO_CORRECTED` (or `UNREADABLE_FOOTER_BARCODE_MANUAL_ASSIGNMENT` when unreadable) for human audit.
+```[cite: 11]

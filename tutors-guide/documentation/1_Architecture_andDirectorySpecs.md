@@ -12,7 +12,7 @@ This document provides a comprehensive structural overview of the standardized t
 | **Language** | TypeScript |
 | **Database & ORM** | PostgreSQL via Prisma ORM |
 | **Communications & Email** | Postmark (`postmark` SDK) for transactional password reset emails |
-| **Authentication** | NextAuth.js |
+| **Authentication** | NextAuth.js (with React `cache()` memoization & `otplib` TOTP 2FA) |
 | **Payments & Licensing** | Stripe (Embedded Checkout & Webhooks), Institutional License Pools |
 | **Content Delivery** | Flat-file Markdown/JSON test content + Static SVG/WebP assets |
 | **Storage & CV** | AWS S3 / Object Storage, Client-side Computer Vision (capture quality, cropping), Typed FRQ Editors |
@@ -23,7 +23,8 @@ This document provides a comprehensive structural overview of the standardized t
 ## 2. Directory Architecture Map
 
 ```text
-├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews, site admin CRUD)
+├── actions/             # Next.js Server Actions (mutations, session checkpoints, audits, skill reviews, 2FA, site admin CRUD)
+│   └── twoFactor.ts     # TOTP 2FA enrollment, verification & password-verified disablement
 ├── app/                 # Next.js App Router (pages, nested layouts, API routes)
 │   ├── api/             # REST/Webhook endpoints (NextAuth, Stripe, Capture events, CSV exports)
 │   ├── checkout/        # Stripe embedded checkout flow & post-purchase confirmation
@@ -31,10 +32,14 @@ This document provides a comprehensive structural overview of the standardized t
 │   ├── forgot-password/ # Self-service password reset request flow
 │   ├── join/            # Multi-pool student invite code registration & program addition
 │   ├── link-tutor/      # Independent 1-on-1 tutor-student mentorship linking & consent
-│   ├── login/           # Credentials + TOTP 2FA authentication portal
+│   ├── login/           # Credentials + two-step TOTP 2FA (input-otp) authentication portal
 │   ├── reset-password/  # Token-verified password reset completion page
 │   ├── scan/            # Mobile optical capture & QR ingestion flow
-│   ├── settings/        # Account preferences, 2FA security, and mentor management
+│   ├── settings/        # Unified Settings page (Account Security / 2FA + Mentorship & Privacy)
+│   │   ├── layout.tsx   # Auth gate + StudentNavbar (redirects to /login?callbackUrl=/settings)
+│   │   ├── page.tsx     # Unified Settings page with anchor navigation (#security, #mentors) & org-aware skeleton
+│   │   ├── mentors/     # Legacy redirect -> /settings#mentors
+│   │   └── security/    # Legacy redirect -> /settings#security
 │   ├── tests/           # Dynamic test runner engine ([category]/[testId]/[sectionId], break, results)
 │   ├── tgadmin/         # Role-separated portal (Site Admin Console, Org Admin Pools, Tutor Roster, FRQ Audit, FRQ Sandbox, Content Preview)
 │   ├── globals.css      # Global Tailwind CSS variables, theme tokens, .bluebook-code-theme, and .gre-theme styles
@@ -48,13 +53,13 @@ This document provides a comprehensive structural overview of the standardized t
 │   │   ├── shells/      # Category layout adapters (sat/, act/, ap/, gre/ including GREViewportStage, GREHeader, GREWritingEditor, GRESelectInPassage, GREEndOfSectionScreen)
 │   │   └── themes/      # Intermission & module transition overlays (sat/, act/, gre/GREModuleTransition, base/)
 │   ├── mentorship/      # Tutor-student linking & consent UI cards
-│   ├── navigation/      # Role-aware student and staff inspection navigation bars
+│   ├── navigation/      # Role-aware student (Overview, Practice Tests, My Results, Settings) and staff inspection navigation bars
 │   ├── scanner/         # Mobile camera capture view & optical quality indicators
-│   ├── settings/        # Profile settings, 2FA setup, and mentor consent panels
+│   ├── settings/        # Profile settings, TwoFactorSecurityCard (QR + input-otp + Switch), and MentorsManager
 │   ├── storefront/      # Landing page hero, program catalog, and pricing sections
 │   ├── tgadmin/         # Site Admin governance console, org pool cards, tutor roster tables, content viewers
 │   ├── tools/           # In-exam utilities (Desmos/ToggleGraph, formula/reference sheets, GRE calculator)
-│   ├── ui/              # Base design primitives (button, card, chart)
+│   ├── ui/              # Base design primitives (button, card, chart, input-otp, switch)
 │   ├── MarkdownQuestionRenderer.tsx # Unified Markdown + KaTeX + SVG asset renderer for prompts, stimuli, and choices
 │   ├── providers.tsx    # Client-side NextAuth SessionProvider and theme context wrapper
 │   └── theme-provider.tsx # Light/dark theme state provider
@@ -73,7 +78,7 @@ This document provides a comprehensive structural overview of the standardized t
 │   ├── telemetry/       # Client ring-buffer breadcrumb logger & dwell-time tracking
 │   ├── validation/      # Zod input normalization & profile/password schemas
 │   ├── auth.config.ts   # Edge-compatible NextAuth configuration & JWT/session callbacks
-│   ├── auth.ts          # NextAuth Credentials provider, TOTP 2FA verification & mid-session entitlement refresh
+│   ├── auth.ts          # NextAuth Credentials provider, React cache() memoized auth(), TOTP 2FA verification (CredentialsSignin subclasses) & mid-session entitlement refresh
 │   ├── contentLoader.ts # Cached filesystem Markdown/JSON test loader & PostgreSQL test synchronizer
 │   ├── contentPaths.ts  # Relative asset URL resolver for test diagrams & stimuli
 │   ├── examConfigRegistry.ts # Default per-category exam tool/layout presets & cascade resolver
@@ -127,6 +132,12 @@ This document provides a comprehensive structural overview of the standardized t
   * **`ADMIN` (`requireSiteAdminSession`):** Global top-down platform governance (`PlatformAdminConsole.tsx`) spanning all `Organization`s, `School`s, `LicensePool`s, and user `Profile`s (including cascading profile deletion with self-deletion and last-admin guards), alongside exclusive access to `/tgadmin/frq-audit`, `/tgadmin/frq-sandbox`, and `/tgadmin/content-preview`.
 * **B2C-First Checkout & Multi-Pool Enrollment (`app/api/checkout/route.ts`, `app/api/webhooks/stripe/route.ts`, `app/join/page.tsx`):** Individual students can purchase multiple exam tiers in a single Stripe session (`tiers: string[]`) or return while signed in (`buyerId` resolution + NextAuth `trigger === "update"` JWT refresh) to add additional exam categories. Public self-serve B2B checkout is disabled (`isB2B` rejected) in favor of sales-assisted institutional provisioning.
 * **Fail-Closed Content Publishing & Cross-Request Caching (`lib/contentLoader.ts`):** `resolveTestStatus` defaults to `"draft"` unless `"status": "published"` is explicitly declared in `metadata.json`. Static content loaders (`getTestMetadata`, `getSectionContent`, `getSectionById`, `discoverAllContent`, `getAllAvailableTests`) use Next.js `"use cache"` directives for instant cross-request caching.
+
+### F. Authentication, Two-Factor Security & Unified Settings (`app/login/`, `app/settings/`, `actions/twoFactor.ts`, `lib/auth.ts`)
+
+* **Memoized Server Auth (`lib/auth.ts`):** Wraps `nextAuth.auth` in React's `cache()` to deduplicate JWT decoding and session lookups across layouts and nested server components within the same request cycle.
+* **TOTP Two-Factor Authentication (`otplib`):** Uses `otplib` v13's pre-configured top-level functions (`generateSecret`, `generateURI`, `verify`) rather than `new TOTP()` to avoid `CryptoPluginMissingError` in Node/Vercel runtimes. `lib/auth.ts` enforces 2FA via custom `CredentialsSignin` subclasses (`TwoFactorRequiredError` with `code = "2FA_REQUIRED"` and `InvalidTwoFactorCodeError` with `code = "INVALID_2FA_CODE"`) so NextAuth v5 reliably forwards error codes to `app/login/page.tsx`.
+* **Unified Settings Hub (`app/settings/page.tsx`):** Consolidates **Account Security** (`TwoFactorSecurityCard` with a high-contrast, labeled `shadcn/ui` `Switch` toggle, QR code enrollment via `qrcode.react`, `shadcn/ui` `input-otp` 6-box code entry, and password-verified disablement) and **Mentorship & Privacy** (`MentorsManager`) under a single `Settings` navigation tab in `StudentNavbar.tsx`, with anchor links (`#security`, `#mentors`), an org-aware loading skeleton, and lightweight redirects on legacy routes (`/settings/mentors` and `/settings/security`).
 
 ---
 

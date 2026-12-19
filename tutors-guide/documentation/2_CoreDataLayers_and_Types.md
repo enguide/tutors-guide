@@ -211,7 +211,7 @@ This section provides a comprehensive breakdown of the application's foundationa
 
 - **Purpose:** Central identity entity for students, tutors, and administrators.
 
-- **Key Fields:** `id`, `firstName`, `lastName`, `email` (unique), `password`, `classYear`, `role`, 2FA attributes.
+- **Key Fields:** `id`, `firstName`, `lastName`, `email` (unique), `password`, `classYear`, `role`, `twoFactorAuthActivated`, `twoFactorAuthSecret`.
 
 - **Relations:**
   - Belongs to optional `School` and `Organization`.
@@ -322,3 +322,4 @@ This section provides a comprehensive breakdown of the application's foundationa
 - **Fields:** `id`, `subPartLabel`, `cropUrl` (`String?`, nullable for typed `FRQ_CODE` / `FRQ_PROSE` items), `storageKey`, `bbox` (normalized coordinates JSON), `transcription` (`String?`, stores typed code/prose or OCR/reviewer summary), `pointsAwarded` (`Float?`), `pointsPossible` (`Float`), `rubricBreakdown` (JSON).
 
 - **Human Audit Flow:** `needsHumanAudit` flag, `auditReason`, and review audit fields (`reviewedById`, `reviewedAt`, `reviewerNotes`) linked to the staff reviewer (`Profile`).
+```[cite: 21]
