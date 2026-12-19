@@ -3,7 +3,7 @@ import { cache } from "react";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { TOTP } from "otplib";
+import { verify } from "otplib";
 import { prisma } from "./prisma";
 import { authConfig } from "./auth.config";
 import { EnrollmentStatus } from "@prisma/client";
@@ -108,11 +108,11 @@ const nextAuth = NextAuth({
           if (!profile.twoFactorAuthSecret || !twoFactorCode) {
             throw new TwoFactorRequiredError();
           }
-          const totp = new TOTP();
-          const isValidToken = await totp.verify(twoFactorCode, {
+          const result = await verify({
             secret: profile.twoFactorAuthSecret,
+            token: twoFactorCode,
           });
-          if (!isValidToken) {
+          if (!result.valid) {
             throw new InvalidTwoFactorCodeError();
           }
         }
