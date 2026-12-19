@@ -9,11 +9,15 @@ async function handleSignOut() {
   await signOut({ redirectTo: "/login" });
 }
 
-export default async function SettingsLayout({ children }: { children: ReactNode }) {
+export default async function SettingsLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login?callbackUrl=/settings/mentors");
+    redirect("/login?callbackUrl=/settings");
   }
 
   return (

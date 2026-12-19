@@ -1,12 +1,20 @@
 // lib/auth.ts
 import { cache } from "react";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { TOTP } from "otplib";
 import { prisma } from "./prisma";
 import { authConfig } from "./auth.config";
 import { EnrollmentStatus } from "@prisma/client";
+
+class TwoFactorRequiredError extends CredentialsSignin {
+  code = "2FA_REQUIRED";
+}
+
+class InvalidTwoFactorCodeError extends CredentialsSignin {
+  code = "INVALID_2FA_CODE";
+}
 
 const nextAuth = NextAuth({
   ...authConfig,
@@ -69,7 +77,7 @@ const nextAuth = NextAuth({
         const email = String(credentials.email).toLowerCase().trim();
         const password = String(credentials.password);
         const twoFactorCode = credentials.twoFactorCode
-          ? String(credentials.twoFactorCode).trim()
+          ? String(credentials.twoFactorCode).replace(/\s+/g, "").trim()
           : null;
 
         const profile = await prisma.profile.findUnique({
@@ -98,16 +106,17 @@ const nextAuth = NextAuth({
 
         if (profile.twoFactorAuthActivated) {
           if (!profile.twoFactorAuthSecret || !twoFactorCode) {
-            throw new Error("2FA_REQUIRED");
+            throw new TwoFactorRequiredError();
           }
           const totp = new TOTP();
           const isValidToken = await totp.verify(twoFactorCode, {
             secret: profile.twoFactorAuthSecret,
           });
-          if (!isValidToken) throw new Error("INVALID_2FA_CODE");
+          if (!isValidToken) {
+            throw new InvalidTwoFactorCodeError();
+          }
         }
 
-        // Aggregate unique entitlement strings across all active license pools
         const entitlementSet = new Set<string>();
         for (const enrollment of profile.enrollments) {
           for (const token of enrollment.licensePool.categories) {

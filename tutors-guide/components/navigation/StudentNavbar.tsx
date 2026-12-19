@@ -7,7 +7,7 @@ import {
   LayoutDashboard,
   BookOpen,
   BarChart3,
-  Users,
+  Settings,
   LogOut,
   GraduationCap,
 } from "lucide-react";
@@ -35,7 +35,7 @@ export function StudentNavbar({ user, onSignOut }: StudentNavbarProps) {
   const isResults =
     pathname.startsWith("/dashboard/results") ||
     (pathname.startsWith("/tests/") && pathname.includes("/results"));
-  const isMentors = pathname.startsWith("/settings/mentors");
+  const isSettings = pathname.startsWith("/settings");
 
   const navLinks = [
     {
@@ -57,10 +57,10 @@ export function StudentNavbar({ user, onSignOut }: StudentNavbarProps) {
       isActive: isResults,
     },
     {
-      href: "/settings/mentors",
-      title: "Mentors",
-      icon: Users,
-      isActive: isMentors,
+      href: "/settings",
+      title: "Settings",
+      icon: Settings,
+      isActive: isSettings,
     },
   ];
 
@@ -103,7 +103,9 @@ export function StudentNavbar({ user, onSignOut }: StudentNavbarProps) {
               >
                 <Icon size={16} className="shrink-0" />
                 {/* Active tab displays its label on all screen sizes; inactive tabs show on lg+ */}
-                <span className={`whitespace-nowrap ${isActive ? "inline" : "hidden lg:inline"}`}>
+                <span
+                  className={`whitespace-nowrap ${isActive ? "inline" : "hidden lg:inline"}`}
+                >
                   {title}
                 </span>
               </Link>
